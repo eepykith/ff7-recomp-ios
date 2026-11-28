@@ -8,6 +8,8 @@ struct SettingsView: View {
     @State private var showButtons = false
     @State private var editLayout = false
     @AppStorage("screenReflection") private var screenReflection = true
+    @AppStorage("reflectionStrength") private var reflectionStrength = 1.5
+    @AppStorage("screenGlow") private var screenGlow = false
 
     var body: some View {
         Form {
@@ -29,11 +31,21 @@ struct SettingsView: View {
                 Picker("Frame rate", selection: $model.frameRate) {
                     ForEach(FrameRate.allCases) { Text($0.label).tag($0) }
                 }
+                Toggle("Screen glow", isOn: $screenGlow)
                 Toggle("Screen reflection (iPhone Duo)", isOn: $screenReflection)
+                if screenReflection {
+                    LabeledContent("Reflection strength") {
+                        Slider(value: $reflectionStrength, in: 0.1...2.0)
+                            .frame(maxWidth: 180)
+                        Text("\(Int((reflectionStrength * 100).rounded()))%")
+                            .monospacedDigit()
+                            .frame(width: 44, alignment: .trailing)
+                    }
+                }
             } header: {
                 Text("Display")
             } footer: {
-                Text(model.aspect.detail + " " + model.frameRate.detail + " Both apply the next time the game starts. Screen reflection shows a soft mirror of the game below it when you play an iPhone Duo upright, open or half-folded.")
+                Text(model.aspect.detail + " " + model.frameRate.detail + " Both apply the next time the game starts. Screen glow fills the black bars beside the picture with its blurred colours. Screen reflection shows a soft mirror of the game below it when you play an iPhone Duo upright, open or half-folded; its strength sets how bright it is.")
             }
 
             Section {

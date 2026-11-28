@@ -24,6 +24,8 @@ struct GameHostView: View {
     /// true while the iPhone Duo's hinge is open or half open, false while shut; nil without a hinge.
     @State private var hingeOpen: Bool?
     @AppStorage("screenReflection") private var screenReflection = true
+    @AppStorage("reflectionStrength") private var reflectionStrength = 1.5
+    @AppStorage("screenGlow") private var screenGlow = false
     @State private var controller = Self.hasGamepad()
     @AppStorage(TouchPadMode.key) private var touchPadMode = TouchPadMode.auto
     @State private var companion = CompanionSnapshot.empty
@@ -47,9 +49,28 @@ struct GameHostView: View {
                     Color.black
 
                     let reflect = screenReflection && hingeOpen == true && layout.panel != nil
-                    MetalSurfaceView(reflection: reflect)
+                    let glow = screenGlow && !reflect ? Self.glowScale(picture: layout.picture, in: geo.size) : 0
+                    MetalSurfaceView(reflection: reflect, glowScale: glow)
                         .frame(width: layout.picture.width, height: layout.picture.height)
                         .offset(x: layout.picture.minX, y: layout.picture.minY)
+
+                    if glow > 0 {
+                        // the enlarged copy fills the bars; blur and dim it so only its colour shows
+                        Path { p in
+                            p.addRect(CGRect(origin: .zero, size: geo.size))
+                            p.addRect(layout.picture)
+                        }
+                        .fill(.ultraThinMaterial, style: FillStyle(eoFill: true))
+                        .overlay {
+                            Path { p in
+                                p.addRect(CGRect(origin: .zero, size: geo.size))
+                                p.addRect(layout.picture)
+                            }
+                            .fill(.black.opacity(0.1), style: FillStyle(eoFill: true))
+                        }
+                        .environment(\.colorScheme, .dark)
+                        .allowsHitTesting(false)
+                    }
 
                     if reflect {
                         // the mirrored copy sits just below the picture; soften and fade it
@@ -57,7 +78,14 @@ struct GameHostView: View {
                         let light = touchPadMode.hidesPad(controller: controller)
                         ZStack {
                             Rectangle().fill(.ultraThinMaterial)
-                            LinearGradient(colors: [.black.opacity(light ? 0.25 : 0.45), .black],
+                            // strength 1 is the original look (1.5 is the default); lower values darken it toward nothing.
+                            // Above 1 the top veil fades out by 1.5, then the bottom eases to half black by 2.
+                            let base = light ? 0.25 : 0.45
+                            let strength = min(max(reflectionStrength, 0.1), 2.0)
+                            let topVeil = strength <= 1 ? 1 - strength * (1 - base)
+                                                        : base * max(0, 1.5 - strength) / 0.5
+                            let bottomVeil = strength <= 1.5 ? 1.0 : 1 - (strength - 1.5)
+                            LinearGradient(colors: [.black.opacity(topVeil), .black.opacity(bottomVeil)],
                                            startPoint: .top, endPoint: .bottom)
                         }
                         .environment(\.colorScheme, .dark)
@@ -315,8 +343,25 @@ struct GameHostView: View {
     }
 }
 
+private extension GameHostView {
+    /// How much the picture must grow about its centre to cover the whole screen; 0 when there are no bars.
+    static func glowScale(picture: CGRect, in size: CGSize) -> CGFloat {
+        guard picture.width > 1, picture.height > 1 else { return 0 }
+        let bars = max(picture.minX, size.width - picture.maxX, picture.minY, size.height - picture.maxY)
+        guard bars > 2 else { return 0 }
+        // grow from the 4:3 middle, so movies and pictures the game keeps at 4:3
+        // in widescreen (with their own black sides) still spread colour, not black
+        let w = min(picture.width, picture.height * 4 / 3)
+        let h = min(picture.height, picture.width * 3 / 4)
+        let s = max(2 * picture.midX / w, 2 * (size.width - picture.midX) / w,
+                    2 * picture.midY / h, 2 * (size.height - picture.midY) / h)
+        return s * 1.02
+    }
+}
+
 private struct MetalSurfaceView: UIViewRepresentable {
     var reflection = false
+    var glowScale: CGFloat = 0
 
     func makeUIView(context: Context) -> FF7MetalView {
         FF7MetalView(frame: .zero)
@@ -324,5 +369,6 @@ private struct MetalSurfaceView: UIViewRepresentable {
 
     func updateUIView(_ uiView: FF7MetalView, context: Context) {
         uiView.reflection = reflection
+        uiView.glowScale = glowScale
     }
 }

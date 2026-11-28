@@ -27,19 +27,40 @@
   [self updateReplica];
 }
 
+- (void)setGlowScale:(CGFloat)glowScale {
+  if (_glowScale == glowScale) {
+    return;
+  }
+  _glowScale = glowScale;
+  [self updateReplica];
+}
+
 - (void)updateReplica {
   CAReplicatorLayer *rep = (CAReplicatorLayer *)self.layer;
   CGFloat h = self.bounds.size.height;
   [CATransaction begin];
   [CATransaction setDisableActions:YES];
-  rep.instanceCount = _reflection ? 2 : 1;
+  BOOL glow = !_reflection && _glowScale > 1.001;
+  rep.instanceCount = (_reflection || glow) ? 2 : 1;
   /* An opaque CAMetalLayer can go straight to the display, past the compositor;
    * replicated, the original then stays black on a device. Non-opaque keeps it
    * composited while the copy is shown. */
-  _metal.opaque = !_reflection;
-  /* flip about the bottom edge: y -> h - y around the layer's centre */
-  rep.instanceTransform =
-      CATransform3DScale(CATransform3DMakeTranslation(0, h, 0), 1, -1, 1);
+  _metal.opaque = !(_reflection || glow);
+  /* the game's frames can carry alpha below 1; a black backing keeps the
+   * picture from showing the enlarged copy underneath through it */
+  _metal.backgroundColor = glow ? UIColor.blackColor.CGColor : NULL;
+  if (glow) {
+    /* instance 0 (drawn first, underneath) is the layer itself, enlarged to
+     * fill the bars; instance 1 undoes the scale and is the picture on top */
+    CGFloat s = _glowScale;
+    _metal.transform = CATransform3DMakeScale(s, s, 1);
+    rep.instanceTransform = CATransform3DMakeScale(1 / s, 1 / s, 1);
+  } else {
+    _metal.transform = CATransform3DIdentity;
+    /* flip about the bottom edge: y -> h - y around the layer's centre */
+    rep.instanceTransform =
+        CATransform3DScale(CATransform3DMakeTranslation(0, h, 0), 1, -1, 1);
+  }
   [CATransaction commit];
 }
 
@@ -82,7 +103,10 @@
   CAMetalLayer *layer = _metal;
   [CATransaction begin];
   [CATransaction setDisableActions:YES];
-  layer.frame = self.layer.bounds;
+  /* bounds and position, not frame: the layer may carry the glow's scale */
+  layer.bounds = self.layer.bounds;
+  layer.position = CGPointMake(CGRectGetMidX(self.layer.bounds),
+                               CGRectGetMidY(self.layer.bounds));
   [CATransaction commit];
   [self updateReplica];
   CGFloat scale = self.traitCollection.displayScale;
