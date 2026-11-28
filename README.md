@@ -22,7 +22,7 @@ launcher for saves and mods.
 > lifts and packs the game once; iOS cannot compile on-device.
 
 > [!NOTE]
-> **Pre-release** ([v0.3.3](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.3.3)) on
+> **Pre-release** ([v0.3.4](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.3.4)) on
 > an **iPhone Duo**: tested through the first reactor; full game expected playable. Includes mods
 > from 7th Heaven catalogs. Still a pre-release — expect rough edges. Sideload only — not the App
 > Store.
@@ -337,7 +337,13 @@ Tried a mod? [Open an issue](https://github.com/eepykith/ff7-recomp-ios/issues) 
 
 Planned by version. Order may change as reports come in.
 
-### 0.3.3 — Screen reflection (done, this version)
+### 0.3.4 — Reflection strength and screen glow (done, this version)
+|Item|Status|
+|---|---|
+|**Reflection strength**|A slider from 10% to 200% in Settings › Display; 150% by default|
+|**Screen glow**|Fills the black bars around the picture with its blurred colours, in any orientation; off by default, on in Settings › Display|
+
+### 0.3.3 — Screen reflection (done)
 |Item|Status|
 |---|---|
 |**Screen reflection (iPhone Duo)**|Playing upright, half-folded or flat open: a live, soft reflection of the game glows behind the pad and status panel; on by default, off in Settings › Display|
