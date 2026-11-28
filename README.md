@@ -53,7 +53,7 @@ and on device.
 
 <table>
 <tr>
-<td width="62%"><img src="docs/screenshots/duo-portrait.jpg" alt="iPhone Duo open and upright in No. 5 Reactor: the 16:9 game in the top half; below, the status panel with Cloud, Barret and Tifa, quick buttons, and the touch pad at the sides"></td>
+<td width="62%"><img src="docs/screenshots/duo-portrait.jpg" alt="iPhone Duo open and upright in No. 5 Reactor: the 16:9 game in the top half; below, a soft blue reflection of the game glows behind the status panel with Cloud, Barret and Tifa, the quick buttons and the touch pad at the sides"></td>
 <td>
 
 ### iPhone Duo — upright
@@ -61,6 +61,9 @@ and on device.
 Open or half-folded: the game in the **top half**, clear of the fold. Below, a status panel
 with location, play time, gil, HP / MP / Limit (ATB and enemy HP in battle) and quick buttons:
 Menu, save/load state, speed, battles, Battle+.
+
+A soft, blurred **reflection** of the game glows below the picture, behind the panel and pad;
+set its strength in Settings › Display.
 
 The pad sits at the sides and hides with a controller.
 
@@ -70,8 +73,8 @@ The pad sits at the sides and hides with a controller.
 
 | iPhone Duo open, landscape (16:9) | iPhone Duo closed (outer screen) |
 | :---: | :---: |
-| ![iPhone Duo open in landscape: the 16:9 picture across the full width, the see-through pad over its edges](docs/screenshots/duo-open-landscape.jpg) | ![iPhone Duo closed: the 16:9 game on the outer screen with the pad clear of the camera](docs/screenshots/duo-closed.jpg) |
-| **Widescreen**: the picture fills the width; see-through pad over the edges. | Outer screen goes landscape; pad clear of the camera. |
+| ![iPhone Duo open in landscape with screen glow: the 16:9 picture across the full width, the bars above and below filled with its blurred blue, the see-through pad over its edges](docs/screenshots/duo-open-landscape.jpg) | ![iPhone Duo closed: the 16:9 game on the outer screen with the pad clear of the camera](docs/screenshots/duo-closed.jpg) |
+| **Widescreen**: the picture fills the width; **screen glow** fills the bars with its colours. | Outer screen goes landscape; pad clear of the camera. |
 
 | Regular iPhone (landscape) |
 | :---: |
