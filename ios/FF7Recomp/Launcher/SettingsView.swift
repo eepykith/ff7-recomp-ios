@@ -46,7 +46,7 @@ struct SettingsView: View {
             } header: {
                 Text("Display")
             } footer: {
-                Text(model.aspect.detail + " " + model.frameRate.detail + " Both apply the next time the game starts. Screen glow fills the black bars beside the picture with its blurred colours. Screen reflection shows a soft mirror of the game below it when you play an iPhone Duo upright, open or half-folded; its strength sets how bright it is.")
+                Text(model.aspect.detail + " " + model.frameRate.detail + " Both apply the next time the game starts. Screen glow fills the black bars beside the picture with its blurred colours. Screen reflection shows a soft mirror of the game below it when you play an iPhone Duo upright, open or half-folded; its strength sets how bright it is. Screen glow and reflection change right away.")
             }
 
             Section {

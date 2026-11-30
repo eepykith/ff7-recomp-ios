@@ -11,7 +11,7 @@ it with LLVM clang and links it with lld into the game's library
 
 Prints "STEP i/n text", "PROGRESS f" (0..1 of the whole build) and "ERROR text" lines for the
 FF7Recomp Builder app. Needs no Xcode: clang and ld64.lld come with the Builder (--toolchain).
-Runs on the Mac's own python3 (3.9).
+Runs on the Builder's own Python 3.12 (tools/fetch_python.sh), started with -I -B.
 
 The IPA holds the game built from your copy and your game's data: for your own devices only,
 never share it.

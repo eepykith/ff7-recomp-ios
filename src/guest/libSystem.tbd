@@ -131,7 +131,6 @@ exports:
                    _time,
                    _trunc,
                    _truncf,
-                   _uses,
                    _vfprintf,
                    _vsnprintf ]
 ...
