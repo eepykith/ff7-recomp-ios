@@ -22,7 +22,7 @@ launcher for saves and mods.
 > lifts and packs the game once; iOS cannot compile on-device.
 
 > [!NOTE]
-> **Pre-release** ([v0.3.4](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.3.4)) on
+> **Pre-release** ([v0.3.5](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.3.5)) on
 > an **iPhone Duo**: tested through the first reactor; full game expected playable. Includes mods
 > from 7th Heaven catalogs. Still a pre-release — expect rough edges. Sideload only — not the App
 > Store.
@@ -113,7 +113,7 @@ your place. On one screen it opens full screen and the game pauses.
 
 | First launch | FF7Recomp Builder (Mac) | Download from Steam |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/setup.jpg" alt="First launch: game files confirmed, Play" width="260"> | ![FF7Recomp Builder: your game found and checked, Xcode found, Build FF7Recomp.ipa](docs/screenshots/mac-builder.jpg) | ![Download from Steam: sign in once with a QR code; downloaded game files kept for the next build, with Remove](docs/screenshots/mac-steam.jpg) |
+| <img src="docs/screenshots/setup.jpg" alt="First launch: game files confirmed, Play" width="260"> | ![FF7Recomp Builder: your game found and checked, Build FF7Recomp.ipa](docs/screenshots/mac-builder.jpg) | ![Download from Steam: sign in once with a QR code; downloaded game files kept for the next build, with Remove](docs/screenshots/mac-steam.jpg) |
 | Confirms your Steam game files, then **Play**. Mods unlock after confirm. | Finds Steam or your download, checks the copy, builds **FF7Recomp.ipa**. Apple silicon and Intel. | Sign in once with a QR code in the Steam app; the game files come straight from Steam. |
 
 ---
@@ -122,8 +122,7 @@ your place. On one screen it opens full screen and the game pauses.
 
 | You need | Details |
 | --- | --- |
-| **Mac** | Apple silicon or Intel, macOS 14 or later. |
-| **Xcode** | From the Mac App Store; open it once after install. |
+| **Mac** | Apple silicon or Intel, macOS 14 or later. No Xcode: the Builder carries its own compiler. |
 | **FINAL FANTASY VII on Steam** | Current Steam Edition (`ff7` layout). No older patch; patched installs are not supported. |
 | **Sideloading** | Development profile, [AltStore](https://altstore.io/), [SideStore](https://sidestore.io/), or similar. |
 
@@ -149,9 +148,9 @@ Grab **FF7Recomp Builder** from
      and checks each one. No Mac Steam app needed. If the download stops, press it again: it goes
      on where it was.
    - Or use your Steam install: the Builder finds it, or **Choose…** its folder.
-2. It checks the game is as Steam sells it today (no patches) and that Xcode is present.
-3. Click **Build FF7Recomp.ipa…** — it lifts the game to C, compiles for iPhone, links the
-   engine, and packs your game files.
+2. It checks the game is as Steam sells it today (no patches).
+3. Click **Build FF7Recomp.ipa…** — it lifts the game to C, compiles it for iOS/iPadOS with its
+   own compiler, and packs it with your game files.
 
 The first build takes a few minutes. The IPA is about **3 GB**.
 
@@ -340,7 +339,14 @@ Tried a mod? [Open an issue](https://github.com/eepykith/ff7-recomp-ios/issues) 
 
 Planned by version. Order may change as reports come in.
 
-### 0.3.4 — Reflection strength and screen glow (done, this version)
+### 0.3.5 — Builder without Xcode (done, this version)
+|Item|Status|
+|---|---|
+|**No Xcode**|The Builder carries its own compiler (clang and lld from LLVM) and Python|
+|**Game library**|The game is built into Frameworks/libff7_guest.dylib; plays the same as before|
+|**Performance stats**|Frame rate and the game's CPU time per frame in the log, from Settings › Help|
+
+### 0.3.4 — Reflection strength and screen glow (done)
 |Item|Status|
 |---|---|
 |**Reflection strength**|A slider from 10% to 200% in Settings › Display; 150% by default|
