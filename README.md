@@ -36,20 +36,19 @@
 > copy** of FINAL FANTASY VII. iOS can't compile code on the device, so your Mac does it once.
 
 > [!NOTE]
-> **Pre-release, [v0.3.5a](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.3.5a).** Played
+> **Pre-release, [v0.3.6](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.3.6).** Played
 > on an iPhone Duo through the first reactor; the full game is expected to be playable. Expect rough
 > edges. Sideload only — not on the App Store.
 
 ---
 
-## What's new in 0.3.5
+## What's new in 0.3.6
 
-**The Builder no longer needs Xcode.** It now carries its own compiler (clang and lld, built from
-LLVM's source) and its own Python, so your Mac needs nothing from Apple's developer tools. If you
-installed Xcode only for FF7Recomp, you can remove it. Also new: **Performance stats** in
-Settings › Help, and the game now lives in its own library inside the app (a first step toward a
-Windows Builder) — it plays exactly as before.
-[Full release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.3.5)
+**Frame rates that hit their target.** 60 FPS used to settle around 53 frames a second and 120 FPS
+around 109 — not because the game was slow, but because iOS woke the frame limiter late and the
+delay added up. Each frame now aims for a fixed deadline: on an iPhone Duo, 60 FPS holds a steady
+60 and 120 FPS holds 120. 0.3.5 before it made the Builder work **without Xcode**.
+[Full release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.3.6)
 
 ---
 
@@ -366,8 +365,8 @@ Played on an **iPhone Duo** through the first reactor; the full game is expected
 
 - **The game** — field, battles, menus, movies, music and sound effects; saves and save states.
 - **Display** — 16:9 widescreen by default (battles, world map and wide fields fill the width;
-  menus stay 4:3), or 4:3 original; frame rate from original up to 60, and an experimental 120 FPS
-  on 120 Hz screens; screen glow; light or dark launcher.
+  menus stay 4:3), or 4:3 original; frame rate from original up to a steady 60, and an experimental
+  120 FPS on 120 Hz screens; screen glow; light or dark launcher.
 - **iPhone Duo** — upright, half-folded, open and closed layouts; status panel; guide beside the
   game; screen reflection with adjustable strength.
 - **Controls** — touch pad you can rearrange, Bluetooth controllers.
@@ -387,6 +386,8 @@ Played on an **iPhone Duo** through the first reactor; the full game is expected
 | Notarization | The Builder isn't notarized: right-click → Open the first time |
 | Mod downloads | Mega and forum pages need Safari and Import Mods; RAR isn't supported |
 | 4:3 movies in widescreen | Some keep their own black sides, which the screen glow can't fill |
+| 120 FPS | Limited by the graphics chip: as the device warms up, more frames come slightly late |
+| Original frame rate | Paces the game as the PC version does, keeping one processor core busy |
 | Quitting | Closes the app; open it again to play |
 
 ---
@@ -408,6 +409,7 @@ Planned by version; the order may change as reports come in.
 
 | Version | Highlights |
 | --- | --- |
+| [**0.3.6**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.3.6) | 60 FPS at a steady 60 and 120 FPS at 120 (frame pacing); frame timing in Performance stats |
 | [**0.3.5a**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.3.5a) | Small fixes: clearer Display settings |
 | [**0.3.5**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.3.5) | Builder without Xcode (its own clang, lld and Python); the game in its own library; Performance stats |
 | [**0.3.4**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.3.4) | Reflection strength (10–200%); screen glow in the bars around the picture |
