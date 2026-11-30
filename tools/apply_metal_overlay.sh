@@ -332,13 +332,15 @@ p = Path(os.environ["ROOT"]) / "external/ff7-recomp-core/external/FFNx/src/rende
 t = p.read_text()
 DECL = ('#include <chrono>   // FF7_IOS_FRAME_STATS\n'
         'extern "C" int ff7_platform_stats_on(void);\n'
-        'extern "C" void ff7_platform_stat_present(double);\n')
+        'extern "C" void ff7_platform_stat_present(double);\n'
+        'extern unsigned ff7r_present_count;\n')
 inc = '#include "ff7_boot.h"   // FF7Recomp: ff7_platform_window()\n'
 old = """    if (!presentFrame) frameFlags |= BGFX_FRAME_FLUSH;
     bgfx::frame(frameFlags);
 """
 new = """    if (!presentFrame) frameFlags |= BGFX_FRAME_FLUSH;
 #ifdef FFNX_ANDROID
+    ff7r_present_count++;   // FF7_IOS_ORIGINAL_PACING: frames presented (original_pacing.cpp)
     if (ff7_platform_stats_on()) {   // FF7_IOS_FRAME_STATS: how long the present takes
         const auto t0 = std::chrono::steady_clock::now();
         bgfx::frame(frameFlags);
@@ -1169,3 +1171,36 @@ if len(REGION.findall(t)) != 1:
 p.write_text(REGION.sub(lambda m: NEW_BLOCK, t))
 print("patched misc.cpp: FF7_IOS_FRAME_PACING")
 PY28
+
+# FF7_IOS_ORIGINAL_PACING: frame rate Original keeps the game's own frame limiters, which wait
+# by reading the clock in a loop (a core busy all the time); src/ffnx_overlay/original_pacing.cpp
+# hooks those clock reads to sleep through most of each wait.
+python3 - <<'PY29'
+from pathlib import Path
+import os
+root = Path(os.environ["ROOT"])
+core = root / "external/ff7-recomp-core"
+n = 0
+cm = core / "cmake/ffnx.cmake"
+t = cm.read_text()
+marker = "# FF7_IOS_ORIGINAL_PACING"
+if marker not in t:
+    cm.write_text(t + f"""
+{marker}
+if(APPLE)
+  target_sources(ffnx PRIVATE "{root}/src/ffnx_overlay/original_pacing.cpp")
+endif()
+""")
+    n += 1
+p = core / "external/FFNx/src/ff7_opengl.cpp"
+t = p.read_text()
+old = "\tif (ff7_fps_limiter >= FPS_LIMITER_DEFAULT)\n\t{\n\t\t// replace rdtsc timing\n"
+new = ("#ifdef __APPLE__\n\tif (ff7_fps_limiter < FPS_LIMITER_DEFAULT)   // FF7_IOS_ORIGINAL_PACING\n"
+       "\t{\n\t\textern void ff7r_original_pacing_init();\n\t\tff7r_original_pacing_init();\n\t}\n#endif\n" + old)
+if "FF7_IOS_ORIGINAL_PACING" not in t:
+    if t.count(old) != 1:
+        raise SystemExit("ff7_opengl.cpp layout changed; update FF7_IOS_ORIGINAL_PACING in tools/apply_metal_overlay.sh")
+    p.write_text(t.replace(old, new, 1))
+    n += 1
+print(f"FF7_IOS_ORIGINAL_PACING edits: {n}" if n else "FF7_IOS_ORIGINAL_PACING already applied")
+PY29

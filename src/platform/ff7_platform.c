@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <sys/resource.h>
 
 static pthread_mutex_t g_win_mu = PTHREAD_MUTEX_INITIALIZER;
 static pthread_mutex_t g_pad_mu = PTHREAD_MUTEX_INITIALIZER;
@@ -261,20 +262,39 @@ static void print_timing(void) {
   g_pres.last = last;
 }
 
+/* iOS's thermal state (src/ios/ff7_ios_thermal.m; absent on the Mac runner) */
+__attribute__((weak)) int ff7_platform_thermal_state(void);
+
+static double process_cpu_ms(void) {
+  struct rusage u;
+  if (getrusage(RUSAGE_SELF, &u) != 0) return 0;
+  return (double)(u.ru_utime.tv_sec + u.ru_stime.tv_sec) * 1000.0 +
+         (double)(u.ru_utime.tv_usec + u.ru_stime.tv_usec) / 1000.0;
+}
+
 static void count_frame(void) {
   static struct timespec start, cpu_start;
+  static double app_cpu_start;
   static unsigned frames;
   if (!ff7_platform_stats_on()) return;
   struct timespec now, cpu;
   clock_gettime(CLOCK_MONOTONIC, &now);
   clock_gettime(CLOCK_THREAD_CPUTIME_ID, &cpu);
-  if (start.tv_sec == 0) { start = now; cpu_start = cpu; }
+  if (start.tv_sec == 0) { start = now; cpu_start = cpu; app_cpu_start = process_cpu_ms(); }
   frames++;
   double dt = (double)(now.tv_sec - start.tv_sec) + (double)(now.tv_nsec - start.tv_nsec) / 1e9;
   if (dt >= 5.0) {
     double busy = (double)(cpu.tv_sec - cpu_start.tv_sec) + (double)(cpu.tv_nsec - cpu_start.tv_nsec) / 1e9;
     fprintf(stderr, "[ff7] %.1f game frames/s, %.2f ms game thread CPU per frame\n", frames / dt,
             1000.0 * busy / frames);
+    {   /* the whole app (every thread) as a share of one core, and how warm iOS says it is */
+      static const char *const heat[] = {"nominal", "fair", "serious", "critical"};
+      const double app = process_cpu_ms();
+      const int th = ff7_platform_thermal_state ? ff7_platform_thermal_state() : -1;
+      fprintf(stderr, "[ff7]   app CPU %.0f%% of a core; heat %s\n", (app - app_cpu_start) / (dt * 10.0),
+              th >= 0 && th <= 3 ? heat[th] : "unknown");
+      app_cpu_start = app;
+    }
     print_timing();
     frames = 0;
     start = now;
