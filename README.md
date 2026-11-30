@@ -36,7 +36,7 @@
 > copy** of FINAL FANTASY VII. iOS can't compile code on the device, so your Mac does it once.
 
 > [!NOTE]
-> **Pre-release, [v0.3.5](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.3.5).** Played
+> **Pre-release, [v0.3.5a](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.3.5a).** Played
 > on an iPhone Duo through the first reactor; the full game is expected to be playable. Expect rough
 > edges. Sideload only — not on the App Store.
 
@@ -408,6 +408,7 @@ Planned by version; the order may change as reports come in.
 
 | Version | Highlights |
 | --- | --- |
+| [**0.3.5a**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.3.5a) | Small fixes: clearer Display settings |
 | [**0.3.5**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.3.5) | Builder without Xcode (its own clang, lld and Python); the game in its own library; Performance stats |
 | [**0.3.4**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.3.4) | Reflection strength (10–200%); screen glow in the bars around the picture |
 | [**0.3.3**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.3.3) | Screen reflection on the iPhone Duo |
