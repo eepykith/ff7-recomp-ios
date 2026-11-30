@@ -36,19 +36,19 @@
 > copy** of FINAL FANTASY VII. iOS can't compile code on the device, so your Mac does it once.
 
 > [!NOTE]
-> **Pre-release, [v0.3.6](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.3.6).** Played
+> **Pre-release, [v0.3.7](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.3.7).** Played
 > on an iPhone Duo through the first reactor; the full game is expected to be playable. Expect rough
 > edges. Sideload only — not on the App Store.
 
 ---
 
-## What's new in 0.3.6
+## What's new in 0.3.7
 
-**Frame rates that hit their target.** 60 FPS used to settle around 53 frames a second and 120 FPS
-around 109 — not because the game was slow, but because iOS woke the frame limiter late and the
-delay added up. Each frame now aims for a fixed deadline: on an iPhone Duo, 60 FPS holds a steady
-60 and 120 FPS holds 120. 0.3.5 before it made the Builder work **without Xcode**.
-[Full release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.3.6)
+**Cooler and easier on the battery at the Original frame rate.** The game's own timing used to
+check the clock over and over between frames, keeping a processor core fully busy; now it rests
+through most of each wait — about a quarter of a core instead of a whole one on an iPhone Duo.
+0.3.6 before it made 60 FPS hold a steady 60 and 120 FPS hold 120.
+[Full release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.3.7)
 
 ---
 
@@ -387,7 +387,7 @@ Played on an **iPhone Duo** through the first reactor; the full game is expected
 | Mod downloads | Mega and forum pages need Safari and Import Mods; RAR isn't supported |
 | 4:3 movies in widescreen | Some keep their own black sides, which the screen glow can't fill |
 | 120 FPS | Limited by the graphics chip: as the device warms up, more frames come slightly late |
-| Original frame rate | Paces the game as the PC version does, keeping one processor core busy |
+| Original frame rate | Runs at about 29.7 FPS instead of 30 since it rests between frames |
 | Quitting | Closes the app; open it again to play |
 
 ---
@@ -409,6 +409,7 @@ Planned by version; the order may change as reports come in.
 
 | Version | Highlights |
 | --- | --- |
+| [**0.3.7**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.3.7) | Original frame rate rests between frames (a quarter of a core instead of a whole one); heat in Performance stats |
 | [**0.3.6**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.3.6) | 60 FPS at a steady 60 and 120 FPS at 120 (frame pacing); frame timing in Performance stats |
 | [**0.3.5a**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.3.5a) | Small fixes: clearer Display settings |
 | [**0.3.5**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.3.5) | Builder without Xcode (its own clang, lld and Python); the game in its own library; Performance stats |
