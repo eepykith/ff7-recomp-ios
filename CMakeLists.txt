@@ -33,6 +33,12 @@ add_library(ff7_engine INTERFACE)
 target_link_libraries(ff7_engine INTERFACE ff7_platform)
 
 if(FF7_BUNDLE_GAME)
+  if(FF7_NO_GUEST AND APPLE)
+    # the Builder's kit: the game becomes Frameworks/libff7_guest.dylib, which defines the
+    # register file, flags and hook bitmaps itself (src/guest/ff7_guest_globals.c); every
+    # engine library only declares them (tools/apply_metal_overlay.sh)
+    add_compile_definitions(FF7_GUEST_DYLIB=1)
+  endif()
   include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/ffnx.cmake")
   target_link_libraries(ff7_engine INTERFACE ff7_core)
 endif()

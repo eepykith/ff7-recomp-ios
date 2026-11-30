@@ -26,6 +26,12 @@ enum EngineBridge {
 
     /// Starts the game from the game folder (AppPaths.game).
     static func boot(gameDir: String?) -> EngineState {
+        // Settings › Help › Performance stats (read once by the engine, src/platform/ff7_platform.c)
+        if UserDefaults.standard.bool(forKey: "ff7.fpsStats") {
+            setenv("FF7_FPS_STATS", "1", 1)
+        } else {
+            unsetenv("FF7_FPS_STATS")
+        }
         if let gameDir {
             gameDir.withCString { _ = ff7_host_boot($0) }
         } else {

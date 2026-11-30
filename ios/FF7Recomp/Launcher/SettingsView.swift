@@ -7,6 +7,7 @@ struct SettingsView: View {
     @AppStorage(LauncherAppearance.key) private var appearance = LauncherAppearance.system
     @State private var showButtons = false
     @State private var editLayout = false
+    @AppStorage("ff7.fpsStats") private var fpsStats = false
     @AppStorage("screenReflection") private var screenReflection = true
     @AppStorage("reflectionStrength") private var reflectionStrength = 1.5
     @AppStorage("screenGlow") private var screenGlow = false
@@ -70,13 +71,14 @@ struct SettingsView: View {
 
             Section {
                 LogShareButton()
+                Toggle("Performance stats", isOn: $fpsStats)
                 Link(destination: LogBundle.reportURL()) {
                     Label("Report a problem", systemImage: "exclamationmark.bubble")
                 }
             } header: {
                 Text("Help")
             } footer: {
-                Text("Share logs packs the game's logs, this iPhone's model and iOS version, and your mods into a zip: attach it to a report on GitHub. Nothing is sent unless you share it. The logs are also in Files › On My iPhone › FF7Recomp › Logs.")
+                Text("Share logs packs the game's logs, this iPhone's model and iOS version, and your mods into a zip: attach it to a report on GitHub. Nothing is sent unless you share it. The logs are also in Files › On My iPhone › FF7Recomp › Logs. Performance stats adds the frame rate and the game's CPU time per frame to the log every 5 seconds, from the next time the game starts.")
             }
 
             Section("About") {

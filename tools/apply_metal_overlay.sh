@@ -1009,3 +1009,73 @@ for rel, old, new in EDITS:
 print(f"Darwin hand edits applied: {n}" if n else "Darwin hand edits already applied")
 PY12
 
+
+# FF7_GUEST_DYLIB: the Builder links the lifted game as Frameworks/libff7_guest.dylib (see
+# src/guest/ff7_guest_globals.c). The x86 register file and the hook bitmaps the lifted code
+# reads on every call and memory access are defined there, next to the code that uses them,
+# so the hot path reaches them directly instead of through the engine's exports. The engine
+# (FF7_NO_GUEST kit build, CMakeLists.txt) then leaves them out.
+python3 - <<'PY24'
+from pathlib import Path
+import os
+core = Path(os.environ["ROOT"]) / "external" / "ff7-recomp-core"
+TAG = "/* FF7_GUEST_DYLIB (tools/apply_metal_overlay.sh) */\n"
+EDITS = [
+    ("external/pcrecomp/runtime/win32hle/host_lite.c",
+     "uint32_t  g_eax, g_ecx, g_edx, g_esp, g_ebx, g_esi, g_edi, g_ebp;\n",
+     "uint32_t  g_icall_trace_idx, g_icall_count;\n"),
+    ("src/host/ff7_overrides.c",
+     "uint32_t ff7_override_bits[(TEXT_HI - TEXT_LO + 31u) / 32u];\n",
+     "uint32_t ff7_override_bits[(TEXT_HI - TEXT_LO + 31u) / 32u];\n"),
+    ("src/host/ff7_overrides.c",
+     "uint32_t ff7_callsite_bits[(TEXT_HI - TEXT_LO + 31u) / 32u];\n",
+     "uint32_t ff7_callsite_cur;\n"),
+]
+n = 0
+for rel, first, last in EDITS:
+    p = core / rel
+    t = p.read_text()
+    a = t.find(first)
+    if a < 0:
+        raise SystemExit(f"{rel}: layout changed; update FF7_GUEST_DYLIB in tools/apply_metal_overlay.sh")
+    if t[max(0, a - len(TAG) - 32):a].endswith("#ifndef FF7_GUEST_DYLIB\n"):
+        continue
+    b = t.find(last, a)
+    if b < 0:
+        raise SystemExit(f"{rel}: layout changed; update FF7_GUEST_DYLIB in tools/apply_metal_overlay.sh")
+    b += len(last)
+    body = t[a:b]
+    # the overrides file uses its bitmaps itself: declare them there when they move out
+    other = "" if "host_lite" in rel else "#else\n" + "".join("extern " + l + "\n" for l in body.splitlines())
+    t = t[:a] + TAG + "#ifndef FF7_GUEST_DYLIB\n" + body + other + "#endif\n" + t[b:]
+    p.write_text(t)
+    n += 1
+print(f"FF7_GUEST_DYLIB guards applied: {n}" if n else "FF7_GUEST_DYLIB guards already applied")
+PY24
+
+# FF7_GUEST_DYLIB, part 2: pcrecomp's recomp_types.h defines the flags, the x87 int64 shadow,
+# the CPUID mask and the yield counter weakly in every file that includes it. Linked into one
+# binary those merge; split between the app and the game's library they would be two copies,
+# so the engine only declares them and src/guest/ff7_guest_globals.c defines them.
+python3 - <<'PY25'
+from pathlib import Path
+import os, re
+p = Path(os.environ["ROOT"]) / "external/ff7-recomp-core/external/pcrecomp/runtime/recomp32/recomp_types.h"
+t = p.read_text()
+TAG = "#ifdef FF7_GUEST_DYLIB   /* tools/apply_metal_overlay.sh */\n"
+lines = t.split("\n")
+out, n, i = [], 0, 0
+while i < len(lines):
+    l = lines[i]
+    m = re.match(r"^(RECOMP_WEAK|RECOMP_SHARED_DATA|RECOMP_X87_DATA) (.*;)\s*$", l)
+    if m and not (len(out) >= 3 and out[-1] == "#else" and out[-3] == TAG.rstrip("\n")):
+        decl = re.sub(r"\s*=\s*(\{[^}]*\}|[^,;]+)", "", m.group(2))
+        out += [TAG.rstrip("\n"), "extern " + decl, "#else", l, "#endif"]
+        n += 1
+    else:
+        out.append(l)
+    i += 1
+if n:
+    p.write_text("\n".join(out))
+print(f"FF7_GUEST_DYLIB weak data guards: {n}" if n else "FF7_GUEST_DYLIB weak data guards already applied")
+PY25

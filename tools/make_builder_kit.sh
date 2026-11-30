@@ -7,6 +7,8 @@
 #   kit/LIFT_VERSION            what the lift depends on (a new lifter means a new lift)
 #   kit/lib/libff7_engine.a     the engine for iPhone without the lift (FF7_NO_GUEST): runtime,
 #                               FF7 HLE, FFNx, bgfx/Metal, FFmpeg
+#   kit/guest/                  the game library's own state (ff7_guest_globals.c) and the
+#                               engine functions it calls (imports.txt)
 #   kit/app/objects/*.o         the app's own code (SwiftUI launcher, Metal view, pad, ...)
 #   kit/link.args               the app's link as Xcode does it, one argument per line, with
 #                               @KIT@ @GUEST@ @OUT@ @SDK@ @TOOLCHAIN@ @SWIFTLIB@ @WORK@
@@ -39,6 +41,14 @@ FF7_LINK_MODE=bundle FF7_BUILD_DIR="$B" bash "$ROOT/tools/darwin_link_metal_boot
 if ar t "$B/libff7_bundle.a" | grep -q '^recomp_'; then
   echo "the kit's engine holds lifted code: refusing" >&2; exit 1
 fi
+# the game's library defines the register file (FF7_GUEST_DYLIB); two copies would split it
+# (and the weak flags of recomp_types.h): checked against what the game library defines
+GUEST_STATE='_g_eax _g_mem_base _g_cur_func _g_flag_cf _g_st_i64 _g_cpuid_ecx1 _recomp_yield_hook _g_backedges _ff7_override_bits _ff7_callsite_bits'
+for s in $GUEST_STATE; do
+  if nm -g -U -j "$B/libff7_bundle.a" 2>/dev/null | grep -qx "$s"; then
+    echo "the kit's engine still defines $s (FF7_GUEST_DYLIB missing)" >&2; exit 1
+  fi
+done
 
 echo "== the app's own code and its link"
 bash "$ROOT/tools/stage_ffnx_runtime.sh"
@@ -51,8 +61,20 @@ xcodebuild -project "$ROOT/ios/FF7Recomp.xcodeproj" -scheme FF7RecompBundled -sd
   CODE_SIGNING_ALLOWED=NO FF7_CORE_DIR="$B" build >"$LOG" 2>&1 || true
 
 rm -rf "$KIT"
-mkdir -p "$KIT/lib" "$KIT/app/objects" "$KIT/include" "$KIT/lift/tools" "$KIT/lift/external/pcrecomp" "$KIT/py"
+mkdir -p "$KIT/lib" "$KIT/app/objects" "$KIT/guest" "$KIT/include" "$KIT/lift/tools" "$KIT/lift/external/pcrecomp" "$KIT/py"
 cp "$B/libff7_bundle.a" "$KIT/lib/libff7_engine.a"
+# the game's library (Frameworks/libff7_guest.dylib, linked by build_ipa.py): its own state,
+# and the engine functions it calls, which the app exports and the library looks up at load
+cp "$ROOT/src/guest/ff7_guest_globals.c" "$KIT/guest/"
+cat > "$KIT/guest/imports.txt" <<'IMPORTS'
+_ff7_run_callsite
+_ff7_run_override
+_recomp_lookup
+_recomp_lookup_import
+_recomp_lookup_manual
+_recomp_unimpl
+_recomp_unresolved
+IMPORTS
 
 python3 -I - "$LOG" "$KIT" "$B" "$DD" <<'PY'
 import os, shlex, shutil, subprocess, sys

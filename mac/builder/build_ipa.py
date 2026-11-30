@@ -4,8 +4,8 @@ compiled here because iOS cannot compile code on the phone.
 
 The kit (tools/make_builder_kit.sh) carries no game code: the engine already compiled for
 iPhone without the game, the app's own compiled code and its link, the app's resources, and the
-lifter. This lifts your ff7_en to C, compiles it with Xcode's clang, links it with the kit into
-the app, puts your game files (ff7_en.exe and data/) in the app, and packs an unsigned IPA.
+lifter. This lifts your ff7_en to C, compiles it with Xcode's clang into the game's library
+(Frameworks/libff7_guest.dylib), links the kit into the app, puts your game files (ff7_en.exe and data/) in the app, and packs an unsigned IPA.
 
     python3 build_ipa.py --kit KIT --game "/path/FINAL FANTASY VII Steam Edition" --out FF7Recomp.ipa
 
@@ -85,6 +85,9 @@ def sha1(path: Path) -> str:
 
 
 # ---------------------------------------------------------------- 1. Xcode, the folder
+
+GUEST_DYLIB = "libff7_guest.dylib"     # the game, in the app's Frameworks folder
+
 
 def xcode() -> dict:
     try:
@@ -175,10 +178,32 @@ def compile_game(kit: Path, gen: Path, work: Path, xc: dict, prog: Progress) -> 
             f.result()
             done[0] += 1
             prog.part(done[0] / len(sources))
-    lib = work / "libff7_guest.a"
+    # the state the lifted code reads on every call and memory access lives beside it
+    glob_o = obj / "ff7_guest_globals.o"
+    plain = [f for i, f in enumerate(flags)                 # without the forced runtime header,
+             if f != "-include" and (i == 0 or flags[i - 1] != "-include")]   # whose weak copies it replaces
+    # -fno-common: real definitions, so they win over the header's weak ones in the link
+    run([xc["clang"]] + plain + ["-fno-common", "-o", glob_o, "-c", kit / "guest" / "ff7_guest_globals.c"])
+    return link_guest(kit, obj, work, xc)
+
+
+# the engine's functions the lifted code calls; the app exports them and the game's library
+# finds them when the app loads (kit/guest/imports.txt)
+def link_guest(kit: Path, obj: Path, work: Path, xc: dict) -> Path:
+    lib = work / GUEST_DYLIB
     if lib.exists():
         lib.unlink()
-    run(["libtool", "-static", "-no_warning_for_no_symbols", "-o", lib] + sorted(obj.glob("*.o")))
+    for old in (work / "libff7_guest.a",):       # what builds before 0.4 left
+        if old.exists():
+            old.unlink()
+    (work / "guest.list").write_text("\n".join(str(o) for o in sorted(obj.glob("*.o"))) + "\n")
+    imports = [s for s in (kit / "guest" / "imports.txt").read_text().split() if s]
+    args = ["-target", "arm64-apple-ios17.0", "-isysroot", xc["sdk"], "-dynamiclib",
+            "-install_name", "@rpath/" + GUEST_DYLIB, "-Xlinker", "-reproducible",
+            "-filelist", str(work / "guest.list"), "-o", str(lib)]
+    for s in imports:
+        args += ["-Xlinker", "-U", "-Xlinker", s]
+    run([xc["clang"]] + args)
     return lib
 
 
@@ -192,6 +217,10 @@ def link(kit: Path, guest: Path, work: Path, xc: dict) -> Path:
         for k, v in subst.items():
             a = a.replace(k, v)
         full.append(a)
+    # pull in every engine function the game's library looks up, even those nothing in the app
+    # calls (they would stay in the archive and the app would die at launch in dyld)
+    for s in (kit / "guest" / "imports.txt").read_text().split():
+        full += ["-Xlinker", "-u", "-Xlinker", s]
     (work / "objects.list").write_text("\n".join(str(p) for p in sorted((kit / "app" / "objects").glob("*.o"))) + "\n")
     run([xc["clang"]] + full)
     return out
@@ -237,6 +266,9 @@ def assemble(kit: Path, binary: Path, install: Path, work: Path, prog: Progress)
     run(["cp", "-R", kit / "app" / "FF7RecompBundled.app", app])
     shutil.copy2(binary, app / "FF7RecompBundled")
     os.chmod(app / "FF7RecompBundled", 0o755)
+    (app / "Frameworks").mkdir(exist_ok=True)
+    shutil.copy2(work / GUEST_DYLIB, app / "Frameworks" / GUEST_DYLIB)
+    os.chmod(app / "Frameworks" / GUEST_DYLIB, 0o755)
     game = app / "game"
     game.mkdir()
     shutil.copy2(install / "ff7/resources/ff7_1.02/ff7_en", game / "ff7_en.exe")

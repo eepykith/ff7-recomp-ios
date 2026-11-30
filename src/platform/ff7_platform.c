@@ -170,22 +170,27 @@ int ff7_platform_wait_parked(int timeout_ms) {
 }
 
 /* Once per game frame, on the game thread (FF7_IOS_PAD_FRAME in companion.cpp). */
-/* FF7_FPS_STATS=1: game frames per second in the log every 5 s (the frame rate setting). */
+/* FF7_FPS_STATS=1 (Settings › Help › Performance stats): every 5 s, game frames per second
+ * and the game thread's own CPU time per frame, which leaves out the frame limiter's wait. */
 static void count_frame(void) {
   static int on = -1;
-  static struct timespec start;
+  static struct timespec start, cpu_start;
   static unsigned frames;
   if (on < 0) on = getenv("FF7_FPS_STATS") != NULL;
   if (!on) return;
-  struct timespec now;
+  struct timespec now, cpu;
   clock_gettime(CLOCK_MONOTONIC, &now);
-  if (start.tv_sec == 0) start = now;
+  clock_gettime(CLOCK_THREAD_CPUTIME_ID, &cpu);
+  if (start.tv_sec == 0) { start = now; cpu_start = cpu; }
   frames++;
   double dt = (double)(now.tv_sec - start.tv_sec) + (double)(now.tv_nsec - start.tv_nsec) / 1e9;
   if (dt >= 5.0) {
-    fprintf(stderr, "[ff7] %.1f game frames/s\n", frames / dt);
+    double busy = (double)(cpu.tv_sec - cpu_start.tv_sec) + (double)(cpu.tv_nsec - cpu_start.tv_nsec) / 1e9;
+    fprintf(stderr, "[ff7] %.1f game frames/s, %.2f ms game thread CPU per frame\n", frames / dt,
+            1000.0 * busy / frames);
     frames = 0;
     start = now;
+    cpu_start = cpu;
   }
 }
 
