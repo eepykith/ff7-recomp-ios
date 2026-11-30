@@ -322,12 +322,53 @@ else:
 PY13
 }
 
+# FF7_IOS_FRAME_STATS (renderer.cpp): the present's timing for Performance stats. Undone while
+# ffnx-darwin.patch is checked (it rewrites renderer.cpp), applied after it.
+ff7_frame_stats() {   # apply | undo
+python3 - "$1" <<'PY27'
+import os, sys
+from pathlib import Path
+p = Path(os.environ["ROOT"]) / "external/ff7-recomp-core/external/FFNx/src/renderer.cpp"
+t = p.read_text()
+DECL = ('#include <chrono>   // FF7_IOS_FRAME_STATS\n'
+        'extern "C" int ff7_platform_stats_on(void);\n'
+        'extern "C" void ff7_platform_stat_present(double);\n')
+inc = '#include "ff7_boot.h"   // FF7Recomp: ff7_platform_window()\n'
+old = """    if (!presentFrame) frameFlags |= BGFX_FRAME_FLUSH;
+    bgfx::frame(frameFlags);
+"""
+new = """    if (!presentFrame) frameFlags |= BGFX_FRAME_FLUSH;
+#ifdef FFNX_ANDROID
+    if (ff7_platform_stats_on()) {   // FF7_IOS_FRAME_STATS: how long the present takes
+        const auto t0 = std::chrono::steady_clock::now();
+        bgfx::frame(frameFlags);
+        ff7_platform_stat_present(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
+    } else
+#endif
+    bgfx::frame(frameFlags);
+"""
+if sys.argv[1] == "undo":
+    if new in t:
+        p.write_text(t.replace(inc + DECL, inc, 1).replace(new, old, 1))
+    raise SystemExit(0)
+if new in t:
+    print("renderer.cpp already has FF7_IOS_FRAME_STATS")
+    raise SystemExit(0)
+if t.count(old) != 1 or t.count(inc) != 1:
+    raise SystemExit("renderer.cpp layout changed; update FF7_IOS_FRAME_STATS in tools/apply_metal_overlay.sh")
+p.write_text(t.replace(inc, inc + DECL, 1).replace(old, new, 1))
+print("patched renderer.cpp: FF7_IOS_FRAME_STATS")
+PY27
+}
+
 CORE_DIR="$ROOT/external/ff7-recomp-core"
 ff7_surface_resize undo
+ff7_frame_stats undo
 apply_once "$CORE_DIR"                   "$ROOT/patches/core-darwin.patch"
 apply_once "$CORE_DIR/external/pcrecomp" "$ROOT/patches/pcrecomp-darwin.patch"
 apply_once "$CORE_DIR/external/FFNx"     "$ROOT/patches/ffnx-darwin.patch"
 ff7_surface_resize apply
+ff7_frame_stats apply
 
 # FF7_IOS_PAD_FRAME: tell the platform layer each game frame, so a tap shorter than a frame
 # still reaches the game (ff7_platform_pad_frame in src/platform/ff7_platform.c).
@@ -1079,3 +1120,52 @@ if n:
     p.write_text("\n".join(out))
 print(f"FF7_GUEST_DYLIB weak data guards: {n}" if n else "FF7_GUEST_DYLIB weak data guards already applied")
 PY25
+
+# FF7_IOS_FRAME_STATS: with Performance stats on (FF7_FPS_STATS), where a frame's time goes: in
+# FFNx's frame limiter the game's work, the wait and the sleeps asked for and got; around
+# bgfx::frame the present and the time between presents (src/platform/ff7_platform.c). The
+# renderer.cpp part is ff7_frame_stats, undone around ffnx-darwin.patch like FF7_IOS_SURFACE_RESIZE.
+python3 - <<'PY26'
+from pathlib import Path
+import os
+src = Path(os.environ["ROOT"]) / "external/ff7-recomp-core/external/FFNx/src"
+DECL = ('extern "C" int ff7_platform_stats_on(void);   // FF7_IOS_FRAME_STATS\n'
+        'extern "C" void ff7_platform_stat_limiter(double, double, double, double, double, int, double);\n'
+        'extern "C" void ff7_platform_stat_present(double);\n')
+EDITS = [
+    ("ff7/misc.cpp",
+     "namespace ffnx_recomp { void step_code(); }   // FF7Recomp: src/ffnx_port/patch_recomp.cpp\n",
+     "namespace ffnx_recomp { void step_code(); }   // FF7Recomp: src/ffnx_port/patch_recomp.cpp\n" + DECL),
+
+]
+n = 0
+for rel, old, new in EDITS:
+    p = src / rel
+    t = p.read_text()
+    if new in t:
+        continue
+    if t.count(old) != 1:
+        raise SystemExit(f"{rel}: layout changed; update FF7_IOS_FRAME_STATS in tools/apply_metal_overlay.sh")
+    p.write_text(t.replace(old, new, 1))
+    n += 1
+print(f"FF7_IOS_FRAME_STATS edits: {n}" if n else "FF7_IOS_FRAME_STATS edits already applied")
+PY26
+
+# FF7_IOS_FRAME_PACING: FFNx's frame limiter on iOS waits for each frame's deadline (the last
+# deadline plus a frame), sleeping to 1 ms before it and spinning the rest. iOS wakes sleeps
+# late, and the old loop, counting from each late wake-up, ran 60 FPS at 53 and 120 at 109.
+python3 - <<'PY28'
+from pathlib import Path
+import os, re
+p = Path(os.environ["ROOT"]) / "external/ff7-recomp-core/external/FFNx/src/ff7/misc.cpp"
+t = p.read_text()
+if "FF7_IOS_FRAME_PACING" in t:
+    print("misc.cpp already has FF7_IOS_FRAME_PACING")
+    raise SystemExit(0)
+NEW_BLOCK = "#ifdef FFNX_ANDROID\n\t// FF7Recomp (FF7_IOS_FRAME_PACING): wait for this frame's deadline -- the last deadline plus\n\t// a frame -- not for a frame after the last wake-up, so a late wake-up is made up on the\n\t// next frame instead of lost (the old loop woke about 20% late on iOS: 53 FPS at 60, 109 at\n\t// 120). Sleep to 1 ms before the deadline, then spin the rest.\n\tconst bool stats = ff7_platform_stats_on();   // FF7_IOS_FRAME_STATS\n\tconst double ms_per_count = 1000.0 / game_object->countspersecond;\n\tconst time_t step = (time_t)frame_time;\n\tconst time_t margin = (time_t)(game_object->countspersecond / 1000);   // 1 ms\n\ttime_t entry;\n\tqpc_get_time(&entry);\n\tgametime = entry;\n\tdouble sleep_req = 0, sleep_got = 0, sleep_late_max = 0;\n\tint sleeps = 0;\n\tconst bool paced = last_gametime != 0 && entry > last_gametime;\n\tconst time_t deadline = last_gametime + step;\n\tif (paced)\n\t{\n\t\tfor (;;)\n\t\t{\n\t\t\tqpc_get_time(&gametime);\n\t\t\tconst time_t left = deadline - gametime;\n\t\t\tif (left <= 0) break;\n\t\t\tif (left > margin + margin / 2)\n\t\t\t{\n\t\t\t\tconst double asked_us = (double)(left - margin) * 1000000.0 / game_object->countspersecond;\n\t\t\t\tstd::this_thread::sleep_for(std::chrono::microseconds((long long)asked_us));\n\t\t\t\tif (stats)\n\t\t\t\t{\n\t\t\t\t\ttime_t woke;\n\t\t\t\t\tqpc_get_time(&woke);\n\t\t\t\t\tconst double asked = asked_us / 1000.0, got = (double)(woke - gametime) * ms_per_count;\n\t\t\t\t\tsleep_req += asked;\n\t\t\t\t\tsleep_got += got;\n\t\t\t\t\tif (got - asked > sleep_late_max) sleep_late_max = got - asked;\n\t\t\t\t\tsleeps++;\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\tif (stats)\n\t\t\tff7_platform_stat_limiter(frame_time * ms_per_count, (double)(entry - last_gametime) * ms_per_count,\n\t\t\t                          (double)(gametime - entry) * ms_per_count, sleep_req, sleep_got, sleeps,\n\t\t\t                          sleep_late_max);\n\t}\n\t// On time, or less than a frame late: the next frame counts from this deadline. Further\n\t// behind (a load, a pause, a slow frame): from now, with no rush of frames to catch up.\n\tlast_gametime = (paced && gametime - deadline < step) ? deadline : gametime;\n#else\n\tdo qpc_get_time(&gametime);\n\twhile (gametime > last_gametime && qpc_diff_time(&gametime, &last_gametime, nullptr) < frame_time);\n\n\tlast_gametime = gametime;\n#endif\n"
+REGION = re.compile(r"#ifdef FFNX_ANDROID\n\t// FF7Recomp: sleep through most of the wait instead of spinning a core\n.*?#endif\n\n\tlast_gametime = gametime;\n", re.S)
+if len(REGION.findall(t)) != 1:
+    raise SystemExit("misc.cpp layout changed; update FF7_IOS_FRAME_PACING in tools/apply_metal_overlay.sh")
+p.write_text(REGION.sub(lambda m: NEW_BLOCK, t))
+print("patched misc.cpp: FF7_IOS_FRAME_PACING")
+PY28

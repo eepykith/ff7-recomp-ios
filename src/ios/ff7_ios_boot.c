@@ -3,6 +3,9 @@
 #include "ff7_platform.h"
 
 #include <pthread.h>
+#if defined(__APPLE__)
+#include <pthread/qos.h>
+#endif
 #include <stdio.h>
 #include <string.h>
 
@@ -49,6 +52,12 @@ int ff7_ios_start_game_thread(const char *game_dir) {
   pthread_attr_t attr;
   pthread_attr_init(&attr);
   pthread_attr_setstacksize(&attr, 64u << 20);
+#if defined(__APPLE__)
+  /* The game paces its frames with short sleeps (FFNx's frame limiter). At the default QoS iOS
+   * lets those timers run about 20% late to save power, costing 60 FPS about 7 frames a
+   * second; user-interactive work gets them on time. */
+  pthread_attr_set_qos_class_np(&attr, QOS_CLASS_USER_INTERACTIVE, 0);
+#endif
   pthread_t thread;
   int err = pthread_create(&thread, &attr, ff7_game_thread, NULL);
   pthread_attr_destroy(&attr);

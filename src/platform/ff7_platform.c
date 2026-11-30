@@ -171,13 +171,100 @@ int ff7_platform_wait_parked(int timeout_ms) {
 
 /* Once per game frame, on the game thread (FF7_IOS_PAD_FRAME in companion.cpp). */
 /* FF7_FPS_STATS=1 (Settings › Help › Performance stats): every 5 s, game frames per second
- * and the game thread's own CPU time per frame, which leaves out the frame limiter's wait. */
-static void count_frame(void) {
+ * and the game thread's own CPU time per frame, which leaves out the frame limiter's wait;
+ * then where a frame's time goes: FFNx's frame limiter (ff7_limit_fps: the game's work, the
+ * wait, the sleeps asked for and got) and the present (Renderer::show: bgfx::frame and the
+ * time between presents). All on the game thread. */
+int ff7_platform_stats_on(void) {
   static int on = -1;
+  if (on < 0) on = getenv("FF7_FPS_STATS") != NULL;
+  return on;
+}
+
+static double now_ms(void) {
+  struct timespec t;
+  clock_gettime(CLOCK_MONOTONIC, &t);
+  return (double)t.tv_sec * 1000.0 + (double)t.tv_nsec / 1e6;
+}
+
+static struct {
+  unsigned n, over, sleeps;
+  double target, work, wait, sleep_req, sleep_got, sleep_late_max;
+} g_lim;
+
+void ff7_platform_stat_limiter(double target_ms, double work_ms, double wait_ms,
+                               double sleep_req_ms, double sleep_got_ms, int sleeps,
+                               double sleep_late_max_ms) {
+  g_lim.n++;
+  g_lim.target += target_ms;
+  g_lim.work += work_ms;
+  g_lim.wait += wait_ms;
+  if (work_ms > target_ms) g_lim.over++;
+  g_lim.sleeps += (unsigned)sleeps;
+  g_lim.sleep_req += sleep_req_ms;
+  g_lim.sleep_got += sleep_got_ms;
+  if (sleep_late_max_ms > g_lim.sleep_late_max) g_lim.sleep_late_max = sleep_late_max_ms;
+}
+
+/* frame intervals (ms between presents), around 120 (8.33), 60 (16.67) and 30 (33.33) FPS */
+static const double k_edges[] = {9.0, 12.0, 17.5, 20.0, 26.0, 36.0};
+#define N_BUCKETS 7
+static const char *const k_labels[N_BUCKETS] = {"<=9", "9-12", "12-17.5", "17.5-20", "20-26", "26-36", ">36"};
+static struct {
+  unsigned n, bucket[N_BUCKETS], slow_frame;
+  double frame, frame_max, last, interval, interval_max;
+} g_pres;
+
+void ff7_platform_stat_present(double frame_call_ms) {
+  double t = now_ms();
+  g_pres.frame += frame_call_ms;
+  if (frame_call_ms > g_pres.frame_max) g_pres.frame_max = frame_call_ms;
+  if (frame_call_ms > 2.0) g_pres.slow_frame++;
+  if (g_pres.last > 0) {
+    double iv = t - g_pres.last;
+    g_pres.n++;
+    g_pres.interval += iv;
+    if (iv > g_pres.interval_max) g_pres.interval_max = iv;
+    int b = 0;
+    while (b < N_BUCKETS - 1 && iv > k_edges[b]) b++;
+    g_pres.bucket[b]++;
+  }
+  g_pres.last = t;
+}
+
+static void print_timing(void) {
+  if (g_lim.n) {
+    double n = g_lim.n;
+    fprintf(stderr, "[ff7]   limiter: target %.2f ms, work %.2f ms, wait %.2f ms, over target %u of %u;"
+            " sleeps %u: asked %.2f ms, got %.2f ms on average, worst %.2f ms late\n",
+            g_lim.target / n, g_lim.work / n, g_lim.wait / n, g_lim.over, g_lim.n, g_lim.sleeps,
+            g_lim.sleeps ? g_lim.sleep_req / g_lim.sleeps : 0.0,
+            g_lim.sleeps ? g_lim.sleep_got / g_lim.sleeps : 0.0, g_lim.sleep_late_max);
+  } else {
+    fprintf(stderr, "[ff7]   limiter: not used (frame rate Original: the game paces itself)\n");
+  }
+  if (g_pres.n) {
+    double n = g_pres.n;
+    char groups[256];
+    int at = 0;
+    for (int b = 0; b < N_BUCKETS && at < (int)sizeof groups; b++)
+      at += snprintf(groups + at, sizeof groups - (size_t)at, "%s%s: %u", b ? ", " : "", k_labels[b],
+                     g_pres.bucket[b]);
+    fprintf(stderr, "[ff7]   present: %u frames, every %.2f ms (worst %.2f); bgfx::frame %.2f ms"
+            " (worst %.2f, over 2 ms in %u); intervals (ms) %s\n",
+            g_pres.n, g_pres.interval / n, g_pres.interval_max, g_pres.frame / (n + 1),
+            g_pres.frame_max, g_pres.slow_frame, groups);
+  }
+  double last = g_pres.last;
+  memset(&g_lim, 0, sizeof g_lim);
+  memset(&g_pres, 0, sizeof g_pres);
+  g_pres.last = last;
+}
+
+static void count_frame(void) {
   static struct timespec start, cpu_start;
   static unsigned frames;
-  if (on < 0) on = getenv("FF7_FPS_STATS") != NULL;
-  if (!on) return;
+  if (!ff7_platform_stats_on()) return;
   struct timespec now, cpu;
   clock_gettime(CLOCK_MONOTONIC, &now);
   clock_gettime(CLOCK_THREAD_CPUTIME_ID, &cpu);
@@ -188,6 +275,7 @@ static void count_frame(void) {
     double busy = (double)(cpu.tv_sec - cpu_start.tv_sec) + (double)(cpu.tv_nsec - cpu_start.tv_nsec) / 1e9;
     fprintf(stderr, "[ff7] %.1f game frames/s, %.2f ms game thread CPU per frame\n", frames / dt,
             1000.0 * busy / frames);
+    print_timing();
     frames = 0;
     start = now;
     cpu_start = cpu;

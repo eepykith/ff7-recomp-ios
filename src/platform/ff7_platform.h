@@ -47,6 +47,12 @@ void ff7_platform_set_pad(unsigned short buttons, unsigned char left_trigger,
 void ff7_platform_pad_inject(unsigned short buttons);
 /* Once per game frame, from the engine: lets short taps reach the game (ff7_platform.c). */
 void ff7_platform_pad_frame(void);
+/* Performance stats (FF7_FPS_STATS): on? and where a frame's time goes (ff7_platform.c) */
+int ff7_platform_stats_on(void);
+void ff7_platform_stat_limiter(double target_ms, double work_ms, double wait_ms,
+                               double sleep_req_ms, double sleep_got_ms, int sleeps,
+                               double sleep_late_max_ms);
+void ff7_platform_stat_present(double frame_call_ms);
 /* Pause the game at its next frame and stop its sound (1), or go on (0). Main thread. */
 void ff7_platform_set_paused(int paused);
 int ff7_platform_paused(void);
