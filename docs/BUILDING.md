@@ -104,22 +104,36 @@ Xcode (`ios/FF7Recomp.xcodeproj`).
 
 ```bash
 bash tools/build_ffmpeg_apple.sh ios-device
-bash tools/make_builder_kit.sh                  # the engine kit -> build-builder/kit
-bash tools/package_builder.sh 0.2.3d            # -> build-builder/release/FF7Recomp-Builder-0.2.3d.zip
+bash tools/build_toolchain.sh                   # once: clang + ld64.lld -> build-builder/toolchain
+bash tools/fetch_python.sh                      # once: universal Python -> build-builder/python
+bash tools/make_builder_kit.sh                  # the kit -> build-builder/kit
+bash tools/package_builder.sh 0.3.5             # -> build-builder/release/FF7Recomp-Builder-0.3.5.zip
 ```
 
-The kit is everything the iOS app needs except the game: the engine built without the lift
-(`FF7_NO_GUEST`), the app's compiled code and its link line, the app's resources, and the lifter.
-Both scripts refuse to finish if the kit holds lifted game code, game files or paths of the
-build Mac, so the builder can be shared.
+The Builder needs no Xcode on the player's Mac; making it here does.
 
-[`mac/builder/build_ipa.py`](../mac/builder/build_ipa.py) is the builder's whole pipeline and
-runs on its own too:
+- **The kit** is everything the iOS app needs except the game: the app already linked (engine
+  built without the lift, `FF7_NO_GUEST`, and the launcher) against a stub of the game's library,
+  the lifter, our minimal C headers ([`src/guest/libc`](../src/guest/libc)) and `libSystem` stub,
+  and the game library's own state ([`src/guest/ff7_guest_globals.c`](../src/guest/ff7_guest_globals.c)).
+- **The toolchain** is clang and ld64.lld built from LLVM's source release (checked by SHA-256),
+  universal, with AArch64 as the only target (about an hour, once).
+- **Python** is two pinned python-build-standalone builds merged into one universal install.
+
+The scripts refuse to finish if the kit or the app holds lifted game code, game files or paths of
+the build Mac, so the Builder can be shared.
+
+[`mac/builder/build_ipa.py`](../mac/builder/build_ipa.py) is the Builder's whole pipeline and
+runs on its own too (`--toolchain` defaults to the Builder's own, then Homebrew's llvm and lld):
 
 ```bash
-python3 mac/builder/build_ipa.py --kit build-builder/kit \
+build-builder/python/bin/python3 -I -B mac/builder/build_ipa.py --kit build-builder/kit \
+  --toolchain build-builder/toolchain \
   --game "<FINAL FANTASY VII Steam Edition folder>" --out FF7Recomp.ipa
 ```
+
+It lifts the game to C, compiles it with clang against the kit's headers, links it with lld into
+`Frameworks/libff7_guest.dylib`, and packs the app with your game files.
 
 ## How it fits together
 
@@ -144,6 +158,7 @@ src/mac/          Mac Metal window (the Mac runner)
 src/ffnx_overlay/ Sources added to FFNx on Apple
 src/hle_overlay/  Apple replacements in the game's HLE layer (CoreAudio sound)
 mac/builder/      FF7Recomp Builder (Mac app) and build_ipa.py
+src/guest/        The game library's own state, C headers and libSystem stub (Builder)
 tools/            Setup, overlay, build, kit, packaging and icon scripts
 patches/          Apple patches applied on top of the engine core
 cmake/            CMake glue for the engine core on Apple
