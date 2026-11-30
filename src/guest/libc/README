@@ -1,0 +1,4 @@
+The C library headers the lifted game is compiled against, so the Builder needs no Apple SDK
+(no Xcode). They declare only what the lifted C and pcrecomp's recomp32 headers use, with
+Darwin's types and values (the game library links against iOS's libSystem). Built with
+-nostdlibinc: <stdint.h>, <stddef.h> and <stdarg.h> come from clang itself.

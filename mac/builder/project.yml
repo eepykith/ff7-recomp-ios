@@ -14,7 +14,8 @@ settings:
 targets:
   # FF7Recomp Builder: builds FF7Recomp.ipa from the player's own FINAL FANTASY VII on their Mac
   # (iOS cannot compile code on the phone). It carries the kit (tools/make_builder_kit.sh: the
-  # engine without the game, the app's code, the lifter) and build_ipa.py, and no game code.
+  # app linked without the game, the lifter), build_ipa.py, its own compiler and Python, and
+  # no game code.
   FF7RecompBuilder:
     type: application
     platform: macOS
@@ -28,6 +29,15 @@ targets:
         type: folder
         buildPhase: resources
         optional: true
+      # clang and ld64.lld (tools/build_toolchain.sh) and Python (tools/fetch_python.sh): no Xcode
+      - path: ../../build-builder/toolchain
+        type: folder
+        buildPhase: resources
+        optional: true
+      - path: ../../build-builder/python
+        type: folder
+        buildPhase: resources
+        optional: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.ff7recomp.builder
@@ -36,7 +46,7 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: FF7Recomp Builder
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.developer-tools
         INFOPLIST_KEY_NSHumanReadableCopyright: "GPL-3.0. Not affiliated with Square Enix."
-        # It runs Xcode's compiler and the Mac's python3 on folders the player picks.
+        # It runs its own compiler and Python (Resources) on folders the player picks.
         ENABLE_APP_SANDBOX: NO
         ENABLE_HARDENED_RUNTIME: NO
         CODE_SIGN_IDENTITY: "-"

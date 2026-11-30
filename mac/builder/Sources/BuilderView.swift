@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// One window: your game, Xcode, Build. The IPA it writes holds the game built from your copy
+/// One window: your game, Build. The IPA it writes holds the game built from your copy
 /// and your game's files: for your own devices only.
 struct BuilderView: View {
     @StateObject private var builder = Builder()
@@ -15,7 +15,7 @@ struct BuilderView: View {
         VStack(alignment: .leading, spacing: 18) {
             VStack(alignment: .leading, spacing: 4) {
                 Text("FF7Recomp Builder").font(.largeTitle.bold())
-                Text("Builds FF7Recomp for your iPhone from your own FINAL FANTASY VII: the game translated for iPhone, with your game files in it, ready to sign and install.")
+                Text("Builds FF7Recomp for your iPhone or iPad from your own FINAL FANTASY VII: the game translated for iOS/iPadOS, with your game files in it, ready to sign and install.")
                     .foregroundStyle(.secondary)
             }
 
@@ -30,14 +30,9 @@ struct BuilderView: View {
                     if let folder = builder.gameFolder {
                         Text((folder.path as NSString).abbreviatingWithTildeInPath).font(.caption.monospaced()).foregroundStyle(.secondary).lineLimit(2)
                     }
-                    Divider()
-                    row(title: "Xcode", status: xcodeStatus) {
-                        Button("Check again") { builder.checkXcode() }
-                            .disabled(builder.phase == .building)
-                    }
-                    if builder.kit == nil {
+                    if builder.kit == nil || builder.toolchain == nil || builder.python == nil {
                         Divider()
-                        row(title: "Engine kit", status: (.red, "Missing from this app: build it with tools/make_builder_kit.sh")) { EmptyView() }
+                        row(title: "Builder", status: (.red, "Parts of this app are missing (engine kit, compiler or Python): download FF7Recomp Builder again.")) { EmptyView() }
                     }
                 }
                 .padding(6)
@@ -57,7 +52,7 @@ struct BuilderView: View {
                         Label("FF7Recomp.ipa is ready", systemImage: "checkmark.circle.fill")
                             .foregroundStyle(.green).font(.headline)
                         Text((url.path as NSString).abbreviatingWithTildeInPath).font(.caption.monospaced()).foregroundStyle(.secondary)
-                        Text("Sign it and install it on your iPhone (a development profile, AltStore, SideStore…). Open FF7Recomp: it confirms your game files and Play starts the game. Mods unlock once the files are confirmed.")
+                        Text("Sign it and install it on your iPhone or iPad (a development profile, AltStore, SideStore…). Open FF7Recomp: it confirms your game files and Play starts the game. Mods unlock once the files are confirmed.")
                             .font(.callout).foregroundStyle(.secondary)
                         Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
                         if SteamDownloader.isDownload(builder.gameFolder), steam.downloadedBytes > 0 {
@@ -136,11 +131,6 @@ struct BuilderView: View {
         case .ok: return (.green, "FINAL FANTASY VII from Steam: game program checked")
         case .problem(let text): return (.orange, text)
         }
-    }
-
-    private var xcodeStatus: (Color, String) {
-        builder.xcode != nil ? (.green, "iOS SDK found")
-            : (.orange, "Install Xcode from the App Store and open it once: building for iPhone needs its iOS SDK.")
     }
 
     private func row<Trailing: View>(title: String, status: (Color, String), @ViewBuilder trailing: () -> Trailing) -> some View {

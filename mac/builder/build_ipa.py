@@ -2,15 +2,16 @@
 """Build FF7Recomp.ipa from your own FINAL FANTASY VII on a Mac: the game is translated and
 compiled here because iOS cannot compile code on the phone.
 
-The kit (tools/make_builder_kit.sh) carries no game code: the engine already compiled for
-iPhone without the game, the app's own compiled code and its link, the app's resources, and the
-lifter. This lifts your ff7_en to C, compiles it with Xcode's clang into the game's library
-(Frameworks/libff7_guest.dylib), links the kit into the app, puts your game files (ff7_en.exe and data/) in the app, and packs an unsigned IPA.
+The kit (tools/make_builder_kit.sh) carries no game code: the app already linked for iOS/iPadOS
+(engine and launcher) without the game, and the lifter. This lifts your ff7_en to C, compiles
+it with LLVM clang and links it with lld into the game's library
+(Frameworks/libff7_guest.dylib), puts it and your game files (ff7_en.exe and data/) in the app, and packs an unsigned IPA.
 
     python3 build_ipa.py --kit KIT --game "/path/FINAL FANTASY VII Steam Edition" --out FF7Recomp.ipa
 
 Prints "STEP i/n text", "PROGRESS f" (0..1 of the whole build) and "ERROR text" lines for the
-FF7Recomp Builder app. Needs Xcode (the iOS SDK). Runs on the Mac's own python3 (3.9).
+FF7Recomp Builder app. Needs no Xcode: clang and ld64.lld come with the Builder (--toolchain).
+Runs on the Mac's own python3 (3.9).
 
 The IPA holds the game built from your copy and your game's data: for your own devices only,
 never share it.
@@ -32,10 +33,10 @@ from pathlib import Path
 EXE_SHA1 = "ac306ae92615af75ff36bba6347c67ca1284151d"   # ff7/resources/ff7_1.02/ff7_en (1.02 US)
 LANGS = ("en", "fr", "de", "es")
 STEPS = [
-    ("Checking Xcode and your game folder", 0.01),
+    ("Checking your game folder", 0.01),
     ("Lifting ff7_en to C", 0.10),
-    ("Compiling the game for iPhone", 0.55),
-    ("Linking the app", 0.07),
+    ("Compiling the game for iOS/iPadOS", 0.55),
+    ("Linking the game", 0.07),
     ("Adding your game files", 0.12),
     ("Packing the IPA", 0.15),
 ]
@@ -84,22 +85,21 @@ def sha1(path: Path) -> str:
     return h.hexdigest()
 
 
-# ---------------------------------------------------------------- 1. Xcode, the folder
+# ---------------------------------------------------------------- 1. the toolchain, the folder
 
 GUEST_DYLIB = "libff7_guest.dylib"     # the game, in the app's Frameworks folder
 
 
-def xcode() -> dict:
-    try:
-        sdk = run(["xcrun", "--sdk", "iphoneos", "--show-sdk-path"]).stdout.strip()
-        clang = run(["xcrun", "--sdk", "iphoneos", "-f", "clang"]).stdout.strip()
-        swiftc = run(["xcrun", "--sdk", "iphoneos", "-f", "swiftc"]).stdout.strip()
-    except (BuildError, FileNotFoundError):
-        raise BuildError("Xcode is needed to build for iPhone (its iOS SDK and compiler). Install Xcode from "
-                         "the App Store, open it once, then build again.")
-    toolchain = Path(swiftc).parent.parent
-    return {"sdk": sdk, "clang": clang, "toolchain": str(toolchain),
-            "swiftlib": str(toolchain / "lib" / "swift" / "iphoneos")}
+def toolchain(given: Path | None, kit: Path) -> dict:
+    """LLVM clang and ld64.lld: the Builder's own (Resources/toolchain), or a given folder with
+    bin/clang and bin/ld64.lld. Homebrew's llvm and lld do for development."""
+    places = [given] if given else [kit.parent / "toolchain", Path("/opt/homebrew/opt/llvm")]
+    for base in places:
+        clang = base / "bin" / "clang"
+        lld = next((c for c in (base / "bin" / "ld64.lld", Path("/opt/homebrew/bin/ld64.lld")) if c.is_file()), None)
+        if clang.is_file() and lld:
+            return {"clang": str(clang), "lld": str(lld)}
+    raise BuildError("The Builder's compiler is missing (Resources/toolchain): download FF7Recomp Builder again.")
 
 
 def install_root(picked: Path) -> Path:
@@ -122,7 +122,7 @@ def lifter(kit: Path, script: str, args: list, env: dict) -> None:
             "runpy.run_path(%r, run_name='__main__')") % ((str(kit / "py"), str(kit / "lift" / "tools")), path,
                                                           [str(a) for a in args], path)
     full = dict(os.environ, **env)
-    r = subprocess.run([sys.executable, "-I", "-c", boot], capture_output=True, text=True, env=full,
+    r = subprocess.run([sys.executable, "-I", "-B", "-c", boot], capture_output=True, text=True, env=full,
                        cwd=str(kit / "lift"))
     if r.returncode != 0:
         tail = (r.stderr or r.stdout).strip().splitlines()[-8:]
@@ -154,11 +154,18 @@ def lift(kit: Path, exe: Path, work: Path, prog: Progress) -> Path:
 # ---------------------------------------------------------------- 3. compile, 4. link
 
 def compile_game(kit: Path, gen: Path, work: Path, xc: dict, prog: Progress) -> Path:
+    """Compiles the lift into work/obj; returns that folder."""
     obj = work / "obj"
-    obj.mkdir(exist_ok=True)
     flags = (kit / "compile.args").read_text().split("\n")
-    flags = [f.replace("@KIT@", str(kit)).replace("@GEN@", str(gen)).replace("@SDK@", xc["sdk"])
+    flags = [f.replace("@KIT@", str(kit)).replace("@GEN@", str(gen))
              for f in flags if f.strip()]
+    # objects from another compiler or other flags (an older Builder used Xcode's) are redone
+    stamp = work / "obj.stamp"
+    want = run([xc["clang"], "--version"]).stdout.split("\n")[0] + "\n" + " ".join(flags)
+    if not stamp.is_file() or stamp.read_text() != want:
+        shutil.rmtree(obj, ignore_errors=True)
+    obj.mkdir(exist_ok=True)
+    stamp.write_text(want)
     sources = sorted(gen.glob("recomp_*.c"))
     if not sources:
         raise BuildError("the lift wrote no C files")
@@ -184,46 +191,27 @@ def compile_game(kit: Path, gen: Path, work: Path, xc: dict, prog: Progress) -> 
              if f != "-include" and (i == 0 or flags[i - 1] != "-include")]   # whose weak copies it replaces
     # -fno-common: real definitions, so they win over the header's weak ones in the link
     run([xc["clang"]] + plain + ["-fno-common", "-o", glob_o, "-c", kit / "guest" / "ff7_guest_globals.c"])
-    return link_guest(kit, obj, work, xc)
+    return obj
 
 
-# the engine's functions the lifted code calls; the app exports them and the game's library
-# finds them when the app loads (kit/guest/imports.txt)
+# The game's library: its code and state, with the engine functions it calls looked up in the
+# app when it loads (kit/guest/imports.txt), and everything the app reads from it required
+# (kit/guest/exports.txt, what the kit's app was linked against).
 def link_guest(kit: Path, obj: Path, work: Path, xc: dict) -> Path:
     lib = work / GUEST_DYLIB
-    if lib.exists():
-        lib.unlink()
-    for old in (work / "libff7_guest.a",):       # what builds before 0.4 left
+    for old in (lib, work / "libff7_guest.a", work / "FF7RecompBundled"):    # and what 0.3 left
         if old.exists():
             old.unlink()
     (work / "guest.list").write_text("\n".join(str(o) for o in sorted(obj.glob("*.o"))) + "\n")
-    imports = [s for s in (kit / "guest" / "imports.txt").read_text().split() if s]
-    args = ["-target", "arm64-apple-ios17.0", "-isysroot", xc["sdk"], "-dynamiclib",
-            "-install_name", "@rpath/" + GUEST_DYLIB, "-Xlinker", "-reproducible",
-            "-filelist", str(work / "guest.list"), "-o", str(lib)]
-    for s in imports:
-        args += ["-Xlinker", "-U", "-Xlinker", s]
-    run([xc["clang"]] + args)
-    return lib
-
-
-def link(kit: Path, guest: Path, work: Path, xc: dict) -> Path:
-    out = work / "FF7RecompBundled"
-    args = [a for a in (kit / "link.args").read_text().split("\n") if a.strip()]
-    subst = {"@KIT@": str(kit), "@GUEST@": str(guest), "@OUT@": str(out), "@SDK@": xc["sdk"],
-             "@SWIFTLIB@": xc["swiftlib"], "@TOOLCHAIN@": xc["toolchain"], "@WORK@": str(work)}
-    full = []
-    for a in args:
-        for k, v in subst.items():
-            a = a.replace(k, v)
-        full.append(a)
-    # pull in every engine function the game's library looks up, even those nothing in the app
-    # calls (they would stay in the archive and the app would die at launch in dyld)
+    args = ["-arch", "arm64", "-platform_version", "ios", "17.0", "17.0", "-dylib",
+            "-install_name", "@rpath/" + GUEST_DYLIB, "-filelist", str(work / "guest.list"),
+            str(kit / "guest" / "libSystem.tbd"), "-o", str(lib)]
     for s in (kit / "guest" / "imports.txt").read_text().split():
-        full += ["-Xlinker", "-u", "-Xlinker", s]
-    (work / "objects.list").write_text("\n".join(str(p) for p in sorted((kit / "app" / "objects").glob("*.o"))) + "\n")
-    run([xc["clang"]] + full)
-    return out
+        args += ["-U", s]
+    for s in (kit / "guest" / "exports.txt").read_text().split():
+        args += ["-u", s]
+    run([xc["lld"]] + args)
+    return lib
 
 
 # ---------------------------------------------------------------- 5. the app, 6. the IPA
@@ -258,16 +246,14 @@ def patch_window_bin(data: bytes) -> bytes | None:
     return data[:at] + struct.pack("<H", len(packed)) + data[at + 2:at + 6] + packed + data[at + 6 + csize:]
 
 
-def assemble(kit: Path, binary: Path, install: Path, work: Path, prog: Progress) -> Path:
+def assemble(kit: Path, guest: Path, install: Path, work: Path, prog: Progress) -> Path:
     payload = work / "Payload"
     shutil.rmtree(payload, ignore_errors=True)
     payload.mkdir()
     app = payload / "FF7RecompBundled.app"
     run(["cp", "-R", kit / "app" / "FF7RecompBundled.app", app])
-    shutil.copy2(binary, app / "FF7RecompBundled")
-    os.chmod(app / "FF7RecompBundled", 0o755)
     (app / "Frameworks").mkdir(exist_ok=True)
-    shutil.copy2(work / GUEST_DYLIB, app / "Frameworks" / GUEST_DYLIB)
+    shutil.copy2(guest, app / "Frameworks" / GUEST_DYLIB)
     os.chmod(app / "Frameworks" / GUEST_DYLIB, 0o755)
     game = app / "game"
     game.mkdir()
@@ -305,11 +291,11 @@ def pack(payload: Path, out: Path) -> None:
 
 # ---------------------------------------------------------------- the build
 
-def build(kit: Path, game: Path, out: Path, work: Path) -> None:
+def build(kit: Path, game: Path, out: Path, work: Path, tools: Path | None = None) -> None:
     prog = Progress()
     started = time.time()
     prog.step(0)
-    xc = xcode()
+    xc = toolchain(tools, kit)
     install = install_root(game.expanduser())
     got = sha1(install / "ff7/resources/ff7_1.02/ff7_en")
     if got != EXE_SHA1:
@@ -317,17 +303,17 @@ def build(kit: Path, game: Path, out: Path, work: Path) -> None:
                          f"is made from the one in today's Steam install (ff7/resources/ff7_1.02). Verify the "
                          f"game's files in Steam, then try again. {WHICH}")
     log(f"game: {install}")
-    log(f"Xcode iOS SDK: {xc['sdk']}")
+    log(f"compiler: {xc['clang']}")
     work.mkdir(parents=True, exist_ok=True)
 
     prog.step(1)
     gen = lift(kit, install / "ff7/resources/ff7_1.02/ff7_en", work, prog)
     prog.step(2)
-    guest = compile_game(kit, gen, work, xc, prog)
+    obj = compile_game(kit, gen, work, xc, prog)
     prog.step(3)
-    binary = link(kit, guest, work, xc)
+    guest = link_guest(kit, obj, work, xc)
     prog.step(4)
-    payload = assemble(kit, binary, install, work, prog)
+    payload = assemble(kit, guest, install, work, prog)
     prog.step(5)
     pack(payload, out)
     shutil.rmtree(payload, ignore_errors=True)
@@ -343,10 +329,11 @@ def main(argv=None) -> int:
     p.add_argument("--game", type=Path, required=True, help="the FINAL FANTASY VII Steam Edition folder")
     p.add_argument("--out", type=Path, required=True, help="the IPA to write")
     p.add_argument("--work", type=Path, help="build folder (default: a folder next to the IPA)")
+    p.add_argument("--toolchain", type=Path, help="folder with bin/clang and bin/ld64.lld")
     a = p.parse_args(argv)
     work = a.work or a.out.parent / ".ff7recomp-build"
     try:
-        build(a.kit.resolve(), a.game, a.out.resolve(), work.resolve())
+        build(a.kit.resolve(), a.game, a.out.resolve(), work.resolve(), a.toolchain)
         return 0
     except BuildError as e:
         print(f"ERROR {e}", flush=True)

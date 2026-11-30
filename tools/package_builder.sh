@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
-# The FF7Recomp Builder release zip: build the Mac app with the kit (tools/make_builder_kit.sh,
-# run first), strip it, sign it ad hoc and pack it. Refuses if anything in it still holds a
+# The FF7Recomp Builder release zip: build the Mac app with the kit (tools/make_builder_kit.sh),
+# its compiler (tools/build_toolchain.sh) and its Python (tools/fetch_python.sh), all run
+# first, strip it, sign it ad hoc and pack it. Refuses if anything in it still holds a
 # path of this Mac (the release is shared) or the kit holds lifted game code.
 #
 #   bash tools/make_builder_kit.sh
+#   bash tools/build_toolchain.sh && bash tools/fetch_python.sh     # once
 #   bash tools/package_builder.sh 0.2.3d     # -> build-builder/release/FF7Recomp-Builder-0.2.3d.zip
 set -euo pipefail
 ROOT="$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)"
@@ -15,8 +17,12 @@ OUT="$ROOT/build-builder/release"
 APP="$DD/Build/Products/Release/FF7Recomp Builder.app"
 
 [[ -f "$KIT/VERSION" ]] || { echo "no kit: run tools/make_builder_kit.sh first" >&2; exit 1; }
-if ar t "$KIT/lib/libff7_engine.a" | grep -q '^recomp_'; then
-  echo "the kit's engine holds lifted game code: refusing" >&2; exit 1
+[[ -x "$ROOT/build-builder/toolchain/bin/clang" ]] || { echo "no compiler: run tools/build_toolchain.sh first" >&2; exit 1; }
+[[ -x "$ROOT/build-builder/python/bin/python3" ]] || { echo "no Python: run tools/fetch_python.sh first" >&2; exit 1; }
+# the kit's app is linked without the game: no lifted function (sub_XXXXXXXX) and no game library
+KITAPP="$KIT/app/FF7RecompBundled.app"
+if nm "$KITAPP/FF7RecompBundled" 2>/dev/null | grep -q ' _sub_00[0-9A-F]\{6\}$' || [[ -e "$KITAPP/Frameworks/libff7_guest.dylib" ]]; then
+  echo "the kit's app holds lifted game code: refusing" >&2; exit 1
 fi
 
 (cd "$ROOT/mac/builder" && xcodegen generate >/dev/null)
@@ -26,6 +32,13 @@ xcodebuild -project "$ROOT/mac/builder/FF7RecompBuilder.xcodeproj" -scheme FF7Re
 
 # the builder's own executable: no debug map (it names this Mac's build folders), then sign again
 strip -S "$APP/Contents/MacOS/FF7Recomp Builder"
+# no compiled Python left by local test runs (it names this Mac; the Builder runs Python with -B)
+find "$APP/Contents/Resources" -name __pycache__ -prune -exec rm -rf {} +
+# the programs and libraries it runs from Resources (compiler, Python, capstone) are signed
+# one by one: --deep signs only nested bundles
+find "$APP/Contents/Resources" -type f -print0 | while IFS= read -r -d '' f; do
+  if file -b "$f" | grep -q '^Mach-O'; then codesign --force --sign - "$f" >/dev/null 2>&1; fi
+done
 codesign --force --deep --sign - "$APP" >/dev/null 2>&1
 codesign --verify --deep --strict "$APP"
 

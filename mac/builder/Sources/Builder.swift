@@ -25,7 +25,6 @@ final class Builder: ObservableObject {
 
     @Published var gameFolder: URL?
     @Published private(set) var game: GameCheck = .none
-    @Published private(set) var xcode: String?          // the iOS SDK path, or nil
     @Published private(set) var phase: Phase = .idle
     @Published private(set) var step = ""
     @Published private(set) var progress = 0.0
@@ -34,8 +33,20 @@ final class Builder: ObservableObject {
 
     var kit: URL? { Bundle.main.url(forResource: "kit", withExtension: nil) }
     var script: URL? { Bundle.main.url(forResource: "build_ipa", withExtension: "py") }
+    /// clang and ld64.lld (tools/build_toolchain.sh): the Builder needs no Xcode
+    var toolchain: URL? {
+        guard let t = Bundle.main.url(forResource: "toolchain", withExtension: nil),
+              FileManager.default.isExecutableFile(atPath: t.appendingPathComponent("bin/clang").path) else { return nil }
+        return t
+    }
+    /// its own Python (tools/fetch_python.sh): macOS's python3 asks for Apple's developer tools
+    var python: URL? {
+        guard let p = Bundle.main.url(forResource: "python", withExtension: nil)?.appendingPathComponent("bin/python3"),
+              FileManager.default.isExecutableFile(atPath: p.path) else { return nil }
+        return p
+    }
     var canBuild: Bool {
-        if case .ok = game, xcode != nil, kit != nil, phase != .building { return true }
+        if case .ok = game, kit != nil, toolchain != nil, python != nil, phase != .building { return true }
         return false
     }
 
@@ -46,7 +57,6 @@ final class Builder: ObservableObject {
         } else if case .ok = Self.check(SteamDownloader.folder) {
             choose(SteamDownloader.folder)
         }
-        checkXcode()
     }
 
     // MARK: Checks
@@ -91,29 +101,10 @@ final class Builder: ObservableObject {
         return .ok(root)
     }
 
-    func checkXcode() {
-        Task.detached {
-            let p = Process()
-            p.executableURL = URL(fileURLWithPath: "/usr/bin/xcrun")
-            p.arguments = ["--sdk", "iphoneos", "--show-sdk-path"]
-            let out = Pipe()
-            p.standardOutput = out
-            p.standardError = Pipe()
-            var sdk: String?
-            if (try? p.run()) != nil {
-                p.waitUntilExit()
-                let text = String(data: out.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8)?
-                    .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-                if p.terminationStatus == 0, !text.isEmpty { sdk = text }
-            }
-            await MainActor.run { self.xcode = sdk }
-        }
-    }
-
     // MARK: Build
 
     func build(to out: URL) {
-        guard case .ok(let root) = game, let kit, let script else { return }
+        guard case .ok(let root) = game, let kit, let script, let toolchain, let python else { return }
         let work = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("FF7Recomp Builder/work", isDirectory: true)
         phase = .building
@@ -122,9 +113,9 @@ final class Builder: ObservableObject {
         log = []
 
         let p = Process()
-        p.executableURL = URL(fileURLWithPath: "/usr/bin/python3")
-        p.arguments = ["-u", script.path, "--kit", kit.path, "--game", root.path, "--out", out.path,
-                       "--work", work.path]
+        p.executableURL = python
+        p.arguments = ["-u", "-I", "-B", script.path, "--kit", kit.path, "--game", root.path, "--out", out.path,
+                       "--work", work.path, "--toolchain", toolchain.path]
         let pipe = Pipe()
         p.standardOutput = pipe
         p.standardError = pipe

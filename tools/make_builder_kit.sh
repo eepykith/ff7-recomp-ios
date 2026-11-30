@@ -1,20 +1,22 @@
 #!/usr/bin/env bash
 # The kit FF7Recomp Builder (the Mac app, mac/builder) carries: everything the iOS app needs
-# except the game, so the player's Mac only lifts, compiles and links their own ff7_en
-# (mac/builder/build_ipa.py). It holds no game code and no game files, so it can be shared.
+# except the game, so the player's Mac only lifts their own ff7_en, compiles it and links it
+# into the game's library (mac/builder/build_ipa.py), with LLVM clang and lld and no Apple
+# SDK. It holds no game code and no game files, so it can be shared.
 #
 #   kit/VERSION                 what this kit is
 #   kit/LIFT_VERSION            what the lift depends on (a new lifter means a new lift)
-#   kit/lib/libff7_engine.a     the engine for iPhone without the lift (FF7_NO_GUEST): runtime,
-#                               FF7 HLE, FFNx, bgfx/Metal, FFmpeg
-#   kit/guest/                  the game library's own state (ff7_guest_globals.c) and the
-#                               engine functions it calls (imports.txt)
-#   kit/app/objects/*.o         the app's own code (SwiftUI launcher, Metal view, pad, ...)
-#   kit/link.args               the app's link as Xcode does it, one argument per line, with
-#                               @KIT@ @GUEST@ @OUT@ @SDK@ @TOOLCHAIN@ @SWIFTLIB@ @WORK@
-#   kit/app/FF7RecompBundled.app  the app's resources and Info.plist, no executable
-#   kit/compile.args            the lifted C's compile flags (@KIT@ @GEN@ @SDK@)
-#   kit/include/                the headers the lifted C includes (pcrecomp's recomp32 runtime)
+#   kit/app/FF7RecompBundled.app  the app, linked here (engine: runtime, FF7 HLE, FFNx,
+#                               bgfx/Metal, FFmpeg; the SwiftUI launcher) against a stub of the
+#                               game's library, Frameworks/libff7_guest.dylib, which the
+#                               player's Mac makes
+#   kit/guest/                  for that library: its own state (ff7_guest_globals.c), the engine
+#                               functions it calls (imports.txt), what the app needs from it
+#                               (exports.txt), and the part of iOS's libSystem it links against
+#                               (libSystem.tbd)
+#   kit/compile.args            the lifted C's compile flags (@KIT@ @GEN@)
+#   kit/include/                the headers the lifted C includes (pcrecomp's recomp32 runtime;
+#                               libc/, our minimal C library headers, src/guest/libc)
 #   kit/lift/                   the lifter: run_lift.py, gen_extents.py, gen_retn_table.py,
 #                               pcrecomp's tools, config/ (the catalog of the 1.02 exe)
 #   kit/py/                     the lifter's Python modules (capstone, pefile)
@@ -61,8 +63,10 @@ xcodebuild -project "$ROOT/ios/FF7Recomp.xcodeproj" -scheme FF7RecompBundled -sd
   CODE_SIGNING_ALLOWED=NO FF7_CORE_DIR="$B" build >"$LOG" 2>&1 || true
 
 rm -rf "$KIT"
-mkdir -p "$KIT/lib" "$KIT/app/objects" "$KIT/guest" "$KIT/include" "$KIT/lift/tools" "$KIT/lift/external/pcrecomp" "$KIT/py"
-cp "$B/libff7_bundle.a" "$KIT/lib/libff7_engine.a"
+LINK="$DD/kitlink"     # the app's link as Xcode does it (link.args) and its objects
+rm -rf "$LINK"
+mkdir -p "$LINK/lib" "$LINK/app/objects" "$KIT/app" "$KIT/guest" "$KIT/include" "$KIT/lift/tools" "$KIT/lift/external/pcrecomp" "$KIT/py"
+cp "$B/libff7_bundle.a" "$LINK/lib/libff7_engine.a"
 # the game's library (Frameworks/libff7_guest.dylib, linked by build_ipa.py): its own state,
 # and the engine functions it calls, which the app exports and the library looks up at load
 cp "$ROOT/src/guest/ff7_guest_globals.c" "$KIT/guest/"
@@ -76,7 +80,7 @@ _recomp_unimpl
 _recomp_unresolved
 IMPORTS
 
-python3 -I - "$LOG" "$KIT" "$B" "$DD" <<'PY'
+python3 -I - "$LOG" "$LINK" "$B" "$DD" <<'PY'
 import os, shlex, shutil, subprocess, sys
 log, kit, b, dd = sys.argv[1:5]
 lines = open(log, errors="replace").read().splitlines()
@@ -141,6 +145,41 @@ APP_BUILT="$DD/Build/Products/Release-iphoneos/FF7RecompBundled.app"
 cp -R "$APP_BUILT" "$KIT/app/FF7RecompBundled.app"
 rm -rf "$KIT/app/FF7RecompBundled.app/FF7RecompBundled" "$KIT/app/FF7RecompBundled.app/_CodeSignature"
 
+echo "== the app, linked against a stub of the game's library"
+cp "$ROOT/src/guest/libSystem.tbd" "$KIT/guest/"
+# what the engine reads from the game: the lift's tables, and the state ff7_guest_globals.c holds
+GLOB_O="$DD/ff7_guest_globals.o"
+xcrun --sdk iphoneos clang -target arm64-apple-ios17.0 -nostdlibinc -fno-common -c \
+  "$ROOT/src/guest/ff7_guest_globals.c" -o "$GLOB_O"
+{ printf '%s\n' _recomp_dispatch_table _recomp_dispatch_count _recomp_retn_table _recomp_retn_count \
+    _ff7_fn_extents _ff7_fn_extent_count _ff7_code_variants _ff7_code_variant_count
+  nm -g -U -j "$GLOB_O"; } | sort -u > "$KIT/guest/exports.txt"
+python3 -I - "$KIT/guest/exports.txt" "$DD/libff7_guest.tbd" <<'TBD'
+import sys
+syms = open(sys.argv[1]).read().split()
+open(sys.argv[2], "w").write("--- !tapi-tbd\ntbd-version: 4\ntargets: [ arm64-ios ]\n"
+    "install-name: '@rpath/libff7_guest.dylib'\nexports:\n  - targets: [ arm64-ios ]\n"
+    "    symbols: [ " + ", ".join(syms) + " ]\n...\n")
+TBD
+ls "$LINK"/app/objects/*.o > "$DD/objects.list"
+SDK="$(xcrun --sdk iphoneos --show-sdk-path)"
+TOOLCHAIN="$(dirname "$(dirname "$(dirname "$(xcrun --sdk iphoneos -f clang)")")")"
+EXE="$KIT/app/FF7RecompBundled.app/FF7RecompBundled"
+ARGS=()
+while IFS= read -r a; do
+  [[ -z "$a" ]] && continue
+  a="${a//@KIT@/$LINK}"; a="${a//@GUEST@/$DD/libff7_guest.tbd}"; a="${a//@OUT@/$EXE}"
+  a="${a//@SDK@/$SDK}"; a="${a//@SWIFTLIB@/$TOOLCHAIN/usr/lib/swift/iphoneos}"
+  a="${a//@TOOLCHAIN@/$TOOLCHAIN}"; a="${a//@WORK@/$DD}"
+  ARGS+=("$a")
+done < "$LINK/link.args"
+# pull in every engine function the game's library looks up, even those nothing in the app
+# calls (left in the archive, the app would die at launch in dyld)
+while read -r s; do ARGS+=(-Xlinker -u -Xlinker "$s"); done < "$KIT/guest/imports.txt"
+xcrun --sdk iphoneos clang "${ARGS[@]}"
+strip -S "$EXE"
+otool -L "$EXE" | grep -q '@rpath/libff7_guest.dylib' || { echo "the app does not load the game's library" >&2; exit 1; }
+
 echo "== the lifter and the lifted C's headers and flags"
 cp "$CORE"/tools/{run_lift.py,gen_extents.py,gen_retn_table.py} "$KIT/lift/tools/"
 cp -R "$CORE/external/pcrecomp/tools" "$KIT/lift/external/pcrecomp/tools"
@@ -167,7 +206,8 @@ if ! lipo -archs "$CAPLIB" | grep -q x86_64; then
 fi
 lipo -archs "$CAPLIB" | grep -q x86_64 || { echo "capstone has no Intel half" >&2; exit 1; }
 find "$KIT/py" -name __pycache__ -prune -exec rm -rf {} +
-mkdir -p "$KIT/include/recomp32"
+mkdir -p "$KIT/include/recomp32" "$KIT/include/libc"
+cp "$ROOT"/src/guest/libc/*.h "$KIT/include/libc/"
 cp "$CORE"/external/pcrecomp/runtime/recomp32/*.h "$KIT/include/recomp32/"
 cp "$CORE/src/host/portable_guest.h" "$KIT/include/"
 cat > "$KIT/compile.args" <<'ARGS'
@@ -176,11 +216,11 @@ cat > "$KIT/compile.args" <<'ARGS'
 -I@KIT@/include/recomp32
 -I@GEN@
 -std=gnu11
--arch
-arm64
--isysroot
-@SDK@
--miphoneos-version-min=17.0
+-target
+arm64-apple-ios17.0
+-nostdlibinc
+-isystem
+@KIT@/include/libc
 -fPIC
 -O1
 -w
@@ -191,8 +231,7 @@ arm64
 ARGS
 
 echo "== no debug info, no paths of this Mac"
-strip -S "$KIT/lib/libff7_engine.a" 2>/dev/null
-for o in "$KIT"/app/objects/*.o; do strip -S "$o"; done
+find "$KIT" -name __pycache__ -prune -exec rm -rf {} +
 LEAKS="$(grep -rlaF "$HOME" "$KIT" || true)"
 if [[ -n "$LEAKS" ]]; then
   echo "the kit still holds paths under $HOME:" >&2; echo "$LEAKS" >&2; exit 1
