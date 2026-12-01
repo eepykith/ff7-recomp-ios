@@ -174,6 +174,7 @@ final class GuideBrowserModel: NSObject, ObservableObject, WKNavigationDelegate 
       });
       tocHTML = c.outerHTML;
     }
+    const attr = v => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
     const parts = ['<section id="top">' + tidy(firstWrap, location.origin + root + '/').innerHTML + '</section>'];
     const docs = new Array(slugs.length);
     let next = 0;
@@ -186,7 +187,7 @@ final class GuideBrowserModel: NSObject, ObservableObject, WKNavigationDelegate 
     await Promise.all([worker(), worker(), worker(), worker()]);
     slugs.forEach((s, i) => {
       const w = docs[i] && docs[i].querySelector('#faqwrap');
-      if (w) parts.push('<section id="' + s + '">' + tidy(w, location.origin + root + '/' + s).innerHTML + '</section>');
+      if (w) parts.push('<section id="' + attr(s) + '">' + tidy(w, location.origin + root + '/' + s).innerHTML + '</section>');
     });
     return { title: first.title || document.title, html: tocHTML + parts.join('\n'), sections: parts.length };
     """#

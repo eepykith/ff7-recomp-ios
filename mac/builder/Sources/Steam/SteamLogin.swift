@@ -133,7 +133,8 @@ enum SteamLogin {
 /// Where the sign-in is kept: the Keychain (the Builder), or a file (development).
 protocol SteamAccountStore {
     func load() -> SteamAccount?
-    func save(_ a: SteamAccount)
+    /// false when the sign-in could not be kept (it still works until the Builder quits)
+    @discardableResult func save(_ a: SteamAccount) -> Bool
     func clear()
 }
 
@@ -156,13 +157,13 @@ struct KeychainAccountStore: SteamAccountStore {
         return try? JSONDecoder().decode(SteamAccount.self, from: d)
     }
 
-    func save(_ a: SteamAccount) {
-        guard let d = try? JSONEncoder().encode(a) else { return }
+    @discardableResult func save(_ a: SteamAccount) -> Bool {
+        guard let d = try? JSONEncoder().encode(a) else { return false }
         SecItemDelete(query as CFDictionary)
         var q = query
         q[kSecValueData as String] = d
         q[kSecAttrLabel as String] = "FF7Recomp Builder: Steam sign-in (\(a.accountName))"
-        SecItemAdd(q as CFDictionary, nil)
+        return SecItemAdd(q as CFDictionary, nil) == errSecSuccess
     }
 
     func clear() { SecItemDelete(query as CFDictionary) }
@@ -171,9 +172,10 @@ struct KeychainAccountStore: SteamAccountStore {
 struct FileAccountStore: SteamAccountStore {
     let url: URL
     func load() -> SteamAccount? { (try? Data(contentsOf: url)).flatMap { try? JSONDecoder().decode(SteamAccount.self, from: $0) } }
-    func save(_ a: SteamAccount) {
-        try? JSONEncoder().encode(a).write(to: url, options: .atomic)
+    @discardableResult func save(_ a: SteamAccount) -> Bool {
+        guard (try? JSONEncoder().encode(a).write(to: url, options: .atomic)) != nil else { return false }
         try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+        return true
     }
     func clear() { try? FileManager.default.removeItem(at: url) }
 }

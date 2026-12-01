@@ -23,7 +23,7 @@ final class SteamGameDownload: @unchecked Sendable {
     }
 
     enum Failure: Error, CustomStringConvertible {
-        case notOwned, noDepots, noServers, noExe, http(Int, String), mismatch(String)
+        case notOwned, noDepots, noServers, noExe, http(Int, String), mismatch(String), badPath(String)
         var description: String {
             switch self {
             case .notOwned: return "this Steam account does not own FINAL FANTASY VII (the version on sale today)"
@@ -32,6 +32,7 @@ final class SteamGameDownload: @unchecked Sendable {
             case .noExe: return "Steam's copy of the game has no ff7/resources/ff7_1.02/ff7_en"
             case .http(let code, let what): return "a Steam download server answered \(code) for \(what)"
             case .mismatch(let f): return "\(f) did not match Steam's checksum after downloading"
+            case .badPath(let f): return "Steam listed a file outside the game folder (\(f)); nothing was written there"
             }
         }
     }
@@ -76,6 +77,20 @@ final class SteamGameDownload: @unchecked Sendable {
     }
 
     /// Whether a depot path is one the Builder uses (ff7_en and the data folder).
+    /// Where a depot file goes: always under the download folder. A name that is absolute, empty,
+    /// or climbs out with ".." is refused before anything is created.
+    static func inside(_ root: URL, _ path: String) throws -> URL {
+        let parts = path.split(separator: "/", omittingEmptySubsequences: false)
+        guard !path.hasPrefix("/"), !parts.isEmpty,
+              parts.allSatisfy({ !$0.isEmpty && $0 != "." && $0 != ".." && !$0.contains("\0") }) else {
+            throw Failure.badPath(path)
+        }
+        let base = root.standardizedFileURL
+        let url = parts.reduce(base) { $0.appendingPathComponent(String($1)) }.standardizedFileURL
+        guard url.path.hasPrefix(base.path + "/") else { throw Failure.badPath(path) }
+        return url
+    }
+
     static func wanted(_ path: String) -> Bool {
         let l = path.lowercased()
         return l == "ff7/resources/ff7_1.02/ff7_en" || l.hasPrefix("ff7/workingdir/data/")
@@ -111,7 +126,7 @@ final class SteamGameDownload: @unchecked Sendable {
         progress(p)
         for w in wants {
             try Task.checkCancellation()
-            let dst = destination.appendingPathComponent(w.path)
+            let dst = try Self.inside(destination, w.path)
             if intact(dst, w) {
                 p.done += w.size
             } else {

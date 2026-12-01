@@ -33,7 +33,8 @@ extern "C" int ff7_code_entry(uint32_t va);   // a lifted function starts here (
 extern "C" void ff7_platform_stat_limiter(double, double, double, double, double, int, double);
 
 // Frames presented so far (FFNx's Renderer::show, tools/apply_metal_overlay.sh): the limiters
-// wait once per frame, so a new count starts a new wait.
+// wait once per frame, so a new count starts a new wait. A plain counter is enough: bgfx is
+// single-threaded here, so the game thread both presents and runs the limiters.
 unsigned ff7r_present_count = 0;
 
 namespace {

@@ -75,10 +75,12 @@ final class ModsModel: ObservableObject {
     }
 
     func delete(at offsets: IndexSet) {
+        // a mod whose file could not be removed keeps its place, options and load order
+        var removed = IndexSet()
         for i in offsets {
-            do { try library.remove(mods[i].fileName) } catch { errorMessage = error.localizedDescription }
+            do { try library.remove(mods[i].fileName); removed.insert(i) } catch { errorMessage = error.localizedDescription }
         }
-        mods.remove(atOffsets: offsets)
+        mods.remove(atOffsets: removed)
         save()
         DownloadQueue.shared.libraryChanged()      // the catalog no longer counts it as installed
     }

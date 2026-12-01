@@ -29,6 +29,8 @@ final class SteamDownloader: ObservableObject {
     @Published private(set) var state: State = .idle
     @Published private(set) var progress = SteamGameDownload.Progress(phase: "")
     @Published private(set) var accountName: String?
+    /// The Keychain refused the sign-in: it works now, but the next launch asks for the QR code again.
+    @Published private(set) var signInNotSaved = false
     /// The size of the downloaded game files on disk (0: none).
     @Published private(set) var downloadedBytes: Int64 = 0
     private let store = KeychainAccountStore()
@@ -144,7 +146,7 @@ final class SteamDownloader: ObservableObject {
                 case .waiting(let url):
                     if let url { state = .qr(url) }
                 case .approved(let a):
-                    store.save(a)
+                    signInNotSaved = !store.save(a)
                     accountName = a.accountName
                     state = .connecting("Signing in to Steam…")
                     try await SteamLogin.logOn(c, a)
@@ -184,6 +186,11 @@ struct SteamDownloadView: View {
             case .idle:
                 if let name = steam.accountName {
                     Text("Signed in to Steam as \(name).").font(.callout)
+                    if steam.signInNotSaved {
+                        Text("Your Mac's Keychain didn't keep this sign-in, so next time you open the Builder you'll scan the QR code again.")
+                            .font(.callout).foregroundStyle(.orange)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 } else {
                     Text("You sign in once by scanning a QR code with the Steam app on your phone. You never type your Steam password into FF7Recomp.")
                         .font(.callout)
