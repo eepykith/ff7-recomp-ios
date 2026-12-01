@@ -24,6 +24,9 @@ targets:
         createIntermediateGroups: true
       - path: ../src/ios
         createIntermediateGroups: true
+      # Steam achievements: the Builder's Steam connection and sign-in (not its game download)
+      - path: ../mac/builder/Sources/Steam
+        excludes: ["SteamGameDownload.swift"]
       - path: ../src/ios_mods          # unpacking mod downloads (zip; 7z below)
         createIntermediateGroups: true
         excludes: ["ff7_ios_modinfo.cpp"]   # needs the core's mod layer (full app only)
@@ -97,6 +100,7 @@ targets:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationPortraitUpsideDown
         UIFileSharingEnabled: true
+        NSCameraUsageDescription: "FF7Recomp uses the camera only to scan the Steam sign-in code the FF7Recomp Builder shows on your Mac."
         CADisableMinimumFrameDurationOnPhone: true   # 120 Hz screens may run above 60 (Frame rate: 120 FPS)
         LSSupportsOpeningDocumentsInPlace: true
         UTImportedTypeDeclarations:
@@ -124,6 +128,9 @@ targets:
         createIntermediateGroups: true
       - path: ../src/ios
         createIntermediateGroups: true
+      # Steam achievements: the Builder's Steam connection and sign-in (not its game download)
+      - path: ../mac/builder/Sources/Steam
+        excludes: ["SteamGameDownload.swift"]
       - path: ../src/ios_mods          # unpacking mod downloads (zip; 7z below)
         createIntermediateGroups: true
       # .7z mod downloads: the core's un7z.c and the LZMA SDK's 7z reader (external/,

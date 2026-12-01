@@ -61,6 +61,8 @@ struct SettingsView: View {
                 Text("A connected game controller plays the game either way; the on-screen pad and any controller work together. Size and layout is kept for each way you hold the iPhone.")
             }
 
+            SteamAchievementsSection(steam: model.steam)
+
             Section("Game files") {
                 LabeledContent("Files", value: model.hasFiles ? "Here" : "Not here")
                 LabeledContent("Game build", value: model.hasGameCode ? "Built in" : "Not built")

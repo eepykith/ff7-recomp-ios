@@ -280,6 +280,12 @@ struct GameFiles {
                  "enable_uncrop": aspect == .original ? "false" : "true"])
     }
 
+    /// FFNx's Steam achievement code: on only when signed in to Steam and the account's FF7
+    /// achievements are known (SteamAchievements writes them where the game reads them).
+    func setSteamAchievements(_ on: Bool) {
+        setFFNx(["enable_steam_achievements": on ? "true" : "false"])
+    }
+
     /// Sets `key = value` lines in the game folder's FFNx.toml, adding those it lacks.
     private func setFFNx(_ values: [String: String]) {
         let url = dir.appendingPathComponent("FFNx.toml")

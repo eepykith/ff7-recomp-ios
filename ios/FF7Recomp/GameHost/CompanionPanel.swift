@@ -20,6 +20,11 @@ struct CompanionSnapshot: Decodable, Equatable {
     var cine = 0
     var party: [Member] = []
     var enemies: [Enemy] = []
+    /// The latest achievement unlocked this session (Steam's or the built-in set's): its number
+    /// (0: none yet), name and points (0 for Steam's).
+    var achseq = 0
+    var ach = ""
+    var achpts = 0
 
     static let empty = CompanionSnapshot()
 
@@ -63,7 +68,7 @@ extension CompanionSnapshot.Enemy {
 
 extension CompanionSnapshot {
     private enum CodingKeys: String, CodingKey {
-        case ready, mode, loc, gil, time, speed, noenc, bplus, cine, party, enemies
+        case ready, mode, loc, gil, time, speed, noenc, bplus, cine, party, enemies, achseq, ach, achpts
     }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -78,6 +83,9 @@ extension CompanionSnapshot {
         cine = try c.decodeIfPresent(Int.self, forKey: .cine) ?? 0
         party = try c.decodeIfPresent([Member].self, forKey: .party) ?? []
         enemies = try c.decodeIfPresent([Enemy].self, forKey: .enemies) ?? []
+        achseq = try c.decodeIfPresent(Int.self, forKey: .achseq) ?? 0
+        ach = try c.decodeIfPresent(String.self, forKey: .ach) ?? ""
+        achpts = try c.decodeIfPresent(Int.self, forKey: .achpts) ?? 0
     }
 }
 

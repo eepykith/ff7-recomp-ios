@@ -37,6 +37,8 @@ final class AppModel: ObservableObject {
     let paths: AppPaths
     let files: GameFiles
     let modLibrary: ModLibrary
+    /// Steam achievements (opt-in: only after signing in, Settings).
+    let steam: SteamAchievements
     private var cancelFlag = CancelFlag()
 
     var engineVersion: String { EngineBridge.version() }
@@ -52,12 +54,23 @@ final class AppModel: ObservableObject {
         self.paths = paths
         files = GameFiles(paths: paths)
         modLibrary = ModLibrary(paths: paths)
+        steam = SteamAchievements(paths: paths)
         route = .setup
         #if DEBUG
         SampleData.applyLaunchArguments(paths: paths, library: modLibrary)
         #endif
         UserFolders.prepare(paths: paths)
         refresh()
+        // achievements the game unlocked go to Steam soon after (while playing too); this
+        // reaches Steam only when some are waiting
+        steam.sync()
+        Task { [weak self] in
+            while true {
+                try? await Task.sleep(nanoseconds: 120_000_000_000)
+                guard let self else { return }
+                self.steam.sync()
+            }
+        }
         // the first time, the setup screen shows the game files confirmed and Play
         route = canPlay && UserDefaults.standard.bool(forKey: Self.confirmedKey) ? .home : .setup
         #if DEBUG
@@ -146,6 +159,7 @@ final class AppModel: ObservableObject {
         files.installRuntime()
         files.setFrameRate(frameRate)
         files.setAspect(aspect)
+        files.setSteamAchievements(steam.active)
         AspectMode.playing = aspect
         UserDefaults.standard.set(true, forKey: Self.confirmedKey)
         route = .home

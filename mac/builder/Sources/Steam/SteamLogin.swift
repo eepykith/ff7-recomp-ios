@@ -1,9 +1,13 @@
 import Foundation
 import Security
+#if os(iOS)
+import UIKit
+#endif
 
 /// The player's Steam sign-in: a QR code approved in the Steam mobile app (no password is typed
-/// here), as SteamKit2's QrAuthSession does. Steam answers with
-/// a refresh token, kept in the Mac's Keychain; logons after that use it.
+/// here), as SteamKit2's QrAuthSession does. Steam answers with a refresh token, kept in the
+/// Keychain; logons after that use it. Shared by the Builder (the Steam download) and the iOS app
+/// (Steam achievements), each with its own sign-in.
 struct SteamAccount: Codable, Equatable {
     var accountName: String
     var refreshToken: String
@@ -12,14 +16,24 @@ struct SteamAccount: Codable, Equatable {
 enum SteamLogin {
     /// k_EAuthTokenPlatformType_SteamClient: its refresh token logs a client on.
     private static let platformSteamClient: UInt64 = 1
+    #if os(iOS)
+    /// EOSType IOSUnknown.
+    private static let osType: Int32 = -600
+    /// Our own logon id, so the player's other Steam sessions (a PC, a Steam Deck, the Builder)
+    /// stay signed in.
+    private static let loginID: UInt32 = 0x0F7F_105E
+    /// "FF7Recomp on iPhone" (the model, not the device's name: that is often the owner's name)
+    static var deviceName: String { "FF7Recomp on " + UIDevice.current.model }
+    #else
     /// EOSType MacOS14 (the Builder's oldest macOS).
-    private static let osTypeMac: Int32 = -73
+    private static let osType: Int32 = -73
     /// Our own logon id, so a Steam client running on this Mac stays signed in.
     private static let loginID: UInt32 = 0x0F7F_B11D
 
     static var deviceName: String {
         "FF7Recomp Builder on " + (Host.current().localizedName ?? "a Mac")
     }
+    #endif
 
     struct QRSession {
         var clientID: UInt64
@@ -32,7 +46,7 @@ enum SteamLogin {
         var details = ProtoWriter()
         details.string(1, deviceName)
         details.uint(2, platformSteamClient)
-        details.int32(3, osTypeMac)
+        details.int32(3, osType)
         var req = ProtoWriter()
         req.string(1, deviceName)
         req.uint(2, platformSteamClient)
@@ -88,7 +102,7 @@ enum SteamLogin {
         b.uint(3, UInt32(0))
         b.uint(5, UInt32(1771))
         b.string(6, "english")
-        b.uint(7, UInt32(bitPattern: osTypeMac))
+        b.uint(7, UInt32(bitPattern: osType))
         b.bool(8, true)
         b.message(11, ip)
         b.bytes(30, machineID())
@@ -139,7 +153,7 @@ protocol SteamAccountStore {
 }
 
 struct KeychainAccountStore: SteamAccountStore {
-    private let service = "FF7Recomp Builder Steam sign-in"
+    var service = "FF7Recomp Builder Steam sign-in"
     private let account = "steam"
 
     private var query: [String: Any] {
@@ -162,7 +176,7 @@ struct KeychainAccountStore: SteamAccountStore {
         SecItemDelete(query as CFDictionary)
         var q = query
         q[kSecValueData as String] = d
-        q[kSecAttrLabel as String] = "FF7Recomp Builder: Steam sign-in (\(a.accountName))"
+        q[kSecAttrLabel as String] = "\(service) (\(a.accountName))"
         return SecItemAdd(q as CFDictionary, nil) == errSecSuccess
     }
 

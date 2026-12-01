@@ -393,6 +393,33 @@ else:
     print("patched companion.cpp: FF7_IOS_PAD_FRAME")
 PY14
 
+# FF7_IOS_ACH_BANNER: the latest achievement unlock is in the status snapshot even outside a
+# game (the game-over screen unlocks "Failure IS an Option"), so the play view's banner
+# (GameHostView) sees every unlock.
+python3 - <<'PY14B'
+from pathlib import Path
+import os
+p = Path(os.environ["ROOT"]) / "external" / "ff7-recomp-core" / "src" / "ffnx_port" / "companion.cpp"
+t = p.read_text()
+marker = "FF7_IOS_ACH_BANNER"
+old = '    if (!in_game) return "{\\"ready\\":0}";\n'
+new = ('    if (!in_game) {   // FF7_IOS_ACH_BANNER: the latest unlock reaches the banner here too\n'
+       '        char at[96], b[192];\n'
+       '        unsigned pts = 0;\n'
+       '        const unsigned seq = ff7_achievements_last(at, sizeof at, &pts);\n'
+       "        for (char *q = at; *q; q++) if (*q == '\"' || *q == '\\\\' || (unsigned char)*q < 0x20) *q = ' ';\n"
+       '        snprintf(b, sizeof b, "{\\"ready\\":0,\\"achseq\\":%u,\\"ach\\":\\"%s\\",\\"achpts\\":%u}", seq, at, pts);\n'
+       '        return b;\n'
+       '    }\n')
+if marker in t:
+    print("companion.cpp already has FF7_IOS_ACH_BANNER")
+else:
+    if t.count(old) != 1:
+        raise SystemExit("companion.cpp layout changed; update FF7_IOS_ACH_BANNER in tools/apply_metal_overlay.sh")
+    p.write_text(t.replace(old, new, 1))
+    print("patched companion.cpp: FF7_IOS_ACH_BANNER")
+PY14B
+
 # FF7_IOS_SOLOUD_PAUSE: let the platform layer stop and start FFNx's audio device (music,
 # voices) while the game is paused; miniaudio stops it for a call and never starts it again.
 python3 - <<'PY15'

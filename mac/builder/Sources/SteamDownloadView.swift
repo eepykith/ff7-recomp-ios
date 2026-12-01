@@ -76,16 +76,25 @@ final class SteamDownloader: ObservableObject {
         }
     }
 
-    func start(onDone: @escaping (URL) -> Void) {
+    func start(onDone: @escaping (URL) -> Void) { launch(signInOnly: false, onDone: onDone) }
+
+    /// Only signs in (the QR code), without downloading: for the iPhone's Steam achievements code.
+    func signIn() { launch(signInOnly: true, onDone: { _ in }) }
+
+    private func launch(signInOnly: Bool, onDone: @escaping (URL) -> Void) {
         guard !running else { return }
         state = .connecting("Connecting to Steam…")
         task = Task { [weak self] in
             guard let self else { return }
             do {
-                try await self.run()
-                self.state = .done
-                self.refreshSize()
-                onDone(Self.folder)
+                try await self.run(signInOnly: signInOnly)
+                if signInOnly {
+                    self.state = .idle
+                } else {
+                    self.state = .done
+                    self.refreshSize()
+                    onDone(Self.folder)
+                }
             } catch is CancellationError {
                 self.state = .idle
             } catch {
@@ -102,6 +111,9 @@ final class SteamDownloader: ObservableObject {
         connection?.close()
     }
 
+    /// The sign-in as a code for FF7Recomp on the iPhone to scan (Settings › Steam achievements).
+    func iPhoneCode() -> String? { store.load().map { SteamHandoff.code(for: $0) } }
+
     func signOut() {
         stop()
         store.clear()
@@ -109,7 +121,7 @@ final class SteamDownloader: ObservableObject {
         state = .idle
     }
 
-    private func run() async throws {
+    private func run(signInOnly: Bool) async throws {
         var c = try await SteamConnection.connect()
         connection = c
         var account = store.load()
@@ -155,6 +167,7 @@ final class SteamDownloader: ObservableObject {
             }
         }
 
+        if signInOnly { return }
         state = .downloading
         try FileManager.default.createDirectory(at: Self.folder, withIntermediateDirectories: true)
         let d = SteamGameDownload(connection: c, destination: Self.folder)
@@ -261,16 +274,18 @@ struct SteamDownloadView: View {
         .removeDownloadDialog(isPresented: $confirmRemove, steam: steam, onRemoved: onRemoved)
     }
 
-    private func qrImage(_ text: String) -> NSImage? {
-        guard let f = CIFilter(name: "CIQRCodeGenerator") else { return nil }
-        f.setValue(Data(text.utf8), forKey: "inputMessage")
-        f.setValue("M", forKey: "inputCorrectionLevel")
-        guard let out = f.outputImage?.transformed(by: CGAffineTransform(scaleX: 8, y: 8)) else { return nil }
-        let rep = NSCIImageRep(ciImage: out)
-        let img = NSImage(size: rep.size)
-        img.addRepresentation(rep)
-        return img
-    }
+    func qrImage(_ text: String) -> NSImage? { steamQRImage(text) }
+}
+
+func steamQRImage(_ text: String) -> NSImage? {
+    guard let f = CIFilter(name: "CIQRCodeGenerator") else { return nil }
+    f.setValue(Data(text.utf8), forKey: "inputMessage")
+    f.setValue("M", forKey: "inputCorrectionLevel")
+    guard let out = f.outputImage?.transformed(by: CGAffineTransform(scaleX: 8, y: 8)) else { return nil }
+    let rep = NSCIImageRep(ciImage: out)
+    let img = NSImage(size: rep.size)
+    img.addRepresentation(rep)
+    return img
 }
 
 extension View {

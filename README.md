@@ -204,6 +204,13 @@ and move it to Applications.
 
 The Builder checks that your copy is the game as Steam sells it today, with no patches.
 
+> [!TIP]
+> **"FF7Recomp Builder wants to access key … Steam sign-in … in your keychain"** is the Builder
+> asking for the Steam sign-in it saved in your Mac's Keychain, so you don't scan the QR code
+> again. It holds a sign-in token, never your Steam password. Type your **Mac's login password** and choose
+> **Always Allow**. A new version of the Builder asks once more, because macOS sees it as a
+> different app. **Deny** only means you sign in to Steam again.
+
 ### 3. Build your IPA
 
 Click **Build FF7Recomp.ipa…**. The Builder translates the game to C, compiles it for iOS/iPadOS

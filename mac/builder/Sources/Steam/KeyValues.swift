@@ -78,4 +78,56 @@ final class KeyValues {
         t = 2
         return node(rootKey)
     }
+
+    /// Valve's binary KeyValues (a game's stats schema, from ClientGetUserStats): each entry is a
+    /// type byte, a NUL-terminated name and a value; type 0 opens a block, 8 (or 11) ends one.
+    /// Numbers become their decimal text. nil when the buffer is cut short.
+    static func parseBinary(_ data: Data) -> KeyValues? {
+        let b = [UInt8](data)
+        var o = 0
+        func cstring() -> String? {
+            guard let end = b[o...].firstIndex(of: 0) else { return nil }
+            let s = String(decoding: b[o..<end], as: UTF8.self)
+            o = end + 1
+            return s
+        }
+        func le(_ n: Int) -> UInt64? {
+            guard o + n <= b.count else { return nil }
+            var v: UInt64 = 0
+            for i in 0..<n { v |= UInt64(b[o + i]) << (8 * i) }
+            o += n
+            return v
+        }
+        func block(_ key: String, depth: Int) -> KeyValues? {
+            guard depth < 64 else { return nil }
+            let kv = KeyValues(key: key)
+            while o < b.count {
+                let type = b[o]
+                o += 1
+                if type == 8 || type == 11 { return kv }
+                guard let name = cstring() else { return nil }
+                switch type {
+                case 0:
+                    guard let child = block(name, depth: depth + 1) else { return nil }
+                    kv.children.append(child)
+                case 1:
+                    guard let s = cstring() else { return nil }
+                    kv.children.append(KeyValues(key: name, value: s))
+                case 2, 4, 6:
+                    guard let v = le(4) else { return nil }
+                    kv.children.append(KeyValues(key: name, value: type == 2 ? String(Int32(truncatingIfNeeded: v)) : String(v)))
+                case 3:
+                    guard let v = le(4) else { return nil }
+                    kv.children.append(KeyValues(key: name, value: String(Float(bitPattern: UInt32(v)))))
+                case 7, 10:
+                    guard let v = le(8) else { return nil }
+                    kv.children.append(KeyValues(key: name, value: type == 10 ? String(Int64(bitPattern: v)) : String(v)))
+                default:
+                    return nil          // wide strings and the rest: not in a stats schema
+                }
+            }
+            return kv                   // the root block may end with the buffer
+        }
+        return block("", depth: 0)
+    }
 }

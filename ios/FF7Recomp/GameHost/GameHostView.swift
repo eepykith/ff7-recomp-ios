@@ -30,6 +30,8 @@ struct GameHostView: View {
     @AppStorage(TouchPadMode.key) private var touchPadMode = TouchPadMode.auto
     @State private var companion = CompanionSnapshot.empty
     @State private var note: String?
+    /// The achievement banner at the top of the picture: "Achievement unlocked" and its name.
+    @State private var unlocked: (name: String, points: Int)?
     @Environment(\.scenePhase) private var scenePhase
     /// A call (or another app's alarm, Siri) has taken the audio.
     @State private var audioInterrupted = false
@@ -107,6 +109,14 @@ struct GameHostView: View {
                             .transition(.opacity)
                     }
 
+                    if let unlocked {
+                        AchievementBanner(name: unlocked.name, points: unlocked.points)
+                            .frame(width: layout.picture.width)
+                            .offset(x: layout.picture.minX, y: layout.picture.minY + 10)
+                            .transition(.move(edge: .top).combined(with: .opacity))
+                            .allowsHitTesting(false)
+                    }
+
                     if let panel = layout.panel, guideInPanel {
                         GuideView(compact: true) { guideInPanel = false }
                             .clipShape(RoundedRectangle(cornerRadius: 10))
@@ -150,6 +160,23 @@ struct GameHostView: View {
                         let next = CompanionSnapshot.read()
                         if next != companion { companion = next }
                         try? await Task.sleep(nanoseconds: 100_000_000)
+                    }
+                }
+                .task {
+                    // achievements unlocked while playing: a banner for each, a few seconds long
+                    // (the first reading is where this session already is, so none repeats)
+                    var seen: Int?
+                    while !Task.isCancelled {
+                        let s = CompanionSnapshot.read()
+                        if let last = seen, s.achseq > last, !s.ach.isEmpty {
+                            withAnimation(.spring(duration: 0.4)) { unlocked = (s.ach, s.achpts) }
+                            Task {
+                                try? await Task.sleep(nanoseconds: 4_000_000_000)
+                                withAnimation(.easeIn(duration: 0.3)) { if unlocked?.name == s.ach { unlocked = nil } }
+                            }
+                        }
+                        seen = max(seen ?? 0, s.achseq)
+                        try? await Task.sleep(nanoseconds: 500_000_000)
                     }
                 }
                 .onAppear {
@@ -370,5 +397,39 @@ private struct MetalSurfaceView: UIViewRepresentable {
     func updateUIView(_ uiView: FF7MetalView, context: Context) {
         uiView.reflection = reflection
         uiView.glowScale = glowScale
+    }
+}
+
+/// "Achievement unlocked", shown over the top of the picture for a few seconds.
+private struct AchievementBanner: View {
+    let name: String
+    let points: Int
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "trophy.fill")
+                .font(.title3)
+                .foregroundStyle(Color(red: 1, green: 0.82, blue: 0.3))
+            VStack(alignment: .leading, spacing: 1) {
+                Text("Achievement unlocked")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.white.opacity(0.7))
+                Text(name)
+                    .font(.callout.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .lineLimit(2)
+            }
+            if points > 0 {
+                Text("\(points)")
+                    .font(.caption.weight(.bold).monospacedDigit())
+                    .foregroundStyle(.black)
+                    .padding(.horizontal, 6).padding(.vertical, 2)
+                    .background(Color(red: 1, green: 0.82, blue: 0.3), in: Capsule())
+            }
+        }
+        .padding(.horizontal, 14).padding(.vertical, 9)
+        .background(.black.opacity(0.75), in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.white.opacity(0.15)))
+        .accessibilityElement(children: .combine)
     }
 }

@@ -30,6 +30,13 @@ final class SteamConnection: @unchecked Sendable {
         static let clientHeartBeat: UInt32 = 703
         static let clientLogOnResponse: UInt32 = 751
         static let clientLoggedOff: UInt32 = 757
+        // Steam achievements (the iOS app)
+        static let clientGetUserStats: UInt32 = 818
+        static let clientGetUserStatsResponse: UInt32 = 819
+        static let clientStoreUserStatsResponse: UInt32 = 821
+        static let clientGetAppOwnershipTicket: UInt32 = 857
+        static let clientGamesPlayedWithDataBlob: UInt32 = 5410
+        static let clientStoreUserStats2: UInt32 = 5466
         static let clientGetDepotDecryptionKey: UInt32 = 5438
         static let clientGetDepotDecryptionKeyResponse: UInt32 = 5439
         static let clientLogon: UInt32 = 5514

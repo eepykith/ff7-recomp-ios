@@ -8,6 +8,7 @@ struct BuilderView: View {
     @StateObject private var steam = SteamDownloader()
     @State private var pickFolder = false
     @State private var showSteam = false
+    @State private var showCode = false
     @State private var confirmRemove = false
     @State private var showLog = false
 
@@ -107,12 +108,22 @@ struct BuilderView: View {
             }
 
             Spacer(minLength: 0)
+            GroupBox {
+                row(title: "Achievements", status: (.secondary, "Unlock your FF7 achievements on Steam from your iPhone: FF7Recomp scans a code from here to sign in.")) {
+                    Button("Steam Sign-In Code for Achievements…") { showCode = true }
+                        .disabled(steam.running)
+                }
+                .padding(6)
+            }
             Text("The IPA holds the game built from your copy and your game's files: for your own devices only, never share it. You need your own Steam copy of FINAL FANTASY VII. Not affiliated with Square Enix.")
                 .font(.footnote).foregroundStyle(.secondary)
         }
         .padding(24)
         .sheet(isPresented: $showSteam) {
             SteamDownloadView(steam: steam, onDone: { folder in builder.choose(folder) }, onRemoved: forgetDownload)
+        }
+        .sheet(isPresented: $showCode) {
+            SteamCodeView(steam: steam)
         }
         .removeDownloadDialog(isPresented: $confirmRemove, steam: steam, onRemoved: forgetDownload)
         .fileImporter(isPresented: $pickFolder, allowedContentTypes: [.folder]) { result in

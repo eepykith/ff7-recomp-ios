@@ -351,3 +351,45 @@ final class SteamGameDownload: @unchecked Sendable {
         try fm.moveItem(at: part, to: dst)
     }
 }
+
+// The depot chunks' packing: LZMA and zstd through the Builder's Vendor decoders (the Mac only).
+extension SteamCodec {
+    /// A chunk as downloaded: decrypted, unpacked, checked. `size` and `adler` are from the
+    /// manifest.
+    static func chunk(_ data: Data, key: Data, size: Int, adler expected: UInt32) throws -> Data {
+        let plain = try symmetricDecrypt(data, key: key)
+        let out: Data
+        if plain.starts(with: [0x56, 0x53, 0x5A, 0x61]) {          // "VSZa": zstd
+            // magic, crc32 | zstd frame | crc32, size, 3 unknown bytes, "zsv"
+            guard plain.count > 8 + 15 else { throw Failure.decompress("short zstd") }
+            out = try decode(plain.subdata(in: 8..<(plain.count - 15)), size: size) { s, sl, d, dl in
+                ff7_zstd_decode(s, sl, d, dl)
+            }
+        } else if plain.starts(with: [0x56, 0x5A, 0x61]) {          // "VZa": LZMA
+            // magic, crc32/time, 5 bytes of LZMA properties | stream | crc32, size, "zv"
+            guard plain.count > 7 + 5 + 10 else { throw Failure.decompress("short LZMA") }
+            let props = plain.subdata(in: 7..<12)
+            out = try decode(plain.subdata(in: 12..<(plain.count - 10)), size: size) { s, sl, d, dl in
+                props.withUnsafeBytes { ff7_lzma_decode($0.bindMemory(to: UInt8.self).baseAddress, s, sl, d, dl) }
+            }
+        } else if plain.starts(with: [0x50, 0x4B, 0x03, 0x04]) {    // zip with one file
+            out = try unzipSingle(plain)
+        } else {
+            throw Failure.decompress("unknown packing \(plain.prefix(4).map { String(format: "%02X", $0) }.joined())")
+        }
+        guard out.count == size, adler(out) == expected else { throw Failure.checksum }
+        return out
+    }
+
+    fileprivate static func decode(_ src: Data, size: Int,
+                               _ f: (UnsafePointer<UInt8>, Int, UnsafeMutablePointer<UInt8>, Int) -> Int) throws -> Data {
+        var out = Data(count: size)
+        let n = out.withUnsafeMutableBytes { d in
+            src.withUnsafeBytes { s in
+                f(s.bindMemory(to: UInt8.self).baseAddress!, src.count, d.bindMemory(to: UInt8.self).baseAddress!, size)
+            }
+        }
+        guard n == size else { throw Failure.decompress("got \(n) of \(size) bytes") }
+        return out
+    }
+}
