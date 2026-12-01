@@ -39,22 +39,31 @@ final class AppModel: ObservableObject {
     let modLibrary: ModLibrary
     /// Steam achievements (opt-in: only after signing in, Settings).
     let steam: SteamAchievements
+    let homeArt: HomeArt
     private var cancelFlag = CancelFlag()
 
     var engineVersion: String { EngineBridge.version() }
     /// The game is compiled into this app (the Mac build).
-    var hasGameCode: Bool { EngineBridge.hasGameCode }
+    var hasGameCode: Bool { EngineBridge.hasGameCode || Self.previewLauncher }
     var hasFiles: Bool { filesState == .ready }
     var canPlay: Bool { hasFiles && hasGameCode }
     var isWorking: Bool { job != nil }
     /// The game files came inside the app (the Mac builder put them in the IPA).
-    let filesBuiltIn = GameFiles.bundledGame != nil
+    let filesBuiltIn = GameFiles.bundledGame != nil || AppModel.previewLauncher
+    /// -FF7PreviewLauncher (debug builds, simulator): the launcher as a Builder IPA shows it, for
+    /// looking at the welcome and home screens without the game built in (Play does nothing).
+    #if DEBUG
+    static let previewLauncher = ProcessInfo.processInfo.arguments.contains("-FF7PreviewLauncher")
+    #else
+    static let previewLauncher = false
+    #endif
 
     init(paths: AppPaths = .standard) {
         self.paths = paths
         files = GameFiles(paths: paths)
         modLibrary = ModLibrary(paths: paths)
         steam = SteamAchievements(paths: paths)
+        homeArt = HomeArt(paths: paths)
         route = .setup
         #if DEBUG
         SampleData.applyLaunchArguments(paths: paths, library: modLibrary)
@@ -143,7 +152,13 @@ final class AppModel: ObservableObject {
 
     func continueToLauncher() {
         guard canPlay else { return }
+        UserDefaults.standard.set(true, forKey: Self.confirmedKey)
         route = .home
+    }
+
+    /// The first launch of a Builder IPA: the welcome screen instead of the game files' status.
+    var showsWelcome: Bool {
+        filesBuiltIn && canPlay && !UserDefaults.standard.bool(forKey: Self.confirmedKey)
     }
 
     func showSetup() {
@@ -155,6 +170,7 @@ final class AppModel: ObservableObject {
     func play() {
         refresh()
         guard canPlay else { route = .setup; return }
+        if Self.previewLauncher { continueToLauncher(); return }
         UserFolders.prepare(paths: paths)
         files.installRuntime()
         files.setFrameRate(frameRate)

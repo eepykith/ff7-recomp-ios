@@ -9,8 +9,13 @@ struct LauncherRootView: View {
         Group {
             switch model.route {
             case .setup:
-                GameSetupView(model: model)
-                    .transition(.opacity)
+                if model.showsWelcome {
+                    WelcomeView(model: model)
+                        .transition(.opacity)
+                } else {
+                    GameSetupView(model: model)
+                        .transition(.opacity)
+                }
             case .home:
                 LauncherHomeView(model: model)
                     .transition(.opacity)
@@ -55,14 +60,11 @@ struct LauncherHomeView: View {
         NavigationStack {
             List {
                 Section {
-                    Button {
-                        model.play()
-                    } label: {
-                        Label("Play", systemImage: "play.fill")
-                            .font(.headline)
-                    }
-                    .disabled(!model.canPlay)
+                    HomeHero(art: model.homeArt, canPlay: model.canPlay) { model.play() }
+                        .listRowInsets(EdgeInsets())
+                }
 
+                Section {
                     Button {
                         model.showSetup()
                     } label: {
@@ -88,6 +90,8 @@ struct LauncherHomeView: View {
                 }
             }
             .navigationTitle("FF7Recomp")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar(.hidden, for: .navigationBar)
             .onAppear {
                 LogBundle.refreshFolder()
                 if LogBundle.lastSessionCrashed(), let id = LogBundle.crashID(), id != crashOffered {

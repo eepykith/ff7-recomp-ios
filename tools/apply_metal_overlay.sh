@@ -393,6 +393,28 @@ else:
     print("patched companion.cpp: FF7_IOS_PAD_FRAME")
 PY14
 
+# FF7_IOS_MOVIE_STILL: one frame of the player's own opening movie for the launcher's home
+# screen (src/ffnx_overlay/movie_still.cpp), decoded with the FFmpeg FFNx plays movies with.
+python3 - <<'PY14C'
+from pathlib import Path
+import os
+root = Path(os.environ["ROOT"])
+cm = root / "external" / "ff7-recomp-core" / "cmake" / "ffnx.cmake"
+t = cm.read_text()
+marker = "# FF7_IOS_MOVIE_STILL"
+if marker not in t:
+    t += f"""
+{marker}
+if(APPLE AND FF7_HAVE_FFMPEG)
+  target_sources(ffnx PRIVATE "{root}/src/ffnx_overlay/movie_still.cpp")
+endif()
+"""
+    cm.write_text(t)
+    print("patched ffnx.cmake: FF7_IOS_MOVIE_STILL")
+else:
+    print("ffnx.cmake already has FF7_IOS_MOVIE_STILL")
+PY14C
+
 # FF7_IOS_ACH_BANNER: the latest achievement unlock is in the status snapshot even outside a
 # game (the game-over screen unlocks "Failure IS an Option"), so the play view's banner
 # (GameHostView) sees every unlock.

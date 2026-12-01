@@ -6,3 +6,4 @@
 #include "../../../src/ios/ff7_ios_companion.h"
 #include "../../../src/ios_mods/ff7_unzip.h"
 #include "../../../src/ios/ff7_ios_log.h"
+#include "../../../src/ios/ff7_ios_still.h"

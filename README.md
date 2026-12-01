@@ -407,7 +407,7 @@ Planned by version; the order may change as reports come in.
 
 | Version | Plan |
 | --- | --- |
-| **0.4 — A polished launcher** | Home screen art; smoother Get Mods and Mods; a clearer first launch. **More devices**: regular iPhones and iPads tested beyond the Duo. **Steam achievements**: the game's 36 achievements unlock on your Steam account as you play, saved offline and sent later; opt-in. |
+| **0.4 — A polished launcher** | Home screen art from your own opening movie; a clearer first launch. **More devices**: regular iPhones and iPads tested beyond the Duo. **Steam achievements**: the game's 36 achievements unlock on your Steam account as you play, saved offline and sent later; opt-in. |
 | **0.5 — Mac, iCloud, MetalFX, haptics** | The game on the Mac, from the same Builder. Saves, save states and mods synced through iCloud. MetalFX upscaling for less heat and longer battery. Controller rumble, DualSense adaptive triggers, and Taptic feedback on the touch pad. |
 | **0.6 — Battle commands on the panel** | On the iPhone Duo upright: pick commands, spells, items and targets with big buttons on the status panel, like a dual-screen handheld. |
 | **Toward 1.0** | HDR for brighter magic and Mako glow; an external display with the device as controller and status panel; display filters; Steam Cloud saves; in-app install help. Also a **Windows Builder**. |
