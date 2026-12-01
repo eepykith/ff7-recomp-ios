@@ -22,10 +22,6 @@ static void set_message(const char *msg) {
   snprintf(g_message, sizeof(g_message), "%s", msg ? msg : "");
 }
 
-const char *ff7_host_version(void) {
-  return "0.2.0-p1";
-}
-
 ff7_host_status ff7_host_init(const ff7_host_config *config) {
   memset(&g_state, 0, sizeof(g_state));
   set_message("");

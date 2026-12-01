@@ -116,7 +116,7 @@ struct GameSetupView: View {
     private var buildStatus: some View {
         if model.hasGameCode {
             StatusRow(symbol: "checkmark.circle.fill", tint: .green, title: "Built for this iPhone",
-                      detail: "Engine \(model.engineVersion)")
+                      detail: "Version \(model.engineVersion)")
         } else {
             StatusRow(symbol: "desktopcomputer", tint: .secondary, title: "Not built yet",
                       detail: model.hasFiles ? "Ready for the Mac build." : "The Mac build needs the game files first.")

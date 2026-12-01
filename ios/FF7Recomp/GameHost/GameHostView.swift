@@ -246,6 +246,12 @@ struct GameHostView: View {
                 ff7_ios_companion_command(kind == "l" ? 3 : 2)
             }
         }
+        // FF7_TEST_BANNER=25: the unlock banner 25 s in, held up (screenshots of the banner)
+        .task {
+            guard let at = Double(ProcessInfo.processInfo.environment["FF7_TEST_BANNER"] ?? "") else { return }
+            try? await Task.sleep(for: .seconds(at))
+            withAnimation(.spring(duration: 0.4)) { unlocked = ("First Blood", 5) }
+        }
         #endif
         .onReceive(NotificationCenter.default.publisher(for: .GCControllerDidConnect)) { _ in
             controller = Self.hasGamepad()

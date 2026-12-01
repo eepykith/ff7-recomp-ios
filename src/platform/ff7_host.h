@@ -30,8 +30,6 @@ typedef struct ff7_host_state {
   int frame;
 } ff7_host_state;
 
-const char *ff7_host_version(void);
-
 ff7_host_status ff7_host_init(const ff7_host_config *config);
 void ff7_host_shutdown(void);
 

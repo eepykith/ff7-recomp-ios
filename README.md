@@ -36,19 +36,27 @@
 > copy** of FINAL FANTASY VII. iOS can't compile code on the device, so your Mac does it once.
 
 > [!NOTE]
-> **Pre-release, [v0.3.7a](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.3.7a).** Played
+> **Pre-release, [v0.4](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.4).** Played
 > on an iPhone Duo through the first reactor; the full game is expected to be playable. Expect rough
 > edges. Sideload only — not on the App Store.
 
 ---
 
-## What's new in 0.3.7
+## What's new in 0.4
 
-**Cooler and easier on the battery at the Original frame rate.** The game's own timing used to
-check the clock over and over between frames, keeping a processor core fully busy; now it rests
-through most of each wait — about a quarter of a core instead of a whole one on an iPhone Duo.
-0.3.6 before it made 60 FPS hold a steady 60 and 120 FPS hold 120.
-[Full release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.3.7)
+**Steam achievements.** Sign in once (FF7Recomp Builder shows a code to scan with the iPhone) and
+the game's achievements unlock on your Steam account as you play, with a banner in the game. Without
+internet they wait on the iPhone and are sent later. It's opt-in, and you never type your Steam
+password into FF7Recomp. **A home screen with art from your own opening movie**, made on the iPhone
+from your copy, and **a welcome screen** the first time you open a fresh install.
+[Full release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.4)
+
+| Welcome | Home screen | Steam achievements |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/welcome.jpg" alt="Welcome: Midgar art, Your FINAL FANTASY VII is ready, five points, Play" width="260"> | <img src="docs/screenshots/home.jpg" alt="Home screen: Midgar from the opening movie with Play; Game files, Mods, Settings" width="260"> | <img src="docs/screenshots/steam-settings.jpg" alt="Settings, Steam achievements: Scan the Code from the Builder, Sign In with Another Phone" width="260"> |
+| The first launch of a fresh install. | Art from your own opening movie, with **Play**. | Settings › Steam achievements: opt-in. |
+
+![Achievement unlocked: First Blood, 5, over the top of the game](docs/screenshots/achievement-banner.jpg)
 
 ---
 
@@ -379,6 +387,8 @@ Played on an **iPhone Duo** through the first reactor; the full game is expected
 - **Controls** — touch pad you can rearrange, Bluetooth controllers.
 - **Mods** — 7th Heaven's Qhimm and Sega catalogs; `.iro`, `.zip` and `.7z` (Google Drive too);
   conflict warnings; options; drag to reorder.
+- **Steam achievements** — opt-in; unlock on your Steam account as you play, with a banner;
+  saved offline and sent later.
 - **Help** — Share logs and Report a problem (Settings › Help), offered after a crash;
   Performance stats for frame rate and CPU time per frame.
 - **Everyday iOS** — pauses for calls and when you leave the app; the silent switch mutes it;
@@ -407,8 +417,7 @@ Planned by version; the order may change as reports come in.
 
 | Version | Plan |
 | --- | --- |
-| **0.4 — A polished launcher** | Home screen art from your own opening movie; a clearer first launch. **More devices**: regular iPhones and iPads tested beyond the Duo. **Steam achievements**: the game's 36 achievements unlock on your Steam account as you play, saved offline and sent later; opt-in. |
-| **0.5 — Mac, iCloud, MetalFX, haptics** | The game on the Mac, from the same Builder. Saves, save states and mods synced through iCloud. MetalFX upscaling for less heat and longer battery. Controller rumble, DualSense adaptive triggers, and Taptic feedback on the touch pad. |
+| **0.5 — Mac, iCloud, MetalFX, haptics** | The game on the Mac, from the same Builder. **More devices**: regular iPhones and iPads tested beyond the Duo. Saves, save states and mods synced through iCloud. MetalFX upscaling for less heat and longer battery. Controller rumble, DualSense adaptive triggers, and Taptic feedback on the touch pad. |
 | **0.6 — Battle commands on the panel** | On the iPhone Duo upright: pick commands, spells, items and targets with big buttons on the status panel, like a dual-screen handheld. |
 | **Toward 1.0** | HDR for brighter magic and Mako glow; an external display with the device as controller and status panel; display filters; Steam Cloud saves; in-app install help. Also a **Windows Builder**. |
 
@@ -416,6 +425,7 @@ Planned by version; the order may change as reports come in.
 
 | Version | Highlights |
 | --- | --- |
+| [**0.4**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.4) | Steam achievements with an unlock banner (sign in with the Builder's code); home screen art from your opening movie; a welcome screen |
 | [**0.3.7a**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.3.7a) | Small fixes: Steam download stays in its folder; a mod that can't be deleted keeps its place |
 | [**0.3.7**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.3.7) | Original frame rate rests between frames (a quarter of a core instead of a whole one); heat in Performance stats |
 | [**0.3.6**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.3.6) | 60 FPS at a steady 60 and 120 FPS at 120 (frame pacing); frame timing in Performance stats |

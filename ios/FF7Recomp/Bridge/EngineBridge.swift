@@ -8,8 +8,9 @@ struct EngineState {
 }
 
 enum EngineBridge {
+    /// The app's version (the engine is built with it, so they are one version).
     static func version() -> String {
-        String(cString: ff7_host_version())
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
     }
 
     @discardableResult

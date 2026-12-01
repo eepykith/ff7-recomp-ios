@@ -84,7 +84,7 @@ struct SettingsView: View {
             }
 
             Section("About") {
-                LabeledContent("Engine", value: model.engineVersion)
+                LabeledContent("Version", value: model.engineVersion)
                 Text("Sideload only. You need your own Steam copy of FINAL FANTASY VII. Not affiliated with Square Enix.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)

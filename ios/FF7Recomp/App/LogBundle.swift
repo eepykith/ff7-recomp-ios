@@ -82,7 +82,7 @@ enum LogBundle {
 
     /// What the logs can't say: the app, the device, the mods in load order.
     static func info(paths: AppPaths = .standard) -> String {
-        var s = "FF7Recomp \(appVersion), engine \(EngineBridge.version())\n"
+        var s = "FF7Recomp \(appVersion)\n"
         s += "Device: \(deviceModel), \(systemVersion)\n"
         s += "Written: \(ISO8601DateFormatter().string(from: Date()))\n"
         s += "Last session crashed: \(lastSessionCrashed(paths: paths) ? "yes" : "no")\n\n"
