@@ -64,6 +64,9 @@ final class AppModel: ObservableObject {
 
     init(paths: AppPaths = .standard) {
         GameOptions.registerDefaults()
+        #if DEBUG
+        ModTrimmer.dryRunAll(mods: paths.mods)
+        #endif
         self.paths = paths
         files = GameFiles(paths: paths)
         modLibrary = ModLibrary(paths: paths)
@@ -197,6 +200,7 @@ final class AppModel: ObservableObject {
         files.installRuntime()
         files.setFrameRate(frameRate)
         files.setGameOptions()
+        ModCacheRefresh.run(paths: paths)   // after an app or mod update, no stale cached mod files
         files.setAspect(aspect)
         files.setSteamAchievements(steam.active)
         AspectMode.playing = aspect

@@ -137,6 +137,9 @@ targets:
       # tools/fetch_core.sh); LzmaDec.c is in the core already
       - path: ../external/ff7-recomp-core/src/mods/un7z.c
         group: ModUnpack
+      # the Mod Trimmer (the core's src/mods/mod_trim.cpp, on the core's mod layer)
+      - path: ../external/ff7-recomp-core/src/mods/mod_trim.cpp
+        group: ModUnpack
       - path: ../external/ff7-recomp-core/external/deps/lzma/7zArcIn.c
         group: ModUnpack
       - path: ../external/ff7-recomp-core/external/deps/lzma/7zBuf.c

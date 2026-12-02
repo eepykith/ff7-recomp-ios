@@ -90,6 +90,20 @@ final class ModsModel: ObservableObject {
         delete(at: IndexSet(integer: i))
     }
 
+    /// The options a trimmed mod is locked to (ModTrimmer), or nil.
+    func trimLock(_ mod: ModItem) -> [String: Int]? {
+        ModTrimmer.locked(mods: library.paths.mods, file: mod.fileName)
+    }
+
+    func url(of mod: ModItem) -> URL { library.paths.mods.appendingPathComponent(mod.fileName) }
+
+    /// Every option of the mod with its chosen value (what a trim keeps).
+    func chosenOptions(_ mod: ModItem) -> [String: Int] {
+        var o: [String: Int] = [:]
+        for def in mod.info?.options ?? [] { o[def.id] = mod.value(of: def) }
+        return o
+    }
+
     /// Set one of a mod's options (saved in the profile; the game reads it when it starts).
     func setOption(_ mod: ModItem, _ option: ModOptionDef, _ value: Int) {
         guard let i = mods.firstIndex(where: { $0.id == mod.id }) else { return }
@@ -356,6 +370,7 @@ private struct ModOptionsView: View {
     @ObservedObject var model: ModsModel
     let modID: String
     @Environment(\.dismiss) private var dismiss
+    @State private var trimming = false
 
     private var mod: ModItem? { model.mods.first { $0.id == modID } }
 
@@ -375,6 +390,7 @@ private struct ModOptionsView: View {
                     Toggle("Switched on", isOn: Binding(get: { mod.enabled }, set: { model.setEnabled(mod, $0) }))
                 }
                 let options = mod.info?.options ?? []
+                let lock = model.trimLock(mod)
                 if options.isEmpty {
                     Section { Text("This mod has no options.").foregroundStyle(.secondary) }
                 } else {
@@ -382,12 +398,22 @@ private struct ModOptionsView: View {
                         ForEach(options) { option in
                             OptionRow(option: option, value: mod.value(of: option)) { model.setOption(mod, option, $0) }
                         }
+                        .disabled(lock != nil)
                     } header: {
                         Text("Options")
                     } footer: {
-                        Text("Changes apply the next time the game starts.")
+                        Text(lock != nil
+                             ? "This mod was trimmed with these options, so they can't change: the files for the others are gone. Install the mod again to choose other options."
+                             : "Changes apply the next time the game starts.")
                     }
-                    if mod.options.contains(where: { o in options.contains { $0.id == o.id } }) {
+                    if ModTrimmer.available && lock == nil {
+                        Section {
+                            Button("Trim…") { trimming = true }
+                        } footer: {
+                            Text("Deletes the files these options never use, to save storage. The options are then locked until you install the mod again.")
+                        }
+                    }
+                    if lock == nil, mod.options.contains(where: { o in options.contains { $0.id == o.id } }) {
                         Section {
                             Button("Reset to defaults") {
                                 for o in options { model.setOption(mod, o, o.defaultValue) }
@@ -400,6 +426,109 @@ private struct ModOptionsView: View {
         .navigationTitle("Options")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+        .sheet(isPresented: $trimming) {
+            if let mod { NavigationStack { ModTrimView(model: model, mod: mod) } }
+        }
+    }
+}
+
+/// Mod Trimmer: what trimming would remove, then (on confirm) removing it.
+private struct ModTrimView: View {
+    @ObservedObject var model: ModsModel
+    let mod: ModItem
+    @Environment(\.dismiss) private var dismiss
+    private enum Stage { case checking, preview(ModTrimmer.Result), trimming, done(ModTrimmer.Result) }
+    @State private var stage = Stage.checking
+    @State private var confirm = false
+    @State private var progress = 0.0
+
+    var body: some View {
+        List {
+            Section {
+                Text(mod.displayName).font(.headline)
+            }
+            switch stage {
+            case .checking:
+                Section { HStack { ProgressView(); Text("Checking which files the options use…").foregroundStyle(.secondary) } }
+            case .preview(let r):
+                if let e = r.error {
+                    Section { Text(e).foregroundStyle(.red) }
+                } else if r.files == 0 {
+                    Section { Text("Nothing to trim: these options use every file of the mod.") }
+                } else {
+                    Section {
+                        LabeledContent("Remove", value: "\(r.files) files, \(ModTrimmer.size(r.bytes))")
+                        if let kf = r.keptFiles, let kb = r.keptBytes {
+                            LabeledContent("Keep", value: "\(kf) files, \(ModTrimmer.size(kb))")
+                        }
+                    } footer: {
+                        Text("Files for options you didn't choose. Kept whatever the options: files the frame rate, language or other mods can switch on, and the mod's own pictures.")
+                    }
+                    if let d = r.dropped, !d.isEmpty {
+                        Section("Folders removed") { ForEach(d, id: \.self) { Text($0).font(.caption.monospaced()) } }
+                    }
+                    Section {
+                        Button("Trim \(ModTrimmer.size(r.bytes))", role: .destructive) { confirm = true }
+                    } footer: {
+                        Text("This can't be undone: the mod's options stay as they are until you install it again.")
+                    }
+                }
+            case .trimming:
+                Section {
+                    ProgressView(value: progress)
+                    Text("Trimming…").foregroundStyle(.secondary)
+                }
+            case .done(let r):
+                Section {
+                    if let e = r.error { Text(e).foregroundStyle(.red) }
+                    if r.files > 0 { Text("Removed \(r.files) files, \(ModTrimmer.size(r.bytes)).") }
+                }
+            }
+        }
+        .navigationTitle("Trim")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                if case .trimming = stage {
+                    Button("Stop") { ModTrimmer.cancel() }
+                } else {
+                    Button("Close") { dismiss() }
+                }
+            }
+        }
+        .confirmationDialog("Trim this mod for good?", isPresented: $confirm, titleVisibility: .visible) {
+            Button("Trim", role: .destructive) { run() }
+        } message: {
+            Text("The files its options don't use are deleted, and its options are locked until you install it again.")
+        }
+        .interactiveDismissDisabled({ if case .trimming = stage { return true } else { return false } }())
+        .task { await check() }
+    }
+
+    private func check() async {
+        let url = model.url(of: mod), options = model.chosenOptions(mod)
+        let r = await Task.detached { ModTrimmer.trim(mod: url, options: options, run: false) }.value
+        stage = .preview(r)
+    }
+
+    private func run() {
+        let url = model.url(of: mod), options = model.chosenOptions(mod), file = mod.fileName
+        let mods = url.deletingLastPathComponent()
+        stage = .trimming
+        Task {
+            let watcher = Task {
+                while !Task.isCancelled {
+                    let p = ModTrimmer.progress()
+                    progress = p.total > 0 ? Double(p.done) / Double(p.total) : 0
+                    try? await Task.sleep(for: .milliseconds(200))
+                }
+            }
+            let r = await Task.detached { ModTrimmer.trim(mod: url, options: options, run: true) }.value
+            watcher.cancel()
+            if r.error == nil || r.files > 0 { ModTrimmer.mark(mods: mods, file: file, options: options, bytes: r.bytes) }
+            model.reload()
+            stage = .done(r)
+        }
     }
 }
 

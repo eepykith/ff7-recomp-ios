@@ -199,6 +199,7 @@ final class ModLibrary {
     func remove(_ fileName: String) throws {
         let url = paths.mods.appendingPathComponent(fileName)
         if fm.fileExists(atPath: url.path) { try fm.removeItem(at: url) }
+        ModTrimmer.forget(mods: paths.mods, file: fileName)
     }
 
     private func presentEntries() -> [(name: String, kind: ModItem.Kind)] {
