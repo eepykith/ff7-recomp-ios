@@ -36,11 +36,18 @@
 > copy** of FINAL FANTASY VII. iOS can't compile code on the device, so your Mac does it once.
 
 > [!NOTE]
-> **Pre-release, [v0.5.1](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.1).** Played
+> **Pre-release, [v0.5.1a](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.1a).** Played
 > on an iPhone Duo through the first reactor; the full game is expected to be playable. Expect rough
 > edges. Sideload only — not on the App Store.
 
 ---
+
+## What's new in 0.5.1a
+
+**No more black bars.** Stretch to fill now works in 4:3 too: the game draws into the black bands
+it keeps at the top and bottom, so the picture meets the screen glow, and held upright with the
+status panel the picture reaches the screen's sides.
+[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.1a)
 
 ## What's new in 0.5.1
 
@@ -468,6 +475,7 @@ Planned by version; the order may change as reports come in.
 
 | Version | Highlights |
 | --- | --- |
+| [**0.5.1a**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.1a) | Stretch to fill in 4:3 and upright: no black bars |
 | [**0.5.1**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.1) | Mod Trimmer; mod caches cleared after updates; movie skips no longer soft-lock (engine core 1.1.1); the logo over Midgar on the home screen |
 | [**0.5**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5) | Engine core 1.1 with 63 fixes and features from FF7Recomp for Android; Game boosters, rumble, Always run, 60/30 FPS, stretch to fill, Advanced lighting, volumes |
 | [**0.4.1**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.4.1) | Steam Cloud saves, shared with the PC game or FF7Recomp devices only |
