@@ -5,13 +5,13 @@
 #   python3 tools/import_game.py / lift (generated/recomp under the core's tree)
 include("${CMAKE_CURRENT_LIST_DIR}/core_root.cmake")
 
-# Ensure Metal overlay scripts have been applied (idempotent).
+# The core's Apple edits to its dependencies (idempotent; tools/setup_core.sh runs it too).
 execute_process(
-  COMMAND bash "${CMAKE_CURRENT_LIST_DIR}/../tools/apply_metal_overlay.sh"
-  RESULT_VARIABLE _ff7_metal_rc
+  COMMAND bash "${FF7_ROOT}/tools/apple/apply.sh"
+  RESULT_VARIABLE _ff7_apple_rc
 )
-if(NOT _ff7_metal_rc EQUAL 0)
-  message(FATAL_ERROR "tools/apply_metal_overlay.sh failed (${_ff7_metal_rc})")
+if(NOT _ff7_apple_rc EQUAL 0)
+  message(FATAL_ERROR "the core's tools/apple/apply.sh failed (${_ff7_apple_rc})")
 endif()
 
 set(FF7_WITH_BGFX ON CACHE BOOL "" FORCE)

@@ -32,7 +32,7 @@ targets:
         excludes: ["ff7_ios_modinfo.cpp"]   # needs the core's mod layer (full app only)
       # .7z mod downloads: the core's un7z.c and the LZMA SDK's 7z reader (external/,
       # tools/fetch_core.sh)
-      - path: ../external/ff7-recomp-core/src/android/un7z.c
+      - path: ../external/ff7-recomp-core/src/mods/un7z.c
         group: ModUnpack
       - path: ../external/ff7-recomp-core/external/deps/lzma/7zArcIn.c
         group: ModUnpack
@@ -135,7 +135,7 @@ targets:
         createIntermediateGroups: true
       # .7z mod downloads: the core's un7z.c and the LZMA SDK's 7z reader (external/,
       # tools/fetch_core.sh); LzmaDec.c is in the core already
-      - path: ../external/ff7-recomp-core/src/android/un7z.c
+      - path: ../external/ff7-recomp-core/src/mods/un7z.c
         group: ModUnpack
       - path: ../external/ff7-recomp-core/external/deps/lzma/7zArcIn.c
         group: ModUnpack

@@ -1,19 +1,21 @@
 #!/bin/sh
-# Fetch the engine core (the recompilation core of FF7Recomp for Android) into
-# external/ff7-recomp-core for the Metal link, at the commit the Darwin
-# patches (patches/*-darwin.patch, tools/apply_metal_overlay.sh) were made against.
-# The tree is gitignored. It contains no game files.
+# Fetch the engine core, FF7Recomp Core for Apple (eepykith/ff7recomp-core: the engine of
+# FF7Recomp for Android with the Apple port), into external/ff7-recomp-core at the pinned
+# commit. The tree is gitignored. It contains no game files.
 set -eu
 ROOT=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
 DEST="$ROOT/external/ff7-recomp-core"
-REV=7218386974c89ebb20cb6b0ebd4b58c3a8a2ca0b
+URL=https://github.com/eepykith/ff7recomp-core.git
+REV=4d42da9349308e78228ae662d82da7b8470bf1d9   # v1.0.0
 if [ ! -d "$DEST/.git" ]; then
   git init -q "$DEST"
-  git -C "$DEST" remote add origin https://github.com/bhuiyah/ff7-recomp-android.git
+  git -C "$DEST" remote add origin "$URL"
+elif [ "$(git -C "$DEST" remote get-url origin)" != "$URL" ]; then
+  git -C "$DEST" remote set-url origin "$URL"    # it was FF7Recomp for Android's before 0.5
 fi
 if [ "$(git -C "$DEST" rev-parse -q --verify HEAD || true)" != "$REV" ]; then
   git -C "$DEST" fetch -q --depth 1 origin "$REV"
-  git -C "$DEST" checkout -q "$REV"
+  git -C "$DEST" checkout -q -f "$REV"
 fi
 echo "Engine core: $DEST @ $(git -C "$DEST" rev-parse --short HEAD)"
-echo "Next: bash tools/setup_core.sh && bash tools/apply_metal_overlay.sh"
+echo "Next: bash tools/setup_core.sh"

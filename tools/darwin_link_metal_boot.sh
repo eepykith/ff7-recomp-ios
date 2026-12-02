@@ -7,7 +7,7 @@
 #   1) copies uniquely-pathed CMake objects (ar member names collide on macOS)
 #   2) weakens extra definitions listed in tools/darwin_dup_syms.txt (now empty). FFNx's
 #      header-defined globals are made C++17 `inline` at the source instead
-#      (FF7_IOS_HEADER_INLINE in apply_metal_overlay.sh), which keeps one copy as
+#      (FF7_IOS_HEADER_INLINE in the core's patches/apple/FFNx.patch), which keeps one copy as
 #      /FORCE:MULTIPLE and --allow-multiple-definition do. Do not localize duplicates: that gave
 #      each object a private copy and split shared state (the field opcode table, positions, ...).
 #      llvm-objcopy --weaken-symbol did not take effect on these Mach-O objects in testing.
@@ -137,7 +137,7 @@ if [[ "${ARCH}" == *x86_64* ]] || [[ "${ARCH}" == i386 ]]; then
   LINK_EXTRA+=("$RESERVE_O" -Wl,-u,_ff7_guest_image_reserve)
 elif [[ "${ARCH}" == *arm64* ]]; then
   # Native arm64 keeps the 4 GB PAGEZERO; the core must be built with -DFF7_BASED_MEMORY=ON
-  # (guest window at g_mem_base, tools/based_memory_port.py).
+  # (guest window at g_mem_base, the core's tools/apple/based_memory_port.py).
   CC_ARCH=(-arch arm64)
 fi
 

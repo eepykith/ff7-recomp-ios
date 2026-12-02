@@ -1,3 +1,7 @@
+> **History.** This records the first Metal bring-up. Since 0.5 the Apple port lives in its own
+> engine repository, [FF7Recomp Core for Apple](https://github.com/eepykith/ff7recomp-core): the
+> overlay script and patches named below are now commits and `patches/apple/` there.
+
 # P1 — Metal surface
 
 The iOS play view now owns a `CAMetalLayer` and publishes it through the same

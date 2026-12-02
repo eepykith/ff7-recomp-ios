@@ -1,7 +1,7 @@
 /* The state the lifted game reads on every call and memory access, defined in the game's
  * own library (Frameworks/libff7_guest.dylib, built on the player's Mac by the Builder)
  * so that code reaches it directly. The engine is built without these definitions
- * (FF7_GUEST_DYLIB, tools/apply_metal_overlay.sh) and finds them here when the app loads.
+ * (FF7_GUEST_DYLIB in the engine core) and finds them here when the app loads.
  * Keep in step with pcrecomp's host_lite.c and the core's ff7_overrides.c. */
 #include <stddef.h>
 #include <stdint.h>

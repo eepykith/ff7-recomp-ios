@@ -14,14 +14,13 @@ python3 -m pip install --user capstone pefile    # the lifter's modules
 
 ## 1. Set up the core
 
-The engine is FF7Recomp for Android's C/C++ core (the lifter's runtime, the Win32 shims, FFNx, bgfx).
-It lives in `external/` (never committed); these scripts fetch a pinned copy and put the Apple
-layer on top:
+The engine is [FF7Recomp Core for Apple](https://github.com/eepykith/ff7recomp-core), the Apple fork of
+FF7Recomp for Android's C/C++ core (the lifter's runtime, the Win32 shims, FFNx, bgfx).
+It lives in `external/` (never committed); these scripts fetch a pinned copy and set it up:
 
 ```bash
-bash tools/fetch_core.sh     # the engine core, pinned
-bash tools/setup_core.sh     # its dependencies and FFNx transforms
-bash tools/apply_metal_overlay.sh    # Metal, based memory, Apple patches (idempotent)
+bash tools/fetch_core.sh     # the engine core (eepykith/ff7recomp-core), pinned
+bash tools/setup_core.sh     # its dependencies, FFNx transforms and Apple patches
 ```
 
 ## 2. Import and lift your game
@@ -155,8 +154,6 @@ src/platform/     Shared C host API (ff7_host_*, ff7_platform_*)
 src/ios/          Metal view, game thread, status panel bridge
 src/ios_mods/     Unpacking mod downloads (zip; 7z with the core's un7z.c)
 src/mac/          Mac Metal window (the Mac runner)
-src/ffnx_overlay/ Sources added to FFNx on Apple
-src/hle_overlay/  Apple replacements in the game's HLE layer (CoreAudio sound)
 mac/builder/      FF7Recomp Builder (Mac app) and build_ipa.py
 src/guest/        The game library's own state, C headers and libSystem stub (Builder)
 tools/            Setup, overlay, build, kit, packaging and icon scripts

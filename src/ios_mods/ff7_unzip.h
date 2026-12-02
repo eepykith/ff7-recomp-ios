@@ -14,7 +14,7 @@ int ff7_unzip(const char *archive, const char *outdir, char *err, size_t errlen)
 void ff7_unzip_cancel(void);
 void ff7_unzip_progress(unsigned long long *done, unsigned long long *total);
 
-/* src/android/un7z.c in the engine core */
+/* src/mods/un7z.c in the engine core */
 int ff7_un7z(const char *archive, const char *outdir, char *err, size_t errlen);
 void ff7_un7z_cancel(void);
 void ff7_un7z_progress(unsigned long long *done, unsigned long long *total);

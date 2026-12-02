@@ -481,7 +481,8 @@ continues [FF7_OpenGL](https://github.com/Aali132/ff7_opengl) by
 credited in [FFNx's own README](https://github.com/julianxhokaxhiu/FFNx#credits).
 
 **[FF7Recomp for Android](https://github.com/bhuiyah/ff7-recomp-android)** — the
-static-recompilation core this port is built on.
+static-recompilation core this port is built on. Its Apple fork,
+[FF7Recomp Core for Apple](https://github.com/eepykith/ff7recomp-core), is this app's engine.
 
 **The Builder** uses [LLVM](https://llvm.org/)'s clang and lld (Apache 2.0 with LLVM exceptions),
 [CPython](https://www.python.org/) from

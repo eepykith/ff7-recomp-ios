@@ -11,9 +11,9 @@
 #   bash tools/build_ffmpeg_apple.sh ios-device       # build-ios-device
 #
 # Output: external/ff7-recomp-core/build/ffmpeg-apple-<target>/{include,lib}, where the
-# overlaid cmake/ffnx.cmake finds it (FF7_IOS_FFMPEG_APPLE in tools/apply_metal_overlay.sh).
+# overlaid cmake/ffnx.cmake finds it (FF7_IOS_FFMPEG_APPLE in the core's cmake/ffnx.cmake).
 # Re-run cmake for that build tree afterwards: FFNx then builds its real movie player instead
-# of src/ffnx_overlay/ffmpeg_movie_stubs.cpp.
+# of the core's src/apple/ffmpeg_movie_stubs.cpp.
 set -euo pipefail
 ROOT="$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)"
 CORE="$ROOT/external/ff7-recomp-core"

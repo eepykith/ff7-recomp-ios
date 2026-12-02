@@ -1,5 +1,5 @@
-# Locate the fetched engine core, external/ff7-recomp-core (gitignored): the recompilation
-# core of FF7Recomp for Android, fetched by tools/fetch_core.sh.
+# Locate the fetched engine core, external/ff7-recomp-core (gitignored): FF7Recomp Core for
+# Apple (eepykith/ff7recomp-core), fetched by tools/fetch_core.sh.
 if(NOT DEFINED FF7_CORE_ROOT)
   get_filename_component(FF7_CORE_ROOT
     "${CMAKE_CURRENT_LIST_DIR}/../external/ff7-recomp-core" ABSOLUTE)
