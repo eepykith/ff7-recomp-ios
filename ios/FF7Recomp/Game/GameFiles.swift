@@ -281,11 +281,13 @@ struct GameFiles {
         setFFNx(GameOptions.ffnxValues())
     }
 
-    /// Sets FFNx's `aspect_ratio` (0: 4:3 with side bars, 2: 16:9) and `enable_uncrop` (16:9
-    /// uses the screen top to bottom).
+    /// Sets FFNx's `aspect_ratio` (0: 4:3 with side bars, 2: 16:9) and `enable_uncrop`: the field
+    /// and battles drawn into the 16-line black bands the game keeps at the top and bottom. On for
+    /// 16:9, and for 4:3 with Stretch to fill (GameOptions), so the picture meets the screen glow.
     func setAspect(_ aspect: AspectMode) {
+        let uncrop = aspect == .widescreen || GameOptions.stretch
         setFFNx(["aspect_ratio": "\(aspect.rawValue)",
-                 "enable_uncrop": aspect == .original ? "false" : "true"])
+                 "enable_uncrop": uncrop ? "true" : "false"])
     }
 
     /// FFNx's Steam achievement code: on only when signed in to Steam and the account's FF7
