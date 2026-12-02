@@ -429,7 +429,7 @@ Planned by version; the order may change as reports come in.
 | --- | --- |
 | **0.5 — Mac, iCloud, MetalFX, haptics** | The game on the Mac, from the same Builder. **More devices**: regular iPhones and iPads tested beyond the Duo. Saves, save states and mods synced through iCloud. MetalFX upscaling for less heat and longer battery. Controller rumble, DualSense adaptive triggers, and Taptic feedback on the touch pad. |
 | **0.6 — Battle commands on the panel** | On the iPhone Duo upright: pick commands, spells, items and targets with big buttons on the status panel, like a dual-screen handheld. |
-| **Toward 1.0** | HDR for brighter magic and Mako glow; an external display with the device as controller and status panel; display filters; in-app install help. Also a **Windows Builder**. |
+| **Toward 1.0** | **Mod profiles**: keep several mod lists and switch between them, such as a full overhaul for one playthrough and the original look for another. **Missable warnings** on the status panel: when something is about to become unobtainable, a short gold note lists what to pick up before you move on. No spoilers: it only mentions areas you've already visited and never hints at what's coming. HDR for brighter magic and Mako glow; an external display with the device as controller and status panel; display filters; in-app install help. Also a **Windows Builder**. |
 
 ### Shipped
 
