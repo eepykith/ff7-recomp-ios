@@ -86,8 +86,8 @@ targets:
       properties:
         CFBundleDisplayName: FF7Recomp
         CFBundleDevelopmentRegion: en
-        CFBundleShortVersionString: "0.4.1"
-        CFBundleVersion: "11"       # 0.4.1
+        CFBundleShortVersionString: "0.5"
+        CFBundleVersion: "12"       # 0.5
         LSRequiresIPhoneOS: true
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:

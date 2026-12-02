@@ -36,11 +36,29 @@
 > copy** of FINAL FANTASY VII. iOS can't compile code on the device, so your Mac does it once.
 
 > [!NOTE]
-> **Pre-release, [v0.4.1](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.4.1).** Played
+> **Pre-release, [v0.5](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5).** Played
 > on an iPhone Duo through the first reactor; the full game is expected to be playable. Expect rough
 > edges. Sideload only — not on the App Store.
 
 ---
+
+## What's new in 0.5
+
+**A new engine.** FF7Recomp now runs on
+[FF7Recomp Core for Apple](https://github.com/eepykith/ff7recomp-core) 1.1, its own engine
+repository, with 63 fixes and features from FF7Recomp for Android: crash fixes (Cosmos Gaia's world
+map and chocobos, the snowboard minigame, Wonder Square, the Whirlwind Maze at 60 and 120 FPS,
+models without a head piece), sturdier save states, faster starts with mods, frame-rate mods at every
+frame rate, DDS mod textures and FF7Music's PSF music.
+
+**New settings.** A Game boosters page (speed steps and start speed, no random battles, Battle+,
+EXP, AP and Gil up to 10×, Save anywhere); Always run; Hold OK to repeat in battles; Rumble on the
+iPhone's Taptic Engine; "60 FPS, battles at 30"; Stretch to fill for 16:9; Advanced lighting, with an
+option to turn it off in battles; and music and sound effect volumes, sound effects up to 400%.
+
+Save states made with earlier versions don't load in 0.5; your game saves are not affected. The
+Builder lifts your game again the first time, which takes a few minutes longer.
+[Full release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5)
 
 ## What's new in 0.4.1
 
@@ -389,10 +407,14 @@ Played on an **iPhone Duo** through the first reactor; the full game is expected
 - **The game** — field, battles, menus, movies, music and sound effects; saves and save states.
 - **Display** — 16:9 widescreen by default (battles, world map and wide fields fill the width;
   menus stay 4:3), or 4:3 original; frame rate from original up to a steady 60, and an experimental
-  120 FPS on 120 Hz screens; screen glow; light or dark launcher.
+  120 FPS on 120 Hz screens, or 60 with battles at 30; stretch to fill; Advanced lighting; screen
+  glow; light or dark launcher.
 - **iPhone Duo** — upright, half-folded, open and closed layouts; status panel; guide beside the
   game; screen reflection with adjustable strength.
-- **Controls** — touch pad you can rearrange, Bluetooth controllers.
+- **Controls** — touch pad you can rearrange, Bluetooth controllers; Always run, hold OK to repeat
+  in battles, rumble on the Taptic Engine.
+- **Game boosters** — speed (1.5×, 2×, 3×), no random battles, Battle+, EXP/AP/Gil multipliers,
+  Save anywhere.
 - **Mods** — 7th Heaven's Qhimm and Sega catalogs; `.iro`, `.zip` and `.7z` (Google Drive too);
   conflict warnings; options; drag to reorder.
 - **Steam achievements** — opt-in; unlock on your Steam account as you play, with a banner;
@@ -408,7 +430,8 @@ Played on an **iPhone Duo** through the first reactor; the full game is expected
 
 | Area | Status |
 | --- | --- |
-| Other iPhones and iPads | The app supports them, but only the iPhone Duo and the simulator are tested |
+| Other iPhones and iPads | The app supports them, but only the iPhone Duo and the simulator are tested; wider testing is planned for later |
+| Save states from before 0.5 | Don't load in 0.5 (the engine says so); game saves are not affected |
 | Intel Macs | The Builder's compiler and Python are built for Intel, but not yet tried on an Intel Mac |
 | Notarization | The Builder isn't notarized: right-click → Open the first time |
 | Mod downloads | Mega and forum pages need Safari and Import Mods; RAR isn't supported |
@@ -427,14 +450,15 @@ Planned by version; the order may change as reports come in.
 
 | Version | Plan |
 | --- | --- |
-| **0.5 — Mac, iCloud, MetalFX, haptics** | The game on the Mac, from the same Builder. **More devices**: regular iPhones and iPads tested beyond the Duo. Saves, save states and mods synced through iCloud. MetalFX upscaling for less heat and longer battery. Controller rumble, DualSense adaptive triggers, and Taptic feedback on the touch pad. |
 | **0.6 — Battle commands on the panel** | On the iPhone Duo upright: pick commands, spells, items and targets with big buttons on the status panel, like a dual-screen handheld. |
+| **Later — Mac, iCloud, MetalFX, more devices** | The game on the Mac, from the same Builder. **More devices**: regular iPhones and iPads tested beyond the Duo. Saves, save states and mods synced through iCloud. MetalFX upscaling for less heat and longer battery. Controller rumble, DualSense adaptive triggers, and Taptic feedback on the touch pad. |
 | **Toward 1.0** | **Mod profiles**: keep several mod lists and switch between them, such as a full overhaul for one playthrough and the original look for another. **Missable warnings** on the status panel: when something is about to become unobtainable, a short gold note lists what to pick up before you move on. No spoilers: it only mentions areas you've already visited and never hints at what's coming. HDR for brighter magic and Mako glow; an external display with the device as controller and status panel; display filters; in-app install help. Also a **Windows Builder**. |
 
 ### Shipped
 
 | Version | Highlights |
 | --- | --- |
+| [**0.5**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5) | Engine core 1.1 with 63 fixes and features from FF7Recomp for Android; Game boosters, rumble, Always run, 60/30 FPS, stretch to fill, Advanced lighting, volumes |
 | [**0.4.1**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.4.1) | Steam Cloud saves, shared with the PC game or FF7Recomp devices only |
 | [**0.4**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.4) | Steam achievements with an unlock banner (sign in with the Builder's code); home screen art from your opening movie; a welcome screen |
 | [**0.3.7a**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.3.7a) | Small fixes: Steam download stays in its folder; a mod that can't be deleted keeps its place |
