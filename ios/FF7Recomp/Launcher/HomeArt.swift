@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// The home screen's art: Midgar at night from the player's own opening movie (game/data/movies/
+/// The home screen's art: Midgar at night behind the FINAL FANTASY VII logo, from the player's own opening movie (game/data/movies/
 /// opening.avi), decoded once on the device with the engine's FFmpeg (ff7_ios_movie_still) and
 /// kept next to the game files. Nothing from the game ships with FF7Recomp; without the movie
 /// (the launcher alone, or before the game files are here) the home screen has its own colours.
@@ -11,15 +11,18 @@ final class HomeArt: ObservableObject {
     private let paths: AppPaths
     private var making = false
 
-    /// The opening movie's view of Midgar, after the title has faded out.
+    /// The opening movie's view of Midgar with the logo over it (on screen from about 88 s to 91 s).
     private static let movie = "data/movies/opening.avi"
-    private static let seconds = 95.0
-    private var file: URL { paths.root.appendingPathComponent("home-art-1.jpg") }
+    private static let seconds = 89.5
+    /// A new name for a new frame, so a phone that kept the old one makes this one.
+    private var file: URL { paths.root.appendingPathComponent("home-art-2.jpg") }
+    private var oldFile: URL { paths.root.appendingPathComponent("home-art-1.jpg") }
 
     init(paths: AppPaths) { self.paths = paths }
 
     func load() {
         guard image == nil, !making else { return }
+        try? FileManager.default.removeItem(at: oldFile)
         if let data = try? Data(contentsOf: file), let img = UIImage(data: data) {
             image = img
             return
@@ -65,10 +68,28 @@ struct HomeHero: View {
         ZStack(alignment: .bottomLeading) {
             Group {
                 if let image = art.image {
-                    Image(uiImage: image)
-                        .resizable()
-                        .aspectRatio(contentMode: .fill)
-                        .transition(.opacity)
+                    GeometryReader { geo in
+                        let box = geo.size.width / max(geo.size.height, 1)
+                        let pic = image.size.width / max(image.size.height, 1)
+                        if box > pic * 1.45 {
+                            // a wide banner would cut the logo: the whole frame over a blurred copy
+                            ZStack {
+                                Image(uiImage: image).resizable().aspectRatio(contentMode: .fill)
+                                    .frame(width: geo.size.width, height: geo.size.height)
+                                    .blur(radius: 24).opacity(0.6).clipped()
+                                Image(uiImage: image).resizable().aspectRatio(contentMode: .fit)
+                                    .frame(width: geo.size.width, height: geo.size.height)
+                            }
+                        } else {
+                            // filled, kept a little above the middle, where the logo is
+                            let h = geo.size.width / pic
+                            Image(uiImage: image).resizable().aspectRatio(contentMode: .fill)
+                                .frame(width: geo.size.width, height: max(h, geo.size.height))
+                                .offset(y: min(0, max(geo.size.height - h, geo.size.height / 2 - h * 0.41)))
+                                .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
+                        }
+                    }
+                    .transition(.opacity)
                 } else {
                     // Mako green over the night, until (or without) the art
                     LinearGradient(colors: [Color(red: 0.02, green: 0.05, blue: 0.06),
@@ -88,9 +109,11 @@ struct HomeHero: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("FF7Recomp")
                         .font(.largeTitle.bold())
-                    Text("FINAL FANTASY VII")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.white.opacity(0.75))
+                    if art.image == nil {   // the art carries the game's own logo
+                        Text("FINAL FANTASY VII")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.white.opacity(0.75))
+                    }
                 }
                 .foregroundStyle(.white)
                 Spacer()
