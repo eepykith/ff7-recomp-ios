@@ -21,6 +21,8 @@ struct GameHostView: View {
     @State private var showStatus = true
     @State private var booted = false
     @State private var confirmQuit = false
+    /// Quit is sending the saves to Steam Cloud first.
+    @State private var quitting = false
     /// true while the iPhone Duo's hinge is open or half open, false while shut; nil without a hinge.
     @State private var hingeOpen: Bool?
     @AppStorage("screenReflection") private var screenReflection = true
@@ -191,6 +193,16 @@ struct GameHostView: View {
             .ignoresSafeArea()
         }
         .background(Color.black)
+        .overlay {
+            if quitting {
+                VStack(spacing: 12) {
+                    ProgressView().tint(.white)
+                    Text("Sending your saves to Steam Cloud…").foregroundStyle(.white)
+                }
+                .padding(24)
+                .background(.black.opacity(0.75), in: RoundedRectangle(cornerRadius: 16))
+            }
+        }
         .toolbar(.hidden, for: .navigationBar)
         .navigationBarBackButtonHidden(true)
         .statusBarHidden(true)
@@ -202,7 +214,7 @@ struct GameHostView: View {
         }
         .onChange(of: guideFull) { updatePause() }
         .confirmationDialog("Quit the game?", isPresented: $confirmQuit, titleVisibility: .visible) {
-            Button("Quit", role: .destructive) { Self.quitGame() }
+            Button("Quit", role: .destructive) { quit() }
         } message: {
             Text("FF7Recomp closes. Open it again to play. Progress since your last save is lost.")
         }
@@ -264,6 +276,15 @@ struct GameHostView: View {
         .onChange(of: scenePhase) {
             EventLog.write("scene \(scenePhase)")
             if scenePhase == .active { reclaimAudio() }
+            // the game is paused (it stops at its next frame): send its saves to Steam Cloud
+            // while iOS gives the app a little time
+            if scenePhase == .background, let cloud = SteamCloudSaves.current, cloud.active {
+                let id = UIApplication.shared.beginBackgroundTask(withName: "Steam Cloud saves")
+                Task {
+                    await cloud.uploadBeforeLeaving(seconds: 20)
+                    UIApplication.shared.endBackgroundTask(id)
+                }
+            }
             #if DEBUG
             // FF7_TEST_SUSPEND_INTERRUPT=1: as an iPhone does when it suspends the app (locking it),
             // an audio interruption "began" with no "ended" (the simulator sends none)
@@ -345,6 +366,18 @@ struct GameHostView: View {
     /// destroys the renderer's globals while the game thread is still drawing (that aborted on
     /// quit, after a crash report in the engine log). The game is paused first (it stops at a
     /// frame boundary, sound off), the logs are flushed, and the process ends without cleanup.
+    /// Quit: the game pauses, its saves go to Steam Cloud (when on; at most 15 s), then it ends.
+    private func quit() {
+        guard let cloud = SteamCloudSaves.current, cloud.active else { Self.quitGame(); return }
+        quitting = true
+        ff7_platform_set_paused(1)
+        Task {
+            _ = ff7_platform_wait_parked(500)
+            await cloud.uploadBeforeLeaving(seconds: 15)
+            Self.quitGame()
+        }
+    }
+
     static func quitGame() {
         PadInput.shared.stopControllers()
         ff7_platform_set_paused(1)

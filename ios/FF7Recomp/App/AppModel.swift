@@ -39,7 +39,11 @@ final class AppModel: ObservableObject {
     let modLibrary: ModLibrary
     /// Steam achievements (opt-in: only after signing in, Settings).
     let steam: SteamAchievements
+    /// Steam Cloud saves (opt-in: Settings, once signed in to Steam).
+    let cloud: SteamCloudSaves
     let homeArt: HomeArt
+    /// Play is waiting for the saves to sync with Steam Cloud.
+    @Published private(set) var syncingSaves = false
     private var cancelFlag = CancelFlag()
 
     var engineVersion: String { EngineBridge.version() }
@@ -63,6 +67,7 @@ final class AppModel: ObservableObject {
         files = GameFiles(paths: paths)
         modLibrary = ModLibrary(paths: paths)
         steam = SteamAchievements(paths: paths)
+        cloud = SteamCloudSaves(steam: steam, paths: paths)
         homeArt = HomeArt(paths: paths)
         route = .setup
         #if DEBUG
@@ -73,6 +78,7 @@ final class AppModel: ObservableObject {
         // achievements the game unlocked go to Steam soon after (while playing too); this
         // reaches Steam only when some are waiting
         steam.sync()
+        Task { [cloud] in await cloud.sync(why: "open") }
         Task { [weak self] in
             while true {
                 try? await Task.sleep(nanoseconds: 120_000_000_000)
@@ -166,11 +172,26 @@ final class AppModel: ObservableObject {
         route = .setup
     }
 
-    /// Play: FFNx's files from the app go into the game folder, then the play view opens.
+    /// Play: the saves sync with Steam Cloud (when on; at most 20 s), FFNx's files from the
+    /// app go into the game folder, then the play view opens.
     func play() {
         refresh()
         guard canPlay else { route = .setup; return }
         if Self.previewLauncher { continueToLauncher(); return }
+        guard !syncingSaves else { return }
+        if cloud.active {
+            syncingSaves = true
+            Task {
+                await SteamCloudSaves.atMost(20) { await self.cloud.sync(why: "play") }
+                syncingSaves = false
+                startGame()
+            }
+            return
+        }
+        startGame()
+    }
+
+    private func startGame() {
         UserFolders.prepare(paths: paths)
         files.installRuntime()
         files.setFrameRate(frameRate)

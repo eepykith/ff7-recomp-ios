@@ -215,6 +215,27 @@ final class SteamAchievements: ObservableObject {
         }
     }
 
+    /// A signed-in connection for Steam Cloud saves (SteamCloudSaves); the caller closes it.
+    func session() async throws -> SteamConnection {
+        guard let account = store.load() else {
+            throw Failure("Sign in to Steam first (Settings › Steam achievements).")
+        }
+        let c = try await SteamConnection.connect()
+        do {
+            try await SteamLogin.logOn(c, account)
+        } catch let e as SteamLogin.LogOnError where e.needsNewSignIn {
+            c.close()
+            store.clear()
+            UserDefaults.standard.removeObject(forKey: Self.appKey)
+            accountName = nil
+            throw e
+        } catch {
+            c.close()
+            throw error
+        }
+        return c
+    }
+
     // MARK: Steam
 
     private struct Ach { let stat: UInt32; let bit: UInt32; let name: String; let display: String }
@@ -314,7 +335,7 @@ final class SteamAchievements: ObservableObject {
         throw Failure("This Steam account doesn't own FINAL FANTASY VII on Steam, so it has no FF7 achievements")
     }
 
-    private static func owns(_ c: SteamConnection, _ app: UInt32) async throws -> Bool {
+    static func owns(_ c: SteamConnection, _ app: UInt32) async throws -> Bool {
         var m = ProtoWriter()
         m.uint(1, app)
         guard let p = try await c.request(SteamConnection.EMsg.clientGetAppOwnershipTicket, m,
@@ -414,7 +435,7 @@ final class SteamAchievements: ObservableObject {
         init(_ d: String) { description = d }
     }
 
-    static func describe(_ e: Error) -> String {
+    nonisolated static func describe(_ e: Error) -> String {
         switch e {
         case let e as Failure: return e.description
         case let e as SteamConnection.Failure: return e.description

@@ -36,11 +36,19 @@
 > copy** of FINAL FANTASY VII. iOS can't compile code on the device, so your Mac does it once.
 
 > [!NOTE]
-> **Pre-release, [v0.4](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.4).** Played
+> **Pre-release, [v0.4.1](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.4.1).** Played
 > on an iPhone Duo through the first reactor; the full game is expected to be playable. Expect rough
 > edges. Sideload only — not on the App Store.
 
 ---
+
+## What's new in 0.4.1
+
+**Steam Cloud saves.** Your saves sync with FINAL FANTASY VII's Steam Cloud when FF7Recomp opens,
+before you play and when you leave the game: start on the iPhone, go on on your PC, and back.
+Share them with the PC game, or keep them to FF7Recomp devices (shared with FF7Recomp on Android).
+Opt-in, in Settings › Steam Cloud saves, once you're signed in for Steam achievements.
+[Full release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.4.1)
 
 ## What's new in 0.4
 
@@ -389,6 +397,8 @@ Played on an **iPhone Duo** through the first reactor; the full game is expected
   conflict warnings; options; drag to reorder.
 - **Steam achievements** — opt-in; unlock on your Steam account as you play, with a banner;
   saved offline and sent later.
+- **Steam Cloud saves** — opt-in; with the PC game or FF7Recomp devices only; backups before
+  anything is replaced.
 - **Help** — Share logs and Report a problem (Settings › Help), offered after a crash;
   Performance stats for frame rate and CPU time per frame.
 - **Everyday iOS** — pauses for calls and when you leave the app; the silent switch mutes it;
@@ -419,12 +429,13 @@ Planned by version; the order may change as reports come in.
 | --- | --- |
 | **0.5 — Mac, iCloud, MetalFX, haptics** | The game on the Mac, from the same Builder. **More devices**: regular iPhones and iPads tested beyond the Duo. Saves, save states and mods synced through iCloud. MetalFX upscaling for less heat and longer battery. Controller rumble, DualSense adaptive triggers, and Taptic feedback on the touch pad. |
 | **0.6 — Battle commands on the panel** | On the iPhone Duo upright: pick commands, spells, items and targets with big buttons on the status panel, like a dual-screen handheld. |
-| **Toward 1.0** | HDR for brighter magic and Mako glow; an external display with the device as controller and status panel; display filters; Steam Cloud saves; in-app install help. Also a **Windows Builder**. |
+| **Toward 1.0** | HDR for brighter magic and Mako glow; an external display with the device as controller and status panel; display filters; in-app install help. Also a **Windows Builder**. |
 
 ### Shipped
 
 | Version | Highlights |
 | --- | --- |
+| [**0.4.1**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.4.1) | Steam Cloud saves, shared with the PC game or FF7Recomp devices only |
 | [**0.4**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.4) | Steam achievements with an unlock banner (sign in with the Builder's code); home screen art from your opening movie; a welcome screen |
 | [**0.3.7a**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.3.7a) | Small fixes: Steam download stays in its folder; a mod that can't be deleted keeps its place |
 | [**0.3.7**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.3.7) | Original frame rate rests between frames (a quarter of a core instead of a whole one); heat in Performance stats |

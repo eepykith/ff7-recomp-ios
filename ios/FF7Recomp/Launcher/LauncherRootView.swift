@@ -50,18 +50,27 @@ enum LauncherAppearance: String, CaseIterable, Identifiable {
 
 struct LauncherHomeView: View {
     @ObservedObject var model: AppModel
+    @ObservedObject private var cloud: SteamCloudSaves
     /// The last session ended in a crash and we haven't offered its logs yet.
     @State private var crashOffer = false
     @State private var crashZip: URL?
     @AppStorage("ff7.crashOffered") private var crashOffered = ""
     @Environment(\.openURL) private var openURL
 
+    init(model: AppModel) {
+        self.model = model
+        cloud = model.cloud
+    }
+
     var body: some View {
         NavigationStack {
             List {
                 Section {
-                    HomeHero(art: model.homeArt, canPlay: model.canPlay) { model.play() }
+                    HomeHero(art: model.homeArt, canPlay: model.canPlay && !model.syncingSaves) { model.play() }
                         .listRowInsets(EdgeInsets())
+                    if model.syncingSaves {
+                        HStack { ProgressView(); Text("Syncing your saves with Steam Cloud…").foregroundStyle(.secondary) }
+                    }
                 }
 
                 Section {
@@ -105,6 +114,12 @@ struct LauncherHomeView: View {
                 Button("Not now", role: .cancel) {}
             } message: {
                 Text("The game crashed last time. Its logs say where: share them with a problem report on GitHub to help fix it.")
+            }
+            .alert("Steam Cloud saves", isPresented: Binding(get: { cloud.changed != nil },
+                                                             set: { if !$0 { cloud.changed = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(cloud.changed ?? "")
             }
             .sheet(item: $crashZip) { url in
                 ShareSheet(items: [url]).ignoresSafeArea()

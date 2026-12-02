@@ -62,6 +62,7 @@ struct SettingsView: View {
             }
 
             SteamAchievementsSection(steam: model.steam)
+            SteamCloudSavesSection(cloud: model.cloud, steam: model.steam)
 
             Section("Game files") {
                 LabeledContent("Files", value: model.hasFiles ? "Here" : "Not here")
