@@ -11,6 +11,15 @@ struct SettingsView: View {
     @AppStorage("screenReflection") private var screenReflection = true
     @AppStorage("reflectionStrength") private var reflectionStrength = 1.5
     @AppStorage("screenGlow") private var screenGlow = false
+    @AppStorage(GameOptions.Key.stretch) private var stretch = false
+    @AppStorage(GameOptions.Key.lighting) private var lighting = false
+    @AppStorage(GameOptions.Key.lightingOffInBattle) private var lightingOffInBattle = false
+    @AppStorage(GameOptions.Key.alwaysRun) private var alwaysRun = false
+    @AppStorage(GameOptions.Key.autofire) private var autofire = false
+    @AppStorage(GameOptions.Key.rumble) private var rumble = 0
+    @AppStorage(GameOptions.Key.ownVolumes) private var ownVolumes = false
+    @AppStorage(GameOptions.Key.musicVolume) private var musicVolume = 100
+    @AppStorage(GameOptions.Key.sfxVolume) private var sfxVolume = 100
 
     var body: some View {
         Form {
@@ -32,6 +41,13 @@ struct SettingsView: View {
                 Picker("Frame rate", selection: $model.frameRate) {
                     ForEach(FrameRate.allCases) { Text($0.label).tag($0) }
                 }
+                if model.aspect == .widescreen {
+                    Toggle("Stretch to fill", isOn: $stretch)
+                }
+                Toggle("Advanced lighting", isOn: $lighting)
+                if lighting {
+                    Toggle("Off in battles", isOn: $lightingOffInBattle)
+                }
                 Toggle("Screen glow", isOn: $screenGlow)
                 Toggle("Screen reflection (iPhone Duo)", isOn: $screenReflection)
                 if screenReflection {
@@ -46,7 +62,7 @@ struct SettingsView: View {
             } header: {
                 Text("Display")
             } footer: {
-                Text(model.aspect.detail + " " + model.frameRate.detail + " Both apply the next time the game starts. Screen glow fills the black bars beside the picture with its blurred colours. Screen reflection shows a soft mirror of the game below it when you play an iPhone Duo upright, open or half-folded; its strength sets how bright it is. Screen glow and reflection change right away.")
+                Text(model.aspect.detail + " " + model.frameRate.detail + " Both apply the next time the game starts. Stretch to fill widens the 16:9 picture to the whole screen, on its side, with no bars. Advanced lighting is FFNx's real-time lighting and shadows: it looks better and works the GPU harder; Off in battles keeps it for the field and the world map. Screen glow fills the black bars beside the picture with its blurred colours. Screen reflection shows a soft mirror of the game below it when you play an iPhone Duo upright, open or half-folded; its strength sets how bright it is. Screen glow and reflection change right away.")
             }
 
             Section {
@@ -55,10 +71,35 @@ struct SettingsView: View {
                 }
                 Button("Buttons shown…") { showButtons = true }
                 Button("Size and layout…") { editLayout = true }
+                Toggle("Always run", isOn: $alwaysRun)
+                Toggle("Hold OK to repeat in battles", isOn: $autofire)
+                Picker("Rumble", selection: $rumble) {
+                    Text("Off").tag(0)
+                    Text("Light").tag(1)
+                    Text("Strong").tag(2)
+                }
             } header: {
                 Text("Controls")
             } footer: {
-                Text("A connected game controller plays the game either way; the on-screen pad and any controller work together. Size and layout is kept for each way you hold the iPhone.")
+                Text("A connected game controller plays the game either way; the on-screen pad and any controller work together. Size and layout is kept for each way you hold the iPhone. Always run: moving runs, and holding the run button walks. Hold OK to repeat: in battle, keeping OK held presses it about five times a second. Rumble: the iPhone vibrates for quakes in the field and hits in battle. These apply the next time the game starts.")
+            }
+
+            Section {
+                Toggle("Set the volumes here", isOn: $ownVolumes)
+                if ownVolumes {
+                    volume("Music", $musicVolume, upTo: 100)
+                    volume("Sound effects", $sfxVolume, upTo: 400)
+                }
+            } header: {
+                Text("Sound")
+            } footer: {
+                Text("Off: the game's own Config menu sets the volumes. Sound effects go up to 400% for quiet speakers; loud peaks are held back instead of crackling. Applies the next time the game starts.")
+            }
+
+            Section {
+                NavigationLink("Game boosters") { GameBoostersView() }
+            } footer: {
+                Text("Speed, random battles, Battle+, EXP, AP and Gil after battle, and Save anywhere.")
             }
 
             SteamAchievementsSection(steam: model.steam)
@@ -103,6 +144,19 @@ struct SettingsView: View {
 }
 
 /// Settings > Share logs: zips the logs (LogBundle) and opens the share sheet.
+extension SettingsView {
+    func volume(_ name: String, _ value: Binding<Int>, upTo top: Int) -> some View {
+        LabeledContent(name) {
+            Slider(value: Binding(get: { Double(value.wrappedValue) }, set: { value.wrappedValue = Int($0.rounded()) }),
+                   in: 0...Double(top), step: 5)
+                .frame(maxWidth: 180)
+            Text("\(value.wrappedValue)%")
+                .monospacedDigit()
+                .frame(width: 48, alignment: .trailing)
+        }
+    }
+}
+
 struct LogShareButton: View {
     var title = "Share logs"
     @State private var zip: URL?

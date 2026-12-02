@@ -41,6 +41,11 @@ void ff7_platform_set_window(void *metal_layer, int width, int height);
 int ff7_platform_keyboard_state(unsigned char keys[256]);
 
 int ff7_platform_pad_state(unsigned index, ff7_pad_state *out);
+/* Battle boosters > hold confirm to repeat: the core switches it on in battle. */
+void ff7_platform_pad_autofire(int on);
+/* Rumble from the core (rumble.cpp), played by the app's handler: amplitude 0..255 (0 stops). */
+void ff7_platform_rumble(int amplitude, int ms);
+void ff7_platform_set_rumble_handler(void (*handler)(int amplitude, int ms));
 void ff7_platform_set_pad(unsigned short buttons, unsigned char left_trigger,
                           unsigned char right_trigger, short lx, short ly,
                           short rx, short ry);

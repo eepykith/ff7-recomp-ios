@@ -327,15 +327,46 @@ void ff7_platform_pad_frame(void) {
   pthread_mutex_unlock(&g_pad_mu);
 }
 
+/* Battle boosters > hold confirm to repeat (the core's boosters.cpp, autofire=on): while it is
+ * on (in battle) and OK is held, the game sees OK pressed for 100 ms, released for 100 ms, and
+ * so on, about five presses a second. OK is Circle here (0x2000): a Config > Customize that
+ * moved it is not followed yet. */
+static volatile int g_autofire;
+static int g_fire_held;
+static struct timespec g_fire_since;
+enum { FIRE_BIT = 0x2000, FIRE_MS = 100 };
+
+void ff7_platform_pad_autofire(int on) { g_autofire = on != 0; }
+
 int ff7_platform_pad_state(unsigned index, ff7_pad_state *out) {
   if (index != 0 || !out) {
     return 0;
   }
   pthread_mutex_lock(&g_pad_mu);
   *out = g_pad;
+  if (g_autofire && (out->buttons & FIRE_BIT)) {
+    struct timespec now;
+    clock_gettime(CLOCK_MONOTONIC, &now);
+    if (!g_fire_held) { g_fire_held = 1; g_fire_since = now; }
+    const long ms = (long)(now.tv_sec - g_fire_since.tv_sec) * 1000 + (now.tv_nsec - g_fire_since.tv_nsec) / 1000000;
+    if ((ms / FIRE_MS) & 1) out->buttons &= (unsigned short)~FIRE_BIT;
+  } else {
+    g_fire_held = 0;
+  }
   out->buttons |= g_inject;
   pthread_mutex_unlock(&g_pad_mu);
   return 1;
+}
+
+/* Rumble (the core's rumble.cpp: field quakes, hits in battle; boosters.txt rumble=1|2): the
+ * app plays it (FF7RumbleHandler, haptics). amplitude 0..255, 0 stops; ms how long. */
+static void (*volatile g_rumble_handler)(int amplitude, int ms);
+
+void ff7_platform_set_rumble_handler(void (*handler)(int amplitude, int ms)) { g_rumble_handler = handler; }
+
+void ff7_platform_rumble(int amplitude, int ms) {
+  void (*h)(int, int) = g_rumble_handler;
+  if (h) h(amplitude, ms);
 }
 
 /* The core's contract: the injected mask (quickboot's presses) replaces the

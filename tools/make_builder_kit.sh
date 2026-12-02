@@ -147,12 +147,14 @@ rm -rf "$KIT/app/FF7RecompBundled.app/FF7RecompBundled" "$KIT/app/FF7RecompBundl
 
 echo "== the app, linked against a stub of the game's library"
 cp "$ROOT/src/guest/libSystem.tbd" "$KIT/guest/"
-# what the engine reads from the game: the lift's tables, and the state ff7_guest_globals.c holds
+# what the engine reads from the game: the lift's tables (core 1.1: the live dword sites too),
+# and the state ff7_guest_globals.c holds
 GLOB_O="$DD/ff7_guest_globals.o"
 xcrun --sdk iphoneos clang -target arm64-apple-ios17.0 -nostdlibinc -fno-common -c \
   "$ROOT/src/guest/ff7_guest_globals.c" -o "$GLOB_O"
 { printf '%s\n' _recomp_dispatch_table _recomp_dispatch_count _recomp_retn_table _recomp_retn_count \
-    _ff7_fn_extents _ff7_fn_extent_count _ff7_code_variants _ff7_code_variant_count
+    _ff7_fn_extents _ff7_fn_extent_count _ff7_code_variants _ff7_code_variant_count \
+    _ff7_live_dword_sites _ff7_live_dword_site_count
   nm -g -U -j "$GLOB_O"; } | sort -u > "$KIT/guest/exports.txt"
 python3 -I - "$KIT/guest/exports.txt" "$DD/libff7_guest.tbd" <<'TBD'
 import sys

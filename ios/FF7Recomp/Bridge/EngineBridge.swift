@@ -33,6 +33,13 @@ enum EngineBridge {
         } else {
             unsetenv("FF7_FPS_STATS")
         }
+        // Settings › Display › Frame rate › 60 FPS, battles at 30 (the core's FFNx edits, #64)
+        if UserDefaults.standard.integer(forKey: FrameRate.key) == FrameRate.all60Battle30.rawValue {
+            setenv("FF7_BATTLE30", "1", 1)
+        } else {
+            unsetenv("FF7_BATTLE30")
+        }
+        Rumble.install()   // the engine's rumble on the Taptic Engine (boosters.txt rumble=1|2)
         if let gameDir {
             gameDir.withCString { _ = ff7_host_boot($0) }
         } else {

@@ -28,6 +28,7 @@ struct GameHostView: View {
     @AppStorage("screenReflection") private var screenReflection = true
     @AppStorage("reflectionStrength") private var reflectionStrength = 1.5
     @AppStorage("screenGlow") private var screenGlow = false
+    @AppStorage(GameOptions.Key.stretch) private var stretch = false
     @State private var controller = Self.hasGamepad()
     @AppStorage(TouchPadMode.key) private var touchPadMode = TouchPadMode.auto
     @State private var companion = CompanionSnapshot.empty
@@ -53,10 +54,16 @@ struct GameHostView: View {
                     Color.black
 
                     let reflect = screenReflection && hingeOpen == true && layout.panel != nil
-                    let glow = screenGlow && !reflect ? Self.glowScale(picture: layout.picture, in: geo.size) : 0
+                    // Settings › Display › Stretch to fill: the 16:9 picture widened to the whole
+                    // screen on its side (no bars, no glow)
+                    let fill = stretch && AspectMode.playing == .widescreen && layout.panel == nil && !reflect
+                    let glow = screenGlow && !reflect && !fill ? Self.glowScale(picture: layout.picture, in: geo.size) : 0
                     MetalSurfaceView(reflection: reflect, glowScale: glow)
                         .frame(width: layout.picture.width, height: layout.picture.height)
-                        .offset(x: layout.picture.minX, y: layout.picture.minY)
+                        .scaleEffect(x: fill ? geo.size.width / max(layout.picture.width, 1) : 1,
+                                     y: fill ? geo.size.height / max(layout.picture.height, 1) : 1)
+                        .offset(x: fill ? (geo.size.width - layout.picture.width) / 2 : layout.picture.minX,
+                                y: fill ? (geo.size.height - layout.picture.height) / 2 : layout.picture.minY)
 
                     if glow > 0 {
                         // the enlarged copy fills the bars; blur and dim it so only its colour shows

@@ -270,7 +270,15 @@ struct GameFiles {
 
     /// Sets `ff7_fps_limiter` in the game folder's FFNx.toml (FFNx reads it when the game starts).
     func setFrameRate(_ rate: FrameRate) {
-        setFFNx(["ff7_fps_limiter": "\(rate.rawValue)"])
+        setFFNx(["ff7_fps_limiter": "\(rate.limiter)"])
+    }
+
+    /// The engine options (GameOptions): boosters.txt beside the game folder, and FFNx.toml's
+    /// lighting and volume keys.
+    func setGameOptions() {
+        let boosters = dir.deletingLastPathComponent().appendingPathComponent("boosters.txt")
+        try? GameOptions.boostersText().write(to: boosters, atomically: true, encoding: .utf8)
+        setFFNx(GameOptions.ffnxValues())
     }
 
     /// Sets FFNx's `aspect_ratio` (0: 4:3 with side bars, 2: 16:9) and `enable_uncrop` (16:9

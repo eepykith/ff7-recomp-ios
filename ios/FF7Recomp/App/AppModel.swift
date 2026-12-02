@@ -63,6 +63,7 @@ final class AppModel: ObservableObject {
     #endif
 
     init(paths: AppPaths = .standard) {
+        GameOptions.registerDefaults()
         self.paths = paths
         files = GameFiles(paths: paths)
         modLibrary = ModLibrary(paths: paths)
@@ -195,6 +196,7 @@ final class AppModel: ObservableObject {
         UserFolders.prepare(paths: paths)
         files.installRuntime()
         files.setFrameRate(frameRate)
+        files.setGameOptions()
         files.setAspect(aspect)
         files.setSteamAchievements(steam.active)
         AspectMode.playing = aspect
@@ -215,6 +217,8 @@ enum FrameRate: Int, CaseIterable, Identifiable {
     case originalFixed = 1
     case battle30 = 2
     case all60 = 3
+    /// 60 FPS with battles at 30 (FF7_BATTLE30), for when battles cannot hold 60.
+    case all60Battle30 = 103
     /// The core's FFNx: field at 120, world map and battles at 60.
     case field120 = 4
 
@@ -222,8 +226,11 @@ enum FrameRate: Int, CaseIterable, Identifiable {
     /// What FF7Recomp has run at so far.
     static let standard = FrameRate.originalFixed
     var id: Int { rawValue }
+    /// FFNx's ff7_fps_limiter for this choice.
+    var limiter: Int { self == .all60Battle30 ? FrameRate.all60.rawValue : rawValue }
     var label: String {
         switch self {
+        case .all60Battle30: return "60 FPS, battles at 30"
         case .original: return "Original"
         case .originalFixed: return "Original, fixed"
         case .battle30: return "30 FPS battles"
@@ -237,6 +244,7 @@ enum FrameRate: Int, CaseIterable, Identifiable {
         case .originalFixed: return "As shipped, with FFNx's fixes for the game's timing bugs."
         case .battle30: return "Battles at 30 FPS instead of 15; the rest as shipped."
         case .all60: return "Everything at 60 FPS: smoother, uses more battery."
+        case .all60Battle30: return "60 FPS in the field, on the world map and in minigames; battles at 30, for when battles slow down at 60."
         case .field120: return "Field at 120 FPS on a 120 Hz screen; world map and battles at 60. Uses the most battery."
         }
     }

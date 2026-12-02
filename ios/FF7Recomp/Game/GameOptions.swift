@@ -1,0 +1,78 @@
+import Foundation
+
+/// The engine's options that the launcher sets before Play (engine core 1.1). Each reaches the
+/// game one of three ways, all read once when the game starts:
+///   boosters.txt  beside the game folder (the core's boosters.cpp, hext.cpp): speed, battles,
+///                 rewards, controls, rumble
+///   FFNx.toml     in the game folder: lighting, volumes
+///   environment   FF7_BATTLE30 (FrameRate.all60Battle30)
+enum GameOptions {
+    enum Key {
+        static let speedSteps = "ff7.speedSteps"
+        static let startSpeed = "ff7.startSpeed"
+        static let startNoBattles = "ff7.startNoBattles"
+        static let startBattlePlus = "ff7.startBattlePlus"
+        static let frameSkip = "ff7.frameSkip"
+        static let expMult = "ff7.expMult"
+        static let apMult = "ff7.apMult"
+        static let gilMult = "ff7.gilMult"
+        static let saveAnywhere = "ff7.saveAnywhere"
+        static let alwaysRun = "ff7.alwaysRun"
+        static let autofire = "ff7.autofire"
+        static let rumble = "ff7.rumble"
+        static let lighting = "ff7.lighting"
+        static let lightingOffInBattle = "ff7.lightingOffInBattle"
+        static let ownVolumes = "ff7.ownVolumes"
+        static let musicVolume = "ff7.musicVolume"
+        static let sfxVolume = "ff7.sfxVolume"
+        static let stretch = "ff7.stretch"
+    }
+
+    /// Registered defaults, so reads before the first change see them.
+    static func registerDefaults() {
+        UserDefaults.standard.register(defaults: [
+            Key.speedSteps: 0, Key.startSpeed: 1.0, Key.frameSkip: true,
+            Key.expMult: 1, Key.apMult: 1, Key.gilMult: 1, Key.rumble: 0,
+            Key.musicVolume: 100, Key.sfxVolume: 100,
+        ])
+    }
+
+    private static var d: UserDefaults { .standard }
+
+    /// boosters.txt, one `key=value` a line (the core's boosters.cpp read_defaults; hext.cpp for
+    /// saveanywhere).
+    static func boostersText() -> String {
+        var l: [String] = []
+        let speed = d.double(forKey: Key.startSpeed)
+        if speed > 1 { l.append("speed=\(speed == 1.5 ? "1.5" : String(Int(speed)))") }
+        l.append("speedsteps=\(d.integer(forKey: Key.speedSteps))")
+        if d.bool(forKey: Key.startNoBattles) { l.append("encounters=off") }
+        if d.bool(forKey: Key.startBattlePlus) { l.append("battle=on") }
+        l.append("frameskip=\(d.bool(forKey: Key.frameSkip) ? "on" : "off")")
+        for (k, key) in [("exp", Key.expMult), ("ap", Key.apMult), ("gil", Key.gilMult)] {
+            let m = d.integer(forKey: key)
+            if m > 1 { l.append("\(k)=\(m)") }
+        }
+        if d.bool(forKey: Key.saveAnywhere) { l.append("saveanywhere=on") }
+        if d.bool(forKey: Key.alwaysRun) { l.append("alwaysrun=on") }
+        if d.bool(forKey: Key.autofire) { l.append("autofire=on") }
+        l.append("rumble=\(d.integer(forKey: Key.rumble))")
+        return l.joined(separator: "\n") + "\n"
+    }
+
+    /// FFNx.toml keys: Advanced lighting (and off in battles), and the volumes (-1: the game's
+    /// own Config settings; sound effects go up to 400%, loud peaks limited).
+    static func ffnxValues() -> [String: String] {
+        let lighting = d.bool(forKey: Key.lighting)
+        let own = d.bool(forKey: Key.ownVolumes)
+        return [
+            "enable_lighting": lighting ? "true" : "false",
+            "ff7r_lighting_off_in_battle": lighting && d.bool(forKey: Key.lightingOffInBattle) ? "true" : "false",
+            "external_music_volume": own ? "\(d.integer(forKey: Key.musicVolume))" : "-1",
+            "external_sfx_volume": own ? "\(d.integer(forKey: Key.sfxVolume))" : "-1",
+        ]
+    }
+
+    /// 16:9 stretched to fill the screen's width and height (landscape).
+    static var stretch: Bool { d.bool(forKey: Key.stretch) }
+}
