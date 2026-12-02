@@ -36,11 +36,21 @@
 > copy** of FINAL FANTASY VII. iOS can't compile code on the device, so your Mac does it once.
 
 > [!NOTE]
-> **Pre-release, [v0.5](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5).** Played
+> **Pre-release, [v0.5.1](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.1).** Played
 > on an iPhone Duo through the first reactor; the full game is expected to be playable. Expect rough
 > edges. Sideload only — not on the App Store.
 
 ---
+
+## What's new in 0.5.1
+
+**Mod Trimmer.** Mods › Options › Trim… deletes the files a mod's chosen options never use, to
+save storage: Enhanced Stock UI drops about 400 MB. It shows what will go first; the mod's options
+stay locked until you install it again. **Fresh mod caches**: after an app update, or when a mod
+changes, its cached files are cleared before you play. **Movie skips**: skipping a field movie no
+longer leaves a scene waiting for a frame that never comes. The home screen now shows Midgar behind
+the FINAL FANTASY VII logo from your opening movie.
+[Full release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.1)
 
 ## What's new in 0.5
 
@@ -416,7 +426,7 @@ Played on an **iPhone Duo** through the first reactor; the full game is expected
 - **Game boosters** — speed (1.5×, 2×, 3×), no random battles, Battle+, EXP/AP/Gil multipliers,
   Save anywhere.
 - **Mods** — 7th Heaven's Qhimm and Sega catalogs; `.iro`, `.zip` and `.7z` (Google Drive too);
-  conflict warnings; options; drag to reorder.
+  conflict warnings; options; drag to reorder; Mod Trimmer to save storage.
 - **Steam achievements** — opt-in; unlock on your Steam account as you play, with a banner;
   saved offline and sent later.
 - **Steam Cloud saves** — opt-in; with the PC game or FF7Recomp devices only; backups before
@@ -458,6 +468,7 @@ Planned by version; the order may change as reports come in.
 
 | Version | Highlights |
 | --- | --- |
+| [**0.5.1**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.1) | Mod Trimmer; mod caches cleared after updates; movie skips no longer soft-lock (engine core 1.1.1); the logo over Midgar on the home screen |
 | [**0.5**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5) | Engine core 1.1 with 63 fixes and features from FF7Recomp for Android; Game boosters, rumble, Always run, 60/30 FPS, stretch to fill, Advanced lighting, volumes |
 | [**0.4.1**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.4.1) | Steam Cloud saves, shared with the PC game or FF7Recomp devices only |
 | [**0.4**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.4) | Steam achievements with an unlock banner (sign in with the Builder's code); home screen art from your opening movie; a welcome screen |
