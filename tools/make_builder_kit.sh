@@ -28,6 +28,15 @@ CORE="$ROOT/external/ff7-recomp-core"
 B="$ROOT/build-kit-ios"
 DD="$ROOT/build-kit-dd"
 KIT="$ROOT/build-builder/kit"
+# The Python whose capstone and pefile go into the kit: FF7_PYTHON if set, else the first of
+# python3 on the PATH and the system's /usr/bin/python3 that has both (Homebrew's python3, when
+# first on the PATH, usually has neither).
+PY=""
+for c in ${FF7_PYTHON:-} python3 /usr/bin/python3; do
+  if command -v "$c" >/dev/null && "$c" -c 'import capstone, pefile' 2>/dev/null; then PY="$c"; break; fi
+done
+[ -n "$PY" ] || { echo "no Python with capstone and pefile: pip3 install capstone pefile, or set FF7_PYTHON" >&2; exit 1; }
+echo "python: $(command -v "$PY") ($("$PY" -c 'import sys; print(sys.version.split()[0])'))"
 
 echo "== the engine for iPhone, without the game"
 cmake -S "$ROOT" -B "$B" \
@@ -80,7 +89,7 @@ _recomp_unimpl
 _recomp_unresolved
 IMPORTS
 
-python3 -I - "$LOG" "$LINK" "$B" "$DD" <<'PY'
+"$PY" -I - "$LOG" "$LINK" "$B" "$DD" <<'PY'
 import os, shlex, shutil, subprocess, sys
 log, kit, b, dd = sys.argv[1:5]
 lines = open(log, errors="replace").read().splitlines()
@@ -156,7 +165,7 @@ xcrun --sdk iphoneos clang -target arm64-apple-ios17.0 -nostdlibinc -fno-common 
     _ff7_fn_extents _ff7_fn_extent_count _ff7_code_variants _ff7_code_variant_count \
     _ff7_live_dword_sites _ff7_live_dword_site_count
   nm -g -U -j "$GLOB_O"; } | sort -u > "$KIT/guest/exports.txt"
-python3 -I - "$KIT/guest/exports.txt" "$DD/libff7_guest.tbd" <<'TBD'
+"$PY" -I - "$KIT/guest/exports.txt" "$DD/libff7_guest.tbd" <<'TBD'
 import sys
 syms = open(sys.argv[1]).read().split()
 open(sys.argv[2], "w").write("--- !tapi-tbd\ntbd-version: 4\ntargets: [ arm64-ios ]\n"
@@ -187,18 +196,18 @@ cp "$CORE"/tools/{run_lift.py,gen_extents.py,gen_retn_table.py} "$KIT/lift/tools
 cp -R "$CORE/external/pcrecomp/tools" "$KIT/lift/external/pcrecomp/tools"
 cp -R "$CORE/config" "$KIT/lift/config"
 find "$KIT/lift" -name __pycache__ -prune -exec rm -rf {} +
-SITE="$(python3 -c 'import capstone, os; print(os.path.dirname(os.path.dirname(capstone.__file__)))')"
+SITE="$("$PY" -c 'import capstone, os; print(os.path.dirname(os.path.dirname(capstone.__file__)))')"
 cp -R "$SITE/capstone" "$SITE/ordlookup" "$SITE/pefile.py" "$KIT/py/"
 # Intel Macs too: capstone's library as one file for both (the Intel half from capstone's own
 # wheel for that Mac, downloaded once; pip only downloads it, nothing in it runs here)
 CAPLIB="$KIT/py/capstone/lib/libcapstone.dylib"
 if ! lipo -archs "$CAPLIB" | grep -q x86_64; then
-  CAPVER="$(python3 -c 'import capstone; print(capstone.__version__)')"
+  CAPVER="$("$PY" -c 'import capstone; print(capstone.__version__)')"
   CAPC="$ROOT/build-builder/cache/capstone-x86_64"
   WHL="$CAPC/capstone-$CAPVER-py3-none-macosx_10_9_x86_64.whl"
   if [[ ! -f "$WHL" ]]; then
     mkdir -p "$CAPC"
-    python3 -m pip download -q --no-deps --only-binary=:all: --platform macosx_10_9_x86_64 \
+    "$PY" -m pip download -q --no-deps --only-binary=:all: --platform macosx_10_9_x86_64 \
       --python-version 3.9 "capstone==$CAPVER" -d "$CAPC"
   fi
   rm -rf "$CAPC/whl"
