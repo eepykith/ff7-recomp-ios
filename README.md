@@ -36,11 +36,19 @@
 > copy** of FINAL FANTASY VII. iOS can't compile code on the device, so your Mac does it once.
 
 > [!NOTE]
-> **Pre-release, [v0.5.1a](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.1a).** Played
+> **Pre-release, [v0.5.2](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.2).** Played
 > on an iPhone Duo through the first reactor; the full game is expected to be playable. Expect rough
 > edges. Sideload only — not on the App Store.
 
 ---
+
+## What's new in 0.5.2
+
+**Big mods install.** A mod that unpacks to many gigabytes (SYW Unified Fields Textures: 2.4 GB to
+download, 17.6 GB installed) no longer fails when iOS still has to free the space it holds for
+caches; the app checks the room before downloading, and a failed install says why. **Mod storage**:
+the Mods screen shows how much room each mod takes, with a bar of the biggest and the free space.
+[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.2)
 
 ## What's new in 0.5.1a
 
@@ -433,7 +441,7 @@ Played on an **iPhone Duo** through the first reactor; the full game is expected
 - **Game boosters** — speed (1.5×, 2×, 3×), no random battles, Battle+, EXP/AP/Gil multipliers,
   Save anywhere.
 - **Mods** — 7th Heaven's Qhimm and Sega catalogs; `.iro`, `.zip` and `.7z` (Google Drive too);
-  conflict warnings; options; drag to reorder; Mod Trimmer to save storage.
+  conflict warnings; options; drag to reorder; how much room each mod takes; Mod Trimmer to save storage.
 - **Steam achievements** — opt-in; unlock on your Steam account as you play, with a banner;
   saved offline and sent later.
 - **Steam Cloud saves** — opt-in; with the PC game or FF7Recomp devices only; backups before
@@ -475,6 +483,7 @@ Planned by version; the order may change as reports come in.
 
 | Version | Highlights |
 | --- | --- |
+| [**0.5.2**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.2) | Big mods install (engine core 1.1.2); a room check before downloading; clear failures; mod storage on the Mods screen |
 | [**0.5.1a**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.1a) | Stretch to fill in 4:3 and upright: no black bars |
 | [**0.5.1**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.1) | Mod Trimmer; mod caches cleared after updates; movie skips no longer soft-lock (engine core 1.1.1); the logo over Midgar on the home screen |
 | [**0.5**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5) | Engine core 1.1 with 63 fixes and features from FF7Recomp for Android; Game boosters, rumble, Always run, 60/30 FPS, stretch to fill, Advanced lighting, volumes |
