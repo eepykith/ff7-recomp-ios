@@ -36,23 +36,22 @@
 > copy** of FINAL FANTASY VII. iOS can't compile code on the device, so your Mac does it once.
 
 > [!NOTE]
-> **Pre-release, [v0.5.3](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.3).** Played
+> **Pre-release, [v0.5.3a](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.3a).** Played
 > on an iPhone Duo through the first reactor; the full game is expected to be playable. Expect rough
 > edges. Sideload only — not on the App Store.
 
 ---
 
-## What's new in 0.5.3
+## What's new in 0.5.3a
 
-**iPad.** Upright, the picture starts at the top of the screen and the status panel, pad and
-buttons use everything below it; sideways, Stretch to fill starts on, so a 16:9 picture fills the
-whole screen. **Screen reflection** now works on iPads too. Text says "iPad" on an iPad ("On My
-iPad" in the Files app). Fixes: the welcome screen's title no longer runs under the clock, and
-Reflection strength's percentage stays on one line.
-[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.3)
+**Enemy health bars match the battle screen.** The status panel no longer shows bars for enemies
+the fight keeps hidden, such as the Shinra HQ grunts inside their armor: a bar appears when its
+enemy does.
+[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.3a)
 
 ## Recent
 
+- [**0.5.3**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.3): iPad: the whole screen upright and sideways, screen reflection; "iPad" in the app's text; welcome and Settings fixes.
 - [**0.5.2**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.2): big mods install; a room check before downloading; clear failures; how much room each mod takes.
 - [**0.5.1a**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.1a): Stretch to fill in 4:3 and held upright, with no black bars.
 - [**0.5.1**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.1): Mod Trimmer; mod caches cleared after updates; skipping a field movie no longer soft-locks a scene; Midgar behind the logo on the home screen.
@@ -475,6 +474,7 @@ Planned by version; the order may change as reports come in.
 
 | Version | Highlights |
 | --- | --- |
+| [**0.5.3a**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.3a) | Enemy health bars on the status panel match the battle screen (engine core 1.1.3) |
 | [**0.5.3**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.3) | iPad: the whole screen upright and sideways (Stretch to fill on by default), screen reflection; "iPad" in the app's text; welcome and Settings fixes |
 | [**0.5.2**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.2) | Big mods install (engine core 1.1.2); a room check before downloading; clear failures; mod storage on the Mods screen |
 | [**0.5.1a**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.1a) | Stretch to fill in 4:3 and upright: no black bars |
