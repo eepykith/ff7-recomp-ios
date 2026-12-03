@@ -153,7 +153,7 @@ final class SteamAchievements: ObservableObject {
         phase = .working("Signing in to Steam…")
         try await SteamLogin.logOn(c, account)
         if !store.save(account) {
-            error = "Signed in, but the iPhone's Keychain didn't keep the sign-in: you'll sign in again next time FF7Recomp starts."
+            error = "Signed in, but the \(Device.name)'s Keychain didn't keep the sign-in: you'll sign in again next time FF7Recomp starts."
         }
         accountName = account.accountName
         phase = .working("Reading your FF7 achievements…")

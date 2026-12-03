@@ -63,6 +63,8 @@ struct HomeHero: View {
     let canPlay: Bool
     /// nil: no Play here (the welcome screen has its own, below)
     var play: (() -> Void)?
+    /// The welcome screen fades the title out as it scrolls up under the status bar.
+    var titleOpacity: Double = 1
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
@@ -116,6 +118,7 @@ struct HomeHero: View {
                     }
                 }
                 .foregroundStyle(.white)
+                .opacity(titleOpacity)
                 Spacer()
                 if let play {
                 Button(action: play) {

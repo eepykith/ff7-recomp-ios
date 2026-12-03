@@ -28,12 +28,14 @@ enum GameOptions {
         static let stretch = "ff7.stretch"
     }
 
-    /// Registered defaults, so reads before the first change see them.
-    static func registerDefaults() {
+    /// Registered defaults, so reads before the first change see them. On an iPad, Stretch to
+    /// fill starts on: its screen is near 4:3, so a 16:9 picture would otherwise leave a band.
+    @MainActor static func registerDefaults() {
         UserDefaults.standard.register(defaults: [
             Key.speedSteps: 0, Key.startSpeed: 1.0, Key.frameSkip: true,
             Key.expMult: 1, Key.apMult: 1, Key.gilMult: 1, Key.rumble: 0,
             Key.musicVolume: 100, Key.sfxVolume: 100,
+            Key.stretch: Device.name == "iPad",
         ])
     }
 

@@ -47,20 +47,31 @@ struct PlayLayout {
     let deck: CGRect?          // portrait: the panel's command buttons
     let deckColumns: Int       // buttons per row in the deck
 
-    /// `aspect`: the picture's width over its height (4:3 or 16:9).
-    init(size: CGSize, safe: EdgeInsets, padHidden: Bool = false, aspect: CGFloat = 4.0 / 3.0) {
+    /// `aspect`: the picture's width over its height (4:3 or 16:9). `pictureAtTop`: in landscape,
+    /// the picture keeps to the top of the screen, for the screen reflection below it. `fold`:
+    /// upright, the screen folds across the middle (the iPhone Duo), so nothing sits there.
+    init(size: CGSize, safe: EdgeInsets, padHidden: Bool = false, aspect: CGFloat = 4.0 / 3.0,
+         pictureAtTop: Bool = false, fold: Bool = true) {
         if size.height > size.width {
-            self.init(portrait: size, safe: safe, padHidden: padHidden, aspect: aspect)
+            self.init(portrait: size, safe: safe, padHidden: padHidden, aspect: aspect, fold: fold)
         } else {
-            self.init(landscape: size, safe: safe, padHidden: padHidden, aspect: aspect)
+            self.init(landscape: size, safe: safe, padHidden: padHidden, aspect: aspect, atTop: pictureAtTop)
         }
     }
 
-    private init(landscape size: CGSize, safe: EdgeInsets, padHidden: Bool, aspect: CGFloat) {
+    /// Landscape on a screen near 4:3 (an iPad) with a picture that leaves a band below it worth
+    /// mirroring into (16:9 does; 4:3 fills the height).
+    static func reflectsInLandscape(size: CGSize, aspect: CGFloat) -> Bool {
+        guard size.width > size.height, PlayOrientation.allowsPortrait(size, hingeOpen: nil) else { return false }
+        let height = min(size.width, size.height * aspect) / aspect
+        return size.height - height >= size.height * 0.12
+    }
+
+    private init(landscape size: CGSize, safe: EdgeInsets, padHidden: Bool, aspect: CGFloat, atTop: Bool) {
         screen = size
         let width = min(size.width, size.height * aspect)
         let height = width / aspect
-        picture = CGRect(x: (size.width - width) / 2, y: (size.height - height) / 2,
+        picture = CGRect(x: (size.width - width) / 2, y: atTop ? safe.top : (size.height - height) / 2,
                          width: width, height: height)
         // In the bars when a cluster fits there at 85 % or more; otherwise over the picture,
         // full size on a tall screen and 85 % on a short one (an iPhone Duo's outer screen).
@@ -95,17 +106,18 @@ struct PlayLayout {
     }
 
     /// Upright: picture on top; pad columns at the sides and the status panel between them.
-    /// The picture keeps to the top half (the iPhone Duo folds across the middle) and everything
-    /// else starts below the middle, so nothing sits on the fold.
-    private init(portrait size: CGSize, safe: EdgeInsets, padHidden: Bool, aspect: CGFloat) {
+    /// With a fold (the iPhone Duo folds across the middle) the picture keeps to the top half and
+    /// everything else starts below the middle, so nothing sits on the fold. Without one (an
+    /// iPad) the picture is at the top of the screen and the rest uses all the space below it.
+    private init(portrait size: CGSize, safe: EdgeInsets, padHidden: Bool, aspect: CGFloat, fold: Bool) {
         screen = size
         let half = size.height / 2
-        let width = min(size.width, (half - safe.top) * aspect)
+        let width = min(size.width, ((fold ? half : size.height * 0.6) - safe.top) * aspect)
         let height = width / aspect
-        picture = CGRect(x: (size.width - width) / 2, y: max(safe.top, half - height),
+        picture = CGRect(x: (size.width - width) / 2, y: fold ? max(safe.top, half - height) : safe.top,
                          width: width, height: height)
-        let fold: CGFloat = 16                                  // clearance below the middle
-        let top = max(picture.maxY, half) + fold
+        let gap: CGFloat = 16                                   // clearance below the middle / the picture
+        let top = (fold ? max(picture.maxY, half) : picture.maxY) + gap
         let left = safe.leading + 2 * Self.edge
         let right = size.width - safe.trailing - 2 * Self.edge
         bottomY = size.height - max(safe.bottom, Self.edge) - Self.edge

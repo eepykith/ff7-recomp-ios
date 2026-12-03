@@ -47,13 +47,20 @@ struct GameHostView: View {
         GeometryReader { safeGeo in
             let safe = safeGeo.safeAreaInsets
             GeometryReader { geo in
+                // Screen reflection: the iPhone Duo upright with its hinge open; an iPad upright,
+                // or in landscape when the picture leaves a band below it (it then keeps to the top)
+                let iPad = hingeOpen == nil && PlayOrientation.allowsPortrait(geo.size, hingeOpen: nil)
+                let reflectBelow = screenReflection && iPad && !stretch      // Stretch to fill wins
+                    && PlayLayout.reflectsInLandscape(size: geo.size, aspect: AspectMode.playing.ratio)
                 let layout = PlayLayout(size: geo.size, safe: safe,
                                         padHidden: touchPadMode.hidesPad(controller: controller),
-                                        aspect: AspectMode.playing.ratio)
+                                        aspect: AspectMode.playing.ratio,
+                                        pictureAtTop: reflectBelow, fold: !iPad)
                 ZStack(alignment: .topLeading) {
                     Color.black
 
-                    let reflect = screenReflection && hingeOpen == true && layout.panel != nil
+                    let reflect = reflectBelow
+                        || (screenReflection && (hingeOpen == true || iPad) && layout.panel != nil)
                     // Settings › Display › Stretch to fill: the 16:9 picture widened to the whole
                     // screen on its side (no bars, no glow)
                     let fill = stretch && AspectMode.playing == .widescreen && layout.panel == nil && !reflect

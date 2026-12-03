@@ -26,7 +26,7 @@ struct GameSetupView: View {
                     Text("Game files")
                 } footer: {
                     if !model.filesBuiltIn {
-                    Text("FF7Recomp needs the game files from your own Steam copy. Copy the FINAL FANTASY VII install folder to this iPhone (Files app: On My iPhone, a USB drive or iCloud Drive) and pick it here: the folder as Steam installs it today (\"FINAL FANTASY VII Steam Edition\", the one with ff7 inside). No patch or older version is needed; patched game files are not supported.")
+                    Text("FF7Recomp needs the game files from your own Steam copy. Copy the FINAL FANTASY VII install folder to this \(Device.name) (Files app: On My \(Device.name), a USB drive or iCloud Drive) and pick it here: the folder as Steam installs it today (\"FINAL FANTASY VII Steam Edition\", the one with ff7 inside). No patch or older version is needed; patched game files are not supported.")
                     }
                 }
 
@@ -115,7 +115,7 @@ struct GameSetupView: View {
     @ViewBuilder
     private var buildStatus: some View {
         if model.hasGameCode {
-            StatusRow(symbol: "checkmark.circle.fill", tint: .green, title: "Built for this iPhone",
+            StatusRow(symbol: "checkmark.circle.fill", tint: .green, title: "Built for this \(Device.name)",
                       detail: "Version \(model.engineVersion)")
         } else {
             StatusRow(symbol: "desktopcomputer", tint: .secondary, title: "Not built yet",

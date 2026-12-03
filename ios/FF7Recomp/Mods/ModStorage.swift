@@ -112,7 +112,7 @@ struct ModSizeBadge: View {
                 .padding(.horizontal, 7)
                 .padding(.vertical, 2)
                 .background(Capsule().fill(colour ?? Color.secondary.opacity(0.15)))
-                .accessibilityLabel("\(ByteFormat.human(bytes)) on this iPhone")
+                .accessibilityLabel("\(ByteFormat.human(bytes)) on this \(Device.name)")
         }
     }
 }

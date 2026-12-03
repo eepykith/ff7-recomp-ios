@@ -47,7 +47,7 @@ struct SteamAchievementsSection: View {
             Text("Steam achievements")
         } footer: {
             Text(steam.signedIn
-                 ? "Achievements you earn unlock on your Steam account. Without internet they wait on this iPhone and are sent later. You need to be signed in when the game starts; it applies from the next time the game starts."
+                 ? "Achievements you earn unlock on your Steam account. Without internet they wait on this \(Device.name) and are sent later. You need to be signed in when the game starts; it applies from the next time the game starts."
                  : "Off until you sign in. Your FF7 achievements then unlock on your Steam account as you play, as on PC. You sign in with the code the FF7Recomp Builder shows on your Mac (Steam Sign-In Code for Achievements), or by scanning a code with the Steam app on another phone; you never type your Steam password into FF7Recomp. This uses Steam's own sign-in but isn't an official Steam feature.")
         }
         .confirmationDialog("Sign out of Steam?", isPresented: $confirmSignOut, titleVisibility: .visible) {

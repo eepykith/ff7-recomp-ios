@@ -15,12 +15,19 @@ struct PadLayoutEditor: View {
     @State private var dragStart: PadAdjust?
     /// The iPhone Duo's hinge, as play watches it: the editor turns the way play does here.
     @State private var hingeOpen: Bool?
+    @AppStorage("screenReflection") private var screenReflection = true
+    @AppStorage(GameOptions.Key.stretch) private var stretch = false
 
     var body: some View {
         GeometryReader { safeGeo in
             GeometryReader { geo in
                 let safe = PadSettings.insets(for: geo.size) ?? safeGeo.safeAreaInsets
-                let layout = PlayLayout(size: geo.size, safe: safe, aspect: AspectMode.current.ratio)
+                // as play lays it out: on an iPad in landscape with the reflection, the picture at the top
+                let atTop = screenReflection && !stretch && hingeOpen == nil
+                    && PlayLayout.reflectsInLandscape(size: geo.size, aspect: AspectMode.current.ratio)
+                let layout = PlayLayout(size: geo.size, safe: safe, aspect: AspectMode.current.ratio,
+                                        pictureAtTop: atTop,
+                                        fold: !(hingeOpen == nil && PlayOrientation.allowsPortrait(geo.size, hingeOpen: nil)))
                 let key = PadSettings.screenKey(geo.size)
                 let adjust = working[key] ?? [:]
                 let items = layout.padItems(shown: PadSettings.shown(hiddenList), adjust: adjust)
@@ -148,7 +155,7 @@ struct PadLayoutEditor: View {
                 Slider(value: scaleBinding(key: key, items: items), in: 0.6...1.6)
                 Image(systemName: "plus.magnifyingglass").foregroundStyle(.secondary)
             }
-            Text(canTurn ? "Drag a button to move it. Tap one to resize just that one. Turn the iPhone to set up the other way of holding it."
+            Text(canTurn ? "Drag a button to move it. Tap one to resize just that one. Turn the \(Device.name) to set up the other way of holding it."
                          : "Drag a button to move it. Tap one to resize just that one.")
                 .font(.footnote).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

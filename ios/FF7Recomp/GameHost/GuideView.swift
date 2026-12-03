@@ -180,7 +180,7 @@ struct GuideView: View {
         VStack(spacing: 12) {
             Image(systemName: "book.closed").font(.system(size: compact ? 28 : 40))
             Text("No guides yet").font(.headline)
-            Text("Find a Final Fantasy VII guide on GameFAQs and save it here, or add your own TXT, HTML or PDF guides (Files › On My iPhone › FF7Recomp › Guides). Each guide keeps your place.")
+            Text("Find a Final Fantasy VII guide on GameFAQs and save it here, or add your own TXT, HTML or PDF guides (Files › On My \(Device.name) › FF7Recomp › Guides). Each guide keeps your place.")
                 .font(.footnote)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
