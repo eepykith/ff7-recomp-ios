@@ -157,7 +157,7 @@ The pad sits at the sides and hides when a controller connects.
 
 <table>
 <tr>
-<td width="45%"><img src="docs/screenshots/ipad-portrait.jpg" alt="iPad upright on the platform at the start of the game: the 16:9 game across the top of the screen; below, the status panel with location, play time and gil, Ex-SOLDIER's HP, MP and Limit, and the Menu, Save, Load, Speed, Battles and Battle+ buttons; L1 and Select, the d-pad on the left; Start and R1, X Switch, Y Menu, B OK and A Back on the right"></td>
+<td width="45%"><img src="docs/screenshots/ipad-portrait.png" alt="An iPad held upright, on the platform at the start of the game: the 16:9 game across the top of the screen; below, the status panel with location, play time and gil, Ex-SOLDIER's HP, MP and Limit, and the Menu, Save, Load, Speed, Battles and Battle+ buttons; L1 and Select, the d-pad on the left; Start and R1, X Switch, Y Menu, B OK and A Back on the right"></td>
 <td>
 
 ### iPad, upright
@@ -171,8 +171,13 @@ all the space below it. The screen reflection glows behind the panel, as on the 
 
 | iPad, landscape (Stretch to fill, the iPad default) | iPad, landscape with the reflection |
 | :---: | :---: |
-| ![iPad in landscape: the 16:9 picture stretched to fill the whole screen, L1 and Select top left, Start and R1 top right, the d-pad bottom left, the face buttons bottom right](docs/screenshots/ipad-landscape.jpg) | ![iPad in landscape with Stretch to fill off: the 16:9 picture at the top, a soft reflection of it in the band below, where the d-pad and face buttons sit](docs/screenshots/ipad-landscape-reflection.jpg) |
+| ![An iPad held sideways: the 16:9 picture stretched to fill the whole screen, L1 and Select top left, Start and R1 top right, the d-pad bottom left, the face buttons bottom right](docs/screenshots/ipad-landscape.png) | ![An iPad held sideways with Stretch to fill off: the 16:9 picture at the top, a soft reflection of it in the band below, where the d-pad and face buttons sit](docs/screenshots/ipad-landscape-reflection.png) |
 | The whole screen, no bands; the pad over the corners. | Stretch to fill off: the picture keeps its shape, the reflection fills the band below. |
+
+<p align="center">
+  <img src="docs/media/ipad-rotate.gif" alt="Animation: an iPad playing in 4:3 is held sideways, the picture filling its height; it turns upright, and the game moves to the top while the status panel, its buttons and the pad appear below" width="480">
+</p>
+<p align="center"><b>Turn it upright</b> and the status panel joins the game. Shown in 4:3, which fills most of an iPad's screen either way.</p>
 
 <table>
 <tr>
