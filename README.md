@@ -150,6 +150,11 @@ The pad sits at the sides and hides when a controller connects.
 | ![iPhone Duo open in landscape with screen glow: the 16:9 picture across the full width, the bars above and below filled with its blurred blue, the see-through pad over its edges](docs/screenshots/duo-open-landscape.jpg) | ![iPhone Duo closed: the 16:9 game on the outer screen with the pad clear of the camera](docs/screenshots/duo-closed.jpg) |
 | **Widescreen** fills the width; **screen glow** fills the bars with the picture's colours. | The outer screen turns landscape; the pad stays clear of the camera. |
 
+<p align="center">
+  <img src="docs/media/duo-fold.gif" alt="Animation of an iPhone Duo playing in 4:3 with Stretch to fill: closed and held sideways, the game on the outer screen; it unfolds upright, turns sideways open flat with the game filling the height, turns back upright and half-folds, the game above the fold and the status panel and pad below; then it closes back onto the outer screen" width="480">
+</p>
+<p align="center">From the outer screen to open flat to <b>half-folded</b>, the game follows the Duo. Shown in 4:3 with Stretch to fill.</p>
+
 | Any iPhone, landscape |
 | :---: |
 | ![An iPhone 18 Pro held sideways, playing the start of the game: Cloud and Barret on the train platform with "C'mon newcomer. Follow me." on screen; the 16:9 picture nearly edge to edge with screen glow in the narrow bars at the sides, L1 and Select top left, Start and R1 top right, the d-pad bottom left, the face buttons bottom right](docs/screenshots/iphone18pro.png) |
@@ -175,7 +180,7 @@ all the space below it. The screen reflection glows behind the panel, as on the 
 | The whole screen, no bands; the pad over the corners. | Stretch to fill off: the picture keeps its shape, the reflection fills the band below. |
 
 <p align="center">
-  <img src="docs/media/ipad-rotate.gif" alt="Animation: an iPad playing in 4:3 is held sideways, the picture filling its height; it turns upright, and the game moves to the top while the status panel, its buttons and the pad appear below" width="480">
+  <img src="docs/media/ipad-rotate.gif" alt="Animation: an iPad playing in 4:3 is held sideways, the picture filling its height; it turns upright, and the game moves to the top while the status panel, its buttons and the pad appear below; then it turns back sideways" width="480">
 </p>
 <p align="center"><b>Turn it upright</b> and the status panel joins the game. Shown in 4:3, which fills most of an iPad's screen either way.</p>
 
