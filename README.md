@@ -36,22 +36,24 @@
 > copy** of FINAL FANTASY VII. iOS can't compile code on the device, so your Mac does it once.
 
 > [!NOTE]
-> **Pre-release, [v0.5.2](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.2).** Played
+> **Pre-release, [v0.5.3](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.3).** Played
 > on an iPhone Duo through the first reactor; the full game is expected to be playable. Expect rough
 > edges. Sideload only — not on the App Store.
 
 ---
 
-## What's new in 0.5.2
+## What's new in 0.5.3
 
-**Big mods install.** A mod that unpacks to many gigabytes (SYW Unified Fields Textures: 2.4 GB to
-download, 17.6 GB installed) no longer fails when iOS still has to free the space it holds for
-caches; the app checks the room before downloading, and a failed install says why. **Mod storage**:
-the Mods screen shows how much room each mod takes, with a bar of the biggest and the free space.
-[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.2)
+**iPad.** Upright, the picture starts at the top of the screen and the status panel, pad and
+buttons use everything below it; sideways, Stretch to fill starts on, so a 16:9 picture fills the
+whole screen. **Screen reflection** now works on iPads too. Text says "iPad" on an iPad ("On My
+iPad" in the Files app). Fixes: the welcome screen's title no longer runs under the clock, and
+Reflection strength's percentage stays on one line.
+[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.3)
 
 ## Recent
 
+- [**0.5.2**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.2): big mods install; a room check before downloading; clear failures; how much room each mod takes.
 - [**0.5.1a**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.1a): Stretch to fill in 4:3 and held upright, with no black bars.
 - [**0.5.1**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.1): Mod Trimmer; mod caches cleared after updates; skipping a field movie no longer soft-locks a scene; Midgar behind the logo on the home screen.
 - [**0.5**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5): a new engine, [FF7Recomp Core for Apple](https://github.com/eepykith/ff7recomp-core) 1.1, with 63 fixes and features from FF7Recomp for Android; Game boosters, Always run, hold OK to repeat, rumble, "60 FPS, battles at 30", Advanced lighting and volumes. Save states from earlier versions don't load in 0.5 and later.
@@ -415,7 +417,8 @@ Played on an **iPhone Duo** through the first reactor; the full game is expected
 
 | Area | Status |
 | --- | --- |
-| Other iPhones and iPads | The app supports them, but only the iPhone Duo and the simulator are tested; wider testing is planned for later |
+| Other iPhones and iPads | Played on a real iPhone Duo only; tested in the simulator on iPhone 17, iPhone 18 Pro and Pro Max, iPad (A16) and iPad mini |
+| Narrow fields in 16:9 | Fields whose backgrounds aren't wide enough keep 4:3 with side bars; a widescreen field mod such as Cosmos Limit Break (Get Mods) fills them |
 | Save states from before 0.5 | Don't load in 0.5 (the engine says so); game saves are not affected |
 | Intel Macs | The Builder's compiler and Python are built for Intel, but not yet tried on an Intel Mac |
 | Notarization | The Builder isn't notarized: right-click → Open the first time |
@@ -436,13 +439,14 @@ Planned by version; the order may change as reports come in.
 | Version | Plan |
 | --- | --- |
 | **0.6 — Battle commands on the panel** | On the iPhone Duo upright: pick commands, spells, items and targets with big buttons on the status panel, like a dual-screen handheld. |
-| **Later — Mac, iCloud, MetalFX, more devices** | The game on the Mac, from the same Builder. **More devices**: regular iPhones and iPads tested beyond the Duo. Saves, save states and mods synced through iCloud. MetalFX upscaling for less heat and longer battery. Controller rumble, DualSense adaptive triggers, and Taptic feedback on the touch pad. |
+| **Later — Mac, iCloud, MetalFX, more devices** | The game on the Mac, from the same Builder. **More devices**: regular iPhones and iPads tested on real hardware beyond the Duo. Saves, save states and mods synced through iCloud. MetalFX upscaling for less heat and longer battery. Controller rumble, DualSense adaptive triggers, and Taptic feedback on the touch pad. |
 | **Toward 1.0** | **Mod profiles**: keep several mod lists and switch between them, such as a full overhaul for one playthrough and the original look for another. **Missable warnings** on the status panel: when something is about to become unobtainable, a short gold note lists what to pick up before you move on. No spoilers: it only mentions areas you've already visited and never hints at what's coming. HDR for brighter magic and Mako glow; an external display with the device as controller and status panel; display filters; in-app install help. Also a **Windows Builder**. |
 
 ### Shipped
 
 | Version | Highlights |
 | --- | --- |
+| [**0.5.3**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.3) | iPad: the whole screen upright and sideways (Stretch to fill on by default), screen reflection; "iPad" in the app's text; welcome and Settings fixes |
 | [**0.5.2**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.2) | Big mods install (engine core 1.1.2); a room check before downloading; clear failures; mod storage on the Mods screen |
 | [**0.5.1a**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.1a) | Stretch to fill in 4:3 and upright: no black bars |
 | [**0.5.1**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.1) | Mod Trimmer; mod caches cleared after updates; movie skips no longer soft-lock (engine core 1.1.1); the logo over Midgar on the home screen |
