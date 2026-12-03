@@ -118,7 +118,7 @@ Browse 7th Heaven's Qhimm and Sega catalogs, install in the background, set the 
 
 | Welcome | Home screen | Steam achievements |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/welcome.jpg" alt="Welcome: Midgar art, Your FINAL FANTASY VII is ready, five points, Play" width="260"> | <img src="docs/screenshots/home.jpg" alt="Home screen: Midgar from the opening movie with Play; Game files, Mods, Settings" width="260"> | <img src="docs/screenshots/steam-settings.jpg" alt="Settings, Steam achievements: Scan the Code from the Builder, Sign In with Another Phone" width="260"> |
+| <img src="docs/screenshots/welcome.jpg" alt="Welcome: the FINAL FANTASY VII logo over Midgar, Your FINAL FANTASY VII is ready, five points, Play" width="260"> | <img src="docs/screenshots/home.jpg" alt="Home screen: the FINAL FANTASY VII logo over Midgar from the opening movie, with Play; Game files, Mods, Settings" width="260"> | <img src="docs/screenshots/steam-settings.jpg" alt="Settings, Steam achievements: Scan the Code from the Builder, Sign In with Another Phone" width="260"> |
 | The first launch of a fresh install. | Art from your own opening movie, with **Play**. | Settings › Steam achievements: opt-in. |
 
 ![Achievement unlocked: First Blood, 5, over the top of the game](docs/screenshots/achievement-banner.jpg)
@@ -170,13 +170,13 @@ guide keeps your place. On a single screen it opens full screen and the game pau
 
 | Your pad, your way | Buttons shown | Settings |
 | :---: | :---: | :---: |
-| ![Size and layout: the pad over a stand-in for the game, OK selected with a slider to resize it](docs/screenshots/pad-layout.jpg) | <img src="docs/screenshots/buttons-shown.jpg" alt="Buttons shown: D-pad, OK, Back, Menu, Switch, L1, R1, Select, Start, each with a switch" width="260"> | <img src="docs/screenshots/settings.jpg" alt="Settings: Appearance System/Light/Dark, Picture 16:9 widescreen, Frame rate, On-screen pad, Buttons shown, Size and layout" width="260"> |
-| **Size and layout**: drag to move, tap one to resize; kept for each way you hold the device. | Hide any button; it still works on a controller. | Widescreen or 4:3, frame rate, reflection, glow, light or dark launcher. |
+| ![Size and layout: the pad over a stand-in for the game, OK selected with a slider to resize it](docs/screenshots/pad-layout.jpg) | <img src="docs/screenshots/buttons-shown.jpg" alt="Buttons shown: D-pad, OK, Back, Menu, Switch, L1, R1, Select, Start, each with a switch" width="260"> | <img src="docs/screenshots/settings.jpg" alt="Settings: Appearance System/Light/Dark; Display: Picture 4:3, Frame rate 60 FPS, Stretch to fill, Advanced lighting, Off in battles, Screen glow, Screen reflection, Reflection strength 150%" width="260"> |
+| **Size and layout**: drag to move, tap one to resize; kept for each way you hold the device. | Hide any button; it still works on a controller. | Widescreen or 4:3, stretch to fill, frame rate, advanced lighting, glow, reflection, light or dark launcher. |
 
 | Mods | Get Mods | A catalog mod |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/mods.jpg" alt="Mods: Get Mods on top, the installed mods numbered in load order with on/off switches" width="260"> | <img src="docs/screenshots/getmods.jpg" alt="Get Mods: 7th Heaven's catalogs, 115 mods, All / Installed / Updates" width="260"> | <img src="docs/screenshots/moddetail.jpg" alt="Echo-S in Get Mods: preview, category, author, version, size, Install" width="260"> |
-| Numbered load order; the first wins. Drag to reorder; switch each on or off. | 7th Heaven's Qhimm and Sega catalogs: search, categories, updates. | Preview and details; **Install** downloads it in the background. |
+| <img src="docs/screenshots/mods.jpg" alt="Mods: Get Mods, 11 overlaps between mods, Storage (mods use 34 GB, 124 GB free, a bar of the biggest mods), then the mods in load order with their sizes and on/off switches" width="260"> | <img src="docs/screenshots/getmods.jpg" alt="Get Mods: 7th Heaven's catalogs, 115 mods, All / Installed / Updates" width="260"> | <img src="docs/screenshots/moddetail.jpg" alt="Echo-S in Get Mods: preview, category, author, version, size, Install" width="260"> |
+| How much room each mod takes; numbered load order, the first wins. Drag to reorder; switch each on or off. | 7th Heaven's Qhimm and Sega catalogs: search, categories, updates. | Preview and details; **Install** downloads it in the background. |
 
 | Touch and hold a mod | Mod options |
 | :---: | :---: |
