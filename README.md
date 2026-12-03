@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/media/hero-banner.png" alt="FF7Recomp for iOS — green Materia over a Midgar skyline under a starfield and orange meteor" width="100%">
+  <img src="docs/media/hero-banner.png" alt="FF7Recomp for iOS: FINAL FANTASY VII on iPhone and iPad, running natively. Rebuilt for ARM64 and Metal from your own Steam copy. The app icon, green Materia under an orange meteor, over a Midgar skyline and starfield" width="100%">
 </p>
 
 <h1 align="center">FF7Recomp for iOS</h1>
