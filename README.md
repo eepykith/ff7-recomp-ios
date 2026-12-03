@@ -50,64 +50,15 @@ caches; the app checks the room before downloading, and a failed install says wh
 the Mods screen shows how much room each mod takes, with a bar of the biggest and the free space.
 [Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.2)
 
-## What's new in 0.5.1a
+## Recent
 
-**No more black bars.** Stretch to fill now works in 4:3 too: the game draws into the black bands
-it keeps at the top and bottom, so the picture meets the screen glow, and held upright with the
-status panel the picture reaches the screen's sides.
-[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.1a)
+- [**0.5.1a**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.1a): Stretch to fill in 4:3 and held upright, with no black bars.
+- [**0.5.1**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.1): Mod Trimmer; mod caches cleared after updates; skipping a field movie no longer soft-locks a scene; Midgar behind the logo on the home screen.
+- [**0.5**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5): a new engine, [FF7Recomp Core for Apple](https://github.com/eepykith/ff7recomp-core) 1.1, with 63 fixes and features from FF7Recomp for Android; Game boosters, Always run, hold OK to repeat, rumble, "60 FPS, battles at 30", Advanced lighting and volumes. Save states from earlier versions don't load in 0.5 and later.
+- [**0.4.1**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.4.1): Steam Cloud saves, shared with the PC game or FF7Recomp devices only.
+- [**0.4**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.4): Steam achievements with an unlock banner; home screen art from your opening movie; a welcome screen.
 
-## What's new in 0.5.1
-
-**Mod Trimmer.** Mods › Options › Trim… deletes the files a mod's chosen options never use, to
-save storage: Enhanced Stock UI drops about 400 MB. It shows what will go first; the mod's options
-stay locked until you install it again. **Fresh mod caches**: after an app update, or when a mod
-changes, its cached files are cleared before you play. **Movie skips**: skipping a field movie no
-longer leaves a scene waiting for a frame that never comes. The home screen now shows Midgar behind
-the FINAL FANTASY VII logo from your opening movie.
-[Full release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.1)
-
-## What's new in 0.5
-
-**A new engine.** FF7Recomp now runs on
-[FF7Recomp Core for Apple](https://github.com/eepykith/ff7recomp-core) 1.1, its own engine
-repository, with 63 fixes and features from FF7Recomp for Android: crash fixes (Cosmos Gaia's world
-map and chocobos, the snowboard minigame, Wonder Square, the Whirlwind Maze at 60 and 120 FPS,
-models without a head piece), sturdier save states, faster starts with mods, frame-rate mods at every
-frame rate, DDS mod textures and FF7Music's PSF music.
-
-**New settings.** A Game boosters page (speed steps and start speed, no random battles, Battle+,
-EXP, AP and Gil up to 10×, Save anywhere); Always run; Hold OK to repeat in battles; Rumble on the
-iPhone's Taptic Engine; "60 FPS, battles at 30"; Stretch to fill for 16:9; Advanced lighting, with an
-option to turn it off in battles; and music and sound effect volumes, sound effects up to 400%.
-
-Save states made with earlier versions don't load in 0.5; your game saves are not affected. The
-Builder lifts your game again the first time, which takes a few minutes longer.
-[Full release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5)
-
-## What's new in 0.4.1
-
-**Steam Cloud saves.** Your saves sync with FINAL FANTASY VII's Steam Cloud when FF7Recomp opens,
-before you play and when you leave the game: start on the iPhone, go on on your PC, and back.
-Share them with the PC game, or keep them to FF7Recomp devices (shared with FF7Recomp on Android).
-Opt-in, in Settings › Steam Cloud saves, once you're signed in for Steam achievements.
-[Full release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.4.1)
-
-## What's new in 0.4
-
-**Steam achievements.** Sign in once (FF7Recomp Builder shows a code to scan with the iPhone) and
-the game's achievements unlock on your Steam account as you play, with a banner in the game. Without
-internet they wait on the iPhone and are sent later. It's opt-in, and you never type your Steam
-password into FF7Recomp. **A home screen with art from your own opening movie**, made on the iPhone
-from your copy, and **a welcome screen** the first time you open a fresh install.
-[Full release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.4)
-
-| Welcome | Home screen | Steam achievements |
-| :---: | :---: | :---: |
-| <img src="docs/screenshots/welcome.jpg" alt="Welcome: Midgar art, Your FINAL FANTASY VII is ready, five points, Play" width="260"> | <img src="docs/screenshots/home.jpg" alt="Home screen: Midgar from the opening movie with Play; Game files, Mods, Settings" width="260"> | <img src="docs/screenshots/steam-settings.jpg" alt="Settings, Steam achievements: Scan the Code from the Builder, Sign In with Another Phone" width="260"> |
-| The first launch of a fresh install. | Art from your own opening movie, with **Play**. | Settings › Steam achievements: opt-in. |
-
-![Achievement unlocked: First Blood, 5, over the top of the game](docs/screenshots/achievement-banner.jpg)
+Every version is listed under [Roadmap › Shipped](#shipped).
 
 ---
 
@@ -162,6 +113,15 @@ Browse 7th Heaven's Qhimm and Sega catalogs, install in the background, set the 
 ---
 
 ## Screenshots
+
+### Launcher and Steam
+
+| Welcome | Home screen | Steam achievements |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/welcome.jpg" alt="Welcome: Midgar art, Your FINAL FANTASY VII is ready, five points, Play" width="260"> | <img src="docs/screenshots/home.jpg" alt="Home screen: Midgar from the opening movie with Play; Game files, Mods, Settings" width="260"> | <img src="docs/screenshots/steam-settings.jpg" alt="Settings, Steam achievements: Scan the Code from the Builder, Sign In with Another Phone" width="260"> |
+| The first launch of a fresh install. | Art from your own opening movie, with **Play**. | Settings › Steam achievements: opt-in. |
+
+![Achievement unlocked: First Blood, 5, over the top of the game](docs/screenshots/achievement-banner.jpg)
 
 <table>
 <tr>
