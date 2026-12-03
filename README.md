@@ -152,7 +152,7 @@ The pad sits at the sides and hides when a controller connects.
 
 | Any iPhone, landscape |
 | :---: |
-| ![iPhone 18 Pro in landscape at the start of the game: the 16:9 picture nearly edge to edge with screen glow in the narrow bars at the sides, L1 and Select top left, Start and R1 top right, the d-pad bottom left, the face buttons bottom right](docs/screenshots/iphone18pro.jpg) |
+| ![An iPhone 18 Pro held sideways, playing the start of the game: Cloud and Barret on the train platform with "C'mon newcomer. Follow me." on screen; the 16:9 picture nearly edge to edge with screen glow in the narrow bars at the sides, L1 and Select top left, Start and R1 top right, the d-pad bottom left, the face buttons bottom right](docs/screenshots/iphone18pro.png) |
 | 16:9 fills an iPhone almost edge to edge; **screen glow** fills the narrow bars at the sides. Round d-pad, big **OK** / **Back**; slide without lifting; multi-touch. |
 
 <table>
