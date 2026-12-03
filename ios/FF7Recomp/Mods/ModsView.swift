@@ -8,6 +8,8 @@ final class ModsModel: ObservableObject {
     @Published private(set) var importing = false
     /// The enabled mods as the game loads them: overlaps, Forbid/Require (full app only).
     @Published private(set) var report = ModConflicts.Report()
+    /// How much room each mod takes, and what is free (ModStorage).
+    @Published private(set) var storage = ModStorage()
 
     let library: ModLibrary
     /// The game's language, if known; falls back to the saved profile's.
@@ -27,6 +29,16 @@ final class ModsModel: ObservableObject {
         language = gameLanguage ?? loaded.language ?? "en"
         mods = loaded.mods
         save()   // records newly found mods and the game language
+        measure()
+    }
+
+    func measure() {
+        let items = mods.map { (id: $0.id, file: $0.fileName) }
+        let dir = library.paths.mods
+        Task {
+            let s = await ModStorage.measure(mods: dir, items: items)
+            self.storage = s
+        }
     }
 
     func check() {
@@ -198,6 +210,14 @@ struct ModsView: View {
                     }
                 }
             }
+            if !model.mods.isEmpty, model.storage.measured {
+                Section {
+                    ModStorageBar(storage: model.storage,
+                                  names: Dictionary(model.mods.map { ($0.id, $0.displayName) }, uniquingKeysWith: { a, _ in a }))
+                } header: {
+                    Text("Storage")
+                }
+            }
             if model.mods.isEmpty {
                 ContentUnavailableView {
                     Label("No mods", systemImage: "puzzlepiece.extension")
@@ -284,6 +304,7 @@ struct ModsView: View {
     private func row(_ mod: ModItem) -> some View {
         let position = (model.mods.firstIndex { $0.id == mod.id } ?? 0) + 1
         return ModRow(mod: mod, position: position, count: model.mods.count,
+                      size: model.storage.sizes[mod.id], sizeColour: model.storage.colour(of: mod.id),
                       onOptions: { optionsFor = mod }, onDelete: { deleting = mod },
                       onMove: { model.move(mod, by: $0) },
                       notes: model.report.perMod[mod.fileName.lowercased()] ?? [],
@@ -302,6 +323,8 @@ private struct ModRow: View {
     let mod: ModItem
     var position = 0
     var count = 0
+    var size: Int64? = nil
+    var sizeColour: Color? = nil
     var onOptions: () -> Void = {}
     var onDelete: () -> Void = {}
     var onMove: (Int) -> Void = { _ in }
@@ -319,9 +342,13 @@ private struct ModRow: View {
                 .padding(.top, 2)
                 .accessibilityLabel("Position \(position)")
             VStack(alignment: .leading, spacing: 2) {
-                Text(mod.displayName)
-                    .font(.body)
-                    .lineLimit(1)
+                HStack(spacing: 6) {
+                    Text(mod.displayName)
+                        .font(.body)
+                        .lineLimit(1)
+                    Spacer(minLength: 4)
+                    ModSizeBadge(bytes: size, colour: sizeColour)
+                }
                 Text(subtitle)
                     .font(.caption)
                     .foregroundStyle(.secondary)

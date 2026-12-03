@@ -6,7 +6,7 @@ set -eu
 ROOT=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
 DEST="$ROOT/external/ff7-recomp-core"
 URL=https://github.com/eepykith/ff7recomp-core.git
-REV=d995209c70d1e6d8a2c29aef43961353728b83b3   # v1.1.1
+REV=96f991da4f487227c36da8d8f75bb0a4fc18fe78   # v1.1.2
 if [ ! -d "$DEST/.git" ]; then
   git init -q "$DEST"
   git -C "$DEST" remote add origin "$URL"

@@ -104,6 +104,11 @@ struct CatalogView: View {
         .sheet(isPresented: $showCatalogs, onDismiss: { Task { await refresh(force: false) } }) {
             NavigationStack { CatalogsView(catalog: queue.catalog) }
         }
+        .alert("Install failed", isPresented: Binding(get: { queue.failure != nil }, set: { if !$0 { queue.failure = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(queue.failure ?? "")
+        }
         .alert("Catalogs", isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) {
             Button("OK", role: .cancel) {}
         } message: {
@@ -152,6 +157,8 @@ private struct CatalogRow: View {
             } else {
                 ProgressView()
             }
+        } else if let item = queue.item(for: mod), case .failed = item.state, queue.catalog.installedOf(mod) == nil {
+            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.red).accessibilityLabel("Install failed")
         } else if queue.catalog.updateAvailable(mod) {
             Text("Update").font(.caption.bold()).foregroundStyle(.orange)
         } else if queue.catalog.installedOf(mod) != nil {
@@ -287,6 +294,10 @@ struct CatalogModView: View {
 
     @ViewBuilder private var action: some View {
         let installed = queue.catalog.installedOf(mod)
+        if let item = queue.item(for: mod), case .failed(let why) = item.state {
+            Label("The last install failed: \(why)", systemImage: "exclamationmark.triangle.fill")
+                .font(.callout).foregroundStyle(.red)
+        }
         if let item = queue.item(for: mod), !item.finished {
             HStack {
                 ProgressView()

@@ -38,6 +38,8 @@ final class DownloadQueue: ObservableObject {
         }
     }
 
+    /// The last install that failed, for an alert (CatalogView): the mod and why.
+    @Published var failure: String?
     @Published private(set) var items: [Item] = []
 
     let catalog: ModCatalog
@@ -127,6 +129,7 @@ final class DownloadQueue: ObservableObject {
             let downloader = downloader
             let mod = item.mod
             let base = catalog.installedOf(mod).map { ($0.file as NSString).deletingPathExtension } ?? mod.name
+            EventLog.write("[mods] download \(mod.name) (\(mod.sizeKB / 1024) MB)")
             do {
                 let file = try await downloader.install(id: mod.id, baseName: base, links: mod.links,
                                                         expectedSize: mod.sizeKB * 1024) { phase, done, total in
@@ -135,12 +138,16 @@ final class DownloadQueue: ObservableObject {
                 catalog.markInstalled(mod, file: file)
                 if !item.update { enableNew(file) }
                 setState(id, .done)
+                EventLog.write("[mods] installed \(mod.name) as \(file)")
                 NotificationCenter.default.post(name: .ff7ModsChanged, object: nil)
             } catch ModDownloadError.cancelled {
                 downloader.discard(id: mod.id)
                 setState(id, .cancelled)
+                EventLog.write("[mods] cancelled \(mod.name)")
             } catch {
                 setState(id, .failed(error.localizedDescription))
+                failure = "\(mod.name): \(error.localizedDescription)"
+                EventLog.write("[mods] FAILED \(mod.name): \(error.localizedDescription) (usable \(ByteFormat.human(ModDownloader.freeSpace(at: library.paths.mods))), free now \(ByteFormat.human(ModDownloader.freeNow(at: library.paths.mods))))")
             }
             save()
         }

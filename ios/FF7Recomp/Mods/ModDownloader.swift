@@ -107,6 +107,16 @@ final class ModDownloader: @unchecked Sendable {
         if expectedSize > 0, free > 0, free < expectedSize * 2 + (64 << 20) {
             throw ModDownloadError.message("Not enough free space: it needs about \(ByteFormat.human(expectedSize * 2)), \(ByteFormat.human(free)) is free.")
         }
+        // a .7z's index says how big it unpacks to: check that before downloading it all
+        // (SYW Unified Fields Textures: 2.4 GB to download, 17.6 GB unpacked)
+        if let first = links.lazy.compactMap({ Self.resolve($0).flatMap(URL.init(string:)) }).first,
+           first.pathExtension.lowercased() == "7z",
+           let unpacked = await Self.sevenZipUnpackedSize(first, scratch: downloads) {
+            let need = unpacked + max(expectedSize, 0) + (64 << 20)
+            if free > 0, free < need {
+                throw ModDownloadError.message("Not enough free space: this mod unpacks to \(ByteFormat.human(unpacked)) and needs about \(ByteFormat.human(need)) free while it installs; \(ByteFormat.human(free)) is free.")
+            }
+        }
         var lastError: Error = ModDownloadError.message("No usable download link.")
         for link in links {
             guard let s = Self.resolve(link), let url = URL(string: s) else {
@@ -126,6 +136,38 @@ final class ModDownloader: @unchecked Sendable {
             }
         }
         throw lastError
+    }
+
+    /// The size a .7z on the web unpacks to, from its first 32 bytes and its last few MB (the
+    /// index) written into a sparse file the download's size; nil if the server or the archive
+    /// does not allow it (the install then goes on as before).
+    static func sevenZipUnpackedSize(_ url: URL, scratch: URL) async -> Int64? {
+        func range(_ r: String) async -> (Data, Int64)? {
+            var req = URLRequest(url: url, timeoutInterval: 20)
+            req.setValue("bytes=\(r)", forHTTPHeaderField: "Range")
+            guard let (data, resp) = try? await URLSession.shared.data(for: req),
+                  let h = resp as? HTTPURLResponse, h.statusCode == 206,
+                  let cr = h.value(forHTTPHeaderField: "Content-Range"),
+                  let total = cr.split(separator: "/").last.flatMap({ Int64($0) }) else { return nil }
+            return (data, total)
+        }
+        guard let (head, total) = await range("0-31"), head.count == 32,
+              head.prefix(6) == Data([0x37, 0x7A, 0xBC, 0xAF, 0x27, 0x1C]) else { return nil }
+        let tailLen = min(total - 32, Int64(4 << 20))
+        guard tailLen > 0, let (tail, _) = await range("\(total - tailLen)-\(total - 1)"),
+              Int64(tail.count) == tailLen else { return nil }
+        let file = scratch.appendingPathComponent("index-\(UUID().uuidString).7z")
+        defer { try? FileManager.default.removeItem(at: file) }
+        guard FileManager.default.createFile(atPath: file.path, contents: nil),
+              let fh = try? FileHandle(forWritingTo: file) else { return nil }
+        do {
+            try fh.truncate(atOffset: UInt64(total))      // a hole: no space taken
+            try fh.seek(toOffset: 0); try fh.write(contentsOf: head)
+            try fh.seek(toOffset: UInt64(total - tailLen)); try fh.write(contentsOf: tail)
+            try fh.close()
+        } catch { return nil }
+        let size = ff7_7z_unpacked_size(file.path)
+        return size > 0 ? size : nil
     }
 
     /// Drop a mod's partial download (a cancelled or abandoned install).
@@ -148,6 +190,12 @@ final class ModDownloader: @unchecked Sendable {
             try? fm.removeItem(at: u)
         }
         return freed
+    }
+
+    /// Space free this instant (statvfs; without what iOS can free on demand).
+    static func freeNow(at url: URL) -> Int64 {
+        let v = try? url.resourceValues(forKeys: [.volumeAvailableCapacityKey])
+        return Int64(v?.volumeAvailableCapacity ?? 0)
     }
 
     static func freeSpace(at url: URL) -> Int64 {
@@ -304,6 +352,12 @@ final class ModDownloader: @unchecked Sendable {
         poll.start()
         defer { done.set() }
         var err = [CChar](repeating: 0, count: 512)
+        if sevenZ {
+            // what iOS will give (Settings' figure), not just what is free this instant
+            let usable = Self.freeSpace(at: dir)
+            EventLog.write("[mods] unpacking: \(ByteFormat.human(usable)) usable, \(ByteFormat.human(Self.freeNow(at: dir))) free now")
+            ff7_un7z_set_free_bytes(UInt64(max(usable, 0)))
+        }
         let rc = archive.path.withCString { a in
             dir.path.withCString { o in
                 sevenZ ? ff7_un7z(a, o, &err, err.count) : ff7_unzip(a, o, &err, err.count)
