@@ -127,7 +127,7 @@ Browse 7th Heaven's Qhimm and Sega catalogs, install in the background, set the 
 
 <table>
 <tr>
-<td width="62%"><img src="docs/screenshots/duo-portrait.jpg" alt="iPhone Duo open and upright in No. 5 Reactor: the 16:9 game in the top half; below, a soft blue reflection of the game glows behind the status panel with Cloud, Barret and Tifa, the quick buttons and the touch pad at the sides"></td>
+<td width="62%"><img src="docs/screenshots/duo-portrait.png" alt="An iPhone Duo open flat and upright in No. 5 Reactor: the 4:3 game, stretched to fill, across the top half; below the fold, the status panel with Cloud, Barret and Tifa, the quick buttons and the touch pad at the sides"></td>
 <td>
 
 ### iPhone Duo, upright
