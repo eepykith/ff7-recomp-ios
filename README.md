@@ -152,8 +152,27 @@ The pad sits at the sides and hides when a controller connects.
 
 | Any iPhone, landscape |
 | :---: |
-| ![iPhone 18 Pro in landscape: the 16:9 picture nearly edge to edge, the pad over it](docs/screenshots/iphone18pro.jpg) |
-| 16:9 fills an iPhone almost edge to edge. Round d-pad, big **OK** / **Back**; slide without lifting; multi-touch. |
+| ![iPhone 18 Pro in landscape at the start of the game: the 16:9 picture nearly edge to edge with screen glow in the narrow bars at the sides, L1 and Select top left, Start and R1 top right, the d-pad bottom left, the face buttons bottom right](docs/screenshots/iphone18pro.jpg) |
+| 16:9 fills an iPhone almost edge to edge; **screen glow** fills the narrow bars at the sides. Round d-pad, big **OK** / **Back**; slide without lifting; multi-touch. |
+
+<table>
+<tr>
+<td width="45%"><img src="docs/screenshots/ipad-portrait.jpg" alt="iPad upright on the platform at the start of the game: the 16:9 game across the top of the screen; below, the status panel with location, play time and gil, Ex-SOLDIER's HP, MP and Limit, and the Menu, Save, Load, Speed, Battles and Battle+ buttons; L1 and Select, the d-pad on the left; Start and R1, X Switch, Y Menu, B OK and A Back on the right"></td>
+<td>
+
+### iPad, upright
+
+The game starts at the **top of the screen**, and the status panel, its buttons and the pad use
+all the space below it. The screen reflection glows behind the panel, as on the iPhone Duo.
+
+</td>
+</tr>
+</table>
+
+| iPad, landscape (Stretch to fill, the iPad default) | iPad, landscape with the reflection |
+| :---: | :---: |
+| ![iPad in landscape: the 16:9 picture stretched to fill the whole screen, L1 and Select top left, Start and R1 top right, the d-pad bottom left, the face buttons bottom right](docs/screenshots/ipad-landscape.jpg) | ![iPad in landscape with Stretch to fill off: the 16:9 picture at the top, a soft reflection of it in the band below, where the d-pad and face buttons sit](docs/screenshots/ipad-landscape-reflection.jpg) |
+| The whole screen, no bands; the pad over the corners. | Stretch to fill off: the picture keeps its shape, the reflection fills the band below. |
 
 <table>
 <tr>
