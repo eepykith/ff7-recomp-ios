@@ -75,30 +75,16 @@ struct GameHostView: View {
                         .offset(x: fill || fillWidth ? (geo.size.width - layout.picture.width) / 2 : layout.picture.minX,
                                 y: fill ? (geo.size.height - layout.picture.height) / 2 : layout.picture.minY)
 
-                    if glow > 0 {
-                        // the enlarged copy fills the bars; blur and dim it so only its colour shows
-                        Path { p in
-                            p.addRect(CGRect(origin: .zero, size: geo.size))
-                            p.addRect(layout.picture)
-                        }
-                        .fill(.ultraThinMaterial, style: FillStyle(eoFill: true))
-                        .overlay {
-                            Path { p in
-                                p.addRect(CGRect(origin: .zero, size: geo.size))
-                                p.addRect(layout.picture)
-                            }
-                            .fill(.black.opacity(0.1), style: FillStyle(eoFill: true))
-                        }
-                        .environment(\.colorScheme, .dark)
-                        .allowsHitTesting(false)
-                    }
+                    // Screen glow: FF7MetalView draws a small, blurred and dimmed copy of the picture
+                    // behind it, enlarged over the bars (nothing is laid over the game's layer, so it
+                    // stays opaque and goes straight to the display)
 
                     if reflect {
-                        // the mirrored copy sits just below the picture; soften and fade it
+                        // FF7MetalView draws the mirrored copy just below the picture, already blurred
+                        // (a small copy, about 30 times a second); fade it here
                         let top = layout.picture.maxY
                         let light = touchPadMode.hidesPad(controller: controller)
                         ZStack {
-                            Rectangle().fill(.ultraThinMaterial)
                             // strength 1 is the original look (1.5 is the default); lower values darken it toward nothing.
                             // Above 1 the top veil fades out by 1.5, then the bottom eases to half black by 2.
                             let base = light ? 0.25 : 0.45
@@ -109,7 +95,6 @@ struct GameHostView: View {
                             LinearGradient(colors: [.black.opacity(topVeil), .black.opacity(bottomVeil)],
                                            startPoint: .top, endPoint: .bottom)
                         }
-                        .environment(\.colorScheme, .dark)
                         .frame(width: geo.size.width, height: max(0, geo.size.height - top))
                         .offset(x: 0, y: top)
                         .allowsHitTesting(false)
