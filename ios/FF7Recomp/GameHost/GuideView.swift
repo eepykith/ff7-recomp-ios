@@ -60,9 +60,20 @@ enum GuideLibrary {
     }
 }
 
-/// The reader's buttons reach the document view through this (find, text size).
+/// The reader's buttons reach the document view through this (find, back).
 final class GuideController: ObservableObject {
     weak var find: UIFindInteraction?
+    /// There is a place to go back to: before a link's jump, or the page before.
+    @Published var canGoBack = false
+    var goBack: (() -> Void)?
+
+    /// Set by the document views, outside SwiftUI's view update.
+    func setBack(_ can: Bool, _ action: (() -> Void)?) {
+        DispatchQueue.main.async {
+            self.goBack = action
+            if self.canGoBack != can { self.canGoBack = can }
+        }
+    }
 }
 
 /// A guide with a small bar: the guide's name (a menu of the others and "Add a guide…"),
@@ -125,6 +136,12 @@ struct GuideView: View {
     private var bar: some View {
         let size: CGFloat = compact ? 15 : 17
         return HStack(spacing: compact ? 14 : 20) {
+            if let url = current, GuideLibrary.kind(url) != .text {
+                Button { controller.goBack?() } label: { Image(systemName: "chevron.backward") }
+                    .disabled(!controller.canGoBack)
+                    .opacity(controller.canGoBack ? 1 : 0.35)   // the bar's white hides the disabled look
+                    .accessibilityLabel("Back")
+            }
             Menu {
                 ForEach(guides, id: \.self) { g in
                     Button { last = g.lastPathComponent } label: {
@@ -213,6 +230,7 @@ struct GuideTextView: UIViewRepresentable {
         v.scale = scale
         v.isFindInteractionEnabled = true
         controller.find = v.findInteraction
+        controller.setBack(false, nil)
         return v
     }
 
@@ -321,8 +339,10 @@ struct GuideWebView: UIViewRepresentable {
         v.scrollView.delegate = context.coordinator
         v.pageZoom = scale
         context.coordinator.web = v
+        context.coordinator.controller = controller
         v.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
         controller.find = v.findInteraction
+        context.coordinator.updateBack()
         return v
     }
 
@@ -336,8 +356,44 @@ struct GuideWebView: UIViewRepresentable {
     final class Coordinator: NSObject, WKNavigationDelegate, UIScrollViewDelegate {
         let url: URL
         weak var web: WKWebView?
+        weak var controller: GuideController?
         private var restored = false
+        /// Where the reader was before each jump within this page, latest last.
+        private var jumps: [CGFloat] = []
         init(url: URL) { self.url = url }
+
+        /// Back undoes the last jump within the page, then goes to the page before.
+        func updateBack() {
+            let can = !jumps.isEmpty || previousPage != nil
+            controller?.setBack(can) { [weak self] in self?.back() }
+        }
+
+        private func back() {
+            guard let web else { return }
+            if let y = jumps.popLast() {
+                let s = web.scrollView
+                let maxY = max(0, s.contentSize.height - s.bounds.height)
+                s.setContentOffset(CGPoint(x: s.contentOffset.x, y: min(max(0, y), maxY)), animated: false)
+                save()
+            } else if let item = previousPage {
+                web.go(to: item)
+            }
+            updateBack()
+        }
+
+        /// The last page in the history that is another file: WebKit also records the jumps
+        /// within this page, which Back has already undone.
+        private var previousPage: WKBackForwardListItem? {
+            guard let web, let here = web.url else { return nil }
+            func page(_ u: URL) -> String { u.absoluteString.components(separatedBy: "#")[0] }
+            return web.backForwardList.backList.last { page($0.url) != page(here) }
+        }
+
+        // another page: its jumps don't apply
+        func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+            jumps.removeAll()
+            updateBack()
+        }
 
         private var fraction: Double {
             guard let s = web?.scrollView else { return 0 }
@@ -355,6 +411,7 @@ struct GuideWebView: UIViewRepresentable {
                 if range > 0 { s.contentOffset.y = CGFloat(f) * range }
                 self?.restored = true
             }
+            updateBack()
         }
 
         // A link to a section of this guide (a table of contents) jumps there in the reader. A
@@ -381,9 +438,12 @@ struct GuideWebView: UIViewRepresentable {
               return true;
             })(\(Self.jsString(fragment)))
             """
+            let before = webView.scrollView.contentOffset.y
             webView.evaluateJavaScript(js) { [weak self] result, _ in
                 if (result as? Bool) == true {
                     decisionHandler(.cancel)
+                    self?.jumps.append(before)
+                    self?.updateBack()
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { self?.save() }
                 } else {
                     external()
@@ -423,7 +483,7 @@ struct GuidePDFView: UIViewRepresentable {
         if let doc = v.document, page > 0, page < doc.pageCount, let p = doc.page(at: page) {
             DispatchQueue.main.async { v.go(to: p) }
         }
-        context.coordinator.observe(v)
+        context.coordinator.observe(v, controller: controller)
         controller.find = v.findInteraction
         return v
     }
@@ -432,17 +492,25 @@ struct GuidePDFView: UIViewRepresentable {
 
     final class Coordinator: NSObject {
         let url: URL
-        private var token: NSObjectProtocol?
+        private var tokens: [NSObjectProtocol] = []
         init(url: URL) { self.url = url }
 
-        func observe(_ v: PDFView) {
-            token = NotificationCenter.default.addObserver(forName: .PDFViewPageChanged, object: v, queue: .main) { [url] _ in
+        func observe(_ v: PDFView, controller: GuideController) {
+            let center = NotificationCenter.default
+            tokens.append(center.addObserver(forName: .PDFViewPageChanged, object: v, queue: .main) { [url] _ in
                 if let page = v.currentPage, let doc = v.document {
                     GuideLibrary.setPosition(Double(doc.index(for: page)), for: url)
                 }
+            })
+            // a link in the PDF (a table of contents) adds to the view's history
+            let update: () -> Void = { [weak v, weak controller] in
+                guard let v else { return }
+                controller?.setBack(v.canGoBack) { [weak v] in v?.goBack(nil) }
             }
+            tokens.append(center.addObserver(forName: .PDFViewChangedHistory, object: v, queue: .main) { _ in update() })
+            update()
         }
 
-        deinit { if let token { NotificationCenter.default.removeObserver(token) } }
+        deinit { tokens.forEach { NotificationCenter.default.removeObserver($0) } }
     }
 }
