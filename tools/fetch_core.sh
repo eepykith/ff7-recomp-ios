@@ -6,7 +6,7 @@ set -eu
 ROOT=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
 DEST="$ROOT/external/ff7-recomp-core"
 URL=https://github.com/eepykith/ff7recomp-core.git
-REV=96f991da4f487227c36da8d8f75bb0a4fc18fe78   # v1.1.2
+REV=21a211cac294dcd2f2eb81d944126e55792966db   # v1.1.3 + bgfx 0006 (present hook for the glow); re-pin once merged
 if [ ! -d "$DEST/.git" ]; then
   git init -q "$DEST"
   git -C "$DEST" remote add origin "$URL"
