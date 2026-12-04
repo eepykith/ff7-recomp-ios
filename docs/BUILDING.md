@@ -132,7 +132,47 @@ build-builder/python/bin/python3 -I -B mac/builder/build_ipa.py --kit build-buil
 ```
 
 It lifts the game to C, compiles it with clang against the kit's headers, links it with lld into
-`Frameworks/libff7_guest.dylib`, and packs the app with your game files.
+`Frameworks/libff7_guest.dylib`, and packs the app with your game files into the IPA with
+Python's `zipfile` (Unix file modes set, Zip64), reading the game folder directly: no copy of the
+game is made first and no macOS tool (`cp -c`, `xattr`, `ditto`) is used.
+
+### On Windows (test, before the Windows Builder app)
+
+`build_ipa.py` runs on Windows too: nothing it does needs macOS or an Apple SDK. The kit is still
+made on the Mac, then given capstone's Windows library:
+
+```bash
+bash tools/make_builder_kit.sh
+bash tools/make_windows_kit.sh          # -> build-builder/kit-windows
+```
+
+Copy `build-builder/kit-windows` and `mac/builder/build_ipa.py` to the PC. There, install
+[Python 3.12](https://www.python.org/downloads/windows/) (64-bit) and LLVM 23.1.6, the same
+version as the Builder's compiler (`LLVM-23.1.6-win64.exe` from
+[LLVM's releases](https://github.com/llvm/llvm-project/releases/tag/llvmorg-23.1.6), into
+`C:\Program Files\LLVM`, the default; `build_ipa.py` looks there). Then, in PowerShell:
+
+```powershell
+py -3.12 -I -B build_ipa.py --kit kit-windows `
+  --game "C:\Program Files (x86)\Steam\steamapps\common\FINAL FANTASY VII Steam Edition" `
+  --out FF7Recomp.ipa --work C:\ff7w
+```
+
+`--toolchain` takes another LLVM folder (`bin\clang.exe` and `bin\ld64.lld.exe` or `bin\lld.exe`).
+Keep `--work` short: Windows paths stop at 260 characters. If the compile step is slow, Windows
+Defender scanning every file the build writes is the likely cause; an exclusion for the work
+folder helps.
+
+The check that the PC builds the same game as the Mac: the game library from each, built from
+the same game files and kit version, should be byte-identical.
+
+```powershell
+certutil -hashfile C:\ff7w\libff7_guest.dylib SHA256
+```
+
+```bash
+shasum -a 256 "$HOME/Library/Caches/FF7Recomp Builder/work/libff7_guest.dylib"   # the Mac Builder's
+```
 
 ## How it fits together
 
