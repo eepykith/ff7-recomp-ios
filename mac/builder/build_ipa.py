@@ -224,7 +224,12 @@ def link_guest(kit: Path, obj: Path, work: Path, xc: dict) -> Path:
     for old in (lib, work / "libff7_guest.a", work / "FF7RecompBundled"):    # and what 0.3 left
         if old.exists():
             old.unlink()
-    (work / "guest.list").write_text("\n".join(str(o) for o in sorted(obj.glob("*.o"))) + "\n")
+    # ff7_guest_globals.o last: it has an empty __text, and first it would sit at the same address
+    # as sub_00401000, two unwind entries that lld orders differently on a Mac and on Windows
+    # (with the empty one second, sub_00401000 loses its unwind info). Last, it falls on the end
+    # of __text, so both hosts link the same library, byte for byte.
+    objs = sorted(obj.glob("*.o"), key=lambda o: (o.name == "ff7_guest_globals.o", o.name))
+    (work / "guest.list").write_text("\n".join(str(o) for o in objs) + "\n")
     args = ["-arch", "arm64", "-platform_version", "ios", "17.0", "17.0", "-dylib",
             "-install_name", "@rpath/" + GUEST_DYLIB, "-filelist", str(work / "guest.list"),
             str(kit / "guest" / "libSystem.tbd"), "-o", str(lib)]
