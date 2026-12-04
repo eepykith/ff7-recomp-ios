@@ -19,8 +19,9 @@
  * core), with its command buffer and the frame's drawable texture. */
 
 static const NSUInteger kBackdropDivisor = 8;
-/* at most ~30 updates a second: every frame at 30 FPS, every other at 60, every 4th at 120 */
-static const CFTimeInterval kBackdropInterval = 0.024;
+/* about 30 updates a second: every frame at 30 FPS, every other at 60, every 4th at 120
+ * (a little under 1/30 s, so frame-time jitter does not skip one) */
+static const CFTimeInterval kBackdropInterval = 0.030;
 /* the backdrop's brightness (was a dark material blur; glow also had a 10% black veil) */
 static const float kGlowDim = 0.62f;
 static const float kReflectionDim = 0.8f;
