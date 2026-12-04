@@ -36,21 +36,23 @@
 > copy** of FINAL FANTASY VII. iOS can't compile code on the device, so your Mac does it once.
 
 > [!NOTE]
-> **Pre-release, [v0.5.3a](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.3a).** Played
+> **Pre-release, [v0.5.4](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.4).** Played
 > on an iPhone Duo through the first reactor; the full game is expected to be playable. Expect rough
 > edges. Sideload only — not on the App Store.
 
 ---
 
-## What's new in 0.5.3a
+## What's new in 0.5.4
 
-**Enemy health bars match the battle screen.** The status panel no longer shows bars for enemies
-the fight keeps hidden, such as the Shinra HQ grunts inside their armor: a bar appears when its
-enemy does.
-[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.3a)
+**Screen glow and reflection cost far less.** They are now drawn from a small blurred copy of the
+picture, made about 30 times a second, instead of blurring the whole screen every frame, so the
+game goes straight to the display. On the iPhone Duo, 120 FPS held steady for 10 minutes in the
+field with glow or reflection on, at normal heat. Also: a **Back** button in the guide.
+[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.4)
 
 ## Recent
 
+- [**0.5.3a**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.3a): enemy health bars on the status panel match the battle screen.
 - [**0.5.3**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.3): iPad: the whole screen upright and sideways, screen reflection; "iPad" in the app's text; welcome and Settings fixes.
 - [**0.5.2**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.2): big mods install; a room check before downloading; clear failures; how much room each mod takes.
 - [**0.5.1a**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.1a): Stretch to fill in 4:3 and held upright, with no black bars.
@@ -452,7 +454,7 @@ Played on an **iPhone Duo** through the first reactor; the full game is expected
 | Notarization | The Builder isn't notarized: right-click → Open the first time |
 | Mod downloads | Mega and forum pages need Safari and Import Mods; RAR isn't supported |
 | 4:3 movies in widescreen | Some keep their own black sides, which the screen glow can't fill |
-| 120 FPS | Limited by the graphics chip: as the device warms up, more frames come slightly late |
+| 120 FPS | Steady for 10 minutes on the iPhone Duo with glow or reflection on; longer sessions and other devices not yet measured |
 | Original frame rate | Runs at about 29.7 FPS instead of 30 since it rests between frames |
 | Quitting | Closes the app; open it again to play |
 
@@ -474,6 +476,7 @@ Planned by version; the order may change as reports come in.
 
 | Version | Highlights |
 | --- | --- |
+| [**0.5.4**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.4) | Screen glow and reflection from a small blurred copy (engine core with a Metal present hook): steady 120 FPS on the iPhone Duo; Back in the guide |
 | [**0.5.3a**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.3a) | Enemy health bars on the status panel match the battle screen (engine core 1.1.3) |
 | [**0.5.3**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.3) | iPad: the whole screen upright and sideways (Stretch to fill on by default), screen reflection; "iPad" in the app's text; welcome and Settings fixes |
 | [**0.5.2**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.2) | Big mods install (engine core 1.1.2); a room check before downloading; clear failures; mod storage on the Mods screen |
