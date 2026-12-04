@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
-"""Build FF7Recomp.ipa from your own FINAL FANTASY VII on a Mac: the game is translated and
-compiled here because iOS cannot compile code on the phone.
+"""Build FF7Recomp.ipa from your own FINAL FANTASY VII on a Mac or a Windows PC: the game is
+translated and compiled here because iOS cannot compile code on the phone.
 
 The kit (tools/make_builder_kit.sh) carries no game code: the app already linked for iOS/iPadOS
 (engine and launcher) without the game, and the lifter. This lifts your ff7_en to C, compiles
 it with LLVM clang and links it with lld into the game's library
-(Frameworks/libff7_guest.dylib), puts it and your game files (ff7_en.exe and data/) in the app, and packs an unsigned IPA.
+(Frameworks/libff7_guest.dylib), and packs the app, that library and your game files (ff7_en.exe
+and data/) into an unsigned IPA. Nothing here needs macOS: the same script runs on Windows with
+clang.exe and lld.exe (pack_ipa writes the IPA with Python's zipfile, with Unix file modes).
 
     python3 build_ipa.py --kit KIT --game "/path/FINAL FANTASY VII Steam Edition" --out FF7Recomp.ipa
 
 Prints "STEP i/n text", "PROGRESS f" (0..1 of the whole build) and "ERROR text" lines for the
-FF7Recomp Builder app. Needs no Xcode: clang and ld64.lld come with the Builder (--toolchain).
+FF7Recomp Builder app. Needs no Xcode: clang and ld64.lld come with the Builder (--toolchain;
+on Windows, an LLVM install such as "C:\\Program Files\\LLVM").
 Runs on the Builder's own Python 3.12 (tools/fetch_python.sh), started with -I -B.
 
 The IPA holds the game built from your copy and your game's data: for your own devices only,
@@ -28,6 +31,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import zipfile
 from pathlib import Path
 
 EXE_SHA1 = "ac306ae92615af75ff36bba6347c67ca1284151d"   # ff7/resources/ff7_1.02/ff7_en (1.02 US)
@@ -37,8 +41,7 @@ STEPS = [
     ("Lifting ff7_en to C", 0.10),
     ("Compiling the game for iOS/iPadOS", 0.55),
     ("Linking the game", 0.07),
-    ("Adding your game files", 0.12),
-    ("Packing the IPA", 0.15),
+    ("Packing the app and your game files", 0.27),
 ]
 WHICH = ("Pick the main FINAL FANTASY VII folder as Steam installs it today (\"FINAL FANTASY VII Steam "
          "Edition\", the one with ff7 inside), not ff7/workingdir. No patch or older version is needed; "
@@ -70,7 +73,8 @@ def log(text: str) -> None:
 
 
 def run(cmd: list, **kw) -> subprocess.CompletedProcess:
-    r = subprocess.run([str(c) for c in cmd], capture_output=True, text=True, **kw)
+    r = subprocess.run([str(c) for c in cmd], capture_output=True, text=True, encoding="utf-8",
+                       errors="replace", **kw)
     if r.returncode != 0:
         tail = (r.stderr or r.stdout).strip().splitlines()[-8:]
         raise BuildError(f"{Path(str(cmd[0])).name} failed:\n" + "\n".join(tail))
@@ -90,16 +94,34 @@ def sha1(path: Path) -> str:
 GUEST_DYLIB = "libff7_guest.dylib"     # the game, in the app's Frameworks folder
 
 
+WINDOWS = os.name == "nt"
+EXE = ".exe" if WINDOWS else ""
+
+
 def toolchain(given: Path | None, kit: Path) -> dict:
-    """LLVM clang and ld64.lld: the Builder's own (Resources/toolchain), or a given folder with
-    bin/clang and bin/ld64.lld. Homebrew's llvm and lld do for development."""
-    places = [given] if given else [kit.parent / "toolchain", Path("/opt/homebrew/opt/llvm")]
+    """LLVM clang and ld64.lld: the Builder's own (Resources/toolchain, or toolchain beside the
+    kit on Windows), or a given folder with bin/clang and bin/ld64.lld. Homebrew's llvm and lld
+    do for development on a Mac, LLVM's Windows install on Windows. Where there is only lld
+    (Windows installs may have lld.exe and no ld64.lld.exe), it runs as ld64.lld with
+    -flavor darwin. xc["lld"] is the command, a list."""
+    if given:
+        places = [given]
+    elif WINDOWS:
+        places = [kit.parent / "toolchain", Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "LLVM"]
+    else:
+        places = [kit.parent / "toolchain", Path("/opt/homebrew/opt/llvm")]
     for base in places:
-        clang = base / "bin" / "clang"
-        lld = next((c for c in (base / "bin" / "ld64.lld", Path("/opt/homebrew/bin/ld64.lld")) if c.is_file()), None)
+        clang = base / "bin" / ("clang" + EXE)
+        lld = None
+        for c in (base / "bin" / ("ld64.lld" + EXE), Path("/opt/homebrew/bin/ld64.lld")):
+            if c.is_file():
+                lld = [str(c)]
+                break
+        if lld is None and (base / "bin" / ("lld" + EXE)).is_file():
+            lld = [str(base / "bin" / ("lld" + EXE)), "-flavor", "darwin"]
         if clang.is_file() and lld:
-            return {"clang": str(clang), "lld": str(lld)}
-    raise BuildError("The Builder's compiler is missing (Resources/toolchain): download FF7Recomp Builder again.")
+            return {"clang": str(clang), "lld": lld}
+    raise BuildError("The Builder's compiler is missing (its toolchain folder): download FF7Recomp Builder again.")
 
 
 def install_root(picked: Path) -> Path:
@@ -210,7 +232,7 @@ def link_guest(kit: Path, obj: Path, work: Path, xc: dict) -> Path:
         args += ["-U", s]
     for s in (kit / "guest" / "exports.txt").read_text().split():
         args += ["-u", s]
-    run([xc["lld"]] + args)
+    run(xc["lld"] + args)
     return lib
 
 
@@ -246,46 +268,117 @@ def patch_window_bin(data: bytes) -> bytes | None:
     return data[:at] + struct.pack("<H", len(packed)) + data[at + 2:at + 6] + packed + data[at + 6 + csize:]
 
 
-def assemble(kit: Path, guest: Path, install: Path, work: Path, prog: Progress) -> Path:
-    payload = work / "Payload"
-    shutil.rmtree(payload, ignore_errors=True)
-    payload.mkdir()
-    app = payload / "FF7RecompBundled.app"
-    run(["cp", "-R", kit / "app" / "FF7RecompBundled.app", app])
-    (app / "Frameworks").mkdir(exist_ok=True)
-    shutil.copy2(guest, app / "Frameworks" / GUEST_DYLIB)
-    os.chmod(app / "Frameworks" / GUEST_DYLIB, 0o755)
-    game = app / "game"
-    game.mkdir()
-    shutil.copy2(install / "ff7/resources/ff7_1.02/ff7_en", game / "ff7_en.exe")
+MACHO_MAGIC = (b"\xcf\xfa\xed\xfe", b"\xce\xfa\xed\xfe", b"\xfe\xed\xfa\xcf", b"\xfe\xed\xfa\xce",
+               b"\xca\xfe\xba\xbe")
+CHUNK = 1 << 20
+
+
+def is_macho(path: Path) -> bool:
+    with open(path, "rb") as f:
+        return f.read(4) in MACHO_MAGIC
+
+
+def ipa_entries(kit: Path, guest: Path, install: Path) -> list:
+    """What goes in the IPA, in order, as (name in the zip, file on disk or None for a folder,
+    bytes in place of the file or None). Read straight from the kit and the game folder: no
+    copy of the game's 3.6 GB is made first (a Mac's APFS made that free, Windows' NTFS doesn't)."""
+    app = "Payload/FF7RecompBundled.app"
+    out = [("Payload", None, None), (app, None, None)]
+    kit_app = kit / "app" / "FF7RecompBundled.app"
+    for root, dirs, files in os.walk(kit_app):
+        dirs.sort()
+        rel = Path(root).relative_to(kit_app)
+        for d in dirs:
+            out.append((f"{app}/{(rel / d).as_posix()}", None, None))
+        for f in sorted(files):
+            if f == ".DS_Store" or f.startswith("._"):
+                continue
+            out.append((f"{app}/{(rel / f).as_posix()}", Path(root) / f, None))
+    if not (kit_app / "Frameworks").is_dir():
+        out.append((f"{app}/Frameworks", None, None))
+    out.append((f"{app}/Frameworks/{GUEST_DYLIB}", guest, None))
+    out.append((f"{app}/game", None, None))
+    out.append((f"{app}/game/ff7_en.exe", install / "ff7/resources/ff7_1.02/ff7_en", None))
     src = install / "ff7/workingdir/data"
-    (game / "data").mkdir()
-    entries = sorted(src.iterdir())
-    for i, entry in enumerate(entries):
+    out.append((f"{app}/game/data", None, None))
+    for entry in sorted(src.iterdir(), key=lambda p: p.name):
         if entry.name.lower().startswith("lang-") and entry.name[5:].lower() not in LANGS:
             continue
-        # cp -c clones on the same APFS volume (no extra space), copies otherwise
-        run(["cp", "-cR", entry, game / "data" / entry.name])
-        prog.part((i + 1) / len(entries))
-    for lang in LANGS:
-        wb = game / "data" / f"lang-{lang}" / "kernel" / "window.bin"
-        if wb.is_file():
-            fixed = patch_window_bin(wb.read_bytes())
-            if fixed:
-                wb.chmod(0o644)
-                wb.write_bytes(fixed)
-    return payload
+        if entry.is_file():
+            out.append((f"{app}/game/data/{entry.name}", entry, None))
+            continue
+        out.append((f"{app}/game/data/{entry.name}", None, None))
+        for root, dirs, files in os.walk(entry):
+            dirs.sort()
+            rel = Path(root).relative_to(src)
+            for d in dirs:
+                out.append((f"{app}/game/data/{(rel / d).as_posix()}", None, None))
+            for f in sorted(files):
+                out.append((f"{app}/game/data/{(rel / f).as_posix()}", Path(root) / f, None))
+    # the dialog font fix, in the IPA only (the game folder is left as it is)
+    fixed = []
+    for i, (name, path, data) in enumerate(out):
+        if path is not None and path.name.lower() == "window.bin" and path.parent.name.lower() == "kernel" \
+                and path.parent.parent.name.lower() in {f"lang-{l}" for l in LANGS}:
+            patched = patch_window_bin(path.read_bytes())
+            if patched:
+                fixed.append((i, (name, path, patched)))
+    for i, e in fixed:
+        out[i] = e
+    return out
 
 
-def pack(payload: Path, out: Path) -> None:
+def pack_ipa(entries: list, out: Path, prog: Progress) -> None:
+    """The unsigned IPA: a zip of Payload/FF7RecompBundled.app, written by Python on a Mac and on
+    Windows alike. Each entry carries Unix modes (made on Unix, 755 for Mach-O programs and
+    libraries, 644 for the rest, 755 folders), as ditto wrote them, since Windows has none to
+    give and an app whose program isn't executable won't start. No extended attributes or
+    AppleDouble files go in (they would break the app's signature). Zip64 where needed; the
+    lightest deflate, as ditto's --zlibCompressionLevel 1."""
     out.parent.mkdir(parents=True, exist_ok=True)
-    tmp = out.with_suffix(".ipa.part")
+    tmp = out.with_name(out.name + ".part")
     if tmp.exists():
         tmp.unlink()
-    # no extended attributes or AppleDouble "._" files: they would break the app's signature
-    run(["xattr", "-cr", payload])
-    run(["ditto", "-c", "-k", "--norsrc", "--noextattr", "--noqtn", "--zlibCompressionLevel", "1",
-         "--keepParent", payload, tmp])
+    total = sum(len(d) if d is not None else (p.stat().st_size if p is not None else 0) for _, p, d in entries) or 1
+    done = 0
+    shown = 0
+    game = "Payload/FF7RecompBundled.app/game/"
+    with zipfile.ZipFile(tmp, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=1,
+                         allowZip64=True, strict_timestamps=False) as z:
+        for name, path, data in entries:
+            if path is None and data is None:
+                info = zipfile.ZipInfo(name + "/", date_time=time.localtime()[:6])
+                info.create_system = 3
+                info.external_attr = (0o40755 << 16) | 0x10
+                info.compress_type = zipfile.ZIP_STORED
+                z.writestr(info, b"")
+                continue
+            info = zipfile.ZipInfo.from_file(path, name, strict_timestamps=False)
+            info.create_system = 3
+            info.compress_type = zipfile.ZIP_DEFLATED
+            if hasattr(info, "compress_level"):      # Python 3.13 and later
+                info.compress_level = 1
+            else:                                    # 3.12, the Builder's
+                info._compresslevel = 1
+            mode = 0o755 if not name.startswith(game) and is_macho(path) else 0o644
+            info.external_attr = (0o100000 | mode) << 16
+            if data is not None:
+                info.file_size = len(data)
+                with z.open(info, "w", force_zip64=len(data) > 0x7FFFFFFF) as w:
+                    w.write(data)
+                done += len(data)
+            else:
+                size = path.stat().st_size
+                with open(path, "rb") as r, z.open(info, "w", force_zip64=size > 0x7FFFFFFF) as w:
+                    while True:
+                        block = r.read(CHUNK)
+                        if not block:
+                            break
+                        w.write(block)
+                        done += len(block)
+            if done - shown >= 32 * CHUNK:
+                shown = done
+                prog.part(done / total)
     tmp.replace(out)
 
 
@@ -313,10 +406,8 @@ def build(kit: Path, game: Path, out: Path, work: Path, tools: Path | None = Non
     prog.step(3)
     guest = link_guest(kit, obj, work, xc)
     prog.step(4)
-    payload = assemble(kit, guest, install, work, prog)
-    prog.step(5)
-    pack(payload, out)
-    shutil.rmtree(payload, ignore_errors=True)
+    shutil.rmtree(work / "Payload", ignore_errors=True)    # what Builders before 0.6 copied first
+    pack_ipa(ipa_entries(kit, guest, install), out, prog)
     prog.part(1)
     log(f"DONE {out}")
     log(f"built in {int(time.time() - started) // 60} min {int(time.time() - started) % 60} s, "
@@ -329,7 +420,7 @@ def main(argv=None) -> int:
     p.add_argument("--game", type=Path, required=True, help="the FINAL FANTASY VII Steam Edition folder")
     p.add_argument("--out", type=Path, required=True, help="the IPA to write")
     p.add_argument("--work", type=Path, help="build folder (default: a folder next to the IPA)")
-    p.add_argument("--toolchain", type=Path, help="folder with bin/clang and bin/ld64.lld")
+    p.add_argument("--toolchain", type=Path, help="folder with bin/clang and bin/ld64.lld (or bin/lld; .exe on Windows)")
     a = p.parse_args(argv)
     work = a.work or a.out.parent / ".ff7recomp-build"
     try:
