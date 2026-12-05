@@ -15,10 +15,11 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue.svg" alt="GPL-3.0"></a>
   <a href="#requirements"><img src="https://img.shields.io/badge/iOS%20%2F%20iPadOS-17%2B%20·%20sideload-111111" alt="iOS and iPadOS 17 or later, sideload"></a>
   <a href="#get-started"><img src="https://img.shields.io/badge/Mac%20Builder-Apple%20silicon%20·%20Intel%20·%20no%20Xcode-111111" alt="Mac Builder: Apple silicon and Intel, no Xcode"></a>
+  <a href="#get-started"><img src="https://img.shields.io/badge/Windows%20Builder-Windows%2010%20%2F%2011%20·%2064--bit-111111" alt="Windows Builder: Windows 10 and 11, 64-bit"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/eepykith/ff7-recomp-ios/releases/latest"><img src="https://img.shields.io/badge/Download-FF7Recomp%20Builder%20for%20Mac-2ea44f?style=for-the-badge" alt="Download FF7Recomp Builder for Mac"></a>
+  <a href="https://github.com/eepykith/ff7-recomp-ios/releases/latest"><img src="https://img.shields.io/badge/Download-FF7Recomp%20Builder%20for%20Mac%20or%20Windows-2ea44f?style=for-the-badge" alt="Download FF7Recomp Builder for Mac or Windows"></a>
 </p>
 
 <p align="center">
@@ -32,25 +33,29 @@
 </p>
 
 > [!IMPORTANT]
-> **No game is included.** FF7Recomp Builder, a free Mac app, makes the game from **your own Steam
-> copy** of FINAL FANTASY VII. iOS can't compile code on the device, so your Mac does it once.
+> **No game is included.** FF7Recomp Builder, a free app for Mac or Windows, makes the game from
+> **your own copy of the 2026 Steam re-release** of FINAL FANTASY VII. iOS can't compile code on
+> the device, so your computer does it once.
 
 > [!NOTE]
-> **Pre-release, [v0.5.4](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.4).** Played
+> **Pre-release, [v0.5.5](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.5).** Played
 > on an iPhone Duo through the first reactor; the full game is expected to be playable. Expect rough
 > edges. Sideload only — not on the App Store.
 
 ---
 
-## What's new in 0.5.4
+## What's new in 0.5.5
 
-**Screen glow and reflection cost far less.** They are now drawn from a small blurred copy of the
-picture, made about 30 times a second, instead of blurring the whole screen every frame, so the
-game goes straight to the display. On the iPhone Duo, 120 FPS held steady for 10 minutes in the
-field with glow or reflection on, at normal heat. Also: a **Back** button in the guide.
-[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.4)
+**FF7Recomp Builder for Windows.** Build FF7Recomp.ipa on a Windows PC, the same way as on a Mac:
+it finds FINAL FANTASY VII in your Steam libraries, checks it, and builds the IPA with its own
+compiler. Nothing else to install. It also makes the Steam sign-in code for achievements. Both
+Builders build from your own copy of the **2026 Steam re-release** of FF7; the 2013 version
+doesn't work.
+[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.5)
 
 ## Recent
+
+- [**0.5.4**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.4): screen glow and reflection from a small blurred copy, so 120 FPS holds with them on; Back in the guide.
 
 - [**0.5.3a**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.3a): enemy health bars on the status panel match the battle screen.
 - [**0.5.3**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.3): iPad: the whole screen upright and sideways, screen reflection; "iPad" in the app's text; welcome and Settings fixes.
@@ -79,8 +84,8 @@ experimental 120 on ProMotion screens.
 <td width="33%" valign="top">
 
 **Your Steam copy**<br>
-The Mac Builder downloads your game straight from Steam (or uses your install) and checks it is
-the current release.
+The Builder for Mac downloads your game straight from Steam (or uses your install); the one for
+Windows uses your Steam install. Both check it is the 2026 re-release.
 
 </td>
 <td width="33%" valign="top">
@@ -226,8 +231,8 @@ guide keeps your place. On a single screen it opens full screen and the game pau
 
 | You need | Details |
 | --- | --- |
-| **A Mac** | Apple silicon or Intel, macOS 14 or later, about **8 GB free** (game download, build and IPA). **No Xcode**: the Builder carries its own compiler. |
-| **FINAL FANTASY VII on Steam** | The current Steam Edition. Patched or older installs are not supported. |
+| **A Mac or a Windows PC** | **Mac:** Apple silicon or Intel, macOS 14 or later, about **8 GB free** (game download, build and IPA). **No Xcode**: the Builder carries its own compiler. **Windows:** Windows 10 or 11, 64-bit, about **5 GB free** besides the game; nothing else to install. |
+| **FINAL FANTASY VII on Steam** | The **2026 re-release**, as Steam sells it today. The 2013 Steam version, patched or modded installs are not supported. |
 | **An iPhone or iPad** | iOS / iPadOS 17 or later. Played and tested on the iPhone Duo; see [Known gaps](#known-gaps). |
 | **A way to sideload** | [SideStore](https://sidestore.io/), [AltStore](https://altstore.io/), [Sideloadly](https://sideloadly.io/), a development profile, or similar. |
 
@@ -237,13 +242,17 @@ guide keeps your place. On a single screen it opens full screen and the game pau
 
 ### 1. Download the Builder
 
-Download **FF7Recomp Builder** from
-[Releases](https://github.com/eepykith/ff7-recomp-ios/releases/latest) (about 145 MB), unzip it,
-and move it to Applications.
+From [Releases](https://github.com/eepykith/ff7-recomp-ios/releases/latest):
+
+- **Mac:** `FF7Recomp-Builder-<version>.zip` (about 140 MB). Unzip it and move **FF7Recomp
+  Builder** to Applications.
+- **Windows:** `FF7Recomp-Builder-Windows-<version>.zip` (about 145 MB). Unzip it anywhere and
+  open **FF7Recomp Builder.exe**.
 
 > [!TIP]
-> The Builder is **not notarized** yet. The first time, right-click it → **Open**, or go to System
-> Settings → Privacy & Security → **Open Anyway**.
+> The Builder is **not notarized or signed** yet. **Mac:** the first time, right-click it →
+> **Open**, or go to System Settings → Privacy & Security → **Open Anyway**. **Windows:** if
+> SmartScreen says "Windows protected your PC", choose **More info** → **Run anyway**.
 
 ### 2. Get your game files
 
@@ -252,6 +261,9 @@ and move it to Applications.
   the files your account owns (about 3.6 GB) straight from Steam and checks each one; no Mac Steam
   app needed. If the download stops, press it again and it picks up where it left off.
 - **Or use your Steam install** — the Builder finds it, or **Choose…** its folder.
+- **On Windows**, install FINAL FANTASY VII with Steam; the Builder finds it in your Steam
+  libraries, or you choose its folder. If you use 7th Heaven or other mods, verify the game's files
+  in Steam first.
 
 The Builder checks that your copy is the game as Steam sells it today, with no patches.
 
@@ -260,13 +272,14 @@ The Builder checks that your copy is the game as Steam sells it today, with no p
 > asking for the Steam sign-in it saved in your Mac's Keychain, so you don't scan the QR code
 > again. It holds a sign-in token, never your Steam password. Type your **Mac's login password** and choose
 > **Always Allow**. A new version of the Builder asks once more, because macOS sees it as a
-> different app. **Deny** only means you sign in to Steam again.
+> different app. **Deny** only means you sign in to Steam again. (On Mac only: the Windows Builder
+> keeps its Steam sign-in for your Windows user, for the achievements code.)
 
 ### 3. Build your IPA
 
 Click **Build FF7Recomp.ipa…**. The Builder translates the game to C, compiles it for iOS/iPadOS
-with its own compiler, and packs it with your game files. The first build takes a few minutes;
-the IPA is about **3 GB**.
+with its own compiler, and packs it with your game files. On Windows you pick where to save it. The first
+build takes a few minutes; the IPA is about **3 GB**.
 
 ### 4. Install and play
 
@@ -452,6 +465,7 @@ Played on an **iPhone Duo** through the first reactor; the full game is expected
 | Save states from before 0.5 | Don't load in 0.5 (the engine says so); game saves are not affected |
 | Intel Macs | The Builder's compiler and Python are built for Intel, but not yet tried on an Intel Mac |
 | Notarization | The Builder isn't notarized: right-click → Open the first time |
+| Windows Builder signing | Not signed: SmartScreen asks the first time (More info → Run anyway). x64 build; not yet tried on Windows on ARM |
 | Mod downloads | Mega and forum pages need Safari and Import Mods; RAR isn't supported |
 | 4:3 movies in widescreen | Some keep their own black sides, which the screen glow can't fill |
 | 120 FPS | Steady for 10 minutes on the iPhone Duo with glow or reflection on; longer sessions and other devices not yet measured |
@@ -470,12 +484,13 @@ Planned by version; the order may change as reports come in.
 | --- | --- |
 | **0.6 — Battle commands on the panel** | On the iPhone Duo upright: pick commands, spells, items and targets with big buttons on the status panel, like a dual-screen handheld. |
 | **Later — Mac, iCloud, MetalFX, more devices** | The game on the Mac, from the same Builder. **More devices**: regular iPhones and iPads tested on real hardware beyond the Duo. Saves, save states and mods synced through iCloud. MetalFX upscaling for less heat and longer battery. Controller rumble, DualSense adaptive triggers, and Taptic feedback on the touch pad. |
-| **Toward 1.0** | **Mod profiles**: keep several mod lists and switch between them, such as a full overhaul for one playthrough and the original look for another. **Missable warnings** on the status panel: when something is about to become unobtainable, a short gold note lists what to pick up before you move on. No spoilers: it only mentions areas you've already visited and never hints at what's coming. HDR for brighter magic and Mako glow; an external display with the device as controller and status panel; display filters; in-app install help. Also a **Windows Builder**. |
+| **Toward 1.0** | **Mod profiles**: keep several mod lists and switch between them, such as a full overhaul for one playthrough and the original look for another. **Missable warnings** on the status panel: when something is about to become unobtainable, a short gold note lists what to pick up before you move on. No spoilers: it only mentions areas you've already visited and never hints at what's coming. HDR for brighter magic and Mako glow; an external display with the device as controller and status panel; display filters; in-app install help. |
 
 ### Shipped
 
 | Version | Highlights |
 | --- | --- |
+| [**0.5.5**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.5) | FF7Recomp Builder for Windows (finds the game in Steam, its own compiler and Python, Steam sign-in code for achievements); both Builders say they need the 2026 Steam re-release |
 | [**0.5.4**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.4) | Screen glow and reflection from a small blurred copy (engine core with a Metal present hook): steady 120 FPS on the iPhone Duo; Back in the guide |
 | [**0.5.3a**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.3a) | Enemy health bars on the status panel match the battle screen (engine core 1.1.3) |
 | [**0.5.3**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.3) | iPad: the whole screen upright and sideways (Stretch to fill on by default), screen reflection; "iPad" in the app's text; welcome and Settings fixes |
@@ -504,7 +519,7 @@ Planned by version; the order may change as reports come in.
   Windows is replaced by a thin host layer, and the game's memory lives in a 4 GB-aligned window.
 - **Rendering and audio.** [FFNx](https://github.com/julianxhokaxhiu/FFNx) draws through bgfx on
   **Metal**; movies play through FFmpeg, music through SoLoud, and sound effects through CoreAudio.
-- **The Builder.** Your Mac translates and compiles the game with the Builder's own clang and lld
+- **The Builder.** Your Mac or Windows PC translates and compiles the game with the Builder's own clang and lld
   (built from LLVM's source) and Python, then links it against a ready-made app. No Apple SDK and
   no Xcode are involved, and the Builder carries no game code.
 - **The core** comes from the Android port, fetched pinned and patched for Apple (`tools/`,
@@ -540,7 +555,10 @@ for the translation. Its Steam download follows [SteamKit2](https://github.com/S
 protocol and the Android port's use of [JavaSteam](https://github.com/Longi94/JavaSteam), with
 message definitions from [SteamDatabase/Protobufs](https://github.com/SteamDatabase/Protobufs), and
 unpacks Steam's files with the [LZMA SDK](https://www.7-zip.org/sdk.html)'s decoder (public domain)
-and [Zstandard](https://github.com/facebook/zstd)'s (BSD).
+and [Zstandard](https://github.com/facebook/zstd)'s (BSD). The Windows Builder's window is a
+[.NET](https://dotnet.microsoft.com/) app (MIT) that signs in to Steam with
+[SteamKit2](https://github.com/SteamRE/SteamKit) (LGPL-2.1) and draws its QR codes with
+[QRCoder](https://github.com/codebude/QRCoder) (MIT).
 
 **The engine** also uses [bgfx](https://github.com/bkaradzic/bgfx),
 [FFmpeg](https://ffmpeg.org/) and [SoLoud](https://solhsa.com/soloud/).
