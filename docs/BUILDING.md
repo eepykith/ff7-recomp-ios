@@ -143,7 +143,8 @@ SHA-256 (LLVM 23.1.6's Windows release for `clang.exe` and `ld64.lld.exe`, pytho
 3.12.16 for Windows, capstone's Windows wheel matched to the kit's own capstone), plus the
 Builder's window, a .NET 10 Windows Forms app in [`windows/builder/app`](../windows/builder/app)
 that `dotnet publish` builds on the Mac as one `win-x64` exe carrying its own .NET runtime
-(players install nothing). The Mac needs the .NET 10 SDK once (`brew install --cask dotnet-sdk`);
+(players install nothing). The Mac needs a .NET SDK, 10 or later, once (`brew install --cask dotnet-sdk`;
+the packager also finds one in `~/.dotnet` that isn't on `PATH`);
 `--app` takes an exe built elsewhere instead.
 
 ```bash

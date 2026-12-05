@@ -51,7 +51,7 @@ function Find-Game {
 }
 
 Write-Host "FF7Recomp Builder for Windows" -ForegroundColor Cyan
-Write-Host "Builds FF7Recomp.ipa from your own FINAL FANTASY VII. For your own devices only: never share the IPA."
+Write-Host "Builds FF7Recomp.ipa from your own copy of the 2026 Steam re-release of FINAL FANTASY VII (not the 2013 version). For your own devices only: never share the IPA."
 Write-Host ""
 
 foreach ($need in $python, $script, (Join-Path $kit "VERSION"), (Join-Path $toolchain "bin\clang.exe")) {

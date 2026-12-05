@@ -81,7 +81,7 @@ sealed class MainForm : Form
 
         // title
         root.Controls.Add(new Label { Text = "FF7Recomp Builder", AutoSize = true, Font = new Font("Segoe UI", 20f, FontStyle.Bold) }, 0, 0);
-        var lead = Wrap("Builds FF7Recomp for your iPhone or iPad from your own FINAL FANTASY VII: the game translated for iOS/iPadOS, with your game files in it, ready to sign and install.");
+        var lead = Wrap("Builds FF7Recomp for your iPhone or iPad from your own copy of the 2026 Steam re-release of FINAL FANTASY VII (not the 2013 Steam version): the game translated for iOS/iPadOS, with your game files in it, ready to sign and install.");
         lead.ForeColor = Gray;
         lead.Margin = new Padding(3, 0, 3, 12);
         root.Controls.Add(lead, 0, 1);
@@ -150,7 +150,7 @@ sealed class MainForm : Form
         root.Controls.Add(achievements, 0, 5);
 
         // footer
-        var footer = Wrap("The IPA holds the game built from your copy and your game's files: for your own devices only, never share it. You need your own Steam copy of FINAL FANTASY VII. Not affiliated with Square Enix.");
+        var footer = Wrap("The IPA holds the game built from your copy and your game's files: for your own devices only, never share it. You need your own copy of the 2026 Steam re-release of FINAL FANTASY VII; the 2013 Steam version doesn't work. Not affiliated with Square Enix.");
         footer.ForeColor = Gray;
         footer.Font = new Font("Segoe UI", 8.25f);
         footer.Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom;
@@ -247,7 +247,7 @@ sealed class MainForm : Form
         else if (r == null)
             Status(Gray, "Checking…");
         else if (r.Root != null)
-            Status(Green, "FINAL FANTASY VII from Steam: game program checked");
+            Status(Green, "FINAL FANTASY VII, the 2026 Steam re-release: game program checked");
         else
             Status(Orange, r.Problem!);
         gamePath.Text = gameRoot ?? gameFolder ?? "";

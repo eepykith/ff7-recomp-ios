@@ -3,7 +3,8 @@
 the Mac) with capstone's Windows library, LLVM's clang.exe and ld64.lld.exe for Windows, Python 3.12
 for Windows, build_ipa.py, and the Builder's window (windows/builder/app, a .NET app built here
 with dotnet publish). The rest comes from pinned downloads checked by SHA-256, so this runs on the
-Mac (or any machine with Python 3.9 or later and the .NET 10 SDK: brew install --cask dotnet-sdk). Refuses if the kit holds lifted game code, if anything holds game
+Mac (or any machine with Python 3.9 or later and a .NET SDK, 10 or later: brew install --cask
+dotnet-sdk). Refuses if the kit holds lifted game code, if anything holds game
 files or a path of this machine, or if a name can't live on Windows.
 
     python3 tools/package_builder_windows.py 0.5.5
@@ -210,9 +211,12 @@ def app(version: str, out: Path, prebuilt: Path | None) -> None:
     if prebuilt:
         shutil.copy(prebuilt, out)
         return
-    dotnet = shutil.which("dotnet")
+    # on PATH, else where dotnet-install and the macOS installer put it
+    dotnet = shutil.which("dotnet") or next(
+        (str(p) for p in (Path.home() / ".dotnet" / "dotnet", Path("/usr/local/share/dotnet/dotnet"))
+         if p.is_file() and os.access(p, os.X_OK)), None)
     if not dotnet:
-        sys.exit("the Builder's window needs the .NET 10 SDK (brew install --cask dotnet-sdk), "
+        sys.exit("the Builder's window needs the .NET SDK, 10 or later (brew install --cask dotnet-sdk), "
                  "or give --app with a FF7Recomp Builder.exe built elsewhere")
     numeric = re.match(r"\d+(\.\d+){0,3}", version)
     pub = ROOT / "build-builder" / "windows-app"
