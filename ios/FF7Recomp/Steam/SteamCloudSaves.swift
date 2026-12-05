@@ -14,6 +14,10 @@ import UIKit
 /// about to be replaced is first copied to Saves/Steam Cloud backups. While the game runs only
 /// uploads happen (the game has the saves open).
 ///
+/// A save deleted from Steam Cloud elsewhere and unchanged here since the last sync is not sent
+/// back (it stays on this device). Once the game has started, a sync that was already running
+/// (the one at open, or Play's after its 20 seconds) no longer replaces saves either.
+///
 /// It syncs when FF7Recomp opens, before Play, when the app goes to the background, and at Quit.
 @MainActor
 final class SteamCloudSaves: ObservableObject {
@@ -151,6 +155,17 @@ struct CloudSync: Sendable {
     /// The PC save file: a 9-byte header and 15 slots of 0x10F4 bytes.
     static let pcSize = 9 + 15 * 0x10F4
 
+    /// Set when the game starts (AppModel.startGame); from then on a sync only uploads, even one
+    /// that began before (the game has the saves open). The game runs until the app quits.
+    static let gameStarted = Flag()
+
+    final class Flag: @unchecked Sendable {
+        private let lock = NSLock()
+        private var on = false
+        var isSet: Bool { lock.lock(); defer { lock.unlock() }; return on }
+        func set() { lock.lock(); on = true; lock.unlock() }
+    }
+
     let saves: URL
     /// Each file's SHA-1 when both sides last matched.
     let state: URL
@@ -162,20 +177,23 @@ struct CloudSync: Sendable {
 
     struct Outcome: Sendable {
         var up: [String] = [], down: [String] = [], conflicts: [String] = [], held: [String] = []
+        /// Deleted from Steam Cloud elsewhere, unchanged here: kept on this device, not sent back.
+        var deletedThere: [String] = []
         var didChange: Bool { !up.isEmpty || !down.isEmpty }
         var summary: String {
-            if !didChange && held.isEmpty { return "your saves and Steam Cloud match." }
+            if !didChange && held.isEmpty && deletedThere.isEmpty { return "your saves and Steam Cloud match." }
             var s: [String] = []
             if !down.isEmpty { s.append("from Steam Cloud: \(Self.names(down))") }
             if !up.isEmpty { s.append("to Steam Cloud: \(Self.names(up))") }
             if !held.isEmpty { s.append("newer in Steam Cloud, taken after you play: \(Self.names(held))") }
+            if !deletedThere.isEmpty { s.append("deleted from Steam Cloud, still on this device: \(Self.names(deletedThere))") }
             var text = s.joined(separator: "; ") + "."
             if !conflicts.isEmpty {
                 text += " Changed on both sides, so the newer was kept: \(Self.names(conflicts)) (the other copy is in Saves › Steam Cloud backups)."
             }
             return text.prefix(1).uppercased() + text.dropFirst()
         }
-        var log: String { "down \(down), up \(up), conflicts \(conflicts), held \(held)" }
+        var log: String { "down \(down), up \(up), conflicts \(conflicts), held \(held), deleted there \(deletedThere)" }
         /// save03.ff7 -> "Save 4" (the game's own numbering).
         static func names(_ l: [String]) -> String {
             l.map { n in "Save \((Int(n.dropFirst(4).prefix(2)) ?? 0) + 1)" }.joined(separator: ", ")
@@ -204,11 +222,12 @@ struct CloudSync: Sendable {
         let list = try await c.service("Cloud.GetAppFileChangelist#1", req)
         let prefixes = list.strings(4)
         var remote: [String: Remote] = [:]
+        var deleted: Set<String> = []
         for f in list.messages(2) {
             let i = Int(f.uint(7) ?? 0)
             let full = (i < prefixes.count ? prefixes[i] : "") + (f.string(1) ?? "")
             guard let name = Self.cloudSave(full, sid: sid, folder: folder) else { continue }
-            if (f.uint(5) ?? 0) == 2 { continue }          // k_ECloudStoragePersistStateDeleted
+            if (f.uint(5) ?? 0) == 2 { deleted.insert(name); continue }   // k_ECloudStoragePersistStateDeleted
             remote[name] = Remote(full: full, sha: Self.hex(f.data(2) ?? Data()), time: f.uint(3) ?? 0)
         }
 
@@ -231,6 +250,12 @@ struct CloudSync: Sendable {
             let r = remote[n]
             let was = synced[n]
             if let lsha, lsha == r?.sha { synced[n] = lsha; continue }
+            if r == nil, deleted.contains(n), lsha != nil, lsha == was {
+                // deleted from Steam Cloud on another device, and not played here since: don't
+                // send it back. It stays here; saving to it again uploads it as a new save.
+                out.deletedThere.append(n)
+                continue
+            }
             let localChanged = lsha != nil && lsha != was
             let remoteChanged = r != nil && r?.sha != was
             let takeRemote: Bool
@@ -245,10 +270,12 @@ struct CloudSync: Sendable {
                 if !takeRemote { try backup("cloud-" + n, try await download(c, r!.full)) }
             }
             if takeRemote, let r {
-                if uploadOnly { out.held.append(n); continue }
+                if uploadOnly || Self.gameStarted.isSet { out.held.append(n); continue }
                 let b = try await download(c, r.full)
                 guard Self.hex(Self.sha1(b)) == r.sha else { throw Failure("Steam Cloud's \(n) didn't match its checksum") }
                 guard Self.isPCSave(b) else { throw Failure("Steam Cloud's \(n) isn't a FINAL FANTASY VII save file") }
+                // the game may have started while this downloaded (Play waits 20 seconds at most)
+                if Self.gameStarted.isSet { out.held.append(n); continue }
                 if let data { try backup(n, data) }
                 try fm.createDirectory(at: saves, withIntermediateDirectories: true)
                 let dest = local[n] ?? saves.appendingPathComponent(n)

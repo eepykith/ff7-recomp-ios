@@ -196,6 +196,7 @@ final class AppModel: ObservableObject {
     }
 
     private func startGame() {
+        CloudSync.gameStarted.set()   // a sync still running from here on leaves the saves alone
         UserFolders.prepare(paths: paths)
         files.installRuntime()
         files.setFrameRate(frameRate)
