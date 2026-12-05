@@ -1,12 +1,13 @@
 FF7Recomp Builder for Windows @VERSION@
 =====================================
 
-Builds FF7Recomp.ipa, FINAL FANTASY VII for iPhone and iPad, from your own Steam copy of the game.
-The Builder contains no game code and no game files. The IPA it makes holds the game built from
-your copy and your game files: it is for your own devices only. Never share it.
+Builds FF7Recomp.ipa, FINAL FANTASY VII for iPhone and iPad, from your own copy of the 2026 Steam
+re-release of the game. The 2013 Steam version of FINAL FANTASY VII doesn't work. The Builder
+contains no game code and no game files. The IPA it makes holds the game built from your copy and
+your game files: it is for your own devices only. Never share it.
 
-1. Install FINAL FANTASY VII from Steam on this PC (unpatched: if you use 7th Heaven or other
-   mods, verify the game's files in Steam first).
+1. Install FINAL FANTASY VII (the 2026 re-release) from Steam on this PC (unpatched: if you use 7th
+   Heaven or other mods, verify the game's files in Steam first).
 2. Double-click "FF7Recomp Builder.exe". If SmartScreen shows "Windows protected your PC",
    choose More info, then Run anyway.
 3. The Builder finds the game in your Steam libraries (or choose the "FINAL FANTASY VII Steam

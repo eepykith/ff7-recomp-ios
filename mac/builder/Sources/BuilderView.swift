@@ -16,7 +16,7 @@ struct BuilderView: View {
         VStack(alignment: .leading, spacing: 18) {
             VStack(alignment: .leading, spacing: 4) {
                 Text("FF7Recomp Builder").font(.largeTitle.bold())
-                Text("Builds FF7Recomp for your iPhone or iPad from your own FINAL FANTASY VII: the game translated for iOS/iPadOS, with your game files in it, ready to sign and install.")
+                Text("Builds FF7Recomp for your iPhone or iPad from your own copy of the 2026 Steam re-release of FINAL FANTASY VII (not the 2013 Steam version): the game translated for iOS/iPadOS, with your game files in it, ready to sign and install.")
                     .foregroundStyle(.secondary)
             }
 
@@ -115,7 +115,7 @@ struct BuilderView: View {
                 }
                 .padding(6)
             }
-            Text("The IPA holds the game built from your copy and your game's files: for your own devices only, never share it. You need your own Steam copy of FINAL FANTASY VII. Not affiliated with Square Enix.")
+            Text("The IPA holds the game built from your copy and your game's files: for your own devices only, never share it. You need your own copy of the 2026 Steam re-release of FINAL FANTASY VII; the 2013 Steam version doesn't work. Not affiliated with Square Enix.")
                 .font(.footnote).foregroundStyle(.secondary)
         }
         .padding(24)
@@ -139,7 +139,7 @@ struct BuilderView: View {
     private var gameStatus: (Color, String) {
         switch builder.game {
         case .none: return builder.gameFolder == nil ? (.secondary, "Download it from Steam, or choose your FINAL FANTASY VII Steam Edition folder") : (.secondary, "Checking…")
-        case .ok: return (.green, "FINAL FANTASY VII from Steam: game program checked")
+        case .ok: return (.green, "FINAL FANTASY VII, the 2026 Steam re-release: game program checked")
         case .problem(let text): return (.orange, text)
         }
     }

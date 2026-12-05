@@ -42,7 +42,7 @@ static class Game
             return new(null, $"Cannot read {Exe(root)}: {e.Message}");
         }
         if (sha != ExeSha1)
-            return new(null, $"This ff7_en (SHA-1 {sha[..12]}…) is patched or from another release. FF7Recomp is made from the one in today's Steam install (ff7\\resources\\ff7_1.02): no patch or older version is needed. If you use 7th Heaven or other mods, verify the game's files in Steam (Properties › Installed Files) and choose the folder again.");
+            return new(null, $"This ff7_en (SHA-1 {sha[..12]}…) is patched or from another release, such as the 2013 Steam version. FF7Recomp is made from the one in the 2026 Steam re-release (ff7\\resources\\ff7_1.02): no patch or older version is needed. If you use 7th Heaven or other mods, verify the game's files in Steam (Properties › Installed Files) and choose the folder again.");
         return new(root, null);
     }
 
