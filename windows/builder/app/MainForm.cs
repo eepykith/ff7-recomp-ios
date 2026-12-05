@@ -207,6 +207,7 @@ sealed class MainForm : Form
     {
         gameFolder = folder;
         gameRoot = null;
+        if (phase == Phase.Failed) ShowPhase(Phase.Idle);   // a new game: the last failure no longer applies
         RefreshGame(null);
         Task.Run(() => Game.Check(folder)).ContinueWith(t =>
         {
@@ -366,7 +367,7 @@ sealed class MainForm : Form
                 info.Text = "You can keep using your PC. Stop keeps what was done, so the next build goes on from there.";
                 break;
             case Phase.Done:
-                headline.Text = "✓  FF7Recomp.ipa is ready";
+                headline.Text = $"✓  {Path.GetFileName(output) ?? "FF7Recomp.ipa"} is ready";
                 headline.ForeColor = Green;
                 outPath.Text = output ?? "";
                 info.ForeColor = SystemColors.ControlText;
