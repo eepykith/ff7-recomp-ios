@@ -273,7 +273,7 @@ def main() -> int:
     src = ROOT / "windows" / "builder"
     (b / "build.ps1").write_bytes(crlf((src / "build.ps1").read_bytes()))
     (stage / "Build FF7Recomp.cmd").write_bytes(crlf((src / "Build FF7Recomp.cmd").read_bytes()))
-    readme = (src / "README.txt").read_text().replace("@VERSION@", args.version)
+    readme = (src / "README.txt").read_text(encoding="utf-8").replace("@VERSION@", args.version)
     (stage / "README.txt").write_bytes(crlf(readme.encode()))
     (stage / "builder" / "VERSION").write_text(args.version + "\n")
     check(stage)
