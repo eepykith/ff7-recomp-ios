@@ -222,12 +222,11 @@ struct CloudSync: Sendable {
         let list = try await c.service("Cloud.GetAppFileChangelist#1", req)
         let prefixes = list.strings(4)
         var remote: [String: Remote] = [:]
-        var deleted: Set<String> = []
         for f in list.messages(2) {
             let i = Int(f.uint(7) ?? 0)
             let full = (i < prefixes.count ? prefixes[i] : "") + (f.string(1) ?? "")
             guard let name = Self.cloudSave(full, sid: sid, folder: folder) else { continue }
-            if (f.uint(5) ?? 0) == 2 { deleted.insert(name); continue }   // k_ECloudStoragePersistStateDeleted
+            if (f.uint(5) ?? 0) == 2 { continue }          // k_ECloudStoragePersistStateDeleted
             remote[name] = Remote(full: full, sha: Self.hex(f.data(2) ?? Data()), time: f.uint(3) ?? 0)
         }
 
@@ -250,9 +249,11 @@ struct CloudSync: Sendable {
             let r = remote[n]
             let was = synced[n]
             if let lsha, lsha == r?.sha { synced[n] = lsha; continue }
-            if r == nil, deleted.contains(n), lsha != nil, lsha == was {
-                // deleted from Steam Cloud on another device, and not played here since: don't
-                // send it back. It stays here; saving to it again uploads it as a new save.
+            if r == nil, let lsha, lsha == was {
+                // in Steam Cloud at the last sync (`was` is only set when both sides matched),
+                // gone now, and not played here since: deleted on another device. Don't send it
+                // back. It stays here; saving to it again uploads it as a new save. (A full
+                // changelist leaves deleted files out, so this can't wait for a deleted entry.)
                 out.deletedThere.append(n)
                 continue
             }
