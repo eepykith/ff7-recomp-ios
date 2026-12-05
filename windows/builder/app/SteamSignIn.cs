@@ -82,6 +82,9 @@ sealed class SteamSignIn : IDisposable
     readonly CancellationTokenSource stop = new();
     TaskCompletionSource connected = new(TaskCreationOptions.RunContinuationsAsynchronously);
     TaskCompletionSource<EResult> loggedOn = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    /// Completed once the disconnect callback for the current connection has run, so a reconnect
+    /// can wait for it: otherwise a late callback would fail the new connection's `connected`.
+    TaskCompletionSource disconnected = new(TaskCreationOptions.RunContinuationsAsynchronously);
     Thread? pump;
 
     public static string DeviceName => "FF7Recomp Builder on " + Environment.MachineName;
@@ -95,6 +98,7 @@ sealed class SteamSignIn : IDisposable
         {
             connected.TrySetException(new SteamFailure("Steam closed the connection."));
             loggedOn.TrySetException(new SteamFailure("Steam closed the connection."));
+            disconnected.TrySetResult();
         });
         callbacks.Subscribe<SteamUser.LoggedOnCallback>(cb => loggedOn.TrySetResult(cb.Result));
     }
@@ -142,8 +146,11 @@ sealed class SteamSignIn : IDisposable
                 catch (Exception) when (!ct.IsCancellationRequested && !client.IsConnected && reconnects++ < 20)
                 {
                     // Steam drops a connection that has not signed in after about a minute; the
-                    // sign-in goes on over a new one
-                    connected = new(TaskCreationOptions.RunContinuationsAsynchronously);
+                    // sign-in goes on over a new one. The old connection's disconnect callback
+                    // runs on the callback thread, maybe after this catch: wait for it first, so
+                    // it can't fail the new connection.
+                    try { await disconnected.Task.WaitAsync(TimeSpan.FromSeconds(5), ct); }
+                    catch (TimeoutException) { }
                     await Connect(ct);
                 }
             }
@@ -168,6 +175,8 @@ sealed class SteamSignIn : IDisposable
 
     async Task Connect(CancellationToken ct)
     {
+        connected = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        disconnected = new(TaskCreationOptions.RunContinuationsAsynchronously);
         client.Connect();
         try
         {
