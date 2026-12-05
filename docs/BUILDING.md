@@ -136,7 +136,24 @@ It lifts the game to C, compiles it with clang against the kit's headers, links 
 Python's `zipfile` (Unix file modes set, Zip64), reading the game folder directly: no copy of the
 game is made first and no macOS tool (`cp -c`, `xattr`, `ditto`) is used.
 
-### On Windows (test, before the Windows Builder app)
+### FF7Recomp Builder for Windows
+
+The Windows Builder is a zip made on the Mac after the kit, from pinned downloads checked by
+SHA-256 (LLVM 23.1.6's Windows release for `clang.exe` and `ld64.lld.exe`, python-build-standalone
+3.12.16 for Windows, capstone's Windows wheel matched to the kit's own capstone). Nothing is
+compiled for Windows:
+
+```bash
+bash tools/make_builder_kit.sh
+python3 tools/package_builder_windows.py 0.5.5   # -> build-builder/release/FF7Recomp-Builder-Windows-0.5.5.zip
+```
+
+It holds `Build FF7Recomp.cmd` (players double-click it), `README.txt`, and `builder\` with the
+kit, the compiler, Python, `build_ipa.py` and `build.ps1` (from [`windows/builder`](../windows/builder)),
+which finds the game in the player's Steam libraries, runs the build and writes `FF7Recomp.ipa`
+beside the `.cmd`. Attach the zip to the release next to the Mac one.
+
+### On Windows by hand
 
 `build_ipa.py` runs on Windows too: nothing it does needs macOS or an Apple SDK. The kit is still
 made on the Mac, then given capstone's Windows library:
@@ -195,6 +212,7 @@ src/ios/          Metal view, game thread, status panel bridge
 src/ios_mods/     Unpacking mod downloads (zip; 7z with the core's un7z.c)
 src/mac/          Mac Metal window (the Mac runner)
 mac/builder/      FF7Recomp Builder (Mac app) and build_ipa.py
+windows/builder/  FF7Recomp Builder for Windows: the launcher (tools/package_builder_windows.py packs it)
 src/guest/        The game library's own state, C headers and libSystem stub (Builder)
 tools/            Setup, overlay, build, kit, packaging and icon scripts
 patches/          Apple patches applied on top of the engine core
