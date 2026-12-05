@@ -38,22 +38,23 @@
 > the device, so your computer does it once.
 
 > [!NOTE]
-> **Pre-release, [v0.5.5](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.5).** Played
+> **Pre-release, [v0.5.6](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.6).** Played
 > on an iPhone Duo through the first reactor; the full game is expected to be playable. Expect rough
 > edges. Sideload only — not on the App Store.
 
 ---
 
-## What's new in 0.5.5
+## What's new in 0.5.6
 
-**FF7Recomp Builder for Windows.** Build FF7Recomp.ipa on a Windows PC, the same way as on a Mac:
-it finds FINAL FANTASY VII in your Steam libraries, checks it, and builds the IPA with its own
-compiler. Nothing else to install. It also makes the Steam sign-in code for achievements. Both
-Builders build from your own copy of the **2026 Steam re-release** of FF7; the 2013 version
-doesn't work.
-[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.5)
+**Steam Cloud and sign-in fixes.** A save you delete from Steam Cloud on another device stays
+deleted instead of coming back from the iPhone, and a sync still running when you press Play no
+longer swaps saves under the game. The Mac Builder keeps a sign-in the Keychain refused for the
+session, and the Windows Builder's QR sign-in survives a reconnect.
+[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.6)
 
 ## Recent
+
+- [**0.5.5**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.5): FF7Recomp Builder for Windows, with the Steam sign-in code for achievements.
 
 - [**0.5.4**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.4): screen glow and reflection from a small blurred copy, so 120 FPS holds with them on; Back in the guide.
 
@@ -490,6 +491,7 @@ Planned by version; the order may change as reports come in.
 
 | Version | Highlights |
 | --- | --- |
+| [**0.5.6**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.6) | Steam Cloud: deleted saves stay deleted, no save swaps after Play; Mac Builder keeps a sign-in the Keychain refused; Windows QR sign-in survives a reconnect |
 | [**0.5.5**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.5) | FF7Recomp Builder for Windows (finds the game in Steam, its own compiler and Python, Steam sign-in code for achievements); both Builders say they need the 2026 Steam re-release |
 | [**0.5.4**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.4) | Screen glow and reflection from a small blurred copy (engine core with a Metal present hook): steady 120 FPS on the iPhone Duo; Back in the guide |
 | [**0.5.3a**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.3a) | Enemy health bars on the status panel match the battle screen (engine core 1.1.3) |
