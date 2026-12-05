@@ -32,5 +32,5 @@ More: https://github.com/eepykith/ff7-recomp-ios
 
 FF7Recomp for iOS is GPL-3.0. The Builder uses LLVM's clang and lld (Apache 2.0 with LLVM
 exceptions, builder\toolchain\LICENSE.TXT), CPython (PSF licence, builder\python\LICENSE.txt),
-Capstone, pefile, SteamKit2 (LGPL-2.1), QRCoder (MIT) and .NET (MIT). Not affiliated with or endorsed by Square Enix. FINAL FANTASY is a trademark
-of Square Enix.
+Capstone, pefile, SteamKit2 (LGPL-2.1), QRCoder (MIT) and .NET (MIT). Not affiliated with or
+endorsed by Square Enix. FINAL FANTASY is a trademark of Square Enix.
