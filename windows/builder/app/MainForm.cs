@@ -162,22 +162,31 @@ sealed class MainForm : Form
     {
         if (fitting || IsDisposed) return;
         fitting = true;
-        var changed = false;
-        foreach (var l in wrapping)
+        try
         {
-            if (l.Parent is not TableLayoutPanel t || !l.Visible) continue;
-            var widths = t.GetColumnWidths();
-            int col = t.GetColumn(l), span = t.GetColumnSpan(l), w = 0;
-            for (int i = col; i < Math.Min(widths.Length, col + span); i++) w += widths[i];
-            w = Math.Max(80, w - l.Margin.Horizontal);
-            if (l.MaximumSize.Width != w)
+            var changed = false;
+            foreach (var l in wrapping)
             {
-                l.MaximumSize = new Size(w, 0);
-                changed = true;
+                if (l.Parent is not TableLayoutPanel t || !l.Visible) continue;
+                var widths = t.GetColumnWidths();
+                if (widths.Length == 0) continue;
+                // the cell the table placed it in (GetColumn is -1 for controls added without one)
+                var pos = t.GetPositionFromControl(l);
+                int col = Math.Clamp(pos.Column, 0, widths.Length - 1), span = Math.Max(1, t.GetColumnSpan(l)), w = 0;
+                for (int i = col; i < Math.Min(widths.Length, col + span); i++) w += widths[i];
+                w = Math.Max(80, w - l.Margin.Horizontal);
+                if (l.MaximumSize.Width != w)
+                {
+                    l.MaximumSize = new Size(w, 0);
+                    changed = true;
+                }
             }
+            if (changed) PerformLayout();
         }
-        if (changed) PerformLayout();
-        fitting = false;
+        finally
+        {
+            fitting = false;
+        }
     }
 
     // MARK: game
