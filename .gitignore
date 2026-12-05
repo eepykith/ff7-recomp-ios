@@ -35,3 +35,7 @@ agent-tools/
 /shaders/
 /FFNx*.toml
 /achievements/
+
+# .NET (windows/builder/app)
+bin/
+obj/

@@ -1,6 +1,6 @@
 # FF7Recomp Builder for Windows: finds FINAL FANTASY VII in your Steam libraries, then runs
 # build_ipa.py (the same build as the Mac Builder's) with this folder's own Python and LLVM, and
-# writes FF7Recomp.ipa next to "Build FF7Recomp.cmd". The IPA is for your own devices only.
+# writes FF7Recomp.ipa in the "FF7Recomp Builder" folder. The IPA is for your own devices only.
 #
 #   powershell -ExecutionPolicy Bypass -File build.ps1 [-Game <folder>] [-Out <file.ipa>]
 param(

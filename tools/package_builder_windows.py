@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """The FF7Recomp Builder for Windows release zip: the kit (tools/make_builder_kit.sh, run first on
 the Mac) with capstone's Windows library, LLVM's clang.exe and ld64.lld.exe for Windows, Python 3.12
-for Windows, build_ipa.py, and the launcher in windows/builder. Everything comes from pinned
-downloads checked by SHA-256, so nothing is compiled for Windows and this runs on the Mac (or any
-machine with Python 3.9 or later). Refuses if the kit holds lifted game code, if anything holds game
+for Windows, build_ipa.py, and the Builder's window (windows/builder/app, a .NET app built here
+with dotnet publish). The rest comes from pinned downloads checked by SHA-256, so this runs on the
+Mac (or any machine with Python 3.9 or later and the .NET 10 SDK: brew install --cask dotnet-sdk). Refuses if the kit holds lifted game code, if anything holds game
 files or a path of this machine, or if a name can't live on Windows.
 
     python3 tools/package_builder_windows.py 0.5.5
@@ -12,9 +12,9 @@ files or a path of this machine, or if a name can't live on Windows.
         -> build-builder/kit-windows (the kit alone, for build_ipa.py by hand: docs/BUILDING.md)
 
 Zip layout (one folder, "FF7Recomp Builder"):
-    Build FF7Recomp.cmd         double-click: runs builder\\build.ps1
+    FF7Recomp Builder.exe       the window: finds the game in Steam, runs build_ipa.py, shows progress
     README.txt
-    builder\\build.ps1           finds the game in Steam, runs build_ipa.py, shows progress
+    builder\\build.ps1           the same build from the command line
     builder\\build_ipa.py
     builder\\kit\\               the Mac kit, capstone.dll in place of libcapstone.dylib
     builder\\toolchain\\         bin\\clang.exe, bin\\ld64.lld.exe, lib\\clang\\23\\include, LICENSE.TXT
@@ -26,7 +26,9 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
+import subprocess
 import sys
 import tarfile
 import urllib.request
@@ -57,7 +59,8 @@ PY_DROP = ["tcl", "include", "libs", "Scripts", "Lib/test", "Lib/idlelib", "Lib/
 CAPSTONE_CANDIDATES = ["5.0.9", "5.0.8", "5.0.7", "5.0.6", "5.0.5", "5.0.4", "5.0.3", "5.0.2", "5.0.1"]
 
 WINDOWS_BAD_CHARS = set('<>:"|?*\\')
-ALLOWED_EXE = {"clang.exe", "ld64.lld.exe", "python.exe"}
+APP_EXE = "FF7Recomp Builder.exe"
+ALLOWED_EXE = {"clang.exe", "ld64.lld.exe", "python.exe", APP_EXE.lower()}
 
 
 def say(text: str) -> None:
@@ -200,6 +203,36 @@ def python(out: Path, cache: Path) -> None:
         sys.exit("Python's Windows build has no python.exe")
 
 
+# ---------------------------------------------------------------- the window
+
+def app(version: str, out: Path, prebuilt: Path | None) -> None:
+    """windows/builder/app as one exe for win-x64 that carries its own .NET runtime."""
+    if prebuilt:
+        shutil.copy(prebuilt, out)
+        return
+    dotnet = shutil.which("dotnet")
+    if not dotnet:
+        sys.exit("the Builder's window needs the .NET 10 SDK (brew install --cask dotnet-sdk), "
+                 "or give --app with a FF7Recomp Builder.exe built elsewhere")
+    numeric = re.match(r"\d+(\.\d+){0,3}", version)
+    pub = ROOT / "build-builder" / "windows-app"
+    if pub.exists():
+        shutil.rmtree(pub)
+    say("  dotnet publish (win-x64, self-contained, one file)")
+    subprocess.run([dotnet, "publish", str(ROOT / "windows" / "builder" / "app" / "FF7RecompBuilder.csproj"),
+                    "-c", "Release", "-o", str(pub), "--nologo", "-v", "quiet",
+                    f"-p:Version={numeric.group(0) if numeric else '0.0.0'}",
+                    f"-p:InformationalVersion={version}",
+                    "-p:IncludeSourceRevisionInInformationalVersion=false",
+                    f"-p:BaseIntermediateOutputPath={ROOT / 'build-builder' / 'windows-app-obj'}/",
+                    f"-p:BaseOutputPath={ROOT / 'build-builder' / 'windows-app-bin'}/"],
+                   check=True, env={**os.environ, "DOTNET_CLI_TELEMETRY_OPTOUT": "1", "DOTNET_NOLOGO": "1"})
+    exe = pub / APP_EXE
+    if not exe.is_file():
+        sys.exit(f"dotnet publish made no {APP_EXE}")
+    shutil.copy(exe, out)
+
+
 # ---------------------------------------------------------------- checks, the zip
 
 def check(top: Path) -> None:
@@ -246,6 +279,7 @@ def main() -> int:
     a.add_argument("--kit-only", action="store_true", help="make build-builder/kit-windows and stop")
     a.add_argument("--out", type=Path, default=ROOT / "build-builder" / "release")
     a.add_argument("--cache", type=Path, default=ROOT / "build-toolchain" / "windows")
+    a.add_argument("--app", type=Path, help=f"a {APP_EXE} built elsewhere (default: dotnet publish here)")
     args = a.parse_args()
 
     if args.kit_only:
@@ -272,7 +306,7 @@ def main() -> int:
     shutil.copy(ROOT / "mac" / "builder" / "build_ipa.py", b / "build_ipa.py")
     src = ROOT / "windows" / "builder"
     (b / "build.ps1").write_bytes(crlf((src / "build.ps1").read_bytes()))
-    (stage / "Build FF7Recomp.cmd").write_bytes(crlf((src / "Build FF7Recomp.cmd").read_bytes()))
+    app(args.version, stage / APP_EXE, args.app)
     readme = (src / "README.txt").read_text(encoding="utf-8").replace("@VERSION@", args.version)
     (stage / "README.txt").write_bytes(crlf(readme.encode()))
     (stage / "builder" / "VERSION").write_text(args.version + "\n")
