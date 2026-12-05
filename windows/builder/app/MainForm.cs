@@ -64,8 +64,8 @@ sealed class MainForm : Form
         Font = new Font("Segoe UI", 9f);
         AutoScaleMode = AutoScaleMode.Dpi;
         AutoScaleDimensions = new SizeF(96f, 96f);
-        ClientSize = new Size(680, 600);
-        MinimumSize = new Size(620, 520);
+        ClientSize = new Size(700, 660);
+        MinimumSize = new Size(640, 580);
         StartPosition = FormStartPosition.CenterScreen;
         try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
 
@@ -73,10 +73,10 @@ sealed class MainForm : Form
         root.Dock = DockStyle.Fill;
         root.AutoSize = false;
         root.Padding = new Padding(20);
-        // rows: title, lead, game, build, log, footer. The log (when shown) takes the room left;
+        // rows: title, lead, game, build, log, achievements, footer. The log (when shown) takes the room left;
         // otherwise that room stays empty and the footer sits at the bottom.
-        root.RowCount = 6;
-        for (int i = 0; i < 6; i++) root.RowStyles.Add(new RowStyle(i == 4 ? SizeType.Percent : SizeType.AutoSize, 100));
+        root.RowCount = 7;
+        for (int i = 0; i < 7; i++) root.RowStyles.Add(new RowStyle(i == 4 ? SizeType.Percent : SizeType.AutoSize, 100));
         Controls.Add(root);
 
         // title
@@ -127,6 +127,26 @@ sealed class MainForm : Form
         root.Controls.Add(Group(b));
 
         root.Controls.Add(log);
+
+        // achievements: the Steam sign-in FF7Recomp on the iPhone takes over (SteamCodeForm)
+        var a = Table(3);
+        a.ColumnStyles[0] = new ColumnStyle(SizeType.Absolute, 100);
+        a.ColumnStyles[1] = new ColumnStyle(SizeType.Percent, 100);
+        a.ColumnStyles[2] = new ColumnStyle(SizeType.AutoSize);
+        a.Controls.Add(Heading("Achievements"), 0, 0);
+        var aText = Wrap("Unlock your FF7 achievements on Steam from your iPhone: FF7Recomp scans a code from here to sign in.");
+        aText.ForeColor = Gray;
+        a.Controls.Add(aText, 1, 0);
+        var code = new Button { Text = "Steam Sign-In Code for Achievements…", AutoSize = true };
+        code.Click += (_, _) =>
+        {
+            using var f = new SteamCodeForm();
+            f.ShowDialog(this);
+        };
+        a.Controls.Add(code, 2, 0);
+        var achievements = Group(a);
+        achievements.Margin = new Padding(0, 12, 0, 8);
+        root.Controls.Add(achievements);
 
         // footer
         var footer = Wrap("The IPA holds the game built from your copy and your game's files: for your own devices only, never share it. You need your own Steam copy of FINAL FANTASY VII. Not affiliated with Square Enix.");
