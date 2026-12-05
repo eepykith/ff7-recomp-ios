@@ -29,10 +29,8 @@
     <Deterministic>true</Deterministic>
   </PropertyGroup>
   <ItemGroup>
-    <!-- the Steam sign-in for achievements (LGPL-2.1), the QR codes (MIT), keeping the sign-in
-         for this Windows user (DPAPI) -->
+    <!-- the Steam sign-in for achievements (LGPL-2.1) and the QR codes (MIT) -->
     <PackageReference Include="SteamKit2" Version="3.5.0" />
     <PackageReference Include="QRCoder" Version="1.9.0" />
-    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.15" />
   </ItemGroup>
 </Project>

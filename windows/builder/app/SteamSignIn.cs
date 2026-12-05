@@ -110,32 +110,45 @@ sealed class SteamSignIn : IDisposable
 
         status("Connecting to Steam…");
         await Connect(ct);
-        var session = await client.Authentication.BeginAuthSessionViaQRAsync(new AuthSessionDetails
+        AuthPollResult? result = null;
+        for (int sessions = 0, reconnects = 0; result == null; )
         {
-            DeviceFriendlyName = DeviceName,
-            PlatformType = SteamKit2.Internal.EAuthTokenPlatformType.k_EAuthTokenPlatformType_SteamClient,
-            ClientOSType = EOSType.Win11,
-            WebsiteID = "Client",
-        });
-        showQR(session.ChallengeURL);
-        session.ChallengeURLChanged = () => showQR(session.ChallengeURL);
-
-        AuthPollResult result;
-        for (var reconnects = 0; ; )
-        {
-            try
+            var session = await client.Authentication.BeginAuthSessionViaQRAsync(new AuthSessionDetails
             {
-                result = await session.PollingWaitForResultAsync(ct);
-                break;
-            }
-            catch (Exception) when (!ct.IsCancellationRequested && !client.IsConnected && reconnects++ < 20)
+                DeviceFriendlyName = DeviceName,
+                PlatformType = SteamKit2.Internal.EAuthTokenPlatformType.k_EAuthTokenPlatformType_SteamClient,
+                ClientOSType = EOSType.Win11,
+                WebsiteID = "Client",
+            });
+            showQR(session.ChallengeURL);
+            session.ChallengeURLChanged = () => showQR(session.ChallengeURL);
+            while (true)
             {
-                // Steam drops a connection that has not signed in after about a minute; the
-                // sign-in goes on over a new one
-                connected = new(TaskCreationOptions.RunContinuationsAsynchronously);
-                await Connect(ct);
+                try
+                {
+                    result = await session.PollingWaitForResultAsync(ct);
+                    break;
+                }
+                catch (AuthenticationException e) when (!ct.IsCancellationRequested
+                    && e.Result is EResult.FileNotFound or EResult.Expired && ++sessions < 6)
+                {
+                    // nobody approved it in time (about 15 minutes): a new code
+                    break;
+                }
+                catch (AuthenticationException e) when (e.Result is EResult.FileNotFound or EResult.Expired)
+                {
+                    throw new SteamFailure("The QR code expired before it was approved. Click Sign In to Steam for a new one.");
+                }
+                catch (Exception) when (!ct.IsCancellationRequested && !client.IsConnected && reconnects++ < 20)
+                {
+                    // Steam drops a connection that has not signed in after about a minute; the
+                    // sign-in goes on over a new one
+                    connected = new(TaskCreationOptions.RunContinuationsAsynchronously);
+                    await Connect(ct);
+                }
             }
         }
+
         var account = new SteamAccount(result.AccountName, result.RefreshToken);
 
         status("Signing in to Steam…");
