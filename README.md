@@ -16,6 +16,7 @@
   <a href="#requirements"><img src="https://img.shields.io/badge/iOS%20%2F%20iPadOS-17%2B%20·%20sideload-111111" alt="iOS and iPadOS 17 or later, sideload"></a>
   <a href="#get-started"><img src="https://img.shields.io/badge/Mac%20Builder-Apple%20silicon%20·%20Intel%20·%20no%20Xcode-111111" alt="Mac Builder: Apple silicon and Intel, no Xcode"></a>
   <a href="#get-started"><img src="https://img.shields.io/badge/Windows%20Builder-Windows%2010%20%2F%2011%20·%2064--bit-111111" alt="Windows Builder: Windows 10 and 11, 64-bit"></a>
+  <a href="https://playported.com/ports/2882-final-fantasy-vii/"><img src="https://playported.com/badge.svg" alt="Listed on PlayPorted"></a>
 </p>
 
 <p align="center">
