@@ -16,6 +16,12 @@ your copy and your game files: it is for your own devices only. Never share it.
 4. Sideload FF7Recomp.ipa with Sideloadly or AltStore (AltServer for Windows), and keep the
    com.apple.developer.kernel.extended-virtual-addressing entitlement when it is re-signed.
 
+Steam achievements: FF7Recomp on your iPhone can unlock your FF7 achievements on Steam. Click
+"Steam Sign-In Code for Achievements…", sign the Builder in once by scanning its QR code in the
+Steam app on your phone (Steam Guard, Scan a QR code), then scan the code it shows from FF7Recomp
+on the iPhone (Settings, Steam achievements, Scan the Code from the Builder). The sign-in is kept
+for your Windows user only, in %LOCALAPPDATA%\FF7Recomp Builder\steam-sign-in.dat.
+
 Its working files are in %LOCALAPPDATA%\FF7Recomp Builder\work (kept so the next build is quicker;
 safe to delete).
 
@@ -26,5 +32,5 @@ More: https://github.com/eepykith/ff7-recomp-ios
 
 FF7Recomp for iOS is GPL-3.0. The Builder uses LLVM's clang and lld (Apache 2.0 with LLVM
 exceptions, builder\toolchain\LICENSE.TXT), CPython (PSF licence, builder\python\LICENSE.txt),
-Capstone and pefile. Not affiliated with or endorsed by Square Enix. FINAL FANTASY is a trademark
-of Square Enix.
+Capstone, pefile, SteamKit2 (LGPL-2.1), QRCoder (MIT) and .NET (MIT). Not affiliated with or
+endorsed by Square Enix. FINAL FANTASY is a trademark of Square Enix.

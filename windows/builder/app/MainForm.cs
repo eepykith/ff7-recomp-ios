@@ -64,8 +64,8 @@ sealed class MainForm : Form
         Font = new Font("Segoe UI", 9f);
         AutoScaleMode = AutoScaleMode.Dpi;
         AutoScaleDimensions = new SizeF(96f, 96f);
-        ClientSize = new Size(680, 600);
-        MinimumSize = new Size(620, 520);
+        ClientSize = new Size(700, 660);
+        MinimumSize = new Size(640, 580);
         StartPosition = FormStartPosition.CenterScreen;
         try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
 
@@ -73,18 +73,18 @@ sealed class MainForm : Form
         root.Dock = DockStyle.Fill;
         root.AutoSize = false;
         root.Padding = new Padding(20);
-        // rows: title, lead, game, build, log, footer. The log (when shown) takes the room left;
+        // rows: title, lead, game, build, log, achievements, footer. The log (when shown) takes the room left;
         // otherwise that room stays empty and the footer sits at the bottom.
-        root.RowCount = 6;
-        for (int i = 0; i < 6; i++) root.RowStyles.Add(new RowStyle(i == 4 ? SizeType.Percent : SizeType.AutoSize, 100));
+        root.RowCount = 7;
+        for (int i = 0; i < 7; i++) root.RowStyles.Add(new RowStyle(i == 4 ? SizeType.Percent : SizeType.AutoSize, 100));
         Controls.Add(root);
 
         // title
-        root.Controls.Add(new Label { Text = "FF7Recomp Builder", AutoSize = true, Font = new Font("Segoe UI", 20f, FontStyle.Bold) });
+        root.Controls.Add(new Label { Text = "FF7Recomp Builder", AutoSize = true, Font = new Font("Segoe UI", 20f, FontStyle.Bold) }, 0, 0);
         var lead = Wrap("Builds FF7Recomp for your iPhone or iPad from your own FINAL FANTASY VII: the game translated for iOS/iPadOS, with your game files in it, ready to sign and install.");
         lead.ForeColor = Gray;
         lead.Margin = new Padding(3, 0, 3, 12);
-        root.Controls.Add(lead);
+        root.Controls.Add(lead, 0, 1);
 
         // your game
         var g = Table(3);
@@ -101,7 +101,7 @@ sealed class MainForm : Form
         g.Controls.Add(partsMissing, 0, 2);
         g.SetColumnSpan(partsMissing, 3);
         partsMissing.Visible = !Parts.Complete;
-        root.Controls.Add(Group(g));
+        root.Controls.Add(Group(g), 0, 2);
 
         // build
         var b = Table(1);
@@ -124,16 +124,37 @@ sealed class MainForm : Form
         buttons.Controls.Add(left, 0, 0);
         buttons.Controls.Add(showLog, 1, 0);
         b.Controls.Add(buttons);
-        root.Controls.Add(Group(b));
+        root.Controls.Add(Group(b), 0, 3);
 
-        root.Controls.Add(log);
+        root.Controls.Add(log, 0, 4);
+
+        // achievements: the Steam sign-in FF7Recomp on the iPhone takes over (SteamCodeForm)
+        var a = Table(3);
+        a.ColumnStyles[0] = new ColumnStyle(SizeType.Absolute, 100);
+        a.ColumnStyles[1] = new ColumnStyle(SizeType.Percent, 100);
+        a.ColumnStyles[2] = new ColumnStyle(SizeType.AutoSize);
+        a.Controls.Add(Heading("Achievements"), 0, 0);
+        var aText = Wrap("Unlock your FF7 achievements on Steam from your iPhone: FF7Recomp scans a code from here to sign in.");
+        aText.ForeColor = Gray;
+        a.Controls.Add(aText, 1, 0);
+        var code = new Button { Text = "Steam Sign-In Code for Achievements…", AutoSize = true };
+        code.Click += (_, _) =>
+        {
+            using var f = new SteamCodeForm();
+            f.ShowDialog(this);
+        };
+        a.Controls.Add(code, 2, 0);
+        var achievements = Group(a);
+        achievements.Margin = new Padding(0, 12, 0, 8);
+        achievements.Dock = DockStyle.Top;
+        root.Controls.Add(achievements, 0, 5);
 
         // footer
         var footer = Wrap("The IPA holds the game built from your copy and your game's files: for your own devices only, never share it. You need your own Steam copy of FINAL FANTASY VII. Not affiliated with Square Enix.");
         footer.ForeColor = Gray;
         footer.Font = new Font("Segoe UI", 8.25f);
         footer.Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom;
-        root.Controls.Add(footer);
+        root.Controls.Add(footer, 0, 6);
 
         choose.Click += (_, _) => ChooseFolder();
         build.Click += (_, _) => SaveAs();
