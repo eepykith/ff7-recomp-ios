@@ -54,6 +54,10 @@ sealed class MainForm : Form
         Font = new Font("Consolas", 8.5f), MinimumSize = new Size(0, 120), Visible = false,
     };
 
+    /// Labels that wrap: a TableLayoutPanel measures an AutoSize label as one line unless its
+    /// width is limited, so each one gets its cell's width as MaximumSize after every layout.
+    static readonly List<Label> wrapping = new();
+
     public MainForm()
     {
         Text = "FF7Recomp Builder";
@@ -137,6 +141,8 @@ sealed class MainForm : Form
         showFile.Click += (_, _) => { if (output != null) Process.Start("explorer.exe", $"/select,\"{output}\""); };
         showLog.CheckedChanged += (_, _) => log.Visible = showLog.Checked;
         FormClosing += OnClosing;
+        root.Layout += (_, _) => { if (IsHandleCreated) BeginInvoke(FitWrapping); };
+        Shown += (_, _) => FitWrapping();
 
         // a folder chosen before, else Steam's libraries
         var saved = Parts.SavedGame;
@@ -148,6 +154,30 @@ sealed class MainForm : Form
         }
         ShowPhase(Phase.Idle);
         RefreshGame(null);
+    }
+
+    bool fitting;
+
+    void FitWrapping()
+    {
+        if (fitting || IsDisposed) return;
+        fitting = true;
+        var changed = false;
+        foreach (var l in wrapping)
+        {
+            if (l.Parent is not TableLayoutPanel t || !l.Visible) continue;
+            var widths = t.GetColumnWidths();
+            int col = t.GetColumn(l), span = t.GetColumnSpan(l), w = 0;
+            for (int i = col; i < Math.Min(widths.Length, col + span); i++) w += widths[i];
+            w = Math.Max(80, w - l.Margin.Horizontal);
+            if (l.MaximumSize.Width != w)
+            {
+                l.MaximumSize = new Size(w, 0);
+                changed = true;
+            }
+        }
+        if (changed) PerformLayout();
+        fitting = false;
     }
 
     // MARK: game
@@ -276,6 +306,17 @@ sealed class MainForm : Form
     {
         run?.Stop();
         run = null;
+        if (output != null)
+        {
+            var part = output + ".part";   // build_ipa.py writes the IPA there, then renames it
+            Task.Run(async () =>
+            {
+                for (int i = 0; i < 20 && File.Exists(part); i++)
+                {
+                    try { File.Delete(part); } catch { await Task.Delay(250); }
+                }
+            });
+        }
         Fail("Stopped. Build again to go on: what was done is kept.");
     }
 
@@ -368,6 +409,7 @@ sealed class MainForm : Form
     {
         var l = new Label { Text = text, AutoSize = true, Dock = DockStyle.Fill, Margin = new Padding(3, 3, 3, 3) };
         if (mono) l.Font = new Font("Consolas", 8.5f);
+        wrapping.Add(l);
         return l;
     }
 
