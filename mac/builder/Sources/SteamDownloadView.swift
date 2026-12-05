@@ -34,6 +34,11 @@ final class SteamDownloader: ObservableObject {
     /// The size of the downloaded game files on disk (0: none).
     @Published private(set) var downloadedBytes: Int64 = 0
     private let store = KeychainAccountStore()
+    /// A sign-in the Keychain refused: kept here until the Builder quits, so the download and the
+    /// iPhone code still work this time (as the Windows Builder keeps one it couldn't save).
+    private var unsaved: SteamAccount?
+    /// The sign-in to use: the Keychain's, or the one it refused this session.
+    private func account() -> SteamAccount? { store.load() ?? unsaved }
     private var task: Task<Void, Never>?
     private var connection: SteamConnection?
 
@@ -112,11 +117,13 @@ final class SteamDownloader: ObservableObject {
     }
 
     /// The sign-in as a code for FF7Recomp on the iPhone to scan (Settings › Steam achievements).
-    func iPhoneCode() -> String? { store.load().map { SteamHandoff.code(for: $0) } }
+    func iPhoneCode() -> String? { account().map { SteamHandoff.code(for: $0) } }
 
     func signOut() {
         stop()
         store.clear()
+        unsaved = nil
+        signInNotSaved = false
         accountName = nil
         state = .idle
     }
@@ -124,13 +131,15 @@ final class SteamDownloader: ObservableObject {
     private func run(signInOnly: Bool) async throws {
         var c = try await SteamConnection.connect()
         connection = c
-        var account = store.load()
+        var account = self.account()
         if let a = account {
             state = .connecting("Signing in to Steam…")
             do {
                 try await SteamLogin.logOn(c, a)
             } catch let e as SteamLogin.LogOnError where e.needsNewSignIn {
                 store.clear()
+                unsaved = nil
+                signInNotSaved = false
                 accountName = nil
                 account = nil
                 c.close()
@@ -159,6 +168,7 @@ final class SteamDownloader: ObservableObject {
                     if let url { state = .qr(url) }
                 case .approved(let a):
                     signInNotSaved = !store.save(a)
+                    unsaved = signInNotSaved ? a : nil
                     accountName = a.accountName
                     state = .connecting("Signing in to Steam…")
                     try await SteamLogin.logOn(c, a)
@@ -199,11 +209,6 @@ struct SteamDownloadView: View {
             case .idle:
                 if let name = steam.accountName {
                     Text("Signed in to Steam as \(name).").font(.callout)
-                    if steam.signInNotSaved {
-                        Text("Your Mac's Keychain didn't keep this sign-in, so next time you open the Builder you'll scan the QR code again.")
-                            .font(.callout).foregroundStyle(.orange)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
                 } else {
                     Text("You sign in once by scanning a QR code with the Steam app on your phone. You never type your Steam password into FF7Recomp.")
                         .font(.callout)
@@ -241,6 +246,10 @@ struct SteamDownloadView: View {
                 Text(message).font(.callout).textSelection(.enabled)
             }
 
+            if steam.signInNotSaved, steam.accountName != nil, !steam.running {
+                KeychainNotSavedNote()
+            }
+
             if steam.downloadedBytes > 0, !steam.running {
                 HStack {
                     Text("Downloaded game files: \(SteamDownloader.gb(steam.downloadedBytes)), kept for your next build.")
@@ -275,6 +284,15 @@ struct SteamDownloadView: View {
     }
 
     func qrImage(_ text: String) -> NSImage? { steamQRImage(text) }
+}
+
+/// The sign-in works until the Builder quits, but the Keychain refused to keep it.
+struct KeychainNotSavedNote: View {
+    var body: some View {
+        Text("Your Mac's Keychain didn't keep this sign-in, so next time you open the Builder you'll scan the QR code again.")
+            .font(.callout).foregroundStyle(.orange)
+            .fixedSize(horizontal: false, vertical: true)
+    }
 }
 
 func steamQRImage(_ text: String) -> NSImage? {

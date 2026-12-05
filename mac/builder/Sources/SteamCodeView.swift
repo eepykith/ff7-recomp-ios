@@ -79,6 +79,7 @@ struct SteamCodeView: View {
                 Text("It carries your Steam sign-in: don't photograph it or show it to anyone.")
                     .font(.callout).foregroundStyle(.orange)
                     .fixedSize(horizontal: false, vertical: true)
+                if steam.signInNotSaved { KeychainNotSavedNote() }
                 Button("New Code") { self.code = steam.iPhoneCode() }
             }
         }
