@@ -25,13 +25,16 @@ struct CompanionSnapshot: Decodable, Equatable {
     var achseq = 0
     var ach = ""
     var achpts = 0
+    /// The battle menu (battle only; `st` -1 while nobody is choosing).
+    var bm = BattleMenuState()
 
     static let empty = CompanionSnapshot()
 
     /// The current snapshot, or `empty` before a game is under way (title screen) or when no
     /// game is linked (the launcher-only target).
     static func read() -> CompanionSnapshot {
-        var buffer = [CChar](repeating: 0, count: 8192)
+        // a long battle inventory (320 items) alone can pass 10 KB
+        var buffer = [CChar](repeating: 0, count: 65536)
         let n = ff7_ios_companion_json(&buffer, Int32(buffer.count))
         guard n > 0 else { return .empty }
         let data = Data(bytes: buffer, count: Int(n))
@@ -68,7 +71,7 @@ extension CompanionSnapshot.Enemy {
 
 extension CompanionSnapshot {
     private enum CodingKeys: String, CodingKey {
-        case ready, mode, loc, gil, time, speed, noenc, bplus, cine, party, enemies, achseq, ach, achpts
+        case ready, mode, loc, gil, time, speed, noenc, bplus, cine, party, enemies, achseq, ach, achpts, bm
     }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -86,6 +89,7 @@ extension CompanionSnapshot {
         achseq = try c.decodeIfPresent(Int.self, forKey: .achseq) ?? 0
         ach = try c.decodeIfPresent(String.self, forKey: .ach) ?? ""
         achpts = try c.decodeIfPresent(Int.self, forKey: .achpts) ?? 0
+        bm = (try? c.decodeIfPresent(BattleMenuState.self, forKey: .bm)) ?? BattleMenuState()
     }
 }
 
@@ -115,8 +119,9 @@ extension View {
 }
 
 /// The status panel: where the party is, play time and gil, and each member's HP / MP / Limit
-/// (ATB in battle, with the enemies' HP on top). Dims during cutscenes, as the core's
-/// port's bottom screen does.
+/// (ATB in battle, with the enemies' HP on top). While a party member chooses in battle, the
+/// party shrinks to a strip and the touch battle menu (BattleMenuView) takes the rest. Dims
+/// during cutscenes, as the core's port's bottom screen does.
 struct CompanionPanel: View {
     let state: CompanionSnapshot
     var reserveTrailing: CGFloat = 0      // room kept free at the top right (the quit button)
@@ -128,8 +133,18 @@ struct CompanionPanel: View {
             } else {
                 header
             }
-            ForEach(0..<3, id: \.self) { i in
-                member(i < state.party.count ? state.party[i] : nil)
+            if state.mode == "battle" && state.bm.choosing {
+                HStack(spacing: 6) {
+                    ForEach(0..<3, id: \.self) { i in
+                        strip(i < state.party.count ? state.party[i] : nil, active: i == state.bm.who)
+                    }
+                }
+                .frame(height: 50)
+                BattleMenuView(menu: state.bm, party: state.party, enemies: state.enemies)
+            } else {
+                ForEach(0..<3, id: \.self) { i in
+                    member(i < state.party.count ? state.party[i] : nil)
+                }
             }
         }
         .foregroundStyle(.white)
@@ -220,6 +235,30 @@ struct CompanionPanel: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .ff7Window()
+    }
+
+    /// A party member in one small window, beside the battle menu: name, HP and ATB.
+    @ViewBuilder
+    private func strip(_ m: CompanionSnapshot.Member?, active: Bool) -> some View {
+        Group {
+            if let m {
+                let hf = Double(m.hp) / Double(m.mhp)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(m.name).font(.system(size: 12, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
+                    Text("\(m.hp)/\(m.mhp)")
+                        .font(.system(size: 11, weight: .semibold).monospacedDigit())
+                        .foregroundStyle(hf <= 0.25 ? Color(red: 1, green: 0.82, blue: 0.25) : .white)
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                    Self.bar(m.atb >= 0 ? Double(m.atb) / 65535 : 0, Color(red: 0.94, green: 0.82, blue: 0.3), height: 4)
+                }
+                .padding(.horizontal, 8)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            } else {
+                Color.clear
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .ff7Window(highlight: active ? Color(red: 1, green: 0.85, blue: 0.3).opacity(0.28) : nil)
     }
 
     private func stat(_ label: String, _ fraction: Double, _ color: Color, text: Color = .white) -> some View {

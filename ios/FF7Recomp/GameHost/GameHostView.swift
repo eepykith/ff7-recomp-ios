@@ -159,11 +159,12 @@ struct GameHostView: View {
                     }) { confirmQuit = true }
                 }
                 .task(id: layout.panel != nil) {
-                    // the panel's state, ten times a second while it is on screen
+                    // the panel's state, ten times a second while it is on screen (twenty in
+                    // battle, where the core refreshes it that often for the touch battle menu)
                     while layout.panel != nil && !Task.isCancelled {
                         let next = CompanionSnapshot.read()
                         if next != companion { companion = next }
-                        try? await Task.sleep(nanoseconds: 100_000_000)
+                        try? await Task.sleep(nanoseconds: next.mode == "battle" ? 50_000_000 : 100_000_000)
                     }
                 }
                 .task {

@@ -13,6 +13,12 @@ int ff7_ios_companion_json(char *out, int cap);
  * 4 random battles on/off, 5 battle enhancement on/off. */
 void ff7_ios_companion_command(int cmd);
 
+/* The touch battle menu (the core's src/ffnx_port/battle_menu.cpp, the snapshot's "bm"): a tap
+ * the game thread turns into pad presses. kind 1 command (a column, b row), 2 Change,
+ * 3 Defend, 4 list entry (a index, b the window it was tapped in), 5 target (a actor:
+ * 0-2 party, 4-9 enemies), 6 Back. */
+void ff7_ios_battle_tap(int kind, int a, int b);
+
 #ifdef __cplusplus
 }
 #endif
