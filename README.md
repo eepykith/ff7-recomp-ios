@@ -53,6 +53,11 @@ item or Limit, then the target. Each tap moves the game's own cursor and presses
 commands show as they changed them and the pad keeps working.
 [Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.6)
 
+<p align="center">
+  <img src="docs/media/battle-commands.png" alt="FF7Recomp on the iPhone Duo, upright: a battle above, and on the status panel below Tifa's Magic list (Cure, Blizzard, Thunder, Thundara) with MP costs, the party's HP and ATB, the enemy's HP and a Back button, between the on-screen pad" width="320">
+  <img src="docs/media/battle-commands.gif" alt="Animation: on the status panel, Cloud's commands are tapped through to Magic, Fire and the target; the game's own menu follows and Fire hits the enemy, then Tifa's commands come up" width="320">
+</p>
+
 ## Recent
 
 - [**0.5.6**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.6): Steam Cloud fixes: deleted saves stay deleted, no save swaps after Play; Builder sign-in fixes.
