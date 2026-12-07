@@ -39,21 +39,23 @@
 > the device, so your computer does it once.
 
 > [!NOTE]
-> **Pre-release, [v0.5.6](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.6).** Played
+> **Pre-release, [v0.6](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.6).** Played
 > on an iPhone Duo through the first reactor; the full game is expected to be playable. Expect rough
 > edges. Sideload only — not on the App Store.
 
 ---
 
-## What's new in 0.5.6
+## What's new in 0.6
 
-**Steam Cloud and sign-in fixes.** A save you delete from Steam Cloud on another device stays
-deleted instead of coming back from the iPhone, and a sync still running when you press Play no
-longer swaps saves under the game. The Mac Builder keeps a sign-in the Keychain refused for the
-session, and the Windows Builder's QR sign-in survives a reconnect.
-[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.6)
+**Battle commands on the status panel.** Upright on the iPhone Duo (or an iPad), the panel under
+the picture turns into the battle menu on each character's turn: tap a command, a spell, summon,
+item or Limit, then the target. Each tap moves the game's own cursor and presses OK, so mods'
+commands show as they changed them and the pad keeps working.
+[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.6)
 
 ## Recent
+
+- [**0.5.6**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.6): Steam Cloud fixes: deleted saves stay deleted, no save swaps after Play; Builder sign-in fixes.
 
 - [**0.5.5**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.5): FF7Recomp Builder for Windows, with the Steam sign-in code for achievements.
 
@@ -484,7 +486,6 @@ Planned by version; the order may change as reports come in.
 
 | Version | Plan |
 | --- | --- |
-| **0.6 — Battle commands on the panel** | On the iPhone Duo upright: pick commands, spells, items and targets with big buttons on the status panel, like a dual-screen handheld. |
 | **Later — Mac, iCloud, MetalFX, more devices** | The game on the Mac, from the same Builder. **More devices**: regular iPhones and iPads tested on real hardware beyond the Duo. Saves, save states and mods synced through iCloud. MetalFX upscaling for less heat and longer battery. Controller rumble, DualSense adaptive triggers, and Taptic feedback on the touch pad. |
 | **Toward 1.0** | **Mod profiles**: keep several mod lists and switch between them, such as a full overhaul for one playthrough and the original look for another. **Missable warnings** on the status panel: when something is about to become unobtainable, a short gold note lists what to pick up before you move on. No spoilers: it only mentions areas you've already visited and never hints at what's coming. HDR for brighter magic and Mako glow; an external display with the device as controller and status panel; display filters; in-app install help. |
 
@@ -492,6 +493,7 @@ Planned by version; the order may change as reports come in.
 
 | Version | Highlights |
 | --- | --- |
+| [**0.6**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.6) | Battle commands on the status panel: commands, Magic, Summon, Item, Limit and targets as touch buttons that steer the game's own menu (engine core with faster touch steering) |
 | [**0.5.6**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.6) | Steam Cloud: deleted saves stay deleted, no save swaps after Play; Mac Builder keeps a sign-in the Keychain refused; Windows QR sign-in survives a reconnect |
 | [**0.5.5**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.5) | FF7Recomp Builder for Windows (finds the game in Steam, its own compiler and Python, Steam sign-in code for achievements); both Builders say they need the 2026 Steam re-release |
 | [**0.5.4**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.4) | Screen glow and reflection from a small blurred copy (engine core with a Metal present hook): steady 120 FPS on the iPhone Duo; Back in the guide |
