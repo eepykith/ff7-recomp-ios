@@ -3,9 +3,11 @@
 #if defined(FF7_BUNDLE_GAME) && FF7_BUNDLE_GAME
 extern int ff7_companion_json(char *out, int cap);   /* companion.cpp, in the core */
 extern void ff7_companion_command(int cmd);
+extern void ff7_bm_tap(int kind, int a, int b);     /* battle_menu.cpp, in the core */
 
 int ff7_ios_companion_json(char *out, int cap) { return ff7_companion_json(out, cap); }
 void ff7_ios_companion_command(int cmd) { ff7_companion_command(cmd); }
+void ff7_ios_battle_tap(int kind, int a, int b) { ff7_bm_tap(kind, a, b); }
 #else
 /* The launcher alone (FF7Recomp target): no game, no state. */
 int ff7_ios_companion_json(char *out, int cap) {
@@ -13,4 +15,5 @@ int ff7_ios_companion_json(char *out, int cap) {
   return 0;
 }
 void ff7_ios_companion_command(int cmd) { (void)cmd; }
+void ff7_ios_battle_tap(int kind, int a, int b) { (void)kind; (void)a; (void)b; }
 #endif
