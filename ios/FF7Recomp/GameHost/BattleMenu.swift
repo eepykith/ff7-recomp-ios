@@ -51,6 +51,9 @@ enum BattleTap {
     static func entry(_ index: Int, window: Int) { ff7_ios_battle_tap(4, Int32(index), Int32(window)) }
     static func target(actor: Int) { ff7_ios_battle_tap(5, Int32(actor), 0) }
     static func back() { ff7_ios_battle_tap(6, 0, 0) }
+    /// The menu to another party member with full ATB: the engine presses Triangle once per
+    /// member in between, waiting for the game to take each press.
+    static func switchTo(slot: Int) { ff7_ios_battle_tap(8, Int32(slot), 0) }
 }
 
 /// The touch battle menu, in the status panel while a party member chooses: their commands
@@ -116,7 +119,9 @@ struct BattleMenuView: View {
     private var commands: some View {
         let columns = max(1, (menu.cmds.map(\.c).max() ?? 0) + 1)
         let rows = max(1, (menu.cmds.map(\.r).max() ?? 0) + 1)
-        return VStack(spacing: 6) {
+        // scrolls: on a short panel the Change and Defend row would otherwise fall off the end
+        return ScrollView {
+          VStack(spacing: 6) {
             HStack(alignment: .top, spacing: 6) {
                 ForEach(0..<columns, id: \.self) { col in
                     VStack(spacing: 6) {
@@ -139,6 +144,7 @@ struct BattleMenuView: View {
                 cell("Change", on: menu.st == 2, small: true) { BattleTap.change() }
                 cell("Defend", on: menu.st == 3, small: true) { BattleTap.defend() }
             }
+          }
         }
     }
 

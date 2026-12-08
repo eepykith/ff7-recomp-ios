@@ -5,9 +5,31 @@ import SwiftUI
 struct CompanionSnapshot: Decodable, Equatable {
     struct Member: Decodable, Equatable {
         var name = "", lv = 0, hp = 0, mhp = 1, mp = 0, mmp = 1, limit = 0, limlv = 1, atb = -1
+        /// Equipped weapon, armor and accessory names, and the materia in them.
+        var wpn = "", arm = "", acc = ""
+        var mat: [Materia] = []
     }
+    /// One equipped materia: AP, AP for the next level (-1 mastered, -2 no levels), level and
+    /// levels, and whether it sits in the armor.
+    struct Materia: Decodable, Equatable, Hashable {
+        var n = "", ap = 0, nx = -2, lv = 1, lvs = 1, arm = 0
+    }
+    /// An enemy on the battle screen, with what Sense would tell (the core's enemy_details).
     struct Enemy: Decodable, Equatable {
-        var slot = 0, name = "", hp = 0, mhp = 1
+        var slot = 0, name = "", hp = 0, mhp = 1, lv = 0
+        var weak: [String] = [], absorb: [String] = [], void: [String] = [], half: [String] = []
+        var steal: [String] = [], drop: [String] = [], morph = ""
+        var immune: [String] = [], status: [String] = []
+    }
+    /// An inventory line: name, count, and whether it is equipment (weapon, armor, accessory).
+    struct Item: Decodable, Equatable, Hashable {
+        var name = "", count = 0, gear = false
+        init(from decoder: Decoder) throws {
+            var c = try decoder.unkeyedContainer()   // ["Potion", 12, 0]
+            name = try c.decode(String.self)
+            count = try c.decode(Int.self)
+            gear = (try? c.decode(Int.self)) == 1
+        }
     }
     var ready = 0
     var mode = ""
@@ -18,8 +40,14 @@ struct CompanionSnapshot: Decodable, Equatable {
     var noenc = 0
     var bplus = 0
     var cine = 0
+    /// The Game Moment, the story's progress (savemap +0xBA4), for the missable warnings;
+    /// -1 before a game is loaded.
+    var gm = -1
     var party: [Member] = []
     var enemies: [Enemy] = []
+    /// The inventory in the game's order, and the key items.
+    var inv: [Item] = []
+    var keys: [String] = []
     /// The latest achievement unlocked this session (Steam's or the built-in set's): its number
     /// (0: none yet), name and points (0 for Steam's).
     var achseq = 0
@@ -43,7 +71,7 @@ struct CompanionSnapshot: Decodable, Equatable {
 }
 
 extension CompanionSnapshot.Member {
-    private enum CodingKeys: String, CodingKey { case name, lv, hp, mhp, mp, mmp, limit, limlv, atb }
+    private enum CodingKeys: String, CodingKey { case name, lv, hp, mhp, mp, mmp, limit, limlv, atb, wpn, arm, acc, mat }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
@@ -55,23 +83,34 @@ extension CompanionSnapshot.Member {
         limit = try c.decodeIfPresent(Int.self, forKey: .limit) ?? 0
         limlv = try c.decodeIfPresent(Int.self, forKey: .limlv) ?? 1
         atb = try c.decodeIfPresent(Int.self, forKey: .atb) ?? -1
+        wpn = try c.decodeIfPresent(String.self, forKey: .wpn) ?? ""
+        arm = try c.decodeIfPresent(String.self, forKey: .arm) ?? ""
+        acc = try c.decodeIfPresent(String.self, forKey: .acc) ?? ""
+        mat = (try? c.decodeIfPresent([CompanionSnapshot.Materia].self, forKey: .mat)) ?? []
     }
 }
 
 extension CompanionSnapshot.Enemy {
-    private enum CodingKeys: String, CodingKey { case slot, name, hp, mhp }
+    private enum CodingKeys: String, CodingKey {
+        case slot, name, hp, mhp, lv, weak, absorb, void, half, steal, drop, morph, immune, status
+    }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         slot = try c.decodeIfPresent(Int.self, forKey: .slot) ?? 0
         name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
         hp = try c.decodeIfPresent(Int.self, forKey: .hp) ?? 0
         mhp = max(1, try c.decodeIfPresent(Int.self, forKey: .mhp) ?? 1)
+        lv = try c.decodeIfPresent(Int.self, forKey: .lv) ?? 0
+        func list(_ k: CodingKeys) -> [String] { (try? c.decodeIfPresent([String].self, forKey: k)) ?? [] }
+        weak = list(.weak); absorb = list(.absorb); void = list(.void); half = list(.half)
+        steal = list(.steal); drop = list(.drop); immune = list(.immune); status = list(.status)
+        morph = try c.decodeIfPresent(String.self, forKey: .morph) ?? ""
     }
 }
 
 extension CompanionSnapshot {
     private enum CodingKeys: String, CodingKey {
-        case ready, mode, loc, gil, time, speed, noenc, bplus, cine, party, enemies, achseq, ach, achpts, bm
+        case ready, mode, loc, gil, time, speed, noenc, bplus, cine, gm, party, enemies, inv, keys, achseq, ach, achpts, bm
     }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -84,8 +123,11 @@ extension CompanionSnapshot {
         noenc = try c.decodeIfPresent(Int.self, forKey: .noenc) ?? 0
         bplus = try c.decodeIfPresent(Int.self, forKey: .bplus) ?? 0
         cine = try c.decodeIfPresent(Int.self, forKey: .cine) ?? 0
+        gm = try c.decodeIfPresent(Int.self, forKey: .gm) ?? -1
         party = try c.decodeIfPresent([Member].self, forKey: .party) ?? []
         enemies = try c.decodeIfPresent([Enemy].self, forKey: .enemies) ?? []
+        inv = (try? c.decodeIfPresent([Item].self, forKey: .inv)) ?? []
+        keys = (try? c.decodeIfPresent([String].self, forKey: .keys)) ?? []
         achseq = try c.decodeIfPresent(Int.self, forKey: .achseq) ?? 0
         ach = try c.decodeIfPresent(String.self, forKey: .ach) ?? ""
         achpts = try c.decodeIfPresent(Int.self, forKey: .achpts) ?? 0
@@ -127,39 +169,158 @@ extension View {
 
 /// The status panel: where the party is, play time and gil, and each member's HP / MP / Limit
 /// (ATB in battle, with the enemies' HP on top). While a party member chooses in battle, the
-/// party shrinks to a strip and the touch battle menu (BattleMenuView) takes the rest. Dims
-/// during cutscenes, as the core's port's bottom screen does.
+/// party shrinks to a strip and the touch battle menu (BattleMenuView) takes the rest. Outside
+/// battle, while the story is in a stretch with things that can be missed (Missables), a gold
+/// strip under the header says how many; a tap shows the list in the party's place, and a
+/// stretch seen for the first time opens it by itself once. Dims during cutscenes, as the
+/// core's port's bottom screen does.
 struct CompanionPanel: View {
     let state: CompanionSnapshot
     var reserveTrailing: CGFloat = 0      // room kept free at the top right (the quit button)
+    @AppStorage(Missables.enabledKey) private var missablesOn = true
+    @State private var missOpen = false
+
+    /// The missable stretch to show: not in battle, and only with the warnings on.
+    private var stretch: Missables.Stretch? {
+        missablesOn && state.mode != "battle" ? Missables.at(state.gm) : nil
+    }
+
+    @AppStorage(PanelTab.key) private var tab = PanelTab.auto
+
+    private var battle: Bool { state.mode == "battle" }
 
     var body: some View {
         VStack(spacing: 6) {
-            if state.mode == "battle" {
+            if battle {
                 enemies
             } else {
                 header
             }
-            if state.mode == "battle" && state.bm.choosing {
-                HStack(spacing: 6) {
-                    ForEach(0..<3, id: \.self) { i in
-                        strip(i < state.party.count ? state.party[i] : nil, active: i == state.bm.who)
-                    }
-                }
-                .frame(height: 50)
-                BattleMenuView(menu: state.bm, party: state.party, enemies: state.enemies)
+            PanelTabBar(tab: $tab, alert: tab != .commands && battle && state.bm.choosing)
+            switch tab {
+            case .auto: auto
+            case .commands: commands
+            case .materia: PanelMateria(party: state.party)
+            case .items: PanelItems(items: state.inv)
+            case .keys: PanelKeyItems(keys: state.keys)
+            }
+        }
+        .foregroundStyle(.white)
+        .clipped()   // never drawn outside its place (over the picture or the buttons)
+        .onAppear { noteStretch(stretch) }
+        .onChange(of: stretch) { _, ms in noteStretch(ms) }
+        .overlay {
+            Color.black.opacity(state.cine == 1 ? 0.75 : 0)
+                .animation(.easeInOut(duration: 0.8), value: state.cine)
+                .allowsHitTesting(false)
+        }
+    }
+
+    /// Auto: in battle, the enemies as Sense would tell them (party strip below); elsewhere the
+    /// party, with the missable strip when the story is in such a stretch.
+    @ViewBuilder
+    private var auto: some View {
+        if battle {
+            PanelEnemyDetails(enemies: state.enemies)
+            partyStrips
+        } else {
+            if let ms = stretch {
+                missStrip(ms)
+            }
+            if let ms = stretch, missOpen {
+                missList(ms)
             } else {
                 ForEach(0..<3, id: \.self) { i in
                     member(i < state.party.count ? state.party[i] : nil)
                 }
             }
         }
-        .foregroundStyle(.white)
-        .overlay {
-            Color.black.opacity(state.cine == 1 ? 0.75 : 0)
-                .animation(.easeInOut(duration: 0.8), value: state.cine)
-                .allowsHitTesting(false)
+    }
+
+    /// Commands: the touch battle menu on a party member's turn.
+    @ViewBuilder
+    private var commands: some View {
+        if battle {
+            partyStrips
+            if state.bm.choosing {
+                BattleMenuView(menu: state.bm, party: state.party, enemies: state.enemies)
+            } else {
+                PanelNote(text: "Commands show here on each party member's turn.")
+            }
+        } else {
+            PanelNote(text: "Battle commands show here in battle: tap a command, then its target, and the game's own menu follows.")
         }
+    }
+
+    private var partyStrips: some View {
+        HStack(spacing: 6) {
+            ForEach(0..<3, id: \.self) { i in
+                let m = i < state.party.count ? state.party[i] : nil
+                let canSwitch = state.bm.choosing && i != state.bm.who && Self.ready(m)
+                strip(m, active: state.bm.choosing && i == state.bm.who, ready: canSwitch)
+                    .contentShape(Rectangle())
+                    .onTapGesture { if canSwitch { BattleTap.switchTo(slot: i) } }
+            }
+        }
+        .frame(height: 50)
+    }
+
+    /// A member whose ATB is full and who can act (HP left).
+    static func ready(_ m: CompanionSnapshot.Member?) -> Bool {
+        guard let m else { return false }
+        return m.hp > 0 && m.atb >= 0xFF00
+    }
+
+    /// A new stretch closes the list; one seen for the first time opens it once.
+    private func noteStretch(_ ms: Missables.Stretch?) {
+        guard let ms else { missOpen = false; return }
+        missOpen = Missables.firstSeen(ms)
+    }
+
+    private static let gold = Color(red: 1, green: 0.82, blue: 0.29)
+
+    private func missStrip(_ ms: Missables.Stretch) -> some View {
+        Button {
+            withAnimation(.easeInOut(duration: 0.2)) { missOpen.toggle() }
+        } label: {
+            HStack {
+                Text("Can be missed here: \(ms.things.count)")
+                    .font(.system(size: 14, weight: .bold))
+                Spacer(minLength: 8)
+                Image(systemName: missOpen ? "chevron.up" : "chevron.down")
+                    .font(.system(size: 12, weight: .bold))
+            }
+            .foregroundStyle(Self.gold)
+            .padding(.horizontal, 12)
+            .frame(maxWidth: .infinity, minHeight: 30)
+            .background(RoundedRectangle(cornerRadius: 7).fill(Color(red: 0.35, green: 0.27, blue: 0.06)))
+            .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(Self.gold, lineWidth: 1.5))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(missOpen ? "Shows the party again" : "Lists what can be missed here")
+    }
+
+    private func missList(_ ms: Missables.Stretch) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(ms.heading)
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundStyle(Self.gold)
+                ForEach(ms.things, id: \.self) { thing in
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text("•").foregroundStyle(Self.gold)
+                        Text(thing).fixedSize(horizontal: false, vertical: true)
+                    }
+                    .font(.system(size: 14, weight: .semibold))
+                }
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .ff7Window()
+        .onTapGesture { withAnimation(.easeInOut(duration: 0.2)) { missOpen = false } }
     }
 
     private var header: some View {
@@ -246,7 +407,7 @@ struct CompanionPanel: View {
 
     /// A party member in one small window, beside the battle menu: name, HP and ATB.
     @ViewBuilder
-    private func strip(_ m: CompanionSnapshot.Member?, active: Bool) -> some View {
+    private func strip(_ m: CompanionSnapshot.Member?, active: Bool, ready: Bool = false) -> some View {
         Group {
             if let m {
                 let hf = Double(m.hp) / Double(m.mhp)
@@ -266,6 +427,12 @@ struct CompanionPanel: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .ff7Window(highlight: active ? Color(red: 1, green: 0.85, blue: 0.3).opacity(0.28) : nil)
+        .overlay {   // ready to take over the menu: a tap switches to them
+            if ready {
+                RoundedRectangle(cornerRadius: 7).strokeBorder(Color(red: 1, green: 0.82, blue: 0.29), lineWidth: 2)
+            }
+        }
+        .accessibilityHint(ready ? "Switches the battle menu to this character" : "")
     }
 
     private func stat(_ label: String, _ fraction: Double, _ color: Color, text: Color = .white) -> some View {
@@ -300,6 +467,8 @@ struct CompanionPanel: View {
 /// The panel's touch buttons: Menu (the game's main menu, a Triangle press), Save and Load
 /// (save states), and the boosters: speed 1x/2x/3x, random battles on/off, battle enhancement.
 struct CompanionDeck: View {
+    /// One slim row, so the panel above keeps most of the height (PlayLayout sizes the deck from it).
+    static let rowHeight: CGFloat = 30, spacing: CGFloat = 4
     let state: CompanionSnapshot
     let columns: Int
     let onNote: (String) -> Void
@@ -308,31 +477,45 @@ struct CompanionDeck: View {
 
     var body: some View {
         let items: [(String, Bool, () -> Void)] = [
-            ("Menu", false, { PadInput.shared.tap(UInt16(FF7_PAD_Y)) }),
+            // in battle the same button (Triangle) switches to the next ready party member
+            (state.mode == "battle" ? "Switch" : "Menu", false, { PadInput.shared.tap(UInt16(FF7_PAD_Y)) }),
             ("Save", false, { send(.save); onNote("Saving state…") }),
             ("Load", false, { send(.load); onNote("Loading state…") }),
             ("Speed \(max(1, state.speed))×", state.speed > 1, { send(.speed) }),
             (state.noenc == 1 ? "No battles" : "Battles", state.noenc == 1, { send(.battles) }),
             ("Battle+", state.bplus == 1, { send(.battlePlus) }),
         ]
-        let grid = Array(repeating: GridItem(.flexible(), spacing: 6), count: columns)
-        LazyVGrid(columns: grid, spacing: 6) {
-            ForEach(items.indices, id: \.self) { i in
+        // one row: the everyday buttons, then Extras for the encounter switches
+        HStack(spacing: Self.spacing) {
+            ForEach(items.indices.prefix(4), id: \.self) { i in
                 let item = items[i]
-                Button(action: item.2) {
-                    Text(item.0)
-                        .font(.system(size: 14, weight: .semibold))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                        .foregroundStyle(.white)
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .ff7Window(highlight: item.1 ? Color.green.opacity(0.3) : nil)
-                }
-                .buttonStyle(DeckButtonStyle())
+                Button(action: item.2) { label(item.0, on: item.1) }
+                    .buttonStyle(DeckButtonStyle())
             }
+            Menu {
+                ForEach(items.indices.dropFirst(4), id: \.self) { i in
+                    let item = items[i]
+                    Button(action: item.2) {
+                        if item.1 { Label(item.0, systemImage: "checkmark") } else { Text(item.0) }
+                    }
+                }
+            } label: {
+                label("Extras", on: state.noenc == 1 || state.bplus == 1)
+            }
+            .menuOrder(.fixed)
         }
         .disabled(state.ready != 1)
         .opacity(state.ready == 1 ? 1 : 0.4)
+    }
+
+    private func label(_ text: String, on: Bool) -> some View {
+        Text(text)
+            .font(.system(size: 12, weight: .semibold))
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity, minHeight: Self.rowHeight)
+            .ff7Window(highlight: on ? Color.green.opacity(0.3) : nil)
     }
 
     private func send(_ command: Command) {

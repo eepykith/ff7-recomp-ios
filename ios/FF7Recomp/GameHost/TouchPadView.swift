@@ -123,10 +123,11 @@ struct PlayLayout {
         bottomY = size.height - max(safe.bottom, Self.edge) - Self.edge
         showsPad = !padHidden
 
-        // pad columns as large as leaves the centre at least 320 wide (up to 1.2x), and as fit
-        // the height: quit (36), a shoulder row (40) and a cluster (152), with gaps
-        let gutter: CGFloat = 20                                // between the pad and the panel
-        let fitWidth = (right - left - 2 * gutter - 320) / (2 * Self.cluster)
+        // pad columns as large as leaves the centre at least 380 wide (up to 1.2x), and as fit
+        // the height: quit (36), a shoulder row (40) and a cluster (152), with gaps. (320 and a
+        // 20 gutter before 0.6.3: the status panel's tabs want the room.)
+        let gutter: CGFloat = 10                                // between the pad and the panel
+        let fitWidth = (right - left - 2 * gutter - 380) / (2 * Self.cluster)
         let fitHeight = (bottomY - top - 2 * Self.edge - 20) / (36 + 40 + Self.cluster)
         let scale = max(0.6, min(1.2, fitWidth, fitHeight))
         self.scale = scale
@@ -145,9 +146,10 @@ struct PlayLayout {
                        rowBottom + max(column / 2 + 2 * Self.edge, (bottomY - rowBottom) * 0.36))
 
         // the centre column: status panel above, its buttons (3 x 2) below
-        let x0 = left + column + gutter, x1 = right - column - gutter
-        let deckHeight: CGFloat = 2 * 44 + 6
-        deckColumns = 3
+        // with the on-screen pad hidden (a controller), the panel takes the whole width
+        let x0 = padHidden ? left : left + column + gutter, x1 = padHidden ? right : right - column - gutter
+        let deckHeight: CGFloat = CompanionDeck.rowHeight
+        deckColumns = 5
         deck = CGRect(x: x0, y: bottomY - deckHeight, width: x1 - x0, height: deckHeight)
         panel = CGRect(x: x0, y: top, width: x1 - x0, height: bottomY - deckHeight - Self.edge - top)
     }

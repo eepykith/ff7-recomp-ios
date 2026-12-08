@@ -127,7 +127,7 @@ struct GameHostView: View {
                             .frame(width: panel.width, height: panel.height)
                             .offset(x: panel.minX, y: panel.minY)
                     } else if let panel = layout.panel {
-                        CompanionPanel(state: companion)
+                        CompanionPanel(state: companion, reserveTrailing: layout.showsPad ? 0 : 40)   // pad hidden: quit sits on the panel
                             .frame(width: panel.width, height: panel.height)
                             .overlay(alignment: .bottom) {
                                 if let note {

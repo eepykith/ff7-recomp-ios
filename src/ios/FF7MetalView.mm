@@ -278,6 +278,12 @@ extern "C" {
 void (*ff7_mtl_present_hook)(void *commandBuffer, void *texture) = ff7_backdrop_present;
 }
 
+/* The display link's rate (Hz), for the core's catch-up frame skipping (boosters.cpp reads it
+ * each frame through this weak hook): 120 on a ProMotion screen, 60 in Low Power Mode. Set on
+ * the main thread by -tick:, read on the game thread; 0 until the first tick. */
+static volatile float g_display_hz;
+extern "C" float ff7_platform_display_hz(void) { return g_display_hz; }
+
 @implementation FF7MetalView {
   id<MTLDevice> _device;
   id<MTLCommandQueue> _queue;
@@ -416,7 +422,10 @@ void (*ff7_mtl_present_hook)(void *commandBuffer, void *texture) = ff7_backdrop_
 }
 
 - (void)tick:(CADisplayLink *)link {
-  (void)link;
+  const CFTimeInterval period = link.targetTimestamp - link.timestamp;
+  if (period > 0.002) {
+    g_display_hz = (float)round(1.0 / period);
+  }
   if (ff7_engine_owns_present()) {
     ff7_platform_note_present();
     return;
