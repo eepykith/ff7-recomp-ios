@@ -18,6 +18,9 @@ struct CompanionSnapshot: Decodable, Equatable {
     var noenc = 0
     var bplus = 0
     var cine = 0
+    /// The Game Moment, the story's progress (savemap +0xBA4), for the missable warnings;
+    /// -1 before a game is loaded.
+    var gm = -1
     var party: [Member] = []
     var enemies: [Enemy] = []
     /// The latest achievement unlocked this session (Steam's or the built-in set's): its number
@@ -71,7 +74,7 @@ extension CompanionSnapshot.Enemy {
 
 extension CompanionSnapshot {
     private enum CodingKeys: String, CodingKey {
-        case ready, mode, loc, gil, time, speed, noenc, bplus, cine, party, enemies, achseq, ach, achpts, bm
+        case ready, mode, loc, gil, time, speed, noenc, bplus, cine, gm, party, enemies, achseq, ach, achpts, bm
     }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -84,6 +87,7 @@ extension CompanionSnapshot {
         noenc = try c.decodeIfPresent(Int.self, forKey: .noenc) ?? 0
         bplus = try c.decodeIfPresent(Int.self, forKey: .bplus) ?? 0
         cine = try c.decodeIfPresent(Int.self, forKey: .cine) ?? 0
+        gm = try c.decodeIfPresent(Int.self, forKey: .gm) ?? -1
         party = try c.decodeIfPresent([Member].self, forKey: .party) ?? []
         enemies = try c.decodeIfPresent([Enemy].self, forKey: .enemies) ?? []
         achseq = try c.decodeIfPresent(Int.self, forKey: .achseq) ?? 0
@@ -127,11 +131,21 @@ extension View {
 
 /// The status panel: where the party is, play time and gil, and each member's HP / MP / Limit
 /// (ATB in battle, with the enemies' HP on top). While a party member chooses in battle, the
-/// party shrinks to a strip and the touch battle menu (BattleMenuView) takes the rest. Dims
-/// during cutscenes, as the core's port's bottom screen does.
+/// party shrinks to a strip and the touch battle menu (BattleMenuView) takes the rest. Outside
+/// battle, while the story is in a stretch with things that can be missed (Missables), a gold
+/// strip under the header says how many; a tap shows the list in the party's place, and a
+/// stretch seen for the first time opens it by itself once. Dims during cutscenes, as the
+/// core's port's bottom screen does.
 struct CompanionPanel: View {
     let state: CompanionSnapshot
     var reserveTrailing: CGFloat = 0      // room kept free at the top right (the quit button)
+    @AppStorage(Missables.enabledKey) private var missablesOn = true
+    @State private var missOpen = false
+
+    /// The missable stretch to show: not in battle, and only with the warnings on.
+    private var stretch: Missables.Stretch? {
+        missablesOn && state.mode != "battle" ? Missables.at(state.gm) : nil
+    }
 
     var body: some View {
         VStack(spacing: 6) {
@@ -149,17 +163,78 @@ struct CompanionPanel: View {
                 .frame(height: 50)
                 BattleMenuView(menu: state.bm, party: state.party, enemies: state.enemies)
             } else {
-                ForEach(0..<3, id: \.self) { i in
-                    member(i < state.party.count ? state.party[i] : nil)
+                if let ms = stretch {
+                    missStrip(ms)
+                }
+                if let ms = stretch, missOpen {
+                    missList(ms)
+                } else {
+                    ForEach(0..<3, id: \.self) { i in
+                        member(i < state.party.count ? state.party[i] : nil)
+                    }
                 }
             }
         }
         .foregroundStyle(.white)
+        .onAppear { noteStretch(stretch) }
+        .onChange(of: stretch) { _, ms in noteStretch(ms) }
         .overlay {
             Color.black.opacity(state.cine == 1 ? 0.75 : 0)
                 .animation(.easeInOut(duration: 0.8), value: state.cine)
                 .allowsHitTesting(false)
         }
+    }
+
+    /// A new stretch closes the list; one seen for the first time opens it once.
+    private func noteStretch(_ ms: Missables.Stretch?) {
+        guard let ms else { missOpen = false; return }
+        missOpen = Missables.firstSeen(ms)
+    }
+
+    private static let gold = Color(red: 1, green: 0.82, blue: 0.29)
+
+    private func missStrip(_ ms: Missables.Stretch) -> some View {
+        Button {
+            withAnimation(.easeInOut(duration: 0.2)) { missOpen.toggle() }
+        } label: {
+            HStack {
+                Text("Can be missed here: \(ms.things.count)")
+                    .font(.system(size: 14, weight: .bold))
+                Spacer(minLength: 8)
+                Image(systemName: missOpen ? "chevron.up" : "chevron.down")
+                    .font(.system(size: 12, weight: .bold))
+            }
+            .foregroundStyle(Self.gold)
+            .padding(.horizontal, 12)
+            .frame(maxWidth: .infinity, minHeight: 30)
+            .background(RoundedRectangle(cornerRadius: 7).fill(Color(red: 0.35, green: 0.27, blue: 0.06)))
+            .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(Self.gold, lineWidth: 1.5))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(missOpen ? "Shows the party again" : "Lists what can be missed here")
+    }
+
+    private func missList(_ ms: Missables.Stretch) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(ms.heading)
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundStyle(Self.gold)
+                ForEach(ms.things, id: \.self) { thing in
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text("•").foregroundStyle(Self.gold)
+                        Text(thing).fixedSize(horizontal: false, vertical: true)
+                    }
+                    .font(.system(size: 14, weight: .semibold))
+                }
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .ff7Window()
+        .onTapGesture { withAnimation(.easeInOut(duration: 0.2)) { missOpen = false } }
     }
 
     private var header: some View {
