@@ -51,6 +51,9 @@ enum BattleTap {
     static func entry(_ index: Int, window: Int) { ff7_ios_battle_tap(4, Int32(index), Int32(window)) }
     static func target(actor: Int) { ff7_ios_battle_tap(5, Int32(actor), 0) }
     static func back() { ff7_ios_battle_tap(6, 0, 0) }
+    /// The menu to another party member with full ATB: the engine presses Triangle once per
+    /// member in between, waiting for the game to take each press.
+    static func switchTo(slot: Int) { ff7_ios_battle_tap(8, Int32(slot), 0) }
 }
 
 /// The touch battle menu, in the status panel while a party member chooses: their commands
