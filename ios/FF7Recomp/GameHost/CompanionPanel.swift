@@ -93,17 +93,20 @@ extension CompanionSnapshot {
     }
 }
 
-/// An FF7 menu window: blue gradient (red for enemies), light border, rounded corners.
+/// An FF7 menu window: blue gradient (red for enemies, Limit pink), light border, rounded corners.
 struct FF7Window: ViewModifier {
     var highlight: Color? = nil
     var enemy = false
+    var limit = false
     static let blue = [Color(red: 0.17, green: 0.29, blue: 0.66), Color(red: 0.04, green: 0.10, blue: 0.31)]
     static let red = [Color(red: 0.66, green: 0.15, blue: 0.15), Color(red: 0.31, green: 0.04, blue: 0.06)]
+    /// the game's Limit colours: its gauge's pink and magenta
+    static let limitColors = [Color(red: 0.78, green: 0.22, blue: 0.62), Color(red: 0.33, green: 0.05, blue: 0.30)]
     func body(content: Content) -> some View {
         content
             .background {
                 RoundedRectangle(cornerRadius: 7)
-                    .fill(LinearGradient(colors: enemy ? Self.red : Self.blue,
+                    .fill(LinearGradient(colors: limit ? Self.limitColors : enemy ? Self.red : Self.blue,
                                          startPoint: .topLeading, endPoint: .bottomTrailing))
                 if let highlight {
                     RoundedRectangle(cornerRadius: 7).fill(highlight)
@@ -117,8 +120,8 @@ struct FF7Window: ViewModifier {
 }
 
 extension View {
-    func ff7Window(highlight: Color? = nil, enemy: Bool = false) -> some View {
-        modifier(FF7Window(highlight: highlight, enemy: enemy))
+    func ff7Window(highlight: Color? = nil, enemy: Bool = false, limit: Bool = false) -> some View {
+        modifier(FF7Window(highlight: highlight, enemy: enemy, limit: limit))
     }
 }
 
