@@ -5,9 +5,31 @@ import SwiftUI
 struct CompanionSnapshot: Decodable, Equatable {
     struct Member: Decodable, Equatable {
         var name = "", lv = 0, hp = 0, mhp = 1, mp = 0, mmp = 1, limit = 0, limlv = 1, atb = -1
+        /// Equipped weapon, armor and accessory names, and the materia in them.
+        var wpn = "", arm = "", acc = ""
+        var mat: [Materia] = []
     }
+    /// One equipped materia: AP, AP for the next level (-1 mastered, -2 no levels), level and
+    /// levels, and whether it sits in the armor.
+    struct Materia: Decodable, Equatable, Hashable {
+        var n = "", ap = 0, nx = -2, lv = 1, lvs = 1, arm = 0
+    }
+    /// An enemy on the battle screen, with what Sense would tell (the core's enemy_details).
     struct Enemy: Decodable, Equatable {
-        var slot = 0, name = "", hp = 0, mhp = 1
+        var slot = 0, name = "", hp = 0, mhp = 1, lv = 0
+        var weak: [String] = [], absorb: [String] = [], void: [String] = [], half: [String] = []
+        var steal: [String] = [], drop: [String] = [], morph = ""
+        var immune: [String] = [], status: [String] = []
+    }
+    /// An inventory line: name, count, and whether it is equipment (weapon, armor, accessory).
+    struct Item: Decodable, Equatable, Hashable {
+        var name = "", count = 0, gear = false
+        init(from decoder: Decoder) throws {
+            var c = try decoder.unkeyedContainer()   // ["Potion", 12, 0]
+            name = try c.decode(String.self)
+            count = try c.decode(Int.self)
+            gear = (try? c.decode(Int.self)) == 1
+        }
     }
     var ready = 0
     var mode = ""
@@ -23,6 +45,9 @@ struct CompanionSnapshot: Decodable, Equatable {
     var gm = -1
     var party: [Member] = []
     var enemies: [Enemy] = []
+    /// The inventory in the game's order, and the key items.
+    var inv: [Item] = []
+    var keys: [String] = []
     /// The latest achievement unlocked this session (Steam's or the built-in set's): its number
     /// (0: none yet), name and points (0 for Steam's).
     var achseq = 0
@@ -46,7 +71,7 @@ struct CompanionSnapshot: Decodable, Equatable {
 }
 
 extension CompanionSnapshot.Member {
-    private enum CodingKeys: String, CodingKey { case name, lv, hp, mhp, mp, mmp, limit, limlv, atb }
+    private enum CodingKeys: String, CodingKey { case name, lv, hp, mhp, mp, mmp, limit, limlv, atb, wpn, arm, acc, mat }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
@@ -58,23 +83,34 @@ extension CompanionSnapshot.Member {
         limit = try c.decodeIfPresent(Int.self, forKey: .limit) ?? 0
         limlv = try c.decodeIfPresent(Int.self, forKey: .limlv) ?? 1
         atb = try c.decodeIfPresent(Int.self, forKey: .atb) ?? -1
+        wpn = try c.decodeIfPresent(String.self, forKey: .wpn) ?? ""
+        arm = try c.decodeIfPresent(String.self, forKey: .arm) ?? ""
+        acc = try c.decodeIfPresent(String.self, forKey: .acc) ?? ""
+        mat = (try? c.decodeIfPresent([CompanionSnapshot.Materia].self, forKey: .mat)) ?? []
     }
 }
 
 extension CompanionSnapshot.Enemy {
-    private enum CodingKeys: String, CodingKey { case slot, name, hp, mhp }
+    private enum CodingKeys: String, CodingKey {
+        case slot, name, hp, mhp, lv, weak, absorb, void, half, steal, drop, morph, immune, status
+    }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         slot = try c.decodeIfPresent(Int.self, forKey: .slot) ?? 0
         name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
         hp = try c.decodeIfPresent(Int.self, forKey: .hp) ?? 0
         mhp = max(1, try c.decodeIfPresent(Int.self, forKey: .mhp) ?? 1)
+        lv = try c.decodeIfPresent(Int.self, forKey: .lv) ?? 0
+        func list(_ k: CodingKeys) -> [String] { (try? c.decodeIfPresent([String].self, forKey: k)) ?? [] }
+        weak = list(.weak); absorb = list(.absorb); void = list(.void); half = list(.half)
+        steal = list(.steal); drop = list(.drop); immune = list(.immune); status = list(.status)
+        morph = try c.decodeIfPresent(String.self, forKey: .morph) ?? ""
     }
 }
 
 extension CompanionSnapshot {
     private enum CodingKeys: String, CodingKey {
-        case ready, mode, loc, gil, time, speed, noenc, bplus, cine, gm, party, enemies, achseq, ach, achpts, bm
+        case ready, mode, loc, gil, time, speed, noenc, bplus, cine, gm, party, enemies, inv, keys, achseq, ach, achpts, bm
     }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -90,6 +126,8 @@ extension CompanionSnapshot {
         gm = try c.decodeIfPresent(Int.self, forKey: .gm) ?? -1
         party = try c.decodeIfPresent([Member].self, forKey: .party) ?? []
         enemies = try c.decodeIfPresent([Enemy].self, forKey: .enemies) ?? []
+        inv = (try? c.decodeIfPresent([Item].self, forKey: .inv)) ?? []
+        keys = (try? c.decodeIfPresent([String].self, forKey: .keys)) ?? []
         achseq = try c.decodeIfPresent(Int.self, forKey: .achseq) ?? 0
         ach = try c.decodeIfPresent(String.self, forKey: .ach) ?? ""
         achpts = try c.decodeIfPresent(Int.self, forKey: .achpts) ?? 0
@@ -147,32 +185,24 @@ struct CompanionPanel: View {
         missablesOn && state.mode != "battle" ? Missables.at(state.gm) : nil
     }
 
+    @AppStorage(PanelTab.key) private var tab = PanelTab.auto
+
+    private var battle: Bool { state.mode == "battle" }
+
     var body: some View {
         VStack(spacing: 6) {
-            if state.mode == "battle" {
+            if battle {
                 enemies
             } else {
                 header
             }
-            if state.mode == "battle" && state.bm.choosing {
-                HStack(spacing: 6) {
-                    ForEach(0..<3, id: \.self) { i in
-                        strip(i < state.party.count ? state.party[i] : nil, active: i == state.bm.who)
-                    }
-                }
-                .frame(height: 50)
-                BattleMenuView(menu: state.bm, party: state.party, enemies: state.enemies)
-            } else {
-                if let ms = stretch {
-                    missStrip(ms)
-                }
-                if let ms = stretch, missOpen {
-                    missList(ms)
-                } else {
-                    ForEach(0..<3, id: \.self) { i in
-                        member(i < state.party.count ? state.party[i] : nil)
-                    }
-                }
+            PanelTabBar(tab: $tab, alert: tab != .commands && battle && state.bm.choosing)
+            switch tab {
+            case .auto: auto
+            case .commands: commands
+            case .materia: PanelMateria(party: state.party)
+            case .items: PanelItems(items: state.inv)
+            case .keys: PanelKeyItems(keys: state.keys)
             }
         }
         .foregroundStyle(.white)
@@ -183,6 +213,51 @@ struct CompanionPanel: View {
                 .animation(.easeInOut(duration: 0.8), value: state.cine)
                 .allowsHitTesting(false)
         }
+    }
+
+    /// Auto: in battle, the enemies as Sense would tell them (party strip below); elsewhere the
+    /// party, with the missable strip when the story is in such a stretch.
+    @ViewBuilder
+    private var auto: some View {
+        if battle {
+            PanelEnemyDetails(enemies: state.enemies)
+            partyStrips
+        } else {
+            if let ms = stretch {
+                missStrip(ms)
+            }
+            if let ms = stretch, missOpen {
+                missList(ms)
+            } else {
+                ForEach(0..<3, id: \.self) { i in
+                    member(i < state.party.count ? state.party[i] : nil)
+                }
+            }
+        }
+    }
+
+    /// Commands: the touch battle menu on a party member's turn.
+    @ViewBuilder
+    private var commands: some View {
+        if battle {
+            partyStrips
+            if state.bm.choosing {
+                BattleMenuView(menu: state.bm, party: state.party, enemies: state.enemies)
+            } else {
+                PanelNote(text: "Commands show here on each party member's turn.")
+            }
+        } else {
+            PanelNote(text: "Battle commands show here in battle: tap a command, then its target, and the game's own menu follows.")
+        }
+    }
+
+    private var partyStrips: some View {
+        HStack(spacing: 6) {
+            ForEach(0..<3, id: \.self) { i in
+                strip(i < state.party.count ? state.party[i] : nil, active: state.bm.choosing && i == state.bm.who)
+            }
+        }
+        .frame(height: 50)
     }
 
     /// A new stretch closes the list; one seen for the first time opens it once.
