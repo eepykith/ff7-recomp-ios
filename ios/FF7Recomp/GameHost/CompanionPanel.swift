@@ -467,6 +467,8 @@ struct CompanionPanel: View {
 /// The panel's touch buttons: Menu (the game's main menu, a Triangle press), Save and Load
 /// (save states), and the boosters: speed 1x/2x/3x, random battles on/off, battle enhancement.
 struct CompanionDeck: View {
+    /// Slim rows, so the panel above keeps most of the height (PlayLayout sizes the deck from these).
+    static let rowHeight: CGFloat = 30, spacing: CGFloat = 4
     let state: CompanionSnapshot
     let columns: Int
     let onNote: (String) -> Void
@@ -483,17 +485,17 @@ struct CompanionDeck: View {
             (state.noenc == 1 ? "No battles" : "Battles", state.noenc == 1, { send(.battles) }),
             ("Battle+", state.bplus == 1, { send(.battlePlus) }),
         ]
-        let grid = Array(repeating: GridItem(.flexible(), spacing: 6), count: columns)
-        LazyVGrid(columns: grid, spacing: 6) {
+        let grid = Array(repeating: GridItem(.flexible(), spacing: Self.spacing), count: columns)
+        LazyVGrid(columns: grid, spacing: Self.spacing) {
             ForEach(items.indices, id: \.self) { i in
                 let item = items[i]
                 Button(action: item.2) {
                     Text(item.0)
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.system(size: 12, weight: .semibold))
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                         .foregroundStyle(.white)
-                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .frame(maxWidth: .infinity, minHeight: Self.rowHeight)
                         .ff7Window(highlight: item.1 ? Color.green.opacity(0.3) : nil)
                 }
                 .buttonStyle(DeckButtonStyle())
