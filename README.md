@@ -39,19 +39,26 @@
 > the device, so your computer does it once.
 
 > [!NOTE]
-> **Pre-release, [v0.6.2](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.6.2).** Played
+> **Pre-release, [v0.7](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7).** Played
 > on an iPhone Duo through the first reactor; the full game is expected to be playable. Expect rough
 > edges. Sideload only — not on the App Store.
 
 ---
 
-## What's new in 0.6.2
+## What's new in 0.7
 
-**Battle menu colors.** On the status panel's battle menu, enemy targets are red and your party
-blue, so the two sides read apart at a glance. When a Limit is ready, the Limit command turns the
-game's Limit pink and pulses, and the Limit list opens in pink. 0.6.1 fixed targets cycling in
-fights with several enemies.
-[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.6.2)
+**A status panel with tabs.** Upright on the iPhone Duo (or an iPad), the panel has Auto,
+Commands, Materia, Items and Key items. In battle, Auto shows each enemy as Sense would tell it:
+weaknesses, what it absorbs, steal, drops and morph, immunities and status. The battle menu moved
+to Commands, whose tab pulses gold on a character's turn. **Missable warnings**: a gold strip says
+what can still be picked up before you leave a place, without spoilers. The panel is wider too.
+
+**Engine fixes from FF7Recomp for Android 2.0.14 to 2.0.27.** No more crash when two mods change
+a field's models; long mod animations stay visible at 60 and 120 FPS; accented letters on the
+panel; sound mod fixes. **Keep normal speed** skips a few frames when the phone can't keep up, so
+the game doesn't slow down. Advanced lighting reads FFNx's lighting table at last (no shadows
+through floors), with a **Shadow detail** setting.
+[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7)
 
 ## New in 0.6
 
@@ -67,6 +74,9 @@ commands show as they changed them and the pad keeps working.
 </p>
 
 ## Recent
+
+- [**0.6.2**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.6.2): battle menu colors: enemy targets red, the party blue, Limit pink when ready.
+- [**0.6.1**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.6.1): battle menu targets no longer cycle in fights with several enemies.
 
 - [**0.5.6**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.6): Steam Cloud fixes: deleted saves stay deleted, no save swaps after Play; Builder sign-in fixes.
 
@@ -500,12 +510,13 @@ Planned by version; the order may change as reports come in.
 | Version | Plan |
 | --- | --- |
 | **Later — Mac, iCloud, MetalFX, more devices** | The game on the Mac, from the same Builder. **More devices**: regular iPhones and iPads tested on real hardware beyond the Duo. Saves, save states and mods synced through iCloud. MetalFX upscaling for less heat and longer battery. Controller rumble, DualSense adaptive triggers, and Taptic feedback on the touch pad. |
-| **Toward 1.0** | **Mod profiles**: keep several mod lists and switch between them, such as a full overhaul for one playthrough and the original look for another. **Missable warnings** on the status panel: when something is about to become unobtainable, a short gold note lists what to pick up before you move on. No spoilers: it only mentions areas you've already visited and never hints at what's coming. HDR for brighter magic and Mako glow; an external display with the device as controller and status panel; display filters; in-app install help. |
+| **Toward 1.0** | **Mod profiles**: keep several mod lists and switch between them, such as a full overhaul for one playthrough and the original look for another. HDR for brighter magic and Mako glow; an external display with the device as controller and status panel; display filters; in-app install help. |
 
 ### Shipped
 
 | Version | Highlights |
 | --- | --- |
+| [**0.7**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7) | Status panel tabs (Auto with enemy details in battle, Commands, Materia, Items, Key items), missable warnings, a wider panel; engine core with Android 2.0.14-2.0.27 fixes, Keep normal speed, FFNx's lighting table and Shadow detail |
 | [**0.6.2**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.6.2) | Battle menu colors: enemy targets red, the party blue; Limit pink and pulsing when ready |
 | [**0.6.1**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.6.1) | Battle menu targets no longer cycle in fights with several enemies (engine core with learned target moves) |
 | [**0.6**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.6) | Battle commands on the status panel: commands, Magic, Summon, Item, Limit and targets as touch buttons that steer the game's own menu (engine core with faster touch steering) |
