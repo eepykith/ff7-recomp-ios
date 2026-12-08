@@ -84,7 +84,7 @@ struct BattleMenuView: View {
         }
         .padding(8)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .ff7Window()
+        .ff7Window(limit: menu.st == 0x18)
         .opacity(menu.busy == 1 ? 0.85 : 1)
     }
 
@@ -123,7 +123,11 @@ struct BattleMenuView: View {
                         ForEach(0..<rows, id: \.self) { row in
                             if let cmd = menu.cmds.first(where: { $0.c == col && $0.r == row }) {
                                 let on = menu.st == 1 && menu.cc.count == 2 && menu.cc[0] == col && menu.cc[1] == row
-                                cell(cmd.n.isEmpty ? "?" : cmd.n, on: on) { BattleTap.command(column: col, row: row) }
+                                if cmd.id == Self.limitCommand || cmd.n == "Limit" {
+                                    limitCell(cmd.n.isEmpty ? "Limit" : cmd.n, on: on) { BattleTap.command(column: col, row: row) }
+                                } else {
+                                    cell(cmd.n.isEmpty ? "?" : cmd.n, on: on) { BattleTap.command(column: col, row: row) }
+                                }
                             } else {
                                 Color.clear.frame(maxWidth: .infinity, minHeight: 40)
                             }
@@ -208,7 +212,35 @@ struct BattleMenuView: View {
 
     private func targetCell(_ name: String, actor: Int, t: BattleMenuState.Target) -> some View {
         let can = t.mask & (1 << actor) != 0
-        return cell(name, on: t.cur == actor, enabled: can) { BattleTap.target(actor: actor) }
+        // enemies (actors 4-9) red, the party blue, so the two sides read apart at a glance
+        return cell(name, on: t.cur == actor, enabled: can, enemy: actor >= 4) { BattleTap.target(actor: actor) }
+    }
+
+    /// The Limit command (kernel command 0x14), which takes Attack's place when the gauge is full.
+    private static let limitCommand = 0x14
+
+    /// Limit as the game shows it ready: a pink window that pulses like its full gauge.
+    private func limitCell(_ label: String, on: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(label)
+                .font(.system(size: 15, weight: .bold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .foregroundStyle(.white)
+                .padding(.horizontal, 6)
+                .frame(maxWidth: .infinity, minHeight: 40)
+                .ff7Window(highlight: on ? Self.cursorTint : nil, limit: true)
+                .overlay {
+                    TimelineView(.animation) { ctx in
+                        let t = ctx.date.timeIntervalSinceReferenceDate
+                        let pulse = (sin(t * 2 * .pi * 1.2) + 1) / 2
+                        RoundedRectangle(cornerRadius: 7)
+                            .fill(Color(red: 1, green: 0.75, blue: 0.92).opacity(0.08 + 0.32 * pulse))
+                    }
+                    .allowsHitTesting(false)
+                }
+        }
+        .buttonStyle(BattleButtonStyle())
     }
 
     private var padOnly: some View {
@@ -220,7 +252,7 @@ struct BattleMenuView: View {
 
     // ---- a button ----------------------------------------------------------------------------
 
-    private func cell(_ label: String, on: Bool, small: Bool = false, enabled: Bool = true,
+    private func cell(_ label: String, on: Bool, small: Bool = false, enabled: Bool = true, enemy: Bool = false,
                       action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(label)
@@ -230,7 +262,8 @@ struct BattleMenuView: View {
                 .foregroundStyle(enabled ? .white : Self.grey)
                 .padding(.horizontal, 6)
                 .frame(maxWidth: .infinity, minHeight: small ? 34 : 40)
-                .ff7Window(highlight: on ? Self.cursorTint : nil)
+                .ff7Window(highlight: on ? Self.cursorTint : nil, enemy: enemy)
+                .opacity(enabled ? 1 : 0.55)
         }
         .buttonStyle(BattleButtonStyle())
         .disabled(!enabled)

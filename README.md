@@ -39,18 +39,19 @@
 > the device, so your computer does it once.
 
 > [!NOTE]
-> **Pre-release, [v0.6.1](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.6.1).** Played
+> **Pre-release, [v0.6.2](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.6.2).** Played
 > on an iPhone Duo through the first reactor; the full game is expected to be playable. Expect rough
 > edges. Sideload only — not on the App Store.
 
 ---
 
-## What's new in 0.6.1
+## What's new in 0.6.2
 
-**Targets in big fights.** Tapping a target on the panel no longer makes the hand cycle between
-enemies in fights with several of them, such as bosses with parts: the hand goes the shortest way
-it has learned, so after the first tap in a battle it takes a press or two.
-[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.6.1)
+**Battle menu colors.** On the status panel's battle menu, enemy targets are red and your party
+blue, so the two sides read apart at a glance. When a Limit is ready, the Limit command turns the
+game's Limit pink and pulses, and the Limit list opens in pink. 0.6.1 fixed targets cycling in
+fights with several enemies.
+[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.6.2)
 
 ## New in 0.6
 
@@ -505,6 +506,7 @@ Planned by version; the order may change as reports come in.
 
 | Version | Highlights |
 | --- | --- |
+| [**0.6.2**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.6.2) | Battle menu colors: enemy targets red, the party blue; Limit pink and pulsing when ready |
 | [**0.6.1**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.6.1) | Battle menu targets no longer cycle in fights with several enemies (engine core with learned target moves) |
 | [**0.6**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.6) | Battle commands on the status panel: commands, Magic, Summon, Item, Limit and targets as touch buttons that steer the game's own menu (engine core with faster touch steering) |
 | [**0.5.6**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.6) | Steam Cloud: deleted saves stay deleted, no save swaps after Play; Mac Builder keeps a sign-in the Keychain refused; Windows QR sign-in survives a reconnect |
