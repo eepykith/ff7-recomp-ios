@@ -5,6 +5,7 @@ import Foundation
 ///   boosters.txt  beside the game folder (the core's boosters.cpp, hext.cpp): speed, battles,
 ///                 rewards, controls, rumble
 ///   FFNx.toml     in the game folder: lighting, volumes
+///   lighting/config.toml  in the game folder: Advanced lighting's table, shadow detail
 ///   environment   FF7_BATTLE30 (FrameRate.all60Battle30)
 enum GameOptions {
     enum Key {
@@ -13,6 +14,8 @@ enum GameOptions {
         static let startNoBattles = "ff7.startNoBattles"
         static let startBattlePlus = "ff7.startBattlePlus"
         static let frameSkip = "ff7.frameSkip"
+        static let catchUp = "ff7.catchUp"
+        static let shadowDetail = "ff7.shadowDetail"
         static let expMult = "ff7.expMult"
         static let apMult = "ff7.apMult"
         static let gilMult = "ff7.gilMult"
@@ -32,7 +35,8 @@ enum GameOptions {
     /// fill starts on: its screen is near 4:3, so a 16:9 picture would otherwise leave a band.
     @MainActor static func registerDefaults() {
         UserDefaults.standard.register(defaults: [
-            Key.speedSteps: 0, Key.startSpeed: 1.0, Key.frameSkip: true,
+            Key.speedSteps: 0, Key.startSpeed: 1.0, Key.frameSkip: true, Key.catchUp: true,
+            Key.shadowDetail: 4096,
             Key.expMult: 1, Key.apMult: 1, Key.gilMult: 1, Key.rumble: 0,
             Key.musicVolume: 100, Key.sfxVolume: 100,
             Key.stretch: Device.name == "iPad",
@@ -51,6 +55,7 @@ enum GameOptions {
         if d.bool(forKey: Key.startNoBattles) { l.append("encounters=off") }
         if d.bool(forKey: Key.startBattlePlus) { l.append("battle=on") }
         l.append("frameskip=\(d.bool(forKey: Key.frameSkip) ? "on" : "off")")
+        l.append("catchup=\(d.bool(forKey: Key.catchUp) ? "on" : "off")")   // 1x: skip frames to keep speed (#124)
         for (k, key) in [("exp", Key.expMult), ("ap", Key.apMult), ("gil", Key.gilMult)] {
             let m = d.integer(forKey: key)
             if m > 1 { l.append("\(k)=\(m)") }
@@ -73,6 +78,13 @@ enum GameOptions {
             "external_music_volume": own ? "\(d.integer(forKey: Key.musicVolume))" : "-1",
             "external_sfx_volume": own ? "\(d.integer(forKey: Key.sfxVolume))" : "-1",
         ]
+    }
+
+    /// Advanced lighting's shadow map size (FFNx.lighting.toml's shadowmap_resolution): 4096
+    /// (High, FFNx's own), 2048 (Medium) or 1024 (Low), for less GPU work and heat.
+    static var shadowDetail: Int {
+        let v = d.integer(forKey: Key.shadowDetail)
+        return [1024, 2048, 4096].contains(v) ? v : 4096
     }
 
     /// 16:9 stretched to fill the screen's width and height (landscape).

@@ -279,6 +279,38 @@ struct GameFiles {
         let boosters = dir.deletingLastPathComponent().appendingPathComponent("boosters.txt")
         try? GameOptions.boostersText().write(to: boosters, atomically: true, encoding: .utf8)
         setFFNx(GameOptions.ffnxValues())
+        writeLightingConfig()
+    }
+
+    /// FFNx reads Advanced lighting's table (per-field shadow fades and areas, battle stages left
+    /// out) from `lighting/config.toml` (FFNx.toml's external_lighting_path), where FFNx's own
+    /// install puts FFNx.lighting.toml. Ours stayed in the game folder under that name, so FFNx
+    /// never read it and shadows fell through to the floors below in stacked rooms (Android
+    /// FF7Recomp #96). Written before each start from that copy, with Shadow detail.
+    func writeLightingConfig() {
+        let template = dir.appendingPathComponent("FFNx.lighting.toml")
+        guard var toml = try? String(contentsOf: template, encoding: .utf8) else { return }
+        toml = Self.setTomlKey(toml, "shadowmap_resolution", "\(GameOptions.shadowDetail)")
+        let folder = dir.appendingPathComponent("lighting")
+        let out = folder.appendingPathComponent("config.toml")
+        if (try? String(contentsOf: out, encoding: .utf8)) == toml { return }
+        try? fm.createDirectory(at: folder, withIntermediateDirectories: true)
+        try? toml.write(to: out, atomically: true, encoding: .utf8)
+    }
+
+    /// `key = value` set in a TOML text: the first top-level line for the key is replaced, or
+    /// the line is added at the top (before any [table], where top-level keys must be).
+    static func setTomlKey(_ toml: String, _ key: String, _ value: String) -> String {
+        var lines = toml.components(separatedBy: "\n")
+        for (i, line) in lines.enumerated() {
+            let t = line.trimmingCharacters(in: .whitespaces)
+            if t.hasPrefix("[") { break }
+            if t.hasPrefix(key), t.dropFirst(key.count).trimmingCharacters(in: .whitespaces).hasPrefix("=") {
+                lines[i] = "\(key) = \(value)"
+                return lines.joined(separator: "\n")
+            }
+        }
+        return "\(key) = \(value)\n" + toml
     }
 
     /// Sets FFNx's `aspect_ratio` (0: 4:3 with side bars, 2: 16:9) and `enable_uncrop`: the field
