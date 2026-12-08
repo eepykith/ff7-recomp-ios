@@ -116,7 +116,9 @@ struct BattleMenuView: View {
     private var commands: some View {
         let columns = max(1, (menu.cmds.map(\.c).max() ?? 0) + 1)
         let rows = max(1, (menu.cmds.map(\.r).max() ?? 0) + 1)
-        return VStack(spacing: 6) {
+        // scrolls: on a short panel the Change and Defend row would otherwise fall off the end
+        return ScrollView {
+          VStack(spacing: 6) {
             HStack(alignment: .top, spacing: 6) {
                 ForEach(0..<columns, id: \.self) { col in
                     VStack(spacing: 6) {
@@ -139,6 +141,7 @@ struct BattleMenuView: View {
                 cell("Change", on: menu.st == 2, small: true) { BattleTap.change() }
                 cell("Defend", on: menu.st == 3, small: true) { BattleTap.defend() }
             }
+          }
         }
     }
 

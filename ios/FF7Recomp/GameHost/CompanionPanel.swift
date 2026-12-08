@@ -186,6 +186,10 @@ struct CompanionPanel: View {
     }
 
     @AppStorage(PanelTab.key) private var tab = PanelTab.auto
+    /// A ready party member tapped in battle: Switch (the game's Triangle) is pressed until the
+    /// menu is theirs, a few presses at most (the game steps through the ready members in turn).
+    @State private var switchTo: Int?
+    @State private var switchPresses = 0
 
     private var battle: Bool { state.mode == "battle" }
 
@@ -206,7 +210,9 @@ struct CompanionPanel: View {
             }
         }
         .foregroundStyle(.white)
+        .clipped()   // never drawn outside its place (over the picture or the buttons)
         .onAppear { noteStretch(stretch) }
+        .onChange(of: state.bm.who) { _, who in stepSwitch(who) }
         .onChange(of: stretch) { _, ms in noteStretch(ms) }
         .overlay {
             Color.black.opacity(state.cine == 1 ? 0.75 : 0)
@@ -254,10 +260,37 @@ struct CompanionPanel: View {
     private var partyStrips: some View {
         HStack(spacing: 6) {
             ForEach(0..<3, id: \.self) { i in
-                strip(i < state.party.count ? state.party[i] : nil, active: state.bm.choosing && i == state.bm.who)
+                let m = i < state.party.count ? state.party[i] : nil
+                let canSwitch = state.bm.choosing && i != state.bm.who && Self.ready(m)
+                strip(m, active: state.bm.choosing && i == state.bm.who, ready: canSwitch)
+                    .contentShape(Rectangle())
+                    .onTapGesture { if canSwitch { startSwitch(to: i) } }
             }
         }
         .frame(height: 50)
+    }
+
+    /// A member whose ATB is full and who can act (HP left).
+    static func ready(_ m: CompanionSnapshot.Member?) -> Bool {
+        guard let m else { return false }
+        return m.hp > 0 && m.atb >= 0xFF00
+    }
+
+    private func startSwitch(to slot: Int) {
+        switchTo = slot
+        switchPresses = 1
+        PadInput.shared.tap(UInt16(FF7_PAD_Y))
+        Task {   // give up if the game never brings them up (an attack playing, ...)
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            if switchTo == slot { switchTo = nil }
+        }
+    }
+
+    private func stepSwitch(_ who: Int) {
+        guard let target = switchTo, who >= 0 else { return }
+        if who == target || switchPresses >= 3 { switchTo = nil; return }
+        switchPresses += 1
+        PadInput.shared.tap(UInt16(FF7_PAD_Y))
     }
 
     /// A new stretch closes the list; one seen for the first time opens it once.
@@ -396,7 +429,7 @@ struct CompanionPanel: View {
 
     /// A party member in one small window, beside the battle menu: name, HP and ATB.
     @ViewBuilder
-    private func strip(_ m: CompanionSnapshot.Member?, active: Bool) -> some View {
+    private func strip(_ m: CompanionSnapshot.Member?, active: Bool, ready: Bool = false) -> some View {
         Group {
             if let m {
                 let hf = Double(m.hp) / Double(m.mhp)
@@ -416,6 +449,12 @@ struct CompanionPanel: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .ff7Window(highlight: active ? Color(red: 1, green: 0.85, blue: 0.3).opacity(0.28) : nil)
+        .overlay {   // ready to take over the menu: a tap switches to them
+            if ready {
+                RoundedRectangle(cornerRadius: 7).strokeBorder(Color(red: 1, green: 0.82, blue: 0.29), lineWidth: 2)
+            }
+        }
+        .accessibilityHint(ready ? "Switches the battle menu to this character" : "")
     }
 
     private func stat(_ label: String, _ fraction: Double, _ color: Color, text: Color = .white) -> some View {
@@ -458,7 +497,8 @@ struct CompanionDeck: View {
 
     var body: some View {
         let items: [(String, Bool, () -> Void)] = [
-            ("Menu", false, { PadInput.shared.tap(UInt16(FF7_PAD_Y)) }),
+            // in battle the same button (Triangle) switches to the next ready party member
+            (state.mode == "battle" ? "Switch" : "Menu", false, { PadInput.shared.tap(UInt16(FF7_PAD_Y)) }),
             ("Save", false, { send(.save); onNote("Saving state…") }),
             ("Load", false, { send(.load); onNote("Loading state…") }),
             ("Speed \(max(1, state.speed))×", state.speed > 1, { send(.speed) }),
