@@ -148,8 +148,8 @@ struct PlayLayout {
         // the centre column: status panel above, its buttons (3 x 2) below
         // with the on-screen pad hidden (a controller), the panel takes the whole width
         let x0 = padHidden ? left : left + column + gutter, x1 = padHidden ? right : right - column - gutter
-        let deckHeight: CGFloat = 2 * CompanionDeck.rowHeight + CompanionDeck.spacing
-        deckColumns = 3
+        let deckHeight: CGFloat = CompanionDeck.rowHeight
+        deckColumns = 5
         deck = CGRect(x: x0, y: bottomY - deckHeight, width: x1 - x0, height: deckHeight)
         panel = CGRect(x: x0, y: top, width: x1 - x0, height: bottomY - deckHeight - Self.edge - top)
     }

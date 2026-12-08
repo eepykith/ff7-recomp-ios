@@ -467,7 +467,7 @@ struct CompanionPanel: View {
 /// The panel's touch buttons: Menu (the game's main menu, a Triangle press), Save and Load
 /// (save states), and the boosters: speed 1x/2x/3x, random battles on/off, battle enhancement.
 struct CompanionDeck: View {
-    /// Slim rows, so the panel above keeps most of the height (PlayLayout sizes the deck from these).
+    /// One slim row, so the panel above keeps most of the height (PlayLayout sizes the deck from it).
     static let rowHeight: CGFloat = 30, spacing: CGFloat = 4
     let state: CompanionSnapshot
     let columns: Int
@@ -485,24 +485,37 @@ struct CompanionDeck: View {
             (state.noenc == 1 ? "No battles" : "Battles", state.noenc == 1, { send(.battles) }),
             ("Battle+", state.bplus == 1, { send(.battlePlus) }),
         ]
-        let grid = Array(repeating: GridItem(.flexible(), spacing: Self.spacing), count: columns)
-        LazyVGrid(columns: grid, spacing: Self.spacing) {
-            ForEach(items.indices, id: \.self) { i in
+        // one row: the everyday buttons, then Extras for the encounter switches
+        HStack(spacing: Self.spacing) {
+            ForEach(items.indices.prefix(4), id: \.self) { i in
                 let item = items[i]
-                Button(action: item.2) {
-                    Text(item.0)
-                        .font(.system(size: 12, weight: .semibold))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                        .foregroundStyle(.white)
-                        .frame(maxWidth: .infinity, minHeight: Self.rowHeight)
-                        .ff7Window(highlight: item.1 ? Color.green.opacity(0.3) : nil)
-                }
-                .buttonStyle(DeckButtonStyle())
+                Button(action: item.2) { label(item.0, on: item.1) }
+                    .buttonStyle(DeckButtonStyle())
             }
+            Menu {
+                ForEach(items.indices.dropFirst(4), id: \.self) { i in
+                    let item = items[i]
+                    Button(action: item.2) {
+                        if item.1 { Label(item.0, systemImage: "checkmark") } else { Text(item.0) }
+                    }
+                }
+            } label: {
+                label("Extras", on: state.noenc == 1 || state.bplus == 1)
+            }
+            .menuOrder(.fixed)
         }
         .disabled(state.ready != 1)
         .opacity(state.ready == 1 ? 1 : 0.4)
+    }
+
+    private func label(_ text: String, on: Bool) -> some View {
+        Text(text)
+            .font(.system(size: 12, weight: .semibold))
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity, minHeight: Self.rowHeight)
+            .ff7Window(highlight: on ? Color.green.opacity(0.3) : nil)
     }
 
     private func send(_ command: Command) {
