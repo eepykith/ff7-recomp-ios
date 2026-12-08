@@ -60,6 +60,16 @@ the game doesn't slow down. Advanced lighting reads FFNx's lighting table at las
 through floors), with a **Shadow detail** setting.
 [Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7)
 
+<p align="center">
+  <img src="docs/media/panel-auto-enemy-details.png" alt="iPhone Duo upright in a battle with two Moth Slashers: the Auto tab on the status panel shows Moth Slasher x2, level 13, weak to Lightning, Carbon Bangle to steal, no drops, its immunities, and the party's HP below" width="240">
+  <img src="docs/media/panel-materia-tab.png" alt="The Materia tab on Shinra Bldg. 67F: each member's equipped materia, such as Elemental, Poison, All, Ice, Lightning and Restore, with level stars and AP to the next level" width="240">
+  <img src="docs/media/panel-missables-list.png" alt="The Auto tab's gold Can be missed here: 3 strip opened on Shinra Bldg. 67F, listing what to pick up before leaving the Shinra Building" width="240">
+</p>
+<p align="center">
+  <img src="docs/media/panel-tabs-tour.gif" alt="Animation: on Shinra Bldg. 67F the status panel goes from Auto with the party to Materia, scrolled through each member's materia, then Items in two columns with counts, and Key items" width="300">
+  <img src="docs/media/battle-auto-to-commands.gif" alt="Animation: in battle the Auto tab shows the Moth Slashers' details; on Tifa's turn the panel switches to Commands, Steal is tapped and Tifa tries to steal, then Cloud's commands come up" width="300">
+</p>
+
 ## New in 0.6
 
 **Battle commands on the status panel.** Upright on the iPhone Duo (or an iPad), the panel under
