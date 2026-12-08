@@ -69,6 +69,7 @@ through floors), with a **Shadow detail** setting.
   <img src="docs/media/panel-tabs-tour.gif" alt="Animation: on Shinra Bldg. 67F the status panel goes from Auto with the party to Materia, scrolled through each member's materia, then Items in two columns with counts, and Key items" width="300">
   <img src="docs/media/battle-auto-to-commands.gif" alt="Animation: in battle the Auto tab shows the Moth Slashers' details; on Tifa's turn the panel switches to Commands, Steal is tapped and Tifa tries to steal, then Cloud's commands come up" width="300">
 </p>
+<p align="center"><sub>Taken in 0.7</sub></p>
 
 ## New in 0.6
 
@@ -82,6 +83,7 @@ commands show as they changed them and the pad keeps working.
   <img src="docs/media/battle-commands.png" alt="FF7Recomp on the iPhone Duo, upright: a battle above, and on the status panel below Tifa's Magic list (Cure, Blizzard, Thunder, Thundara) with MP costs, the party's HP and ATB, the enemy's HP and a Back button, between the on-screen pad" width="320">
   <img src="docs/media/battle-commands.gif" alt="Animation: on the status panel, Cloud's commands are tapped through to Magic, Fire and the target; the game's own menu follows and Fire hits the enemy, then Tifa's commands come up" width="320">
 </p>
+<p align="center"><sub>Taken in 0.6</sub></p>
 
 ## Recent
 
@@ -164,9 +166,10 @@ Browse 7th Heaven's Qhimm and Sega catalogs, install in the background, set the 
 | Welcome | Home screen | Steam achievements |
 | :---: | :---: | :---: |
 | <img src="docs/screenshots/welcome.jpg" alt="Welcome: the FINAL FANTASY VII logo over Midgar, Your FINAL FANTASY VII is ready, five points, Play" width="260"> | <img src="docs/screenshots/home.jpg" alt="Home screen: the FINAL FANTASY VII logo over Midgar from the opening movie, with Play; Game files, Mods, Settings" width="260"> | <img src="docs/screenshots/steam-settings.jpg" alt="Settings, Steam achievements: Scan the Code from the Builder, Sign In with Another Phone" width="260"> |
-| The first launch of a fresh install. | Art from your own opening movie, with **Play**. | Settings › Steam achievements: opt-in. |
+| The first launch of a fresh install.<br><sub>Taken in 0.5.2</sub> | Art from your own opening movie, with **Play**.<br><sub>Taken in 0.5.2</sub> | Settings › Steam achievements: opt-in.<br><sub>Taken in 0.4</sub> |
 
 ![Achievement unlocked: First Blood, 5, over the top of the game](docs/screenshots/achievement-banner.jpg)
+<p align="center"><sub>Taken in 0.4</sub></p>
 
 <table>
 <tr>
@@ -184,6 +187,8 @@ Settings › Display.
 
 The pad sits at the sides and hides when a controller connects.
 
+<sub>Taken in 0.5.3</sub>
+
 </td>
 </tr>
 </table>
@@ -191,17 +196,17 @@ The pad sits at the sides and hides when a controller connects.
 | iPhone Duo open, landscape | iPhone Duo closed (outer screen) |
 | :---: | :---: |
 | ![iPhone Duo open in landscape with screen glow: the 16:9 picture across the full width, the bars above and below filled with its blurred blue, the see-through pad over its edges](docs/screenshots/duo-open-landscape.jpg) | ![iPhone Duo closed: the 16:9 game on the outer screen with the pad clear of the camera](docs/screenshots/duo-closed.jpg) |
-| **Widescreen** fills the width; **screen glow** fills the bars with the picture's colours. | The outer screen turns landscape; the pad stays clear of the camera. |
+| **Widescreen** fills the width; **screen glow** fills the bars with the picture's colours.<br><sub>Taken in 0.3.4</sub> | The outer screen turns landscape; the pad stays clear of the camera.<br><sub>Taken in 0.3</sub> |
 
 <p align="center">
   <img src="docs/media/duo-fold.gif" alt="3D animation of an iPhone Duo playing in 4:3 with Stretch to fill: closed and held sideways, the game on the outer screen; it unfolds upright, turns sideways open flat with the game filling the height, turns back upright and half-folds, the game above the fold and the status panel and pad below; then it closes back onto the outer screen" width="480">
 </p>
-<p align="center">From the outer screen to open flat to <b>half-folded</b>, the game follows the Duo. Shown in 4:3 with Stretch to fill.</p>
+<p align="center">From the outer screen to open flat to <b>half-folded</b>, the game follows the Duo. Shown in 4:3 with Stretch to fill.<br><sub>Taken in 0.5.3</sub></p>
 
 | Any iPhone, landscape |
 | :---: |
 | ![An iPhone 18 Pro held sideways, playing the start of the game: Cloud and Barret on the train platform with "C'mon newcomer. Follow me." on screen; the 16:9 picture nearly edge to edge with screen glow in the narrow bars at the sides, L1 and Select top left, Start and R1 top right, the d-pad bottom left, the face buttons bottom right](docs/screenshots/iphone18pro.png) |
-| 16:9 fills an iPhone almost edge to edge; **screen glow** fills the narrow bars at the sides. Round d-pad, big **OK** / **Back**; slide without lifting; multi-touch. |
+| 16:9 fills an iPhone almost edge to edge; **screen glow** fills the narrow bars at the sides. Round d-pad, big **OK** / **Back**; slide without lifting; multi-touch.<br><sub>Taken in 0.5.3</sub> |
 
 <table>
 <tr>
@@ -213,6 +218,8 @@ The pad sits at the sides and hides when a controller connects.
 The game starts at the **top of the screen**, and the status panel, its buttons and the pad use
 all the space below it. The screen reflection glows behind the panel, as on the iPhone Duo.
 
+<sub>Taken in 0.5.3</sub>
+
 </td>
 </tr>
 </table>
@@ -220,12 +227,12 @@ all the space below it. The screen reflection glows behind the panel, as on the 
 | iPad, landscape (Stretch to fill, the iPad default) | iPad, landscape with the reflection |
 | :---: | :---: |
 | ![An iPad held sideways: the 16:9 picture stretched to fill the whole screen, L1 and Select top left, Start and R1 top right, the d-pad bottom left, the face buttons bottom right](docs/screenshots/ipad-landscape.png) | ![An iPad held sideways with Stretch to fill off: the 16:9 picture at the top, a soft reflection of it in the band below, where the d-pad and face buttons sit](docs/screenshots/ipad-landscape-reflection.png) |
-| The whole screen, no bands; the pad over the corners. | Stretch to fill off: the picture keeps its shape, the reflection fills the band below. |
+| The whole screen, no bands; the pad over the corners.<br><sub>Taken in 0.5.3</sub> | Stretch to fill off: the picture keeps its shape, the reflection fills the band below.<br><sub>Taken in 0.5.3</sub> |
 
 <p align="center">
   <img src="docs/media/ipad-rotate.gif" alt="Animation: an iPad playing in 4:3 is held sideways, the picture filling its height; it turns upright, and the game moves to the top while the status panel, its buttons and the pad appear below; then it turns back sideways" width="480">
 </p>
-<p align="center"><b>Turn it upright</b> and the status panel joins the game. Shown in 4:3, which fills most of an iPad's screen either way.</p>
+<p align="center"><b>Turn it upright</b> and the status panel joins the game. Shown in 4:3, which fills most of an iPad's screen either way.<br><sub>Taken in 0.5.3</sub></p>
 
 <table>
 <tr>
@@ -238,6 +245,8 @@ all the space below it. The screen reflection glows behind the panel, as on the 
 **Find guides on GameFAQs** saves one for offline reading, or add your own TXT, HTML or PDF. Each
 guide keeps your place. On a single screen it opens full screen and the game pauses.
 
+<sub>Taken in 0.3</sub>
+
 </td>
 </tr>
 </table>
@@ -245,22 +254,22 @@ guide keeps your place. On a single screen it opens full screen and the game pau
 | Your pad, your way | Buttons shown | Settings |
 | :---: | :---: | :---: |
 | ![Size and layout: the pad over a stand-in for the game, OK selected with a slider to resize it](docs/screenshots/pad-layout.jpg) | <img src="docs/screenshots/buttons-shown.jpg" alt="Buttons shown: D-pad, OK, Back, Menu, Switch, L1, R1, Select, Start, each with a switch" width="260"> | <img src="docs/screenshots/settings.jpg" alt="Settings: Appearance System/Light/Dark; Display: Picture 4:3, Frame rate 60 FPS, Stretch to fill, Advanced lighting, Off in battles, Screen glow, Screen reflection, Reflection strength 150%" width="260"> |
-| **Size and layout**: drag to move, tap one to resize; kept for each way you hold the device. | Hide any button; it still works on a controller. | Widescreen or 4:3, stretch to fill, frame rate, advanced lighting, glow, reflection, light or dark launcher. |
+| **Size and layout**: drag to move, tap one to resize; kept for each way you hold the device.<br><sub>Taken in 0.3</sub> | Hide any button; it still works on a controller.<br><sub>Taken in 0.3</sub> | Widescreen or 4:3, stretch to fill, frame rate, advanced lighting, glow, reflection, light or dark launcher.<br><sub>Taken in 0.5.2</sub> |
 
 | Mods | Get Mods | A catalog mod |
 | :---: | :---: | :---: |
 | <img src="docs/screenshots/mods.jpg" alt="Mods: Get Mods, 11 overlaps between mods, Storage (mods use 34 GB, 124 GB free, a bar of the biggest mods), then the mods in load order with their sizes and on/off switches" width="260"> | <img src="docs/screenshots/getmods.jpg" alt="Get Mods: 7th Heaven's catalogs, 115 mods, All / Installed / Updates" width="260"> | <img src="docs/screenshots/moddetail.jpg" alt="Echo-S in Get Mods: preview, category, author, version, size, Install" width="260"> |
-| How much room each mod takes; numbered load order, the first wins. Drag to reorder; switch each on or off. | 7th Heaven's Qhimm and Sega catalogs: search, categories, updates. | Preview and details; **Install** downloads it in the background. |
+| How much room each mod takes; numbered load order, the first wins. Drag to reorder; switch each on or off.<br><sub>Taken in 0.5.2</sub> | 7th Heaven's Qhimm and Sega catalogs: search, categories, updates.<br><sub>Taken in 0.2.3</sub> | Preview and details; **Install** downloads it in the background.<br><sub>Taken in 0.2.3</sub> |
 
 | Touch and hold a mod | Mod options |
 | :---: | :---: |
 | <img src="docs/screenshots/modmenu.jpg" alt="Touch and hold a mod: Options and Delete" width="260"> | <img src="docs/screenshots/modoptions.jpg" alt="Compact Battle UI options: switched on, Battle UI Style" width="260"> |
-| **Options…** or **Delete**. | The mod's own settings, applied the next time the game starts. |
+| **Options…** or **Delete**.<br><sub>Taken in 0.2.3</sub> | The mod's own settings, applied the next time the game starts.<br><sub>Taken in 0.2.3</sub> |
 
 | First launch | FF7Recomp Builder (Mac) | Download from Steam |
 | :---: | :---: | :---: |
 | <img src="docs/screenshots/setup.jpg" alt="First launch: game files confirmed, Play" width="260"> | ![FF7Recomp Builder: your game found and checked, Build FF7Recomp.ipa](docs/screenshots/mac-builder.jpg) | ![Download from Steam: sign in once with a QR code; downloaded game files kept for the next build, with Remove](docs/screenshots/mac-steam.jpg) |
-| Confirms your Steam game files, then **Play**. Mods unlock after that. | Finds Steam or your download, checks your copy, builds **FF7Recomp.ipa**. | Sign in once with a QR code in the Steam app; the files come straight from Steam. |
+| Confirms your Steam game files, then **Play**. Mods unlock after that.<br><sub>Taken in 0.2.3</sub> | Finds Steam or your download, checks your copy, builds **FF7Recomp.ipa**.<br><sub>Taken in Builder 0.3.5</sub> | Sign in once with a QR code in the Steam app; the files come straight from Steam.<br><sub>Taken in Builder 0.3</sub> |
 
 ---
 
