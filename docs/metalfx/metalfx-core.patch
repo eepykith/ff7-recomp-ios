@@ -1,0 +1,413 @@
+diff --git a/cmake/ffnx.cmake b/cmake/ffnx.cmake
+index ed31b5e..8c5d0ff 100644
+--- a/cmake/ffnx.cmake
++++ b/cmake/ffnx.cmake
+@@ -210,6 +210,16 @@ if(APPLE)
+   target_sources(ffnx PRIVATE "${FF7_ROOT}/src/apple/original_pacing.cpp")
+ endif()
+ 
++# FF7_IOS_METALFX: MetalFX spatial upscaling of the framebuffer (metalfx_upscale in FFNx.toml).
++# Its own library (libff7_metalfx.a): FFNx's Win32 prelude and shims (BOOL as int) clash with
++# Objective-C. Hosts that merge the core's libraries add it (the iOS repo's link script does).
++if(APPLE)
++  add_library(ff7_metalfx STATIC "${FF7_ROOT}/src/apple/metalfx_upscale.mm")
++  set_source_files_properties("${FF7_ROOT}/src/apple/metalfx_upscale.mm" PROPERTIES LANGUAGE CXX)
++  target_compile_options(ff7_metalfx PRIVATE -xobjective-c++ -fobjc-arc)
++  target_link_libraries(ffnx PUBLIC ff7_metalfx "-framework MetalFX")
++endif()
++
+ # FF7_IOS_MOVIE_STILL
+ if(APPLE AND FF7_HAVE_FFMPEG)
+   target_sources(ffnx PRIVATE "${FF7_ROOT}/src/apple/movie_still.cpp")
+diff --git a/tools/apple/apply.sh b/tools/apple/apply.sh
+index eb89fad..ccb13ec 100755
+--- a/tools/apple/apply.sh
++++ b/tools/apple/apply.sh
+@@ -3,6 +3,10 @@
+ # tools/setup_apple.sh has pinned, patched and transformed them. Safe to run again.
+ #   FFNx                Metal renderer choice, guest memory at a base address, surface resize,
+ #                       frame pacing and stats, save state file tracking, Darwin portability
++#   FFNx-metalfx        MetalFX upscaling (metalfx_upscale in FFNx.toml): one scale lower, then
++#                       src/apple/metalfx_upscale.mm upscales before the post pass
++#   bgfx                bgfx::nativeBlit, a blit-view hook that encodes Metal work (MetalFX)
++#                       into bgfx's command buffer; private storage for compute-write targets
+ #   pcrecomp            Darwin's mmap flags, guest heap double frees, guest globals for the
+ #                       game's separate library
+ #   bx, openpsf, highly_experimental, soloud
+@@ -20,6 +24,8 @@ apply() {   # apply <patch name> <dependency dir>
+   fi
+ }
+ apply FFNx FFNx
++apply FFNx-metalfx FFNx
++apply bgfx bgfx
+ apply pcrecomp pcrecomp
+ apply bx bx
+ apply highly_experimental deps/highly_experimental
+diff --git a/patches/apple/FFNx-metalfx.patch b/patches/apple/FFNx-metalfx.patch
+new file mode 100644
+index 0000000..ac21c61
+--- /dev/null
++++ b/patches/apple/FFNx-metalfx.patch
+@@ -0,0 +1,151 @@
++--- a/src/cfg.h
+++++ b/src/cfg.h
++@@ -114,6 +114,7 @@
++ extern bool borderless;
++ extern long refresh_rate;
++ extern bool enable_vsync;
+++extern bool metalfx_upscale;   // FF7_IOS_METALFX
++ extern bool mdef_fix;
++ extern long enable_antialiasing;
++ extern bool enable_anisotropic;
++--- a/src/cfg.cpp
+++++ b/src/cfg.cpp
++@@ -94,6 +94,7 @@
++ bool borderless;
++ long refresh_rate;
++ bool enable_vsync;
+++bool metalfx_upscale;   // FF7_IOS_METALFX
++ bool mdef_fix;
++ long enable_antialiasing;
++ bool enable_anisotropic;
++@@ -268,6 +269,7 @@
++ 	borderless = !fullscreen && config["borderless"].value_or(false);
++ 	refresh_rate = config["refresh_rate"].value_or(0);
++ 	enable_vsync = config["enable_vsync"].value_or(true);
+++	metalfx_upscale = config["metalfx_upscale"].value_or(false);   // FF7_IOS_METALFX
++ 	mdef_fix = config["mdef_fix"].value_or(true);
++ 	enable_antialiasing = config["enable_antialiasing"].value_or(0);
++ 	enable_anisotropic = config["enable_anisotropic"].value_or(true);
++--- a/src/renderer.h
+++++ b/src/renderer.h
++@@ -412,6 +412,13 @@
++     bgfx::FrameBufferHandle backendFrameBuffer = BGFX_INVALID_HANDLE;
++     std::vector<DownsampleTarget> downsampleTargets;
++ 
+++    // FF7_IOS_METALFX: the framebuffer one scale lower, upscaled by MetalFX into this texture
+++    // (the view's size) before the post pass, which then samples it 1:1
+++    bool metalfxActive = false;
+++    uint16_t metalfxWidth = 0;
+++    uint16_t metalfxHeight = 0;
+++    bgfx::TextureHandle metalfxOutput = BGFX_INVALID_HANDLE;
+++
++     bgfx::TextureHandle shadowMapTexture = BGFX_INVALID_HANDLE;
++     bgfx::FrameBufferHandle shadowMapFrameBuffer = BGFX_INVALID_HANDLE;
++ 
++--- a/src/renderer.cpp
+++++ b/src/renderer.cpp
++@@ -467,6 +467,8 @@
++     bgfx::destroy(indexBufferHandle);
++ 
++     bgfx::destroy(backendFrameBuffer);
+++
+++    if (bgfx::isValid(metalfxOutput)) bgfx::destroy(metalfxOutput);   // FF7_IOS_METALFX
++ 
++     bgfx::destroy(shadowMapFrameBuffer);
++ 
++@@ -514,6 +516,13 @@
++     resetViewMatrixFlag();
++ };
++ 
+++#ifdef __APPLE__
+++// FF7_IOS_METALFX: src/apple/metalfx_upscale.mm in the core
+++extern "C" bool ff7_metalfx_supported(void);
+++extern "C" bool ff7_metalfx_prepare(int in_w, int in_h, int out_w, int out_h);
+++extern "C" void ff7_metalfx_encode(void *command_buffer, void *src, void *dst, void *user);
+++#endif
+++
++ void Renderer::renderFrame()
++ {
++     bgfx::TextureHandle frameTexture = bgfx::getTexture(backendFrameBuffer);
++@@ -562,6 +571,16 @@
++         }
++     }
++ 
+++#ifdef __APPLE__
+++    // FF7_IOS_METALFX: upscale into metalfxOutput at the start of the post pass's view, which
+++    // then draws the upscaled picture 1:1
+++    if (metalfxActive && bgfx::isValid(metalfxOutput))
+++    {
+++        bgfx::nativeBlit(backendViewId + 1, ff7_metalfx_encode, nullptr, metalfxOutput, frameTexture);
+++        frameTexture = metalfxOutput;
+++    }
+++#endif
+++
++     /*  y0    y2
++      x0 +-----+ x2
++         |    /|
++@@ -725,6 +744,15 @@
++         if (scalingFactor < 1) scalingFactor = 1;
++     }
++ 
+++#ifdef __APPLE__
+++    // FF7_IOS_METALFX: with the automatic scale at 3x or more, render one scale lower and let
+++    // MetalFX bring it up to the screen (2x for a 3x screen: 44% fewer pixels to shade)
+++    metalfxActive = false;
+++    const long metalfxFrom = scalingFactor;
+++    if (metalfx_upscale && internal_resolution_scale < 1 && scalingFactor >= 3 && ff7_metalfx_supported())
+++        scalingFactor -= 1;
+++#endif
+++
++     // Use the set or calculated scaling factor to determine the width and height of the framebuffer according to the original resolution
++     if(widescreen_enabled)
++     {
++@@ -741,7 +769,23 @@
++ 
++         framebufferVertexWidth = (viewWidth * game_width) / window_size_x;
++         framebufferVertexOffsetX = (game_width - framebufferVertexWidth) / 2;
+++    }
+++
+++#ifdef __APPLE__
+++    if (scalingFactor != metalfxFrom)
+++    {
+++        metalfxHeight = viewHeight;
+++        metalfxWidth = (uint16_t)::round((double)framebufferWidth * viewHeight / framebufferHeight);
+++        metalfxActive = ff7_metalfx_prepare(framebufferWidth, framebufferHeight, metalfxWidth, metalfxHeight);
+++        if (!metalfxActive)
+++        {
+++            // MetalFX said no: back to the full scale, no upscaling
+++            scalingFactor = metalfxFrom;
+++            framebufferWidth = (widescreen_enabled ? wide_game_width : game_width) * scalingFactor;
+++            framebufferHeight = (widescreen_enabled ? wide_game_height : game_height) * scalingFactor;
+++        }
++     }
+++#endif
++ 
++     // Let the user know about chosen resolutions
++     if (widescreen_enabled)
++@@ -791,6 +835,24 @@
++             bgfx::destroy(target.frameBuffer);
++     }
++     downsampleTargets.clear();
+++
+++    // FF7_IOS_METALFX
+++    if (bgfx::isValid(metalfxOutput))
+++        bgfx::destroy(metalfxOutput);
+++    metalfxOutput = BGFX_INVALID_HANDLE;
+++    if (metalfxActive)
+++    {
+++        // RGBA16F: shaders (MetalFX) can write it; bgfx keeps such targets in GPU memory
+++        metalfxOutput = bgfx::createTexture2D(
+++            metalfxWidth,
+++            metalfxHeight,
+++            false,
+++            1,
+++            bgfx::TextureFormat::RGBA16F,
+++            BGFX_TEXTURE_RT | BGFX_TEXTURE_COMPUTE_WRITE | BGFX_SAMPLER_U_CLAMP | BGFX_SAMPLER_V_CLAMP
+++        );
+++        if (!bgfx::isValid(metalfxOutput)) metalfxActive = false;
+++    }
++ 
++     uint64_t fbFlags = BGFX_TEXTURE_RT;
++ 
+diff --git a/patches/apple/bgfx.patch b/patches/apple/bgfx.patch
+new file mode 100644
+index 0000000..6f6c6fe
+--- /dev/null
++++ b/patches/apple/bgfx.patch
+@@ -0,0 +1,105 @@
++diff --git a/include/bgfx/bgfx.h b/include/bgfx/bgfx.h
++index 40311c6d4..495e51fb7 100644
++--- a/include/bgfx/bgfx.h
+++++ b/include/bgfx/bgfx.h
++@@ -4446,6 +4446,34 @@ namespace bgfx
++ 		, uint16_t _num = 1
++ 		);
++ 
+++	/// FF7Recomp (Apple): the callback nativeBlit runs on the render thread.
+++	///
+++	/// @param[in] _commandBuffer The renderer's native command buffer (Metal: MTLCommandBuffer*),
+++	///   with no encoder open.
+++	/// @param[in] _src Native texture of the source (Metal: MTLTexture*).
+++	/// @param[in] _dst Native texture of the destination (Metal: MTLTexture*).
+++	/// @param[in] _userData As given to nativeBlit.
+++	///
+++	typedef void (*NativeBlitFn)(void* _commandBuffer, void* _src, void* _dst, void* _userData);
+++
+++	/// FF7Recomp (Apple): a pass bgfx has no API for (MetalFX upscaling), encoded into the frame
+++	/// like a blit: when view `_id` is submitted, after its blits and before its draws. Once,
+++	/// for this frame only. Metal only; other renderers skip it.
+++	///
+++	/// @param[in] _id View id.
+++	/// @param[in] _fn Called on the render thread with the native command buffer and textures.
+++	/// @param[in] _userData Passed to `_fn`.
+++	/// @param[in] _dst Destination texture.
+++	/// @param[in] _src Source texture.
+++	///
+++	void nativeBlit(
+++		  ViewId _id
+++		, NativeBlitFn _fn
+++		, void* _userData
+++		, TextureHandle _dst
+++		, TextureHandle _src
+++		);
+++
++ 	/// Request screen shot of window back buffer.
++ 	///
++ 	/// @param[in] _handle Frame buffer handle. If handle is `BGFX_INVALID_HANDLE` request will be
++diff --git a/src/bgfx.cpp b/src/bgfx.cpp
++index 8fabaec44..079bede47 100644
++--- a/src/bgfx.cpp
+++++ b/src/bgfx.cpp
++@@ -7557,6 +7557,21 @@ namespace bgfx
++ 		s_ctx->m_encoder0->blit(_id, _dst, _src);
++ 	}
++ 
+++	void nativeBlit(ViewId _id, NativeBlitFn _fn, void* _userData, TextureHandle _dst, TextureHandle _src)
+++	{
+++		BGFX_CHECK_ENCODER0();
+++		BGFX_CHECK_HANDLE("nativeBlit/src TextureHandle", s_ctx->m_textureHandle, _src);
+++		BGFX_CHECK_HANDLE("nativeBlit/dst TextureHandle", s_ctx->m_textureHandle, _dst);
+++		BX_ASSERT(NULL != _fn, "nativeBlit needs a callback");
+++
+++		BlitItem item;
+++		item.m_src        = _src;
+++		item.m_dst        = _dst;
+++		item.m_nativeFn   = _fn;
+++		item.m_nativeUser = _userData;
+++		reinterpret_cast<EncoderImpl*>(s_ctx->m_encoder0)->blit(_id, item);
+++	}
+++
++ 	void requestScreenShot(FrameBufferHandle _handle, const char* _filePath)
++ 	{
++ 		BGFX_CHECK_API_THREAD();
++diff --git a/src/bgfx_p.h b/src/bgfx_p.h
++index 09794dbcc..4a337777a 100644
++--- a/src/bgfx_p.h
+++++ b/src/bgfx_p.h
++@@ -2871,6 +2871,8 @@ namespace bgfx
++ 		Handle   m_src        = {};
++ 		Handle   m_dst        = {};
++ 		ViewId   m_view       = 0;
+++		NativeBlitFn m_nativeFn   = NULL;   // FF7Recomp (Apple): nativeBlit's pass, else a copy
+++		void*        m_nativeUser = NULL;
++ 	};
++ 
++ 	struct IndexBuffer
++diff --git a/src/renderer_mtl.cpp b/src/renderer_mtl.cpp
++index 6377b4f76..748f1311a 100644
++--- a/src/renderer_mtl.cpp
+++++ b/src/renderer_mtl.cpp
++@@ -4392,6 +4392,7 @@ static_assert(BX_COUNTOF(s_accessNames) == Access::Count, "Invalid s_accessNames
++ 
++ 				desc->setStorageMode(false
++ 					|| writeOnly
+++					|| (computeWrite && renderTarget)   // FF7Recomp (Apple): MetalFX output
++ 					|| bimg::isDepth(bimg::TextureFormat::Enum(m_textureFormat) )
++ 					?     MTL::StorageModePrivate
++ 					: (BX_ENABLED(BX_PLATFORM_IOS) || BX_ENABLED(BX_PLATFORM_VISIONOS)
++@@ -5937,6 +5938,14 @@ static_assert(BX_COUNTOF(s_accessNames) == Access::Count, "Invalid s_accessNames
++ 		{
++ 			const BlitItem& blit = _bs.advance();
++ 
+++			if (NULL != blit.m_nativeFn)   // FF7Recomp (Apple): nativeBlit
+++			{
+++				endEncoding();
+++				blit.m_nativeFn(m_commandBuffer, m_textures[blit.m_src.idx].m_ptr, m_textures[blit.m_dst.idx].m_ptr, blit.m_nativeUser);
+++				m_blitCommandEncoder = getBlitCommandEncoder();
+++				continue;
+++			}
+++
++ 			if (blit.m_src.isBuffer()
++ 			&&  blit.m_dst.isBuffer() )
++ 			{
+diff --git a/src/apple/metalfx_upscale.mm b/src/apple/metalfx_upscale.mm
+new file mode 100644
+index 0000000..ad2bea6
+--- /dev/null
++++ b/src/apple/metalfx_upscale.mm
+@@ -0,0 +1,94 @@
++// metalfx_upscale.mm - MetalFX spatial upscaling of FFNx's framebuffer (FF7_IOS_METALFX).
++//
++// With metalfx_upscale on (FFNx.toml), FFNx renders the game one scale lower (2x where the
++// screen would take 3x) and this upscales it to the screen's size before FFNx's post pass,
++// which then draws the upscaled picture 1:1. Measured on the iPhone Duo in a field at 120 FPS:
++// 2x instead of 3x is 18% less battery (docs/metalfx-plan.md in the iOS repo).
++//
++//   ff7_metalfx_prepare  game thread, when FFNx sizes its framebuffer: makes the scaler, or
++//                        says no (no MetalFX on this device, formats or usage refused)
++//   ff7_metalfx_encode   render thread, from bgfx::nativeBlit at the start of the post view:
++//                        encodes the scaler into bgfx's command buffer
++//
++// The spatial scaler only: the game has no motion vectors for the temporal one.
++#import <Metal/Metal.h>
++#import <MetalFX/MetalFX.h>
++#include <cstdio>
++#include <mutex>
++
++namespace {
++std::mutex g_lock;
++id<MTLDevice> g_device;
++id<MTLFXSpatialScaler> g_scaler;
++bool g_supported_known, g_supported;
++
++id<MTLDevice> device() {
++    if (!g_device) g_device = MTLCreateSystemDefaultDevice();
++    return g_device;
++}
++}  // namespace
++
++extern "C" bool ff7_metalfx_supported(void) {
++    std::lock_guard<std::mutex> l(g_lock);
++    if (!g_supported_known) {
++        g_supported_known = true;
++        id<MTLDevice> d = device();
++        g_supported = d && [MTLFXSpatialScalerDescriptor supportsDevice:d];
++        std::fprintf(stderr, "[metalfx] spatial upscaling %s on this device\n",
++                     g_supported ? "supported" : "not supported");
++    }
++    return g_supported;
++}
++
++/* FFNx's framebuffer: RGBA16Unorm, render target and sampled. The output: an RGBA16Float
++ * render target that shaders can write (BGFX_TEXTURE_RT | BGFX_TEXTURE_COMPUTE_WRITE), private. */
++extern "C" bool ff7_metalfx_prepare(int in_w, int in_h, int out_w, int out_h) {
++    if (!ff7_metalfx_supported() || in_w <= 0 || in_h <= 0 || out_w <= 0 || out_h <= 0) return false;
++    MTLFXSpatialScalerDescriptor *desc = [MTLFXSpatialScalerDescriptor new];
++    desc.colorTextureFormat = MTLPixelFormatRGBA16Unorm;
++    desc.outputTextureFormat = MTLPixelFormatRGBA16Float;
++    desc.inputWidth = (NSUInteger)in_w;
++    desc.inputHeight = (NSUInteger)in_h;
++    desc.outputWidth = (NSUInteger)out_w;
++    desc.outputHeight = (NSUInteger)out_h;
++    desc.colorProcessingMode = MTLFXSpatialScalerColorProcessingModePerceptual;   // display-referred colours
++    id<MTLFXSpatialScaler> s = [desc newSpatialScalerWithDevice:device()];
++    const char *why = nullptr;
++    if (!s) {
++        why = "the scaler could not be made for these formats";
++    } else {
++        const MTLTextureUsage in_has = MTLTextureUsageShaderRead | MTLTextureUsageRenderTarget;
++        const MTLTextureUsage out_has = MTLTextureUsageShaderRead | MTLTextureUsageShaderWrite | MTLTextureUsageRenderTarget;
++        if ((s.colorTextureUsage & ~in_has) != 0) why = "the framebuffer lacks a usage it needs";
++        else if ((s.outputTextureUsage & ~out_has) != 0) why = "the output texture lacks a usage it needs";
++    }
++    std::lock_guard<std::mutex> l(g_lock);
++    if (why) {
++        g_scaler = nil;
++        std::fprintf(stderr, "[metalfx] off: %s (%dx%d to %dx%d)\n", why, in_w, in_h, out_w, out_h);
++        return false;
++    }
++    s.inputContentWidth = (NSUInteger)in_w;
++    s.inputContentHeight = (NSUInteger)in_h;
++    g_scaler = s;
++    std::fprintf(stderr, "[metalfx] upscaling %dx%d to %dx%d\n", in_w, in_h, out_w, out_h);
++    return true;
++}
++
++/* bgfx::NativeBlitFn: the command buffer has no encoder open. */
++extern "C" void ff7_metalfx_encode(void *command_buffer, void *src, void *dst, void *) {
++    id<MTLFXSpatialScaler> s;
++    {
++        std::lock_guard<std::mutex> l(g_lock);
++        s = g_scaler;
++    }
++    id<MTLTexture> in = (__bridge id<MTLTexture>)src;
++    id<MTLTexture> out = (__bridge id<MTLTexture>)dst;
++    if (!s || !in || !out || !command_buffer) return;
++    // A frame queued before a resize can still reach here with the old sizes: skip it.
++    if (in.width != s.inputWidth || in.height != s.inputHeight ||
++        out.width != s.outputWidth || out.height != s.outputHeight) return;
++    s.colorTexture = in;
++    s.outputTexture = out;
++    [s encodeToCommandBuffer:(__bridge id<MTLCommandBuffer>)command_buffer];
++}

@@ -1,0 +1,122 @@
+diff --git a/ios/FF7Recomp/Game/GameOptions.swift b/ios/FF7Recomp/Game/GameOptions.swift
+index 4719183..77a251c 100644
+--- a/ios/FF7Recomp/Game/GameOptions.swift
++++ b/ios/FF7Recomp/Game/GameOptions.swift
+@@ -1,10 +1,12 @@
+ import Foundation
++import Metal
++import MetalFX
+ 
+ /// The engine's options that the launcher sets before Play (engine core 1.1). Each reaches the
+ /// game one of three ways, all read once when the game starts:
+ ///   boosters.txt  beside the game folder (the core's boosters.cpp, hext.cpp): speed, battles,
+ ///                 rewards, controls, rumble
+-///   FFNx.toml     in the game folder: lighting, volumes
++///   FFNx.toml     in the game folder: lighting, MetalFX upscaling, volumes
+ ///   environment   FF7_BATTLE30 (FrameRate.all60Battle30)
+ enum GameOptions {
+     enum Key {
+@@ -26,6 +28,7 @@ enum GameOptions {
+         static let musicVolume = "ff7.musicVolume"
+         static let sfxVolume = "ff7.sfxVolume"
+         static let stretch = "ff7.stretch"
++        static let metalfx = "ff7.metalfxUpscale"
+     }
+ 
+     /// Registered defaults, so reads before the first change see them. On an iPad, Stretch to
+@@ -62,19 +65,28 @@ enum GameOptions {
+         return l.joined(separator: "\n") + "\n"
+     }
+ 
+-    /// FFNx.toml keys: Advanced lighting (and off in battles), and the volumes (-1: the game's
+-    /// own Config settings; sound effects go up to 400%, loud peaks limited).
++    /// FFNx.toml keys: Advanced lighting (and off in battles), MetalFX upscaling, and the volumes
++    /// (-1: the game's own Config settings; sound effects go up to 400%, loud peaks limited).
+     static func ffnxValues() -> [String: String] {
+         let lighting = d.bool(forKey: Key.lighting)
+         let own = d.bool(forKey: Key.ownVolumes)
+         return [
+             "enable_lighting": lighting ? "true" : "false",
+             "ff7r_lighting_off_in_battle": lighting && d.bool(forKey: Key.lightingOffInBattle) ? "true" : "false",
++            "metalfx_upscale": metalfxSupported && d.bool(forKey: Key.metalfx) ? "true" : "false",
+             "external_music_volume": own ? "\(d.integer(forKey: Key.musicVolume))" : "-1",
+             "external_sfx_volume": own ? "\(d.integer(forKey: Key.sfxVolume))" : "-1",
+         ]
+     }
+ 
++    /// MetalFX spatial upscaling on this device (the core's metalfx_upscale.mm asks the same):
++    /// the game renders one scale lower, 2x where the screen would take 3x, and MetalFX scales it
++    /// up. Only screens that take 3x or more (FFNx's auto scale) change.
++    static let metalfxSupported: Bool = {
++        guard let device = MTLCreateSystemDefaultDevice() else { return false }
++        return MTLFXSpatialScalerDescriptor.supportsDevice(device)
++    }()
++
+     /// 16:9 stretched to fill the screen's width and height (landscape).
+     static var stretch: Bool { d.bool(forKey: Key.stretch) }
+ }
+diff --git a/ios/FF7Recomp/Launcher/SettingsView.swift b/ios/FF7Recomp/Launcher/SettingsView.swift
+index fe13af9..ef6510f 100644
+--- a/ios/FF7Recomp/Launcher/SettingsView.swift
++++ b/ios/FF7Recomp/Launcher/SettingsView.swift
+@@ -14,6 +14,7 @@ struct SettingsView: View {
+     @AppStorage(GameOptions.Key.stretch) private var stretch = false
+     @AppStorage(GameOptions.Key.lighting) private var lighting = false
+     @AppStorage(GameOptions.Key.lightingOffInBattle) private var lightingOffInBattle = false
++    @AppStorage(GameOptions.Key.metalfx) private var metalfx = false
+     @AppStorage(GameOptions.Key.alwaysRun) private var alwaysRun = false
+     @AppStorage(GameOptions.Key.autofire) private var autofire = false
+     @AppStorage(GameOptions.Key.rumble) private var rumble = 0
+@@ -46,6 +47,9 @@ struct SettingsView: View {
+                 if lighting {
+                     Toggle("Off in battles", isOn: $lightingOffInBattle)
+                 }
++                if GameOptions.metalfxSupported {
++                    Toggle("MetalFX upscaling", isOn: $metalfx)
++                }
+                 Toggle("Screen glow", isOn: $screenGlow)
+                 Toggle("Screen reflection", isOn: $screenReflection)
+                 if screenReflection {
+@@ -62,7 +66,7 @@ struct SettingsView: View {
+             } header: {
+                 Text("Display")
+             } footer: {
+-                Text(model.aspect.detail + " " + model.frameRate.detail + " Both apply the next time the game starts. Stretch to fill: in 16:9 the picture is widened to the whole screen, on its side, with no bars; in 4:3 the game also draws into the black bands it keeps at the top and bottom, so the picture meets the screen glow; held upright with the status panel, the picture is widened to the screen's sides. Advanced lighting is FFNx's real-time lighting and shadows: it looks better and works the GPU harder; Off in battles keeps it for the field and the world map. Screen glow fills the black bars beside the picture with its blurred colours. Screen reflection shows a soft mirror of the game below it on an iPhone Duo held upright, open or half-folded, and on an iPad held upright, or sideways in 16:9, where the picture then keeps to the top; its strength sets how bright it is. Screen glow and reflection change right away.")
++                Text(model.aspect.detail + " " + model.frameRate.detail + " Both apply the next time the game starts. Stretch to fill: in 16:9 the picture is widened to the whole screen, on its side, with no bars; in 4:3 the game also draws into the black bands it keeps at the top and bottom, so the picture meets the screen glow; held upright with the status panel, the picture is widened to the screen's sides. Advanced lighting is FFNx's real-time lighting and shadows: it looks better and works the GPU harder; Off in battles keeps it for the field and the world map." + (GameOptions.metalfxSupported ? " MetalFX upscaling draws the game at a lower resolution and sharpens it up to the screen's: less work for the GPU and longer battery life, for a slightly softer picture; it applies the next time the game starts." : "") + " Screen glow fills the black bars beside the picture with its blurred colours. Screen reflection shows a soft mirror of the game below it on an iPhone Duo held upright, open or half-folded, and on an iPad held upright, or sideways in 16:9, where the picture then keeps to the top; its strength sets how bright it is. Screen glow and reflection change right away.")
+             }
+ 
+             Section {
+diff --git a/ios/project.yml b/ios/project.yml
+index e66037c..257ef8d 100644
+--- a/ios/project.yml
++++ b/ios/project.yml
+@@ -199,6 +199,7 @@ targets:
+           - "-lc++"
+           - "-lz"
+           - "-framework Metal"
++          - "-framework MetalFX"
+           - "-framework QuartzCore"
+           - "-framework CoreVideo"
+           - "-framework CoreMedia"
+diff --git a/tools/darwin_link_metal_boot.sh b/tools/darwin_link_metal_boot.sh
+index 2081312..104dbba 100755
+--- a/tools/darwin_link_metal_boot.sh
++++ b/tools/darwin_link_metal_boot.sh
+@@ -149,6 +149,8 @@ CORE_LIBS=(
+   "$B/libffnx_soloud.a" "$B/libffnx_vgmstream.a" "$B/libffnx_lz4.a"
+   "$B/libffnx_ogg.a" "$B/libffnx_vorbis.a" "$B/libff7_rcheevos.a" "$B/libffnx-resources.a"
+ )
++# MetalFX upscaling (the core's src/apple/metalfx_upscale.mm), in cores that have it.
++[[ -f "$B/libff7_metalfx.a" ]] && CORE_LIBS+=("$B/libff7_metalfx.a")
+ # FFmpeg for FFNx's movie player, when cmake found tools/build_ffmpeg_apple.sh's libraries for
+ # this target (it records the folder; empty: movies are stubs).
+ FFMPEG_DIR="$(cat "$B/ff7_ffmpeg_dir.txt" 2>/dev/null || true)"
+@@ -184,7 +186,7 @@ clang "${CC_ARCH[@]}" -c -O2 \
+ clang++ "${CC_ARCH[@]}" -o "$B/ff7_metal_boot" \
+   "$BOOT_O" "$MAC_WIN_O" \
+   "$B/libff7_platform.a" "${CORE_LIBS[@]}" \
+-  -framework Metal -framework QuartzCore -framework Foundation -framework IOKit \
++  -framework Metal -framework MetalFX -framework QuartzCore -framework Foundation -framework IOKit \
+   -framework AppKit -framework CoreVideo -framework CoreFoundation \
+   -framework CoreMedia -framework VideoToolbox -framework AudioToolbox \
+   -Wl,-u,_ff7_boot_and_run -Wl,-undefined,dynamic_lookup \
