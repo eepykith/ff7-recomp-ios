@@ -208,7 +208,8 @@ struct BattleMenuView: View {
 
     private func targetCell(_ name: String, actor: Int, t: BattleMenuState.Target) -> some View {
         let can = t.mask & (1 << actor) != 0
-        return cell(name, on: t.cur == actor, enabled: can) { BattleTap.target(actor: actor) }
+        // enemies (actors 4-9) red, the party blue, so the two sides read apart at a glance
+        return cell(name, on: t.cur == actor, enabled: can, enemy: actor >= 4) { BattleTap.target(actor: actor) }
     }
 
     private var padOnly: some View {
@@ -220,7 +221,7 @@ struct BattleMenuView: View {
 
     // ---- a button ----------------------------------------------------------------------------
 
-    private func cell(_ label: String, on: Bool, small: Bool = false, enabled: Bool = true,
+    private func cell(_ label: String, on: Bool, small: Bool = false, enabled: Bool = true, enemy: Bool = false,
                       action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(label)
@@ -230,7 +231,8 @@ struct BattleMenuView: View {
                 .foregroundStyle(enabled ? .white : Self.grey)
                 .padding(.horizontal, 6)
                 .frame(maxWidth: .infinity, minHeight: small ? 34 : 40)
-                .ff7Window(highlight: on ? Self.cursorTint : nil)
+                .ff7Window(highlight: on ? Self.cursorTint : nil, enemy: enemy)
+                .opacity(enabled ? 1 : 0.55)
         }
         .buttonStyle(BattleButtonStyle())
         .disabled(!enabled)

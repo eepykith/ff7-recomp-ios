@@ -93,15 +93,17 @@ extension CompanionSnapshot {
     }
 }
 
-/// An FF7 menu window: blue gradient, light border, rounded corners.
+/// An FF7 menu window: blue gradient (red for enemies), light border, rounded corners.
 struct FF7Window: ViewModifier {
     var highlight: Color? = nil
+    var enemy = false
+    static let blue = [Color(red: 0.17, green: 0.29, blue: 0.66), Color(red: 0.04, green: 0.10, blue: 0.31)]
+    static let red = [Color(red: 0.66, green: 0.15, blue: 0.15), Color(red: 0.31, green: 0.04, blue: 0.06)]
     func body(content: Content) -> some View {
         content
             .background {
                 RoundedRectangle(cornerRadius: 7)
-                    .fill(LinearGradient(colors: [Color(red: 0.17, green: 0.29, blue: 0.66),
-                                                  Color(red: 0.04, green: 0.10, blue: 0.31)],
+                    .fill(LinearGradient(colors: enemy ? Self.red : Self.blue,
                                          startPoint: .topLeading, endPoint: .bottomTrailing))
                 if let highlight {
                     RoundedRectangle(cornerRadius: 7).fill(highlight)
@@ -115,7 +117,9 @@ struct FF7Window: ViewModifier {
 }
 
 extension View {
-    func ff7Window(highlight: Color? = nil) -> some View { modifier(FF7Window(highlight: highlight)) }
+    func ff7Window(highlight: Color? = nil, enemy: Bool = false) -> some View {
+        modifier(FF7Window(highlight: highlight, enemy: enemy))
+    }
 }
 
 /// The status panel: where the party is, play time and gil, and each member's HP / MP / Limit
