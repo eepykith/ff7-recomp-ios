@@ -6,7 +6,7 @@
 #
 #   bash tools/make_builder_kit.sh
 #   bash tools/build_toolchain.sh && bash tools/fetch_python.sh     # once
-#   bash tools/package_builder.sh 0.2.3d     # -> build-builder/release/FF7Recomp-Builder-0.2.3d.zip
+#   bash tools/package_builder.sh 0.2.3d     # -> build-builder/release/FF7Recomp-Builder-Mac-0.2.3d.zip
 set -euo pipefail
 ROOT="$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)"
 VERSION="${1:?usage: package_builder.sh VERSION}"
@@ -51,7 +51,7 @@ if find "$APP" \( -iname 'ff7_en*' -o -iname '*.lgp' -o -iname '*.exe' \) | grep
 fi
 
 mkdir -p "$OUT"
-ZIP="$OUT/FF7Recomp-Builder-$VERSION.zip"
+ZIP="$OUT/FF7Recomp-Builder-Mac-$VERSION.zip"
 rm -f "$ZIP"
 xattr -cr "$APP"
 ditto -c -k --norsrc --noextattr --noqtn --keepParent "$APP" "$ZIP"

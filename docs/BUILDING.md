@@ -106,7 +106,7 @@ bash tools/build_ffmpeg_apple.sh ios-device
 bash tools/build_toolchain.sh                   # once: clang + ld64.lld -> build-builder/toolchain
 bash tools/fetch_python.sh                      # once: universal Python -> build-builder/python
 bash tools/make_builder_kit.sh                  # the kit -> build-builder/kit
-bash tools/package_builder.sh 0.3.7             # -> build-builder/release/FF7Recomp-Builder-0.3.7.zip
+bash tools/package_builder.sh 0.3.7             # -> build-builder/release/FF7Recomp-Builder-Mac-0.3.7.zip
 ```
 
 The Builder needs no Xcode on the player's Mac; making it here does.

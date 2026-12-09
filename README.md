@@ -292,7 +292,7 @@ guide keeps your place. On a single screen it opens full screen and the game pau
 
 From [Releases](https://github.com/eepykith/ff7-recomp-ios/releases/latest):
 
-- **Mac:** `FF7Recomp-Builder-<version>.zip` (about 140 MB). Unzip it and move **FF7Recomp
+- **Mac:** `FF7Recomp-Builder-Mac-<version>.zip` (about 140 MB). Unzip it and move **FF7Recomp
   Builder** to Applications.
 - **Windows:** `FF7Recomp-Builder-Windows-<version>.zip` (about 145 MB). Unzip it anywhere and
   open **FF7Recomp Builder.exe**.
