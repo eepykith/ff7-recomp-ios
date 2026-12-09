@@ -39,13 +39,30 @@
 > the device, so your computer does it once.
 
 > [!NOTE]
-> **Pre-release, [v0.7c](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7c).** Played
+> **Pre-release, [v0.8](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.8).** Played
 > on an iPhone Duo through Midgar and out onto the world map; the full game is expected to be
 > playable. Expect rough edges. Sideload only — not on the App Store.
 
 ---
 
-## What's new in 0.7
+## What's new in 0.8
+
+**RetroAchievements.** Sign in under Settings › Achievements and FF7's RetroAchievements set
+unlocks on your account as you play (Casual). Settings lists the ones this version can unlock, with
+those you have. **A Steam achievements list** too, with icons, under the same page.
+
+**Screen filters.** Settings › Display › Screen filter: CRT, Scanlines or LCD grid, changed right
+away.
+
+**A new battle panel.** In battle the Auto tab now opens the commands on each turn, laid out and
+coloured as in FF7Recomp for Android 2.0.30, so each character's buttons stay in the same places.
+The game's cursor is a gold outline through the whole battle menu, with a pointing hand you can
+turn off. Enemy details moved to their own **Enemy Info** tab. Enemies stay on the panel until they
+dissolve, and HP waits for the damage numbers. Settings is tidier: **Achievements** and **Saves**
+pages.
+[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.8)
+
+## New in 0.7
 
 **A status panel with tabs.** Upright on the iPhone Duo (or an iPad), the panel has Auto,
 Commands, Materia, Items and Key items. In battle, Auto shows each enemy as Sense would tell it:
@@ -71,22 +88,9 @@ through floors), with a **Shadow detail** setting.
 </p>
 <p align="center"><sub>Taken in 0.7</sub></p>
 
-## New in 0.6
-
-**Battle commands on the status panel.** Upright on the iPhone Duo (or an iPad), the panel under
-the picture turns into the battle menu on each character's turn: tap a command, a spell, summon,
-item or Limit, then the target. Each tap moves the game's own cursor and presses OK, so mods'
-commands show as they changed them and the pad keeps working.
-[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.6)
-
-<p align="center">
-  <img src="docs/media/battle-commands.png" alt="FF7Recomp on the iPhone Duo, upright: a battle above, and on the status panel below Tifa's Magic list (Cure, Blizzard, Thunder, Thundara) with MP costs, the party's HP and ATB, the enemy's HP and a Back button, between the on-screen pad" width="320">
-  <img src="docs/media/battle-commands.gif" alt="Animation: on the status panel, Cloud's commands are tapped through to Magic, Fire and the target; the game's own menu follows and Fire hits the enemy, then Tifa's commands come up" width="320">
-</p>
-<p align="center"><sub>Taken in 0.6</sub></p>
-
 ## Recent
 
+- [**0.8**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.8): RetroAchievements sign-in, screen filters, a Steam achievements list, the battle commands in Auto with an Enemy Info tab.
 - [**0.7c**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7c): the game no longer crashes when the world map first loads after Midgar.
 - [**0.7b**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7b): the status panel no longer lists a nameless "#3" target in the Rufus fight.
 - [**0.7a**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7a): an enemy that takes a defeated one's place, such as the Heli Gunner in the Shinra HQ elevator, shows on the status panel.
@@ -498,6 +502,8 @@ Played on an **iPhone Duo** through Midgar and out onto the world map; the full 
   conflict warnings; options; drag to reorder; how much room each mod takes; Mod Trimmer to save storage.
 - **Steam achievements** — opt-in; unlock on your Steam account as you play, with a banner;
   saved offline and sent later.
+- **RetroAchievements** — opt-in; sign in, unlock FF7's set as you play (Casual), and see what this
+  version can unlock.
 - **Steam Cloud saves** — opt-in; with the PC game or FF7Recomp devices only; backups before
   anything is replaced.
 - **Help** — Share logs and Report a problem (Settings › Help), offered after a crash;
@@ -532,12 +538,13 @@ Planned by version; the order may change as reports come in.
 | Version | Plan |
 | --- | --- |
 | **Later — Mac, iCloud, MetalFX, more devices** | The game on the Mac, from the same Builder. **More devices**: regular iPhones and iPads tested on real hardware beyond the Duo. Saves, save states and mods synced through iCloud. MetalFX upscaling for less heat and longer battery. Controller rumble, DualSense adaptive triggers, and Taptic feedback on the touch pad. |
-| **Toward 1.0** | **Mod profiles**: keep several mod lists and switch between them, such as a full overhaul for one playthrough and the original look for another. HDR for brighter magic and Mako glow; an external display with the device as controller and status panel; display filters; in-app install help. |
+| **Toward 1.0** | **Mod profiles**: keep several mod lists and switch between them, such as a full overhaul for one playthrough and the original look for another. HDR for brighter magic and Mako glow; an external display with the device as controller and status panel; in-app install help. |
 
 ### Shipped
 
 | Version | Highlights |
 | --- | --- |
+| [**0.8**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.8) | RetroAchievements sign-in and a list of what this version can unlock; Steam achievements list; screen filters (CRT, Scanlines, LCD grid); commands in Auto with Android 2.0.30's layout and colours, a cursor through the whole menu with a hand you can turn off, an Enemy Info tab; Settings › Achievements and Saves; engine core v1.2.0 with Android 2.0.36's RetroAchievements and mod fixes |
 | [**0.7c**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7c) | No crash when the world map first loads after Midgar |
 | [**0.7b**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7b) | The status panel skips the Rufus fight's nameless stand-in enemy ("#3"), which can't be targeted |
 | [**0.7a**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7a) | An enemy that takes a defeated one's place (the Heli Gunner) shows on the status panel, in Commands and Auto |
