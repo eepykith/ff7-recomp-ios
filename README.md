@@ -39,7 +39,7 @@
 > the device, so your computer does it once.
 
 > [!NOTE]
-> **Pre-release, [v0.7b](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7b).** Played
+> **Pre-release, [v0.7c](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7c).** Played
 > on an iPhone Duo through the first reactor; the full game is expected to be playable. Expect rough
 > edges. Sideload only — not on the App Store.
 
@@ -87,6 +87,7 @@ commands show as they changed them and the pad keeps working.
 
 ## Recent
 
+- [**0.7c**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7c): the game no longer crashes when the world map first loads after Midgar.
 - [**0.7b**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7b): the status panel no longer lists a nameless "#3" target in the Rufus fight.
 - [**0.7a**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7a): an enemy that takes a defeated one's place, such as the Heli Gunner in the Shinra HQ elevator, shows on the status panel.
 - [**0.6.2**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.6.2): battle menu colors: enemy targets red, the party blue, Limit pink when ready.
@@ -537,6 +538,7 @@ Planned by version; the order may change as reports come in.
 
 | Version | Highlights |
 | --- | --- |
+| [**0.7c**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7c) | No crash when the world map first loads after Midgar |
 | [**0.7b**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7b) | The status panel skips the Rufus fight's nameless stand-in enemy ("#3"), which can't be targeted |
 | [**0.7a**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7a) | An enemy that takes a defeated one's place (the Heli Gunner) shows on the status panel, in Commands and Auto |
 | [**0.7**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7) | Status panel tabs (Auto with enemy details in battle, Commands, Materia, Items, Key items), missable warnings, a wider panel; engine core with Android 2.0.14-2.0.27 fixes, Keep normal speed, FFNx's lighting table and Shadow detail |
