@@ -39,7 +39,7 @@
 > the device, so your computer does it once.
 
 > [!NOTE]
-> **Pre-release, [v0.7](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7).** Played
+> **Pre-release, [v0.7a](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7a).** Played
 > on an iPhone Duo through the first reactor; the full game is expected to be playable. Expect rough
 > edges. Sideload only — not on the App Store.
 
@@ -87,6 +87,7 @@ commands show as they changed them and the pad keeps working.
 
 ## Recent
 
+- [**0.7a**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7a): an enemy that takes a defeated one's place, such as the Heli Gunner in the Shinra HQ elevator, shows on the status panel.
 - [**0.6.2**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.6.2): battle menu colors: enemy targets red, the party blue, Limit pink when ready.
 - [**0.6.1**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.6.1): battle menu targets no longer cycle in fights with several enemies.
 
@@ -535,6 +536,7 @@ Planned by version; the order may change as reports come in.
 
 | Version | Highlights |
 | --- | --- |
+| [**0.7a**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7a) | An enemy that takes a defeated one's place (the Heli Gunner) shows on the status panel, in Commands and Auto |
 | [**0.7**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7) | Status panel tabs (Auto with enemy details in battle, Commands, Materia, Items, Key items), missable warnings, a wider panel; engine core with Android 2.0.14-2.0.27 fixes, Keep normal speed, FFNx's lighting table and Shadow detail |
 | [**0.6.2**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.6.2) | Battle menu colors: enemy targets red, the party blue; Limit pink and pulsing when ready |
 | [**0.6.1**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.6.1) | Battle menu targets no longer cycle in fights with several enemies (engine core with learned target moves) |
