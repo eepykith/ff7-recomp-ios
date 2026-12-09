@@ -6,7 +6,7 @@ set -eu
 ROOT=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
 DEST="$ROOT/external/ff7-recomp-core"
 URL=https://github.com/eepykith/ff7recomp-core.git
-REV=57edfd31dafef8cc0fd85d226104631a4a1d271c   # v1.1.3 + glow hook + touch battle menu + Android 2.0.14-2.0.27 fixes and catch-up + swapped-in enemies listed + Rufus stand-ins skipped + world map music slot through G2H
+REV=71e10f9711d40d6eac6730f1ea7f8603f4a5314d   # v1.1.3 + glow hook + touch battle menu + Android 2.0.14-2.0.27 fixes and catch-up + swapped-in enemies listed + Rufus stand-ins skipped + world map music slot through G2H + enemy dissolve + RetroAchievements sign-in + screen filters + command layout
 if [ ! -d "$DEST/.git" ]; then
   git init -q "$DEST"
   git -C "$DEST" remote add origin "$URL"

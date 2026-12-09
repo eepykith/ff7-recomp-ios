@@ -23,6 +23,7 @@ enum GameOptions {
         static let alwaysRun = "ff7.alwaysRun"
         static let autofire = "ff7.autofire"
         static let rumble = "ff7.rumble"
+        static let screenFilter = "ff7.screenFilter"
         static let lighting = "ff7.lighting"
         static let lightingOffInBattle = "ff7.lightingOffInBattle"
         static let ownVolumes = "ff7.ownVolumes"
@@ -74,6 +75,7 @@ enum GameOptions {
         let own = d.bool(forKey: Key.ownVolumes)
         return [
             "enable_lighting": lighting ? "true" : "false",
+            "screen_filter": "\(ScreenFilter.current.rawValue)",
             "ff7r_lighting_off_in_battle": lighting && d.bool(forKey: Key.lightingOffInBattle) ? "true" : "false",
             "external_music_volume": own ? "\(d.integer(forKey: Key.musicVolume))" : "-1",
             "external_sfx_volume": own ? "\(d.integer(forKey: Key.sfxVolume))" : "-1",
@@ -89,4 +91,23 @@ enum GameOptions {
 
     /// 16:9 stretched to fill the screen's width and height (landscape).
     static var stretch: Bool { d.bool(forKey: Key.stretch) }
+}
+
+/// Settings > Display > Screen filter: FFNx's `screen_filter` (the post shaders, ffnx_edit_android.py
+/// in the core). Written into FFNx.toml at Play, and set at once while the game runs.
+enum ScreenFilter: Int, CaseIterable, Identifiable {
+    case off = 0, crt = 1, scanlines = 2, lcd = 3
+
+    var id: Int { rawValue }
+    static var current: ScreenFilter {
+        ScreenFilter(rawValue: UserDefaults.standard.integer(forKey: GameOptions.Key.screenFilter)) ?? .off
+    }
+    var label: String {
+        switch self {
+        case .off: return "Off"
+        case .crt: return "CRT"
+        case .scanlines: return "Scanlines"
+        case .lcd: return "LCD grid"
+        }
+    }
 }

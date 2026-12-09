@@ -2,7 +2,7 @@ import CryptoKit
 import Foundation
 import UIKit
 
-/// Steam Cloud saves (opt-in, Settings › Steam Cloud saves): the game's save files
+/// Steam Cloud saves (opt-in, Settings › Saves › Steam Cloud saves): the game's save files
 /// (Saves/save00.ff7 … save09.ff7) and FINAL FANTASY VII's Steam Cloud. The re-release (app
 /// 3837340) has Auto-Cloud: every *.ff7 under %LOCALAPPDATA%\FINAL FANTASY VII Steam
 /// Edition\<SteamID>, up to 10 MB. Ported from the Android app's SteamFiles.syncSaves, so both

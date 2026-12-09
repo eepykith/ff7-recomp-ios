@@ -4,13 +4,13 @@ import SwiftUI
 /// Extras): Auto (the enemies as Sense would tell them in battle, the party elsewhere), Commands
 /// (the touch battle menu), Materia, Items and Key items. The choice is kept between games.
 enum PanelTab: String, CaseIterable, Identifiable {
-    case auto, commands, materia, items, keys
+    case auto, enemies, materia, items, keys
     static let key = "ff7.panelTab"
     var id: String { rawValue }
     var title: String {
         switch self {
         case .auto: return "Auto"
-        case .commands: return "Commands"
+        case .enemies: return "Enemy Info"
         case .materia: return "Materia"
         case .items: return "Items"
         case .keys: return "Key items"
@@ -18,8 +18,8 @@ enum PanelTab: String, CaseIterable, Identifiable {
     }
 }
 
-/// One compact row of tabs. `alert`: a party member is choosing in battle and the Commands tab
-/// is not open, so its tab pulses gold.
+/// One compact row of tabs. `alert`: a party member is choosing in battle and the Auto tab
+/// (where the commands are) is not open, so its tab pulses gold.
 struct PanelTabBar: View {
     @Binding var tab: PanelTab
     var alert = false
@@ -31,7 +31,7 @@ struct PanelTabBar: View {
         HStack(spacing: 4) {
             ForEach(PanelTab.allCases) { t in
                 let selected = t == tab
-                let glow = alert && t == .commands
+                let glow = alert && t == .auto
                 Button {
                     tab = t
                 } label: {

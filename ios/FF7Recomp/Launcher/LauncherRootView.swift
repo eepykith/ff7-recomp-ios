@@ -69,7 +69,7 @@ struct LauncherHomeView: View {
                     HomeHero(art: model.homeArt, canPlay: model.canPlay && !model.syncingSaves) { model.play() }
                         .listRowInsets(EdgeInsets())
                     if model.syncingSaves {
-                        HStack { ProgressView(); Text("Syncing your saves with Steam Cloud…").foregroundStyle(.secondary) }
+                        HStack { ProgressView(); Text(model.cloud.active ? "Syncing your saves…" : "Getting your RetroAchievements…").foregroundStyle(.secondary) }
                     }
                 }
 

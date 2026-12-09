@@ -2,7 +2,7 @@ using QRCoder;
 
 namespace FF7RecompBuilder;
 
-/// "Steam Sign-In Code for Achievements…", as on the Mac (SteamCodeView.swift): signs the Builder
+/// "Steam Cloud Sync and Achievements Login…", as on the Mac (SteamCodeView.swift): signs the Builder
 /// in to Steam if it isn't yet (a QR code scanned in the Steam app), then shows the code FF7Recomp
 /// on the iPhone scans to sign in with the same account (Settings › Steam achievements › Scan the
 /// Code from the Builder).
@@ -30,7 +30,7 @@ sealed class SteamCodeForm : Form
 
     public SteamCodeForm()
     {
-        Text = "Steam Achievements";
+        Text = "Steam Cloud and Achievements";
         Font = new Font("Segoe UI", 9f);
         AutoScaleMode = AutoScaleMode.Dpi;
         AutoScaleDimensions = new SizeF(96f, 96f);
@@ -50,10 +50,10 @@ sealed class SteamCodeForm : Form
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         Controls.Add(root);
 
-        root.Controls.Add(new Label { Text = "Steam Achievements on Your iPhone", AutoSize = true, Font = new Font("Segoe UI", 15f, FontStyle.Bold) }, 0, 0);
+        root.Controls.Add(new Label { Text = "Steam Cloud and Achievements on Your iPhone", AutoSize = true, Font = new Font("Segoe UI", 15f, FontStyle.Bold) }, 0, 0);
         lead = Text2();
         lead.ForeColor = SystemColors.GrayText;
-        lead.Text = "FF7Recomp on your iPhone can unlock your FF7 achievements on your Steam account. It signs in with this code, using the Builder's Steam sign-in: no password, no second phone.";
+        lead.Text = "FF7Recomp on your iPhone can sync your saves with Steam Cloud and unlock your FF7 achievements on your Steam account. It signs in with this code, using the Builder's Steam sign-in: no password, no second phone.";
         lead.Margin = new Padding(3, 0, 3, 14);
         root.Controls.Add(lead, 0, 1);
 
@@ -81,7 +81,7 @@ sealed class SteamCodeForm : Form
         newCode.Click += (_, _) => ShowCode();
         signOut.Click += (_, _) =>
         {
-            if (MessageBox.Show(this, "Sign the Builder out of Steam? FF7Recomp on your iPhone stays signed in.", "Steam Achievements",
+            if (MessageBox.Show(this, "Sign the Builder out of Steam? FF7Recomp on your iPhone stays signed in.", "Steam Cloud and Achievements",
                     MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
             SteamAccountStore.Clear();
             unsaved = null;
@@ -117,7 +117,7 @@ sealed class SteamCodeForm : Form
             qr.Visible = true;
             heading.Text = $"Signed in to Steam as {account.AccountName}";
             heading.ForeColor = SystemColors.ControlText;
-            body.Text = "On the iPhone: FF7Recomp › Settings › Steam achievements › Scan the Code from the Builder, then point the camera here. The code works for 10 minutes."
+            body.Text = "On the iPhone: FF7Recomp › Settings › Achievements › Scan the Code from the Builder, then point the camera here. The code works for 10 minutes."
                 + (account == unsaved ? "\n\nWindows didn't keep this sign-in, so next time you open the Builder you'll scan the Steam QR code again." : "");
             warning.Visible = true;
             newCode.Visible = true;

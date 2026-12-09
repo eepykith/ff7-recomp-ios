@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// "Steam Sign-In Code for Achievements…": signs the Builder in to Steam if it isn't yet (the
+/// "Steam Cloud Sync and Achievements Login…": signs the Builder in to Steam if it isn't yet (the
 /// QR code, as for the download), then shows the code FF7Recomp on the iPhone scans to sign in
-/// with the same account (Settings › Steam achievements › Scan the Code from the Builder).
+/// with the same account (Settings › Achievements › Scan the Code from the Builder).
 struct SteamCodeView: View {
     @ObservedObject var steam: SteamDownloader
     @Environment(\.dismiss) private var dismiss
@@ -10,8 +10,8 @@ struct SteamCodeView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Steam Achievements on Your iPhone").font(.title2.bold())
-            Text("FF7Recomp on your iPhone can unlock your FF7 achievements on your Steam account. It signs in with this code, using the Builder's Steam sign-in: no password, no second phone.")
+            Text("Steam Cloud and Achievements on Your iPhone").font(.title2.bold())
+            Text("FF7Recomp on your iPhone can sync your saves with Steam Cloud and unlock your FF7 achievements on your Steam account. It signs in with this code, using the Builder's Steam sign-in: no password, no second phone.")
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -73,7 +73,7 @@ struct SteamCodeView: View {
                 if let name = steam.accountName {
                     Text("Signed in to Steam as \(name)").font(.headline)
                 }
-                Text("On the iPhone: FF7Recomp › Settings › Steam achievements › Scan the Code from the Builder, then point the camera here. The code works for 10 minutes.")
+                Text("On the iPhone: FF7Recomp › Settings › Achievements › Scan the Code from the Builder, then point the camera here. The code works for 10 minutes.")
                     .font(.callout).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Text("It carries your Steam sign-in: don't photograph it or show it to anyone.")

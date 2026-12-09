@@ -122,12 +122,12 @@ struct GameHostView: View {
                     }
 
                     if let panel = layout.panel, guideInPanel {
-                        GuideView(compact: true) { guideInPanel = false }
+                        GuideView(compact: true, reserveTrailing: layout.showsPad ? 0 : 86 * layout.scale) { guideInPanel = false }
                             .clipShape(RoundedRectangle(cornerRadius: 10))
                             .frame(width: panel.width, height: panel.height)
                             .offset(x: panel.minX, y: panel.minY)
                     } else if let panel = layout.panel {
-                        CompanionPanel(state: companion, reserveTrailing: layout.showsPad ? 0 : 40)   // pad hidden: quit sits on the panel
+                        CompanionPanel(state: companion, reserveTrailing: layout.showsPad ? 0 : 86 * layout.scale)   // pad hidden: quit and the guide button sit on the panel
                             .frame(width: panel.width, height: panel.height)
                             .overlay(alignment: .bottom) {
                                 if let note {
@@ -281,10 +281,10 @@ struct GameHostView: View {
             if scenePhase == .active { reclaimAudio() }
             // the game is paused (it stops at its next frame): send its saves to Steam Cloud
             // while iOS gives the app a little time
-            if scenePhase == .background, let cloud = SteamCloudSaves.current, cloud.active {
-                let id = UIApplication.shared.beginBackgroundTask(withName: "Steam Cloud saves")
+            if scenePhase == .background, Self.savesSync {
+                let id = UIApplication.shared.beginBackgroundTask(withName: "Saves sync")
                 Task {
-                    await cloud.uploadBeforeLeaving(seconds: 20)
+                    await Self.uploadSaves(seconds: 20)
                     UIApplication.shared.endBackgroundTask(id)
                 }
             }
@@ -371,13 +371,25 @@ struct GameHostView: View {
     /// frame boundary, sound off), the logs are flushed, and the process ends without cleanup.
     /// Quit: the game pauses, its saves go to Steam Cloud (when on; at most 15 s), then it ends.
     private func quit() {
-        guard let cloud = SteamCloudSaves.current, cloud.active else { Self.quitGame(); return }
+        guard Self.savesSync else { Self.quitGame(); return }
         quitting = true
         ff7_platform_set_paused(1)
         Task {
             _ = ff7_platform_wait_parked(500)
-            await cloud.uploadBeforeLeaving(seconds: 15)
+            await Self.uploadSaves(seconds: 15)
             Self.quitGame()
+        }
+    }
+
+    /// Steam Cloud saves are on.
+    private static var savesSync: Bool {
+        SteamCloudSaves.current?.active == true
+    }
+
+    /// Sends the saves to Steam Cloud within `seconds`.
+    private static func uploadSaves(seconds: Double) async {
+        await SteamCloudSaves.atMost(seconds) {
+            await SteamCloudSaves.current?.uploadBeforeLeaving(seconds: seconds)
         }
     }
 

@@ -81,6 +81,9 @@ final class GuideController: ObservableObject {
 struct GuideView: View {
     /// In the status panel (smaller bar), or full screen.
     var compact = false
+    /// Room kept free at the bar's right end (the quit and guide buttons float there when the
+    /// panel spans the width).
+    var reserveTrailing: CGFloat = 0
     let onClose: () -> Void
 
     @AppStorage(GuideLibrary.lastKey) private var last = ""
@@ -180,6 +183,7 @@ struct GuideView: View {
         .font(.system(size: size))
         .foregroundStyle(.white)
         .padding(.horizontal, compact ? 10 : 16)
+        .padding(.trailing, reserveTrailing)
         .padding(.vertical, compact ? 6 : 10)
     }
 

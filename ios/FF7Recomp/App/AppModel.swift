@@ -41,6 +41,8 @@ final class AppModel: ObservableObject {
     let steam: SteamAchievements
     /// Steam Cloud saves (opt-in: Settings, once signed in to Steam).
     let cloud: SteamCloudSaves
+    /// RetroAchievements, Casual (opt-in: only after signing in, Settings).
+    let ra: RetroAchievements
     let homeArt: HomeArt
     /// Play is waiting for the saves to sync with Steam Cloud.
     @Published private(set) var syncingSaves = false
@@ -72,6 +74,7 @@ final class AppModel: ObservableObject {
         modLibrary = ModLibrary(paths: paths)
         steam = SteamAchievements(paths: paths)
         cloud = SteamCloudSaves(steam: steam, paths: paths)
+        ra = RetroAchievements(paths: paths)
         homeArt = HomeArt(paths: paths)
         route = .setup
         #if DEBUG
@@ -88,6 +91,14 @@ final class AppModel: ObservableObject {
                 try? await Task.sleep(nanoseconds: 120_000_000_000)
                 guard let self else { return }
                 self.steam.sync()
+            }
+        }
+        // RetroAchievements unlocks go out every 15 s while playing (and before each start)
+        Task { [weak self] in
+            while true {
+                try? await Task.sleep(nanoseconds: 15_000_000_000)
+                guard let self else { return }
+                if self.playing && self.ra.signedIn { await self.ra.sync() }
             }
         }
         // the first time, the setup screen shows the game files confirmed and Play
@@ -176,17 +187,22 @@ final class AppModel: ObservableObject {
         route = .setup
     }
 
-    /// Play: the saves sync with Steam Cloud (when on; at most 20 s), FFNx's files from the
-    /// app go into the game folder, then the play view opens.
+    /// Play: the saves sync with Steam Cloud (when on; at most 20 s) and RetroAchievements' set
+    /// is downloaded (when signed in; at most 20 s), FFNx's files from the app go into the game
+    /// folder, then the play view opens.
     func play() {
         refresh()
         guard canPlay else { route = .setup; return }
         if Self.previewLauncher { continueToLauncher(); return }
         guard !syncingSaves else { return }
-        if cloud.active {
+        if cloud.active || ra.signedIn {
             syncingSaves = true
             Task {
-                await SteamCloudSaves.atMost(20) { await self.cloud.sync(why: "play") }
+                async let saves: Void = SteamCloudSaves.atMost(20) {
+                    if self.cloud.active { await self.cloud.sync(why: "play") }
+                }
+                async let set: Void = SteamCloudSaves.atMost(20) { await self.ra.prepare() }
+                _ = await (saves, set)
                 syncingSaves = false
                 startGame()
             }

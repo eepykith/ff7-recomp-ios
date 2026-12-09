@@ -176,7 +176,7 @@ extension View {
 /// core's port's bottom screen does.
 struct CompanionPanel: View {
     let state: CompanionSnapshot
-    var reserveTrailing: CGFloat = 0      // room kept free at the top right (the quit button)
+    var reserveTrailing: CGFloat = 0      // room kept free at the top right (the quit and guide buttons)
     @AppStorage(Missables.enabledKey) private var missablesOn = true
     @State private var missOpen = false
 
@@ -196,10 +196,10 @@ struct CompanionPanel: View {
             } else {
                 header
             }
-            PanelTabBar(tab: $tab, alert: tab != .commands && battle && state.bm.choosing)
+            PanelTabBar(tab: $tab, alert: tab != .auto && battle && state.bm.choosing)
             switch tab {
             case .auto: auto
-            case .commands: commands
+            case .enemies: enemyInfo
             case .materia: PanelMateria(party: state.party)
             case .items: PanelItems(items: state.inv)
             case .keys: PanelKeyItems(keys: state.keys)
@@ -216,13 +216,18 @@ struct CompanionPanel: View {
         }
     }
 
-    /// Auto: in battle, the enemies as Sense would tell them (party strip below); elsewhere the
-    /// party, with the missable strip when the story is in such a stretch.
+    /// Auto: in battle, the commands on a party member's turn and the enemies (as Sense would
+    /// tell them) in between; elsewhere the party, with the missable strip when the story is in
+    /// such a stretch.
     @ViewBuilder
     private var auto: some View {
         if battle {
-            PanelEnemyDetails(enemies: state.enemies)
             partyStrips
+            if state.bm.choosing {
+                BattleMenuView(menu: state.bm, party: state.party, enemies: state.enemies)
+            } else {
+                PanelEnemyDetails(enemies: state.enemies)
+            }
         } else {
             if let ms = stretch {
                 missStrip(ms)
@@ -237,18 +242,14 @@ struct CompanionPanel: View {
         }
     }
 
-    /// Commands: the touch battle menu on a party member's turn.
+    /// Enemy Info: the enemies as Sense would tell them, all through the battle.
     @ViewBuilder
-    private var commands: some View {
+    private var enemyInfo: some View {
         if battle {
             partyStrips
-            if state.bm.choosing {
-                BattleMenuView(menu: state.bm, party: state.party, enemies: state.enemies)
-            } else {
-                PanelNote(text: "Commands show here on each party member's turn.")
-            }
+            PanelEnemyDetails(enemies: state.enemies)
         } else {
-            PanelNote(text: "Battle commands show here in battle: tap a command, then its target, and the game's own menu follows.")
+            PanelNote(text: "In battle, each enemy's HP, weaknesses and what it can drop or be stolen show here. The Auto tab shows them too between turns, and the battle commands on each turn.")
         }
     }
 

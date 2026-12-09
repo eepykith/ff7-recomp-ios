@@ -158,7 +158,7 @@ from [`windows/builder`](../windows/builder)). The window looks like the Mac Bui
 the game in the player's Steam libraries (or they choose the folder), checks `ff7_en`, asks where
 to save `FF7Recomp.ipa`, and runs `build_ipa.py` with a progress bar, Stop and a log. It
 remembers the game folder in `%LOCALAPPDATA%\FF7Recomp Builder\game.txt`; the build's work folder
-is `%LOCALAPPDATA%\FF7Recomp Builder\work`. Its "Steam Sign-In Code for Achievements…" is the Mac
+is `%LOCALAPPDATA%\FF7Recomp Builder\work`. Its "Steam Cloud Sync and Achievements Login…" is the Mac
 Builder's: a Steam QR sign-in (SteamKit2) whose refresh token is kept with Windows' data protection
 (`steam-sign-in.dat` there), then the same `FF7RECOMP-STEAM1:` code for the iPhone app to scan.
 Windows has no Steam download: players install the game with Steam. Attach the zip to the release next to the Mac one.

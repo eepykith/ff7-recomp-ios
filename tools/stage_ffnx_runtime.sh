@@ -12,7 +12,10 @@ MISC="$CORE/external/FFNx/misc"
 OUT="$ROOT/build-ios-ffnx/ffnx"
 
 SHADERS="$CORE/build/shaders"
-if ! ls "$SHADERS"/*.mtl.* >/dev/null 2>&1; then
+# compiled again when missing, or when a shader source is newer than the compiled shaders (a core
+# change to FFNx/misc, such as the post shaders' screen filters)
+if ! ls "$SHADERS"/*.mtl.* >/dev/null 2>&1 \
+   || [ -n "$(find "$MISC" \( -name '*.frag' -o -name '*.vert' -o -name '*.sh' -o -name '*.sc' \) -newer "$SHADERS/FFNx.post.smooth.mtl.frag" 2>/dev/null | head -1)" ]; then
   bash "$ROOT/tools/compile_shaders_metal.sh"
 fi
 

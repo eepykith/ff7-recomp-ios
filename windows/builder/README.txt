@@ -17,11 +17,12 @@ your game files: it is for your own devices only. Never share it.
 4. Sideload FF7Recomp.ipa with Sideloadly or AltStore (AltServer for Windows), and keep the
    com.apple.developer.kernel.extended-virtual-addressing entitlement when it is re-signed.
 
-Steam achievements: FF7Recomp on your iPhone can unlock your FF7 achievements on Steam. Click
-"Steam Sign-In Code for Achievements…", sign the Builder in once by scanning its QR code in the
-Steam app on your phone (Steam Guard, Scan a QR code), then scan the code it shows from FF7Recomp
-on the iPhone (Settings, Steam achievements, Scan the Code from the Builder). The sign-in is kept
-for your Windows user only, in %LOCALAPPDATA%\FF7Recomp Builder\steam-sign-in.dat.
+Steam Cloud and achievements: FF7Recomp on your iPhone can sync your saves with Steam Cloud and
+unlock your FF7 achievements on Steam. Click "Steam Cloud Sync and Achievements Login…", sign
+the Builder in once by scanning its QR code in the Steam app on your phone (Steam Guard, Scan a
+QR code), then scan the code it shows from FF7Recomp on the iPhone (Settings, Achievements, Scan
+the Code from the Builder). The sign-in is kept for your Windows user only, in
+%LOCALAPPDATA%\FF7Recomp Builder\steam-sign-in.dat.
 
 Its working files are in %LOCALAPPDATA%\FF7Recomp Builder\work (kept so the next build is quicker;
 safe to delete).

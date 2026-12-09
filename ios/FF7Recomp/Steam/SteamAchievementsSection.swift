@@ -2,7 +2,7 @@ import CoreImage.CIFilterBuiltins
 import SwiftUI
 import VisionKit
 
-/// Settings › Steam achievements: sign in (opt-in), what Steam has, Sync now, sign out.
+/// Settings › Achievements › Steam achievements: sign in (opt-in), what Steam has, Sync now, sign out.
 struct SteamAchievementsSection: View {
     @ObservedObject var steam: SteamAchievements
     @State private var confirmSignOut = false
@@ -14,7 +14,9 @@ struct SteamAchievementsSection: View {
             if let name = steam.accountName {
                 LabeledContent("Steam account", value: name)
                 if steam.total > 0 {
-                    LabeledContent("Unlocked on Steam", value: "\(steam.unlocked) of \(steam.total)")
+                    NavigationLink { SteamAchievementsList(steam: steam) } label: {
+                        LabeledContent("Unlocked on Steam", value: "\(steam.unlocked) of \(steam.total)")
+                    }
                 }
                 if steam.waiting > 0 {
                     LabeledContent("Waiting to be sent", value: "\(steam.waiting)")
@@ -48,7 +50,7 @@ struct SteamAchievementsSection: View {
         } footer: {
             Text(steam.signedIn
                  ? "Achievements you earn unlock on your Steam account. Without internet they wait on this \(Device.name) and are sent later. You need to be signed in when the game starts; it applies from the next time the game starts."
-                 : "Off until you sign in. Your FF7 achievements then unlock on your Steam account as you play, as on PC. You sign in with the code the FF7Recomp Builder shows on your Mac (Steam Sign-In Code for Achievements), or by scanning a code with the Steam app on another phone; you never type your Steam password into FF7Recomp. This uses Steam's own sign-in but isn't an official Steam feature.")
+                 : "Off until you sign in. Your FF7 achievements then unlock on your Steam account as you play, as on PC. You sign in with the code the FF7Recomp Builder shows on your Mac (Steam Cloud Sync and Achievements Login), or by scanning a code with the Steam app on another phone; you never type your Steam password into FF7Recomp. This uses Steam's own sign-in but isn't an official Steam feature.")
         }
         .confirmationDialog("Sign out of Steam?", isPresented: $confirmSignOut, titleVisibility: .visible) {
             Button("Sign out", role: .destructive) { steam.signOut() }
@@ -102,7 +104,7 @@ private struct SteamQRView: View {
     }
 }
 
-/// The camera, looking for the Builder's sign-in code (Steam Sign-In Code for Achievements).
+/// The camera, looking for the Builder's sign-in code (Steam Cloud Sync and Achievements Login).
 private struct BuilderCodeScanner: View {
     let found: (String) -> Void
     let cancel: () -> Void
@@ -122,7 +124,7 @@ private struct BuilderCodeScanner: View {
             .navigationTitle("Scan the Builder's Code")
             .navigationBarTitleDisplayMode(.inline)
             .safeAreaInset(edge: .top) {
-                Text("In the FF7Recomp Builder on your Mac: Steam Sign-In Code for Achievements.")
+                Text("In the FF7Recomp Builder on your Mac: Steam Cloud Sync and Achievements Login.")
                     .font(.callout).foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity).padding(.horizontal).padding(.vertical, 6)
                     .background(.bar)

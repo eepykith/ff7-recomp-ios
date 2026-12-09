@@ -116,7 +116,7 @@ final class SteamAchievements: ObservableObject {
         }
     }
 
-    /// Signs in with the code the Builder shows (Steam Sign-In Code for Achievements): the
+    /// Signs in with the code the Builder shows (Steam Cloud Sync and Achievements Login): the
     /// Builder's own Steam sign-in, so no second phone or password is needed.
     func signIn(builderCode code: String) {
         guard signInTask == nil else { return }
@@ -176,6 +176,7 @@ final class SteamAchievements: ObservableObject {
         store.clear()
         UserDefaults.standard.removeObject(forKey: Self.appKey)
         try? FileManager.default.removeItem(at: state)
+        try? FileManager.default.removeItem(at: dir.appendingPathComponent("details.txt"))
         accountName = nil
         lastSent = []
         error = nil
@@ -218,7 +219,7 @@ final class SteamAchievements: ObservableObject {
     /// A signed-in connection for Steam Cloud saves (SteamCloudSaves); the caller closes it.
     func session() async throws -> SteamConnection {
         guard let account = store.load() else {
-            throw Failure("Sign in to Steam first (Settings › Steam achievements).")
+            throw Failure("Sign in to Steam first (Settings › Achievements).")
         }
         let c = try await SteamConnection.connect()
         do {
@@ -238,7 +239,10 @@ final class SteamAchievements: ObservableObject {
 
     // MARK: Steam
 
-    private struct Ach { let stat: UInt32; let bit: UInt32; let name: String; let display: String }
+    private struct Ach {
+        let stat: UInt32; let bit: UInt32; let name: String; let display: String
+        var desc = "", icon = "", iconGray = "", hidden = false
+    }
 
     private func exchange(_ c: SteamConnection) async throws {
         guard let me = c.steamID else { throw SteamConnection.Failure.timeout("the sign-in") }
@@ -383,12 +387,16 @@ final class SteamAchievements: ObservableObject {
             guard let bits = stat["bits"], let statID = UInt32(stat.key) else { continue }
             for b in bits.children {
                 guard let bit = UInt32(b.key), bit < 32, let name = b["name"]?.value, !name.isEmpty else { continue }
-                var display = name
-                if let d = b["display"]?["name"] {
-                    if let v = d.value, !v.isEmpty { display = v }
-                    if let en = d["english"]?.value, !en.isEmpty { display = en }
+                // a display field: plain, or per language (English preferred)
+                func text(_ key: String) -> String {
+                    guard let d = b["display"]?[key] else { return "" }
+                    if let en = d["english"]?.value, !en.isEmpty { return en }
+                    return d.value ?? ""
                 }
-                out[name] = Ach(stat: statID, bit: bit, name: name, display: display)
+                let display = text("name")
+                out[name] = Ach(stat: statID, bit: bit, name: name, display: display.isEmpty ? name : display,
+                                desc: text("desc"), icon: text("icon"), iconGray: text("icon_gray"),
+                                hidden: text("hidden") == "1")
             }
         }
         return out
@@ -410,6 +418,57 @@ final class SteamAchievements: ObservableObject {
         }
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         try Data(text.utf8).write(to: state, options: .atomic)
+        // for the list in Settings (the game reads only state.txt): name, description, icons, hidden
+        var details = "appid \(app)\n"
+        func clean(_ s: String) -> String { s.replacingOccurrences(of: "\t", with: " ").replacingOccurrences(of: "\n", with: " ") }
+        for a in schema.values.sorted(by: { ($0.stat, $0.bit) < ($1.stat, $1.bit) }) {
+            details += [a.name, clean(a.desc), a.icon, a.iconGray, a.hidden ? "1" : "0"].joined(separator: "\t") + "\n"
+        }
+        try? Data(details.utf8).write(to: dir.appendingPathComponent("details.txt"), options: .atomic)
+    }
+
+    /// One FF7 Steam achievement, for the list in Settings.
+    struct Item: Identifiable {
+        var id: String { name }
+        let name: String
+        let title: String
+        let desc: String
+        let icon: URL?
+        let hidden: Bool
+        /// On Steam.
+        let got: Bool
+        /// Earned in the game, not on Steam yet.
+        let waiting: Bool
+    }
+
+    /// The achievements as of the last sync, in Steam's order.
+    func items() -> [Item] {
+        var app = "", got: [(String, Bool, String)] = []
+        for line in Self.lines(state) {
+            if line.hasPrefix("appid ") { app = String(line.dropFirst(6)) }
+            guard line.hasPrefix("ach ") else { continue }
+            let f = line.split(separator: " ", maxSplits: 3, omittingEmptySubsequences: false).map(String.init)
+            guard f.count >= 3 else { continue }
+            got.append((f[1], f[2] == "1", f.count > 3 ? f[3] : f[1]))
+        }
+        var details: [String: [String]] = [:]
+        for line in Self.lines(dir.appendingPathComponent("details.txt")) where !line.hasPrefix("appid ") {
+            let f = line.split(separator: "\t", omittingEmptySubsequences: false).map(String.init)
+            if let n = f.first { details[n] = f }
+        }
+        let waiting = Set((Self.lines(pending) + Self.lines(sending)).compactMap {
+            $0.split(separator: "\t").first.map { $0.trimmingCharacters(in: .whitespaces) }
+        })
+        return got.map { name, has, title in
+            let d = details[name] ?? []
+            let hash = has ? (d.count > 2 ? d[2] : "") : (d.count > 3 ? d[3] : "")
+            // the schema's icon is the file name ("<sha1>.jpg"); older schemas give the hash alone
+            let file = hash.contains(".") ? hash : hash + ".jpg"
+            let icon = hash.isEmpty || app.isEmpty ? nil
+                : URL(string: "https://cdn.akamai.steamstatic.com/steamcommunity/public/images/apps/\(app)/\(file)")
+            return Item(name: name, title: title, desc: d.count > 1 ? d[1] : "", icon: icon,
+                        hidden: d.count > 4 && d[4] == "1", got: has, waiting: !has && waiting.contains(name))
+        }
     }
 
     // MARK: files

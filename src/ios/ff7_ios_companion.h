@@ -19,6 +19,10 @@ void ff7_ios_companion_command(int cmd);
  * 0-2 party, 4-9 enemies), 6 Back. */
 void ff7_ios_battle_tap(int kind, int a, int b);
 
+/* Settings > Display > Screen filter, applied at once while the game runs (FFNx.toml's
+ * screen_filter is what it starts with): 0 off, 1 CRT, 2 scanlines, 3 LCD grid. */
+void ff7_ios_set_screen_filter(int filter);
+
 #ifdef __cplusplus
 }
 #endif

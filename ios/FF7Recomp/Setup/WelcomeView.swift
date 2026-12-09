@@ -30,7 +30,7 @@ struct WelcomeView: View {
                         point("puzzlepiece.extension.fill", .purple, "Mods are unlocked",
                               "Mods › Get Mods downloads 7th Heaven mods; your own .iro files go in the Files app › FF7Recomp › Mods.")
                         point("trophy.fill", Color(red: 0.85, green: 0.65, blue: 0.15), "Steam achievements, if you like",
-                              "Settings › Steam achievements signs in with a code from FF7Recomp Builder; your achievements then unlock on Steam.")
+                              "Settings › Achievements signs in to Steam with a code from FF7Recomp Builder; your achievements then unlock on Steam.")
                         point("folder.fill", .orange, "Your saves are yours",
                               "Saves, save states and mods are in the Files app › On My \(Device.name) › FF7Recomp, ready to back up.")
 

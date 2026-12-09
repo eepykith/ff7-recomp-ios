@@ -109,8 +109,8 @@ struct BuilderView: View {
 
             Spacer(minLength: 0)
             GroupBox {
-                row(title: "Achievements", status: (.secondary, "Unlock your FF7 achievements on Steam from your iPhone: FF7Recomp scans a code from here to sign in.")) {
-                    Button("Steam Sign-In Code for Achievements…") { showCode = true }
+                row(title: "Steam", status: (.secondary, "Sync your saves with Steam Cloud and unlock your FF7 achievements on Steam from your iPhone: FF7Recomp scans a code from here to sign in.")) {
+                    Button("Steam Cloud Sync and Achievements Login…") { showCode = true }
                         .disabled(steam.running)
                 }
                 .padding(6)

@@ -24,10 +24,12 @@ struct BattleMenuState: Decodable, Equatable {
     var list: List?
     var tgt: Target?
     var busy = 0
+    /// The most commands past the first column any party member has (columns = 1 + (xmax + 3) / 4).
+    var xmax = 0
 
     var choosing: Bool { st >= 0 && who >= 0 }
 
-    private enum CodingKeys: String, CodingKey { case st, who, cc, cmds, list, tgt, busy }
+    private enum CodingKeys: String, CodingKey { case st, who, cc, cmds, list, tgt, busy, xmax }
     init() {}
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -38,6 +40,7 @@ struct BattleMenuState: Decodable, Equatable {
         list = try c.decodeIfPresent(List.self, forKey: .list)
         tgt = try c.decodeIfPresent(Target.self, forKey: .tgt)
         busy = try c.decodeIfPresent(Int.self, forKey: .busy) ?? 0
+        xmax = try c.decodeIfPresent(Int.self, forKey: .xmax) ?? 0
     }
 }
 
@@ -63,6 +66,10 @@ struct BattleMenuView: View {
     let menu: BattleMenuState
     let party: [CompanionSnapshot.Member]
     let enemies: [CompanionSnapshot.Enemy]
+
+    /// Settings › Status panel: the hand beside the game's cursor (the gold outline stays).
+    static let handKey = "ff7.battleHand"
+    @AppStorage(BattleMenuView.handKey) private var hand = true
 
     private static let cursorTint = Color(red: 1, green: 0.85, blue: 0.3).opacity(0.28)
     private static let grey = Color(red: 0.5, green: 0.56, blue: 0.69)
@@ -116,37 +123,98 @@ struct BattleMenuView: View {
 
     // ---- commands ----------------------------------------------------------------------------
 
+    /// The game's own command window, as Android 2.0.30 draws it: columns of four rows (column 0
+    /// Attack or Limit, Magic, Summon, Item; the others the materia's commands), Change on the
+    /// left and Defend on the right, where the game's Left and Right take the cursor, so the pad
+    /// moves the highlight the way the buttons look. A command a character lacks stays an empty
+    /// place, and there are as many columns as the party member with the most needs, so nothing
+    /// moves when the turn passes.
     private var commands: some View {
-        let columns = max(1, (menu.cmds.map(\.c).max() ?? 0) + 1)
-        let rows = max(1, (menu.cmds.map(\.r).max() ?? 0) + 1)
-        // scrolls: on a short panel the Change and Defend row would otherwise fall off the end
+        let cols = min(4, max(1 + (max(0, menu.xmax) + 3) / 4, (menu.cmds.map(\.c).max() ?? 0) + 1))
+        let rowH: CGFloat = 44, gap: CGFloat = 6
+        let gridH = 4 * rowH + 3 * gap
+        let on = { (col: Int, row: Int) in menu.st == 1 && menu.cc.count == 2 && menu.cc[0] == col && menu.cc[1] == row }
         return ScrollView {
-          VStack(spacing: 6) {
-            HStack(alignment: .top, spacing: 6) {
-                ForEach(0..<columns, id: \.self) { col in
-                    VStack(spacing: 6) {
-                        ForEach(0..<rows, id: \.self) { row in
-                            if let cmd = menu.cmds.first(where: { $0.c == col && $0.r == row }) {
-                                let on = menu.st == 1 && menu.cc.count == 2 && menu.cc[0] == col && menu.cc[1] == row
-                                if cmd.id == Self.limitCommand || cmd.n == "Limit" {
-                                    limitCell(cmd.n.isEmpty ? "Limit" : cmd.n, on: on) { BattleTap.command(column: col, row: row) }
-                                } else {
-                                    cell(cmd.n.isEmpty ? "?" : cmd.n, on: on) { BattleTap.command(column: col, row: row) }
+            GeometryReader { geo in
+                let side = min(90, geo.size.width * (cols > 2 ? 0.13 : 0.17))
+                HStack(spacing: gap) {
+                    commandButton("\u{2039} Change", color: Self.smallCommand, on: menu.st == 2, small: true) { BattleTap.change() }
+                        .frame(width: side, height: gridH)
+                    HStack(spacing: gap) {
+                        ForEach(0..<cols, id: \.self) { col in
+                            VStack(spacing: gap) {
+                                ForEach(0..<4, id: \.self) { row in
+                                    if let cmd = menu.cmds.first(where: { $0.c == col && $0.r == row }) {
+                                        commandButton(cmd.n.isEmpty ? "?" : cmd.n, color: Self.commandColor(cmd.id),
+                                                      on: on(col, row), small: cols > 2, limit: cmd.id == Self.limitCommand) {
+                                            BattleTap.command(column: col, row: row)
+                                        }
+                                        .frame(height: rowH)
+                                    } else {
+                                        // a place this character doesn't have: a faint outline, so the others stay put
+                                        RoundedRectangle(cornerRadius: rowH * 0.22)
+                                            .strokeBorder(Color.white.opacity(0.19), lineWidth: 1)
+                                            .frame(height: rowH)
+                                    }
                                 }
-                            } else {
-                                Color.clear.frame(maxWidth: .infinity, minHeight: 40)
                             }
                         }
                     }
+                    commandButton("Defend \u{203A}", color: Self.defendColor, on: menu.st == 3, small: true) { BattleTap.defend() }
+                        .frame(width: side, height: gridH)
                 }
             }
-            HStack(spacing: 6) {
-                cell("Change", on: menu.st == 2, small: true) { BattleTap.change() }
-                cell("Defend", on: menu.st == 3, small: true) { BattleTap.defend() }
-            }
-          }
+            .frame(height: gridH)
+            .padding(.leading, hand ? 14 : 4).padding(.trailing, 4)   // room for the cursor
+            .padding(.vertical, 4)
         }
     }
+
+    // the command colours of Android 2.0.30 (CompanionView.cmdColor)
+    private static let smallCommand = Color(hex: 0x242C55)
+    private static let defendColor = Color(hex: 0xA83232)
+    private static func commandColor(_ id: Int) -> Color {
+        switch id {
+        case 1, 0x18, 0x19, 0x1A, 0x1B: return Color(hex: 0x2A3E9E)   // Attack, Cloud's 2x-Cut etc.
+        case 2, 0x15: return Color(hex: 0x2E8A4A)                     // Magic, W-Magic
+        case 3, 0x16: return Color(hex: 0x6C45C2)                     // Summon, W-Summon
+        case 4, 0x17: return Color(hex: 0xC7841B)                     // Item, W-Item
+        case 0xD: return Color(hex: 0x1F7FA8)                         // E.Skill
+        case 5, 0x11: return Color(hex: 0x2E6E7A)                     // Steal, Mug
+        case 6: return Color(hex: 0x3A6FB0)                           // Sense
+        default: return Color(hex: 0x4A5578)
+        }
+    }
+
+    /// A command: its colour (Limit cycling through the hues, as the game flashes it), a light
+    /// border, and the game's cursor as a gold outline with the hand at the left.
+    private func commandButton(_ label: String, color: Color, on: Bool, small: Bool = false, limit: Bool = false,
+                               action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            GeometryReader { g in
+                let r = min(g.size.width, g.size.height) * 0.22
+                TimelineView(.animation(paused: !limit)) { ctx in
+                    let t = ctx.date.timeIntervalSinceReferenceDate
+                    let fill = limit ? Color(hue: (t * 0.8).truncatingRemainder(dividingBy: 1), saturation: 0.65, brightness: 0.85) : color
+                    ZStack {
+                        RoundedRectangle(cornerRadius: r).fill(fill)
+                        RoundedRectangle(cornerRadius: r)
+                            .strokeBorder(limit ? Color.white : Color.white.opacity(0.56), lineWidth: limit ? 2.5 : 1.5)
+                        Text(label)
+                            .font(.system(size: small ? 13 : 15, weight: .semibold))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                            .foregroundStyle(.white)
+                            .shadow(color: .black.opacity(0.6), radius: 1, x: 0, y: 1)
+                            .padding(.horizontal, 6)
+                    }
+                    .battleCursor(on, radius: r, hand: hand)
+                }
+            }
+        }
+        .buttonStyle(BattleButtonStyle())
+    }
+
 
     // ---- lists -------------------------------------------------------------------------------
 
@@ -177,6 +245,7 @@ struct BattleMenuView: View {
                                 .padding(.horizontal, 8)
                                 .frame(maxWidth: .infinity, minHeight: 36)
                                 .ff7Window(highlight: i == cursor ? Self.cursorTint : nil)
+                                .battleCursor(i == cursor, radius: 7, hand: hand)
                             }
                             .buttonStyle(BattleButtonStyle())
                             .disabled(e.g == 1)
@@ -184,6 +253,7 @@ struct BattleMenuView: View {
                         }
                     }
                 }
+                .padding(.leading, hand ? 14 : 4).padding(.trailing, 4).padding(.vertical, 4)   // room for the cursor
             }
             .onAppear { proxy.scrollTo(cursor, anchor: .center) }
             .onChange(of: cursor) { withAnimation(.easeOut(duration: 0.15)) { proxy.scrollTo(cursor, anchor: .center) } }
@@ -213,6 +283,7 @@ struct BattleMenuView: View {
                 // a target covering a whole side (or everyone): the hand is already there
                 cell("OK", on: false, small: true) { BattleTap.target(actor: t.cur) }
             }
+            .padding(.leading, hand ? 14 : 4).padding(.trailing, 4).padding(.vertical, 4)   // room for the cursor
         }
     }
 
@@ -224,30 +295,6 @@ struct BattleMenuView: View {
 
     /// The Limit command (kernel command 0x14), which takes Attack's place when the gauge is full.
     private static let limitCommand = 0x14
-
-    /// Limit as the game shows it ready: a pink window that pulses like its full gauge.
-    private func limitCell(_ label: String, on: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(label)
-                .font(.system(size: 15, weight: .bold))
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .foregroundStyle(.white)
-                .padding(.horizontal, 6)
-                .frame(maxWidth: .infinity, minHeight: 40)
-                .ff7Window(highlight: on ? Self.cursorTint : nil, limit: true)
-                .overlay {
-                    TimelineView(.animation) { ctx in
-                        let t = ctx.date.timeIntervalSinceReferenceDate
-                        let pulse = (sin(t * 2 * .pi * 1.2) + 1) / 2
-                        RoundedRectangle(cornerRadius: 7)
-                            .fill(Color(red: 1, green: 0.75, blue: 0.92).opacity(0.08 + 0.32 * pulse))
-                    }
-                    .allowsHitTesting(false)
-                }
-        }
-        .buttonStyle(BattleButtonStyle())
-    }
 
     private var padOnly: some View {
         Text("Choose this one with the pad")
@@ -270,6 +317,7 @@ struct BattleMenuView: View {
                 .frame(maxWidth: .infinity, minHeight: small ? 34 : 40)
                 .ff7Window(highlight: on ? Self.cursorTint : nil, enemy: enemy)
                 .opacity(enabled ? 1 : 0.55)
+                .battleCursor(on, radius: 7, hand: hand)
         }
         .buttonStyle(BattleButtonStyle())
         .disabled(!enabled)
@@ -283,5 +331,46 @@ private struct BattleButtonStyle: ButtonStyle {
                 RoundedRectangle(cornerRadius: 7)
                     .fill(Color.white.opacity(configuration.isPressed ? 0.3 : 0))
             }
+    }
+}
+
+private extension Color {
+    /// 0xRRGGBB, as Android's CompanionView writes its colours.
+    init(hex: UInt32) {
+        self.init(red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255, blue: Double(hex & 0xFF) / 255)
+    }
+}
+
+/// The game's cursor as Android 2.0.30 draws it: a gold outline around what it's on and, if
+/// wanted, a hand bobbing at its left. The same on the commands, the lists and the targets.
+private struct BattleCursor: ViewModifier {
+    let on: Bool
+    let radius: CGFloat
+    let hand: Bool
+
+    func body(content: Content) -> some View {
+        content.overlay {
+            if on {
+                ZStack(alignment: .leading) {
+                    RoundedRectangle(cornerRadius: radius + 3)
+                        .stroke(Color(hex: 0xFFD24A), lineWidth: 3)
+                        .padding(-3)
+                    if hand {
+                        TimelineView(.animation) { ctx in
+                            Text("\u{1F449}")
+                                .font(.system(size: 20))
+                                .offset(x: -12 + sin(ctx.date.timeIntervalSinceReferenceDate * 1000 / 160) * 3)
+                        }
+                    }
+                }
+                .allowsHitTesting(false)
+            }
+        }
+    }
+}
+
+private extension View {
+    func battleCursor(_ on: Bool, radius: CGFloat, hand: Bool) -> some View {
+        modifier(BattleCursor(on: on, radius: radius, hand: hand))
     }
 }

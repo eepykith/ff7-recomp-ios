@@ -133,11 +133,11 @@ sealed class MainForm : Form
         a.ColumnStyles[0] = new ColumnStyle(SizeType.Absolute, 100);
         a.ColumnStyles[1] = new ColumnStyle(SizeType.Percent, 100);
         a.ColumnStyles[2] = new ColumnStyle(SizeType.AutoSize);
-        a.Controls.Add(Heading("Achievements"), 0, 0);
-        var aText = Wrap("Unlock your FF7 achievements on Steam from your iPhone: FF7Recomp scans a code from here to sign in.");
+        a.Controls.Add(Heading("Steam"), 0, 0);
+        var aText = Wrap("Sync your saves with Steam Cloud and unlock your FF7 achievements on Steam from your iPhone: FF7Recomp scans a code from here to sign in.");
         aText.ForeColor = Gray;
         a.Controls.Add(aText, 1, 0);
-        var code = new Button { Text = "Steam Sign-In Code for Achievements…", AutoSize = true };
+        var code = new Button { Text = "Steam Cloud Sync and Achievements Login…", AutoSize = true };
         code.Click += (_, _) =>
         {
             using var f = new SteamCodeForm();
