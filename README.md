@@ -40,8 +40,8 @@
 
 > [!NOTE]
 > **Pre-release, [v0.7c](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7c).** Played
-> on an iPhone Duo through the first reactor; the full game is expected to be playable. Expect rough
-> edges. Sideload only — not on the App Store.
+> on an iPhone Duo through Midgar and out onto the world map; the full game is expected to be
+> playable. Expect rough edges. Sideload only — not on the App Store.
 
 ---
 
@@ -481,7 +481,7 @@ Tried another mod? [Tell us how it went](https://github.com/eepykith/ff7-recomp-
 
 ### What works
 
-Played on an **iPhone Duo** through the first reactor; the full game is expected to be playable.
+Played on an **iPhone Duo** through Midgar and out onto the world map; the full game is expected to be playable.
 
 - **The game** — field, battles, menus, movies, music and sound effects; saves and save states.
 - **Display** — 16:9 widescreen by default (battles, world map and wide fields fill the width;
