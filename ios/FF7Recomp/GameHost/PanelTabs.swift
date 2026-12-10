@@ -40,6 +40,7 @@ struct PanelTabBar: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                         .foregroundStyle(selected ? .white : glow ? Self.gold : CompanionPanel.soft.opacity(0.8))
+                        .padding(.horizontal, 5)       // room inside the border before the text shrinks
                         .frame(maxWidth: .infinity, minHeight: 28)
                         .background {
                             RoundedRectangle(cornerRadius: 6)

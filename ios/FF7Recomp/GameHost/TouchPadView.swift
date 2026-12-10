@@ -22,12 +22,22 @@ import UIKit
 /// lands on Save or Load. The d-pad and face buttons sit high in the columns, where a thumb
 /// reaches with the hands holding the lower edge.
 ///
+/// Side by side (Settings › Status panel, landscape only): the picture on one side at its aspect
+/// ratio and the status panel with its buttons on the other, full height (Swap sides: the panel
+/// on the left). With the panel on the right the face buttons stand in a column at the screen's
+/// edge beyond it; with it on the left the d-pad lies over its lower corner (PadLayout). As FF7Recomp for
+/// Android's Side by side layout (1.1.35-1.1.37).
+///
 /// Where each part goes exactly, and the player's own layout: PadLayout.swift.
 struct PlayLayout {
+    /// Side by side: which side of the screen the status panel takes.
+    enum PanelSide: String { case left, right }
+
     static let button: CGFloat = 48          // d-pad / face button side at scale 1
     static let gap: CGFloat = 4
     static let cluster = button * 3 + gap * 2 // 152: one d-pad or face-button cluster
     static let edge: CGFloat = 8              // margin to the screen edge and the picture
+    static let faceColumn: CGFloat = 92       // side by side, panel on the right: the face buttons' column
 
     let screen: CGSize
     let picture: CGRect
@@ -46,14 +56,24 @@ struct PlayLayout {
     let panel: CGRect?         // portrait: the status panel
     let deck: CGRect?          // portrait: the panel's command buttons
     let deckColumns: Int       // buttons per row in the deck
+    let panelSide: PanelSide?  // landscape side by side: the panel's side (nil: not side by side)
+    /// The player's pad layout is kept per screen size, and apart for each Side by side panel side.
+    var padKey: String {
+        PadSettings.screenKey(screen) + (panelSide.map { "-beside-\($0.rawValue)" } ?? "")
+    }
+    /// The quit and guide buttons sit on the status panel's top right, which keeps that room free.
+    var panelReservesQuit: Bool { panelSide == .right || (panelSide == nil && !showsPad) }
 
     /// `aspect`: the picture's width over its height (4:3 or 16:9). `pictureAtTop`: in landscape,
     /// the picture keeps to the top of the screen, for the screen reflection below it. `fold`:
     /// upright, the screen folds across the middle (the iPhone Duo), so nothing sits there.
+    /// `sideBySide`: in landscape, the status panel beside the picture, on that side.
     init(size: CGSize, safe: EdgeInsets, padHidden: Bool = false, aspect: CGFloat = 4.0 / 3.0,
-         pictureAtTop: Bool = false, fold: Bool = true) {
+         pictureAtTop: Bool = false, fold: Bool = true, sideBySide: PanelSide? = nil) {
         if size.height > size.width {
             self.init(portrait: size, safe: safe, padHidden: padHidden, aspect: aspect, fold: fold)
+        } else if let side = sideBySide {
+            self.init(sideBySide: size, safe: safe, padHidden: padHidden, aspect: aspect, side: side)
         } else {
             self.init(landscape: size, safe: safe, padHidden: padHidden, aspect: aspect, atTop: pictureAtTop)
         }
@@ -103,6 +123,59 @@ struct PlayLayout {
         panel = nil
         deck = nil
         deckColumns = 0
+        panelSide = nil
+    }
+
+    /// Landscape, side by side: the panel column (at least 320 wide) on one side, the picture as
+    /// large as the rest allows (at least 55 % of the width, at most the full height), centred
+    /// top to bottom. The pad over the
+    /// picture's edges as on a screen with narrow bars; quit in the screen's top-right corner.
+    private init(sideBySide size: CGSize, safe: EdgeInsets, padHidden: Bool, aspect: CGFloat, side: PanelSide) {
+        screen = size
+        panelSide = side
+        let gutter: CGFloat = 8
+        let scale: CGFloat = size.height >= 600 ? 1 : 0.85
+        // panel on the right: the face buttons stand in a column at the screen's right edge,
+        // beyond the panel; it gets the side inset, widened to fit them (PadLayout)
+        let faceRoom = side == .right && !padHidden ? Self.faceColumn * scale : 0
+        let x0 = safe.leading + Self.edge
+        let x1 = size.width - max(safe.trailing + Self.edge, faceRoom)
+        let usable = x1 - x0
+        let top = safe.top + Self.edge, bottom = size.height - max(safe.bottom, Self.edge)
+        let tallest = (bottom - top) * aspect                   // the picture at the full height
+        let width = min(tallest, max(usable - 320 - gutter, usable * 0.55))
+        let panelWidth = usable - width - gutter
+        let height = width / aspect
+        picture = CGRect(x: side == .right ? x0 : x1 - width, y: (size.height - height) / 2,
+                         width: width, height: height)
+        let px = side == .right ? x1 - panelWidth : x0
+        let deckHeight: CGFloat = CompanionDeck.rowHeight
+        deckColumns = 5
+        deck = CGRect(x: px, y: bottom - deckHeight, width: panelWidth, height: deckHeight)
+        panel = CGRect(x: px, y: top, width: panelWidth, height: bottom - deckHeight - Self.edge - top)
+
+        self.scale = scale
+        column = Self.cluster * scale
+        // over the picture, inside the screen's side safe area
+        let gl = side == .right ? safe.leading + Self.edge : picture.minX + Self.edge
+        let gr = side == .right ? picture.maxX - Self.edge : size.width - safe.trailing - Self.edge
+        leftX = gl + column / 2
+        rightX = gr - column / 2
+        rowLeftX = leftX
+        rowRightX = rightX
+        if side == .right {
+            // quit and the guide button end the panel's top row, centred on its 34 pt window
+            quitX = x1 - 18 * scale
+            quitY = top + 17 - 18 * scale
+            topY = safe.top + 2 * Self.edge
+        } else {
+            quitX = size.width - safe.trailing - Self.edge - 18 * scale
+            quitY = safe.top + 2 * Self.edge
+            topY = quitY + 36 * scale + Self.edge
+        }
+        bottomY = size.height - Self.edge
+        clusterY = bottomY - column / 2
+        showsPad = !padHidden
     }
 
     /// Upright: picture on top; pad columns at the sides and the status panel between them.
@@ -152,6 +225,7 @@ struct PlayLayout {
         deckColumns = 5
         deck = CGRect(x: x0, y: bottomY - deckHeight, width: x1 - x0, height: deckHeight)
         panel = CGRect(x: x0, y: top, width: x1 - x0, height: bottomY - deckHeight - Self.edge - top)
+        panelSide = nil
     }
 }
 
@@ -173,7 +247,7 @@ struct TouchPadView: View {
     var body: some View {
         let items = layout.padItems(
             shown: PadSettings.shown(hiddenList),
-            adjust: PadSettings.layouts(layoutJSON)[PadSettings.screenKey(layout.screen)] ?? [:])
+            adjust: PadSettings.layouts(layoutJSON)[layout.padKey] ?? [:])
         let quitSide = 36 * layout.scale
         ZStack(alignment: .topLeading) {
             if !items.isEmpty {

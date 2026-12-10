@@ -17,18 +17,22 @@ struct PadLayoutEditor: View {
     @State private var hingeOpen: Bool?
     @AppStorage("screenReflection") private var screenReflection = true
     @AppStorage(GameOptions.Key.stretch) private var stretch = false
+    @AppStorage(GameOptions.Key.sideBySide) private var sideBySide = false
+    @AppStorage(GameOptions.Key.swapSides) private var swapSides = false
 
     var body: some View {
         GeometryReader { safeGeo in
             GeometryReader { geo in
                 let safe = PadSettings.insets(for: geo.size) ?? safeGeo.safeAreaInsets
                 // as play lays it out: on an iPad in landscape with the reflection, the picture at the top
-                let atTop = screenReflection && !stretch && hingeOpen == nil
+                let side = GameOptions.panelSide(sideBySide: sideBySide, swap: swapSides)
+                let atTop = screenReflection && !stretch && hingeOpen == nil && side == nil
                     && PlayLayout.reflectsInLandscape(size: geo.size, aspect: AspectMode.current.ratio)
                 let layout = PlayLayout(size: geo.size, safe: safe, aspect: AspectMode.current.ratio,
                                         pictureAtTop: atTop,
-                                        fold: !(hingeOpen == nil && PlayOrientation.allowsPortrait(geo.size, hingeOpen: nil)))
-                let key = PadSettings.screenKey(geo.size)
+                                        fold: !(hingeOpen == nil && PlayOrientation.allowsPortrait(geo.size, hingeOpen: nil)),
+                                        sideBySide: side)
+                let key = layout.padKey
                 let adjust = working[key] ?? [:]
                 let items = layout.padItems(shown: PadSettings.shown(hiddenList), adjust: adjust)
                 ZStack(alignment: .topLeading) {

@@ -180,6 +180,7 @@ extension View {
 struct CompanionPanel: View {
     let state: CompanionSnapshot
     var reserveTrailing: CGFloat = 0      // room kept free at the top right (the quit and guide buttons)
+    var reserveOutside = false            // side by side: the top window ends before the buttons, not under them
     @AppStorage(Missables.enabledKey) private var missablesOn = true
     @State private var missOpen = false
 
@@ -337,11 +338,15 @@ struct CompanionPanel: View {
             Text("\(Self.clock(state.time))   \(state.gil) G")
                 .font(.system(size: 13, weight: .semibold).monospacedDigit())
                 .foregroundStyle(Self.soft)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
         }
         .padding(.horizontal, 12)
-        .padding(.trailing, reserveTrailing)
+        .padding(.vertical, 5)                 // text kept off the window's top and bottom edges
+        .padding(.trailing, reserveOutside ? 0 : reserveTrailing)
         .frame(maxWidth: .infinity, minHeight: 34)
         .ff7Window()
+        .padding(.trailing, reserveOutside ? reserveTrailing : 0)
     }
 
     private var enemies: some View {
@@ -363,9 +368,10 @@ struct CompanionPanel: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
-        .padding(.trailing, reserveTrailing)
+        .padding(.trailing, reserveOutside ? 0 : reserveTrailing)
         .frame(maxWidth: .infinity, minHeight: 34)
         .ff7Window()
+        .padding(.trailing, reserveOutside ? reserveTrailing : 0)
     }
 
     @ViewBuilder
@@ -520,6 +526,7 @@ struct CompanionDeck: View {
             .lineLimit(1)
             .minimumScaleFactor(0.6)
             .foregroundStyle(.white)
+            .padding(.horizontal, 5)                   // room inside the border before the text shrinks
             .frame(maxWidth: .infinity, minHeight: Self.rowHeight)
             .ff7Window(highlight: on ? Color.green.opacity(0.3) : nil)
     }

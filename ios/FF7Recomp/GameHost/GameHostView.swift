@@ -29,6 +29,8 @@ struct GameHostView: View {
     @AppStorage("reflectionStrength") private var reflectionStrength = 1.5
     @AppStorage("screenGlow") private var screenGlow = false
     @AppStorage(GameOptions.Key.stretch) private var stretch = false
+    @AppStorage(GameOptions.Key.sideBySide) private var sideBySide = false
+    @AppStorage(GameOptions.Key.swapSides) private var swapSides = false
     @State private var controller = Self.hasGamepad()
     @AppStorage(TouchPadMode.key) private var touchPadMode = TouchPadMode.auto
     @State private var companion = CompanionSnapshot.empty
@@ -50,24 +52,26 @@ struct GameHostView: View {
                 // Screen reflection: the iPhone Duo upright with its hinge open; an iPad upright,
                 // or in landscape when the picture leaves a band below it (it then keeps to the top)
                 let iPad = hingeOpen == nil && PlayOrientation.allowsPortrait(geo.size, hingeOpen: nil)
-                let reflectBelow = screenReflection && iPad && !stretch      // Stretch to fill wins
+                let side = GameOptions.panelSide(sideBySide: sideBySide, swap: swapSides)
+                let reflectBelow = screenReflection && iPad && !stretch && side == nil   // Stretch to fill and Side by side win
                     && PlayLayout.reflectsInLandscape(size: geo.size, aspect: AspectMode.playing.ratio)
                 let layout = PlayLayout(size: geo.size, safe: safe,
                                         padHidden: touchPadMode.hidesPad(controller: controller),
                                         aspect: AspectMode.playing.ratio,
-                                        pictureAtTop: reflectBelow, fold: !iPad)
+                                        pictureAtTop: reflectBelow, fold: !iPad, sideBySide: side)
+                let beside = layout.panelSide != nil
                 ZStack(alignment: .topLeading) {
                     Color.black
 
                     let reflect = reflectBelow
-                        || (screenReflection && (hingeOpen == true || iPad) && layout.panel != nil)
+                        || (screenReflection && (hingeOpen == true || iPad) && layout.panel != nil && !beside)
                     // Settings › Display › Stretch to fill: the 16:9 picture widened to the whole
                     // screen on its side (no bars, no glow)
                     let fill = stretch && AspectMode.playing == .widescreen && layout.panel == nil && !reflect
                     // upright with the status panel: the picture keeps the top half and is widened
                     // to the screen's edges (4:3 leaves narrow side bars there otherwise)
-                    let fillWidth = stretch && layout.panel != nil && layout.picture.width < geo.size.width
-                    let glow = screenGlow && !reflect && !fill && !fillWidth ? Self.glowScale(picture: layout.picture, in: geo.size) : 0
+                    let fillWidth = stretch && layout.panel != nil && !beside && layout.picture.width < geo.size.width
+                    let glow = screenGlow && !reflect && !fill && !fillWidth && !beside ? Self.glowScale(picture: layout.picture, in: geo.size) : 0
                     MetalSurfaceView(reflection: reflect, glowScale: glow)
                         .frame(width: layout.picture.width, height: layout.picture.height)
                         .scaleEffect(x: fill || fillWidth ? geo.size.width / max(layout.picture.width, 1) : 1,
@@ -122,12 +126,13 @@ struct GameHostView: View {
                     }
 
                     if let panel = layout.panel, guideInPanel {
-                        GuideView(compact: true, reserveTrailing: layout.showsPad ? 0 : 86 * layout.scale) { guideInPanel = false }
+                        GuideView(compact: true, reserveTrailing: layout.panelReservesQuit ? 86 * layout.scale : 0) { guideInPanel = false }
                             .clipShape(RoundedRectangle(cornerRadius: 10))
                             .frame(width: panel.width, height: panel.height)
                             .offset(x: panel.minX, y: panel.minY)
                     } else if let panel = layout.panel {
-                        CompanionPanel(state: companion, reserveTrailing: layout.showsPad ? 0 : 86 * layout.scale)   // pad hidden: quit and the guide button sit on the panel
+                        CompanionPanel(state: companion, reserveTrailing: layout.panelReservesQuit ? 88 * layout.scale : 0,
+                                       reserveOutside: layout.panelSide == .right)   // pad hidden: quit and the guide button sit on the panel
                             .frame(width: panel.width, height: panel.height)
                             .overlay(alignment: .bottom) {
                                 if let note {

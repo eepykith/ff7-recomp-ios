@@ -31,10 +31,18 @@ enum GameOptions {
         static let musicVolume = "ff7.musicVolume"
         static let sfxVolume = "ff7.sfxVolume"
         static let stretch = "ff7.stretch"
+        /// Landscape: the status panel beside the game (Android's Side by side); swapped: on the left.
+        static let sideBySide = "ff7.sideBySide"
+        static let swapSides = "ff7.swapSides"
     }
 
     /// Registered defaults, so reads before the first change see them. On an iPad, Stretch to
     /// fill starts on: its screen is near 4:3, so a 16:9 picture would otherwise leave a band.
+    /// Side by side's panel side in landscape, or nil when it's off.
+    static func panelSide(sideBySide: Bool, swap: Bool) -> PlayLayout.PanelSide? {
+        sideBySide ? (swap ? .left : .right) : nil
+    }
+
     @MainActor static func registerDefaults() {
         UserDefaults.standard.register(defaults: [
             Key.speedSteps: 0, Key.startSpeed: 1.0, Key.frameSkip: true, Key.catchUp: true,

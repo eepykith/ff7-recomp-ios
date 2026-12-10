@@ -159,7 +159,9 @@ extension PlayLayout {
 
     /// The pad as it comes: a round d-pad in the left column; in the right column a big OK (A)
     /// with Back (B) below to its left, and the smaller Menu (Y) and Switch (X) above them;
-    /// L1 / Select and Start / R1 in pairs at the top of the columns.
+    /// L1 / Select and Start / R1 in pairs at the top of the columns. Side by side with the panel
+    /// on the right, the face buttons stand in a column at the screen's edge instead; with Swap
+    /// sides, OK and Back take the bottom-right corner and the d-pad the panel's lower left.
     func defaultPadItems() -> [PadItem] {
         let s = scale
         let dpad = CGPoint(x: leftX, y: clusterY)
@@ -172,12 +174,35 @@ extension PlayLayout {
         let pairGap = PlayLayout.gap * 2 * s
         let rowY = topY + pill.height / 2
         let half = (pairGap + pill.width) / 2
+        let corner = CGPoint(x: screen.width, y: screen.height)   // bottom right
+        var dpadAt = dpad, dpadSide = PlayLayout.cluster
+        var ok = (at(face, 40, 8), CGFloat(70)), back = (at(face, -30, 44), CGFloat(62))
+        var menu = (at(face, 30, -58), CGFloat(50)), swap = (at(face, -36, -48), CGFloat(50))
+        switch panelSide {
+        case .right:
+            // side by side, panel on the right: the face buttons one above another in the column
+            // at the screen's right edge, curving in a little at the bottom for the thumb: Switch
+            // and Menu together, then a gap, then OK and Back. A smaller d-pad, low in its corner.
+            ok.0 = at(corner, -40, -197); back.0 = at(corner, -57, -129)
+            menu.0 = at(corner, -31, -264); swap.0 = at(corner, -33, -321)
+            dpadAt = CGPoint(x: leftX, y: screen.height - 76 * s)
+            dpadSide = PlayLayout.cluster * 0.73
+        case .left:
+            // Swap sides: a big OK in the bottom-right corner with Back beside it to the left,
+            // Menu and Switch above OK at the edge; the d-pad over the panel's lower left
+            ok = (at(corner, -49, -112), 86); back = (at(corner, -115, -59), 62)
+            menu = (at(corner, -33, -232), 49); swap = (at(corner, -32, -287), 43)
+            dpadAt = CGPoint(x: (panel?.minX ?? 0) + 80 * s, y: screen.height - 167 * s)
+            dpadSide = 116
+        case nil:
+            break
+        }
         return [
-            PadItem(element: .dpad, center: dpad, size: circle(PlayLayout.cluster)),
-            PadItem(element: .ok, center: at(face, 40, 8), size: circle(70)),
-            PadItem(element: .back, center: at(face, -30, 44), size: circle(62)),
-            PadItem(element: .menu, center: at(face, 30, -58), size: circle(50)),
-            PadItem(element: .swap, center: at(face, -36, -48), size: circle(50)),
+            PadItem(element: .dpad, center: dpadAt, size: circle(dpadSide)),
+            PadItem(element: .ok, center: ok.0, size: circle(ok.1)),
+            PadItem(element: .back, center: back.0, size: circle(back.1)),
+            PadItem(element: .menu, center: menu.0, size: circle(menu.1)),
+            PadItem(element: .swap, center: swap.0, size: circle(swap.1)),
             PadItem(element: .l1, center: CGPoint(x: rowLeftX - half, y: rowY), size: pill),
             PadItem(element: .select, center: CGPoint(x: rowLeftX + half, y: rowY), size: pill),
             PadItem(element: .start, center: CGPoint(x: rowRightX - half, y: rowY), size: pill),

@@ -12,6 +12,8 @@ struct SettingsView: View {
     @AppStorage("reflectionStrength") private var reflectionStrength = 1.5
     @AppStorage("screenGlow") private var screenGlow = false
     @AppStorage(GameOptions.Key.stretch) private var stretch = false
+    @AppStorage(GameOptions.Key.sideBySide) private var sideBySide = false
+    @AppStorage(GameOptions.Key.swapSides) private var swapSides = false
     @AppStorage(GameOptions.Key.screenFilter) private var screenFilter = ScreenFilter.off
     @AppStorage(GameOptions.Key.hdr) private var hdr = false
     @AppStorage(GameOptions.Key.lighting) private var lighting = false
@@ -41,30 +43,54 @@ struct SettingsView: View {
             }
 
             Section {
-                Picker("Picture", selection: $model.aspect) {
+                Picker(selection: $model.aspect) {
                     ForEach(AspectMode.allCases) { Text($0.label).tag($0) }
+                } label: {
+                    info("Picture", AspectMode.allCases.map { "\($0.label): \($0.detail)" }.joined(separator: "\n\n")
+                         + "\n\nApplies the next time the game starts.")
                 }
-                Picker("Frame rate", selection: $model.frameRate) {
+                Picker(selection: $model.frameRate) {
                     ForEach(FrameRate.allCases) { Text($0.label).tag($0) }
+                } label: {
+                    info("Frame rate", FrameRate.allCases.map { "\($0.label): \($0.detail)" }.joined(separator: "\n\n")
+                         + "\n\nApplies the next time the game starts.")
                 }
-                Toggle("Keep normal speed", isOn: $catchUp)
-                Toggle("Stretch to fill", isOn: $stretch)
-                Toggle("Advanced lighting", isOn: $lighting)
+                Toggle(isOn: $catchUp) {
+                    info("Keep normal speed", "When the \(Device.name) can't draw every frame in time (a heavy spell, a warm phone at 120 FPS), a few frames are skipped so the game doesn't slow down. It never skips while it keeps up.")
+                }
+                Toggle(isOn: $stretch) {
+                    info("Stretch to fill", "In 16:9 the picture is widened to the whole screen, on its side, with no bars. In 4:3 the game also draws into the black bands it keeps at the top and bottom, so the picture meets the screen glow. Held upright with the status panel, the picture is widened to the screen's sides.")
+                }
+                Toggle(isOn: $lighting) {
+                    info("Advanced lighting", "FFNx's real-time lighting and shadows. It looks better and works the GPU harder.")
+                }
                 if lighting {
-                    Toggle("Off in battles", isOn: $lightingOffInBattle)
-                    Picker("Shadow detail", selection: $shadowDetail) {
+                    Toggle(isOn: $lightingOffInBattle) {
+                        info("Off in battles", "Keeps advanced lighting for the field and the world map, and turns it off in battles.")
+                    }
+                    Picker(selection: $shadowDetail) {
                         Text("High").tag(4096)
                         Text("Medium").tag(2048)
                         Text("Low").tag(1024)
+                    } label: {
+                        info("Shadow detail", "Medium and Low draw softer shadows for less GPU work and heat.")
                     }
                 }
-                Picker("Screen filter", selection: $screenFilter) {
+                Picker(selection: $screenFilter) {
                     ForEach(ScreenFilter.allCases) { Text($0.label).tag($0) }
+                } label: {
+                    info("Screen filter", "CRT draws scanlines, a fine RGB mask and darker corners like an old TV. Scanlines draws the lines alone. LCD grid outlines each of the game's pixels like a handheld's screen. Changes right away.")
                 }
                 .onChange(of: screenFilter) { _, f in ff7_ios_set_screen_filter(Int32(f.rawValue)) }
-                Toggle("HDR highlights", isOn: $hdr)
-                Toggle("Screen glow", isOn: $screenGlow)
-                Toggle("Screen reflection", isOn: $screenReflection)
+                Toggle(isOn: $hdr) {
+                    info("HDR highlights", "The brightest light in the game, such as spells, Mako, fire and flashes, goes brighter than white on the \(Device.name)'s screen; the rest of the picture stays as it is. Uses a little more battery. Applies the next time the game starts.")
+                }
+                Toggle(isOn: $screenGlow) {
+                    info("Screen glow", "Fills the black bars beside the picture with its blurred colours. Changes right away.")
+                }
+                Toggle(isOn: $screenReflection) {
+                    info("Screen reflection", "A soft mirror of the game below it, on an iPhone Duo held upright (open or half-folded) and on an iPad held upright, or sideways in 16:9, where the picture then keeps to the top. Reflection strength sets how bright it is. Changes right away.")
+                }
                 if screenReflection {
                     LabeledContent("Reflection strength") {
                         Slider(value: $reflectionStrength, in: 0.1...2.0)
@@ -78,48 +104,69 @@ struct SettingsView: View {
                 }
             } header: {
                 Text("Display")
-            } footer: {
-                Text(model.aspect.detail + " " + model.frameRate.detail + " Both apply the next time the game starts. Keep normal speed: when the \(Device.name) can't draw every frame in time (a heavy spell, a warm phone at 120 FPS), a few frames are skipped so the game doesn't slow down; it never skips while it keeps up. Stretch to fill: in 16:9 the picture is widened to the whole screen, on its side, with no bars; in 4:3 the game also draws into the black bands it keeps at the top and bottom, so the picture meets the screen glow; held upright with the status panel, the picture is widened to the screen's sides. Advanced lighting is FFNx's real-time lighting and shadows: it looks better and works the GPU harder; Off in battles keeps it for the field and the world map. Shadow detail: Medium and Low draw softer shadows for less GPU work and heat. Screen filter: CRT draws scanlines, a fine RGB mask and darker corners like an old TV; Scanlines draws the lines alone; LCD grid outlines each of the game's pixels like a handheld's screen. HDR highlights: the brightest light in the game, such as spells, Mako, fire and flashes, goes brighter than white on the \(Device.name)'s screen; the rest of the picture stays as it is. It applies the next time the game starts and uses a little more battery. Screen glow fills the black bars beside the picture with its blurred colours. Screen reflection shows a soft mirror of the game below it on an iPhone Duo held upright, open or half-folded, and on an iPad held upright, or sideways in 16:9, where the picture then keeps to the top; its strength sets how bright it is. Screen filter, glow and reflection change right away.")
             }
 
             Section {
-                Toggle("Missable warnings", isOn: $missables)
-                Toggle("Hand cursor in battle commands", isOn: $battleHand)
+                Toggle(isOn: $missables) {
+                    info("Missable warnings", "When the story reaches a place with things you can't get later, a gold strip on the status panel says how many; tap it for the list. It opens by itself the first time. No spoilers: it only names places you're already in.")
+                }
+                Toggle(isOn: $battleHand) {
+                    info("Hand cursor in battle commands", "In battle, the Auto tab shows the commands on each turn, and the game's cursor is a gold outline there. With this on, the hand points at it too.")
+                }
+                Toggle(isOn: $sideBySide) {
+                    info("Side by side", "Held sideways, the game sits on one side and the status panel with its buttons on the other, so you can play in landscape with it. The picture gets smaller to make room. The on-screen pad keeps a layout of its own for each side.")
+                }
+                if sideBySide {
+                    Toggle(isOn: $swapSides) {
+                        info("Swap sides", "The status panel on the left and the game on the right.")
+                    }
+                }
             } header: {
                 Text("Status panel")
             } footer: {
-                Text("When the story reaches a place with things you can't get later, a gold strip on the status panel says how many; tap it for the list. It opens by itself the first time. No spoilers: it only names places you're already in. In battle, the Auto tab shows the commands on each turn, and the game's cursor is a gold outline there; the hand points at it too when it's on. The status panel shows on an iPhone Duo held upright and on an iPad.")
+                Text("The status panel shows on an iPhone Duo held upright, on an iPad, and with Side by side.")
             }
 
             Section {
-                Picker("On-screen pad", selection: $touchPadMode) {
+                Picker(selection: $touchPadMode) {
                     ForEach(TouchPadMode.allCases) { Text($0.label).tag($0) }
+                } label: {
+                    info("On-screen pad", "A connected game controller plays the game either way; the on-screen pad and any controller work together.")
                 }
                 Button("Buttons shown…") { showButtons = true }
-                Button("Size and layout…") { editLayout = true }
-                Toggle("Always run", isOn: $alwaysRun)
-                Toggle("Hold OK to repeat in battles", isOn: $autofire)
-                Picker("Rumble", selection: $rumble) {
+                HStack {
+                    Button("Size and layout…") { editLayout = true }
+                    Spacer()
+                    InfoButton(title: "Size and layout", text: "Drag the pad's buttons where you want them and set their size. The layout is kept for each way you hold the \(Device.name), and for each side with Side by side.")
+                }
+                .buttonStyle(.borderless)
+                Toggle(isOn: $alwaysRun) {
+                    info("Always run", "Moving runs, and holding the run button walks. Applies the next time the game starts.")
+                }
+                Toggle(isOn: $autofire) {
+                    info("Hold OK to repeat in battles", "In battle, keeping OK held presses it about five times a second. Applies the next time the game starts.")
+                }
+                Picker(selection: $rumble) {
                     Text("Off").tag(0)
                     Text("Light").tag(1)
                     Text("Strong").tag(2)
+                } label: {
+                    info("Rumble", "The \(Device.name) vibrates for quakes in the field and hits in battle. Applies the next time the game starts.")
                 }
             } header: {
                 Text("Controls")
-            } footer: {
-                Text("A connected game controller plays the game either way; the on-screen pad and any controller work together. Size and layout is kept for each way you hold the \(Device.name). Always run: moving runs, and holding the run button walks. Hold OK to repeat: in battle, keeping OK held presses it about five times a second. Rumble: the iPhone vibrates for quakes in the field and hits in battle. These apply the next time the game starts.")
             }
 
             Section {
-                Toggle("Set the volumes here", isOn: $ownVolumes)
+                Toggle(isOn: $ownVolumes) {
+                    info("Set the volumes here", "Off: the game's own Config menu sets the volumes. On: set music and sound effects here. Sound effects go up to 400% for quiet speakers; loud peaks are held back instead of crackling. Applies the next time the game starts.")
+                }
                 if ownVolumes {
                     volume("Music", $musicVolume, upTo: 100)
                     volume("Sound effects", $sfxVolume, upTo: 400)
                 }
             } header: {
                 Text("Sound")
-            } footer: {
-                Text("Off: the game's own Config menu sets the volumes. Sound effects go up to 400% for quiet speakers; loud peaks are held back instead of crackling. Applies the next time the game starts.")
             }
 
             Section {
@@ -148,15 +195,20 @@ struct SettingsView: View {
             }
 
             Section {
-                LogShareButton()
-                Toggle("Performance stats", isOn: $fpsStats)
+                HStack {
+                    LogShareButton()
+                    Spacer()
+                    InfoButton(title: "Share logs", text: "Packs the game's logs, this \(Device.name)'s model and iOS version, and your mods into a zip: attach it to a report on GitHub. Nothing is sent unless you share it. The logs are also in Files › On My iPhone › FF7Recomp › Logs.")
+                }
+                .buttonStyle(.borderless)
+                Toggle(isOn: $fpsStats) {
+                    info("Performance stats", "Adds the frame rate and the game's CPU time per frame to the log every 5 seconds, from the next time the game starts.")
+                }
                 Link(destination: LogBundle.reportURL()) {
                     Label("Report a problem", systemImage: "exclamationmark.bubble")
                 }
             } header: {
                 Text("Help")
-            } footer: {
-                Text("Share logs packs the game's logs, this \(Device.name)'s model and iOS version, and your mods into a zip: attach it to a report on GitHub. Nothing is sent unless you share it. The logs are also in Files › On My iPhone › FF7Recomp › Logs. Performance stats adds the frame rate and the game's CPU time per frame to the log every 5 seconds, from the next time the game starts.")
             }
 
             Section("About") {
@@ -177,8 +229,15 @@ struct SettingsView: View {
     }
 }
 
-/// Settings > Share logs: zips the logs (LogBundle) and opens the share sheet.
 extension SettingsView {
+    /// A setting's name with its ⓘ: tap it for what the setting does.
+    func info(_ title: String, _ text: String) -> some View {
+        HStack(spacing: 6) {
+            Text(title)
+            InfoButton(title: title, text: text)
+        }
+    }
+
     func volume(_ name: String, _ value: Binding<Int>, upTo top: Int) -> some View {
         LabeledContent(name) {
             Slider(value: Binding(get: { Double(value.wrappedValue) }, set: { value.wrappedValue = Int($0.rounded()) }),
@@ -191,6 +250,35 @@ extension SettingsView {
     }
 }
 
+/// A small ⓘ beside a setting; tapping it shows what the setting does in a popover, in place of
+/// a long explanation under the section.
+struct InfoButton: View {
+    let title: String
+    let text: String
+    @State private var shown = false
+
+    var body: some View {
+        Button { shown = true } label: {
+            Image(systemName: "info.circle")
+                .imageScale(.medium)
+                .foregroundStyle(.tint)
+        }
+        .buttonStyle(.borderless)
+        .accessibilityLabel("About \(title)")
+        .popover(isPresented: $shown) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(title).font(.headline)
+                Text(text).font(.subheadline)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding()
+            .frame(width: 320)
+            .presentationCompactAdaptation(.popover)
+        }
+    }
+}
+
+/// Settings > Share logs: zips the logs (LogBundle) and opens the share sheet.
 struct LogShareButton: View {
     var title = "Share logs"
     @State private var zip: URL?
