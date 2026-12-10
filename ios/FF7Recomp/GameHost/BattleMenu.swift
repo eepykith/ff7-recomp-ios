@@ -12,7 +12,23 @@ struct BattleMenuState: Decodable, Equatable {
         /// The entry the game's cursor is on.
         var cursor: Int { (top + row) * max(1, cols) + col }
     }
-    struct Target: Decodable, Equatable { var cur = 0, mode = 0, mask = 0 }
+    struct Target: Decodable, Equatable {
+        var cur = 0, mode = 0, mask = 0
+        /// The game's targeting flags: 0x02 means the hand starts on the enemies (Attack, attack
+        /// magic); without it, on the party (Cure, Potion...). Older cores do not send it.
+        var flags = 0
+        var forEnemies: Bool { flags & 2 != 0 }
+
+        init() {}
+        private enum CodingKeys: String, CodingKey { case cur, mode, mask, flags }
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            cur = try c.decode(Int.self, forKey: .cur)
+            mode = try c.decode(Int.self, forKey: .mode)
+            mask = try c.decode(Int.self, forKey: .mask)
+            flags = try c.decodeIfPresent(Int.self, forKey: .flags) ?? 0
+        }
+    }
 
     /// The open window: -1 nobody choosing, 0 a target, 1 the commands, 2 Change, 3 Defend,
     /// 4 E.Skill, 5 Item, 6 Magic, 7 Summon, 0x18 Limit; others (slot reels, ...) are left to the pad.
@@ -267,19 +283,22 @@ struct BattleMenuView: View {
     private var targets: some View {
         let t = menu.tgt ?? .init()
         let foes = enemies.filter { $0.hp > 0 }
+        // The side the action is meant for gets the big buttons (Android 2.0.25); the other side
+        // stays small but still there to pick. With nobody on that side, the other one is normal.
+        let enemiesBig = t.forEnemies || party.isEmpty, partyBig = !t.forEnemies || foes.isEmpty
         return ScrollView {
             VStack(spacing: 6) {
                 if !foes.isEmpty {
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 6), GridItem(.flexible(), spacing: 6)], spacing: 6) {
                         ForEach(foes, id: \.slot) { e in
                             let actor = e.slot + 3
-                            targetCell(e.name.isEmpty ? "#\(e.slot)" : e.name, actor: actor, t: t)
+                            targetCell(e.name.isEmpty ? "#\(e.slot)" : e.name, actor: actor, t: t, big: enemiesBig)
                         }
                     }
                 }
                 HStack(spacing: 6) {
                     ForEach(party.indices, id: \.self) { i in
-                        targetCell(party[i].name, actor: i, t: t)
+                        targetCell(party[i].name, actor: i, t: t, big: partyBig)
                     }
                 }
                 // a target covering a whole side (or everyone): the hand is already there
@@ -289,10 +308,12 @@ struct BattleMenuView: View {
         }
     }
 
-    private func targetCell(_ name: String, actor: Int, t: BattleMenuState.Target) -> some View {
+    private func targetCell(_ name: String, actor: Int, t: BattleMenuState.Target, big: Bool) -> some View {
         let can = t.mask & (1 << actor) != 0
         // enemies (actors 4-9) red, the party blue, so the two sides read apart at a glance
-        return cell(name, on: t.cur == actor, enabled: can, enemy: actor >= 4) { BattleTap.target(actor: actor) }
+        return cell(name, on: t.cur == actor, small: !big, tall: big, enabled: can, enemy: actor >= 4) {
+            BattleTap.target(actor: actor)
+        }
     }
 
     /// The Limit command (kernel command 0x14), which takes Attack's place when the gauge is full.
@@ -307,16 +328,16 @@ struct BattleMenuView: View {
 
     // ---- a button ----------------------------------------------------------------------------
 
-    private func cell(_ label: String, on: Bool, small: Bool = false, enabled: Bool = true, enemy: Bool = false,
+    private func cell(_ label: String, on: Bool, small: Bool = false, tall: Bool = false, enabled: Bool = true, enemy: Bool = false,
                       action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(label)
-                .font(.system(size: small ? 13 : 15, weight: .semibold))
+                .font(.system(size: tall ? 19 : small ? 13 : 15, weight: .semibold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .foregroundStyle(enabled ? .white : Self.grey)
                 .padding(.horizontal, 6)
-                .frame(maxWidth: .infinity, minHeight: small ? 34 : 40)
+                .frame(maxWidth: .infinity, minHeight: tall ? 60 : small ? 34 : 40)
                 .ff7Window(highlight: on ? Self.cursorTint : nil, enemy: enemy)
                 .opacity(enabled ? 1 : 0.55)
                 .battleCursor(on, radius: 7, hand: hand)
