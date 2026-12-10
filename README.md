@@ -47,8 +47,10 @@
 
 ## What's new in 0.10
 
-**Side by side.** Hold the phone sideways and the status panel sits beside the game, with its
-buttons under it (Settings › Status panel › Side by side; Swap sides puts it on the left).
+**Side by side.** Hold the device sideways and the status panel sits beside the game, with its
+buttons under it (Settings › Status panel › Side by side; Swap sides puts it on the left). It's
+off by default: leave it off and the game fills the screen in landscape, with the status panel
+only when you hold the device upright.
 **RetroArch shaders**: Settings › Display › RetroArch shader downloads libretro's slang shaders and
 lets you pick any preset, such as CRT-Royale or crt-geom, with sliders for its settings.
 
@@ -508,7 +510,12 @@ when in doubt, check the tool's own docs and the entitlement warning above.
 | How you hold it | Layout |
 | --- | --- |
 | Open or half-folded, upright | The game in the top half; status panel (or guide) and pad below, with a reflection glowing behind them |
-| Open in landscape, or closed | The game fills the active screen |
+| Open in landscape, or closed | The game fills the active screen (Side by side off, the default) |
+| In landscape, Side by side on | The game on one side, the status panel and its buttons on the other |
+
+Side by side (Settings › Status panel) is off by default, so landscape stays a full-screen game and
+the status panel shows only when you hold the device upright. Turn it on to keep the panel in
+landscape too.
 
 ### Your files
 
