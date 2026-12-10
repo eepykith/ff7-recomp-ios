@@ -61,8 +61,12 @@ struct PlayLayout {
     var padKey: String {
         PadSettings.screenKey(screen) + (panelSide.map { "-beside-\($0.rawValue)" } ?? "")
     }
-    /// The quit and guide buttons sit on the status panel's top right, which keeps that room free.
-    var panelReservesQuit: Bool { panelSide == .right || (panelSide == nil && !showsPad) }
+    /// The quit and guide buttons sit on the status panel's top right, which keeps that room free
+    /// (with the pad shown side by side they stand in the face-button column instead).
+    var panelReservesQuit: Bool { !showsPad && panelSide != .left }
+    /// Side by side with the panel on the right and the pad shown: quit in the top-right corner
+    /// above the face buttons, the guide button under it rather than beside it.
+    var guideBelowQuit: Bool { panelSide == .right && showsPad }
 
     /// `aspect`: the picture's width over its height (4:3 or 16:9). `pictureAtTop`: in landscape,
     /// the picture keeps to the top of the screen, for the screen reflection below it. `fold`:
@@ -163,8 +167,13 @@ struct PlayLayout {
         rightX = gr - column / 2
         rowLeftX = leftX
         rowRightX = rightX
-        if side == .right {
-            // quit and the guide button end the panel's top row, centred on its 34 pt window
+        if side == .right && !padHidden {
+            // quit and the guide button stacked in the face-button column's top-right corner
+            quitX = size.width - 33 * scale
+            quitY = safe.top + 2 * Self.edge
+            topY = quitY
+        } else if side == .right {
+            // no pad: quit and the guide button end the panel's top row, on its 34 pt window
             quitX = x1 - 18 * scale
             quitY = top + 17 - 18 * scale
             topY = safe.top + 2 * Self.edge
@@ -278,7 +287,8 @@ struct TouchPadView: View {
                     .foregroundStyle(.white.opacity(0.9))
             }
             .accessibilityLabel(guideOpen ? "Close the guide" : "Guide")
-            .position(x: layout.quitX - quitSide - 10 * layout.scale, y: layout.quitY + quitSide / 2)
+            .position(x: layout.guideBelowQuit ? layout.quitX : layout.quitX - quitSide - 10 * layout.scale,
+                      y: layout.quitY + quitSide / 2 + (layout.guideBelowQuit ? quitSide + 10 * layout.scale : 0))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onDisappear {

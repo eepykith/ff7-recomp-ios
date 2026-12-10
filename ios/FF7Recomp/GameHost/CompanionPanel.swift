@@ -360,6 +360,8 @@ struct CompanionPanel: View {
                             .lineLimit(1)
                         Spacer(minLength: 4)
                         Text("\(e.hp)/\(e.mhp)").foregroundStyle(Self.soft)
+                            .lineLimit(1)
+                            .fixedSize()           // the numbers whole; the name gives way
                     }
                     .font(.system(size: 11, weight: .semibold).monospacedDigit())
                     Self.bar(Double(e.hp) / Double(e.mhp), Color(red: 0.88, green: 0.31, blue: 0.31), height: 4)
