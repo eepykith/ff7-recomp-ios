@@ -62,6 +62,12 @@ dissolve, and HP waits for the damage numbers. Settings is tidier: **Achievement
 pages.
 [Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.8)
 
+<p align="center">
+  <img src="docs/media/0.8/battle-commands-auto.gif" alt="Animation, with an external controller so the status panel fills the width: commands in Auto on the iPhone Duo; the gold cursor and the hand move through the targets and Aerith's Magic" width="300">
+  <img src="docs/media/0.8/auto-enemy-info-to-commands.gif" alt="Animation, with the on-screen pad: between turns the Auto tab shows the enemies, then Tifa's commands come up on her turn" width="300">
+</p>
+<p align="center"><sub>Left: an external controller, so the panel fills the width. Right: the on-screen pad. Taken in 0.8</sub></p>
+
 ## New in 0.7
 
 **A status panel with tabs.** Upright on the iPhone Duo (or an iPad), the panel has Auto,
