@@ -80,6 +80,7 @@ struct ModProfiles {
         try fm.moveItem(at: url(of: old), to: step)
         try fm.moveItem(at: step, to: url(of: new))
         if wasActive { try setActive(new) }
+        ModSetupPlans(profiles: self).rename(old, to: new)
     }
 
     /// Deletes a profile (not the last one). Deleting the active one switches to another.
@@ -92,6 +93,7 @@ struct ModProfiles {
             try setActive(next)
         }
         try fm.removeItem(at: url(of: name))
+        ModSetupPlans(profiles: self).set(nil, for: name)
     }
 
     /// Why a name can't be used, or nil. `except` is the profile being renamed.

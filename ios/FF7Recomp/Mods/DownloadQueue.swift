@@ -44,6 +44,7 @@ final class DownloadQueue: ObservableObject {
 
     let catalog: ModCatalog
     let library: ModLibrary
+    let setups: ModSetups
     private let downloader: ModDownloader
     private let saveFile: URL
     private var worker: Task<Void, Never>?
@@ -54,6 +55,7 @@ final class DownloadQueue: ObservableObject {
     init(paths: AppPaths) {
         catalog = ModCatalog(paths: paths)
         library = ModLibrary(paths: paths)
+        setups = ModSetups(paths: paths)
         downloader = ModDownloader(paths: paths)
         saveFile = downloader.downloads.appendingPathComponent("queue.json")
         restore()
@@ -136,7 +138,7 @@ final class DownloadQueue: ObservableObject {
                     Task { @MainActor [weak self] in self?.progress(id, phase, done, total) }
                 }
                 catalog.markInstalled(mod, file: file)
-                if !item.update { enableNew(file) }
+                if !item.update && !placeForSetup(mod) { enableNew(file) }
                 setState(id, .done)
                 EventLog.write("[mods] installed \(mod.name) as \(file)")
                 NotificationCenter.default.post(name: .ff7ModsChanged, object: nil)
@@ -174,6 +176,81 @@ final class DownloadQueue: ObservableObject {
             loaded.mods[i].enabled = true
         }
         try? library.save(loaded.mods, language: loaded.language ?? "en")
+    }
+
+    // MARK: Ready-made setups
+
+    /// The library file of an installed catalog mod.
+    func installedFile(_ catalogID: String) -> String? { catalog.installed[catalogID.lowercased()]?.file }
+
+    /// A setup's catalog mods that aren't installed yet (those in the catalogs).
+    func missing(for setup: ModSetup) -> [CatalogMod] {
+        let present = Set(library.load().mods.map { $0.fileName.lowercased() })
+        return setup.mods.compactMap { it in
+            guard let m = catalog.byID(it.catalogID) else { return nil }
+            if let f = installedFile(it.catalogID), present.contains(f.lowercased()) { return nil }
+            return m
+        }
+    }
+
+    /// A free profile name for a setup: its name, else "Name 2", "Name 3"…
+    func profileName(for setup: ModSetup) -> String {
+        let store = library.profiles
+        var name = setup.name
+        var k = 2
+        while store.check(name) != nil { name = "\(setup.name) \(k)"; k += 1 }
+        return name
+    }
+
+    /// Makes a profile from a setup and switches to it: the setup's mods first, in its order and
+    /// switched on with its options, every other mod after them, off. Missing mods are queued
+    /// and take their places as they finish (`placeForSetup`). Returns the profile's name.
+    @discardableResult
+    func use(_ setup: ModSetup) throws -> String {
+        let store = library.profiles
+        try store.keepActive()
+        let name = profileName(for: setup)
+        let loaded = library.load()
+        var rest = loaded.mods
+        var entries: [ModProfile.Entry] = []
+        var order: [String] = []
+        var waiting: [ModSetupPlan.Waiting] = []
+        var toGet: [CatalogMod] = []
+        for it in setup.mods {
+            guard let cm = catalog.byID(it.catalogID) else { continue }      // not in this player's catalogs
+            order.append(it.catalogID)
+            if let f = installedFile(it.catalogID),
+               let i = rest.firstIndex(where: { $0.fileName.caseInsensitiveCompare(f) == .orderedSame }) {
+                let m = rest.remove(at: i)
+                var opts = m.options
+                for (k, v) in it.options {
+                    if let j = opts.firstIndex(where: { $0.id == k }) { opts[j].value = v } else { opts.append(.init(id: k, value: v)) }
+                }
+                entries.append(.init(path: m.fileName, enabled: true, options: opts))
+            } else if !cm.needsBrowser {          // one only a browser can get is left out
+                waiting.append(.init(id: it.catalogID, name: cm.name, options: it.options))
+                toGet.append(cm)
+            }
+        }
+        entries += rest.map { .init(path: $0.fileName, enabled: false, options: $0.options) }
+        try store.create(name, profile: ModProfile(language: loaded.language ?? "en", mods: entries))
+        try store.switchTo(name)
+        ModSetupPlans(profiles: store).set(ModSetupPlan(order: order, waiting: waiting), for: name)
+        EventLog.write("[mods] setup \(setup.id) → profile \(name), \(toGet.count) to download")
+        for m in toGet { add(m) }
+        return name
+    }
+
+    /// A new mod a setup's profile waits for: in the active profile it takes its place (true);
+    /// if another profile waits for it, it stays off here (true). Otherwise false.
+    private func placeForSetup(_ mod: CatalogMod) -> Bool {
+        let store = library.profiles
+        let plans = ModSetupPlans(profiles: store)
+        if plans.plan(for: store.active)?.waiting.contains(where: { $0.id == mod.key }) == true {
+            plans.place(library: library, fileOf: installedFile)
+            return true
+        }
+        return plans.otherWaits(for: mod.key, except: store.active)
     }
 
     // MARK: Saved queue

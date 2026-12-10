@@ -13,6 +13,8 @@ final class ModsModel: ObservableObject {
     /// The saved mod lists and the one in use (ModProfiles).
     @Published private(set) var profiles: [String] = []
     @Published private(set) var activeProfile = ModProfiles.defaultName
+    /// Mods the active profile's setup still waits for (names).
+    @Published private(set) var waiting: [String] = []
 
     let library: ModLibrary
     /// The game's language, if known; falls back to the saved profile's.
@@ -43,6 +45,7 @@ final class ModsModel: ObservableObject {
     private func refreshProfiles() {
         profiles = store.names()
         activeProfile = store.active
+        waiting = ModSetupPlans(profiles: store).plan(for: activeProfile)?.waiting.map(\.name) ?? []
     }
 
     /// Why a profile name can't be used, or nil.
@@ -54,6 +57,8 @@ final class ModsModel: ObservableObject {
         guard name != activeProfile else { return }
         do {
             try store.switchTo(name)
+            // a mod its setup waited for came while another profile was in use
+            ModSetupPlans(profiles: store).place(library: library, fileOf: DownloadQueue.shared.installedFile)
         } catch {
             errorMessage = "Could not switch to \(name): \(error.localizedDescription)"
         }
@@ -294,8 +299,13 @@ struct ModsView: View {
                         }
                     }
                 }
+                NavigationLink {
+                    SetupsView(queue: queue)
+                } label: {
+                    Label("Ready-made Setups", systemImage: "wand.and.stars")
+                }
             } footer: {
-                Text("Browse 7th Heaven's catalogs and download mods into FF7Recomp › Mods.")
+                Text("Browse 7th Heaven's catalogs and download mods into FF7Recomp › Mods, or pick a ready-made setup: a set of mods in the right order, as a profile of its own.")
             }
             if !model.mods.isEmpty || model.profiles.count > 1 {
                 profileSection
@@ -438,6 +448,14 @@ struct ModsView: View {
                 }
             } label: {
                 Label("Manage Profiles", systemImage: "ellipsis.circle")
+            }
+            if !model.waiting.isEmpty {
+                Label {
+                    Text("Waiting for \(model.waiting.count == 1 ? "1 download" : "\(model.waiting.count) downloads"): \(model.waiting.joined(separator: ", ")). Each one switches on in its place when it finishes.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                } icon: {
+                    Image(systemName: "arrow.down.circle.dotted").foregroundStyle(.secondary)
+                }
             }
         } header: {
             Text("Profile")
