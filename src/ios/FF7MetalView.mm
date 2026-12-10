@@ -94,8 +94,9 @@ fragment float4 ff7_backdrop_blur(V in [[stage_in]], texture2d<float> src [[text
   id<MTLDevice> _device;
   /* [0] for BGRA8Unorm, [1] for BGRA8Unorm_sRGB (bgfx's sRGB back buffer): the small copy
    * and the backdrop take the game frame's format, so colours are not converted twice */
-  id<MTLRenderPipelineState> _shrink[2];
-  id<MTLRenderPipelineState> _blur[2];
+  /* one per game layer format: BGRA8, BGRA8 sRGB, RGBA16F (HDR highlights) */
+  id<MTLRenderPipelineState> _shrink[3];
+  id<MTLRenderPipelineState> _blur[3];
   id<MTLTexture> _small;
   __weak id _owner;
   CAMetalLayer *_layer;
@@ -132,17 +133,18 @@ fragment float4 ff7_backdrop_blur(V in [[stage_in]], texture2d<float> src [[text
       NSLog(@"FF7MetalView: backdrop shaders: %@", error);
       return;
     }
-    id<MTLRenderPipelineState> states[4] = {nil, nil, nil, nil};
+    id<MTLRenderPipelineState> states[6] = {nil, nil, nil, nil, nil, nil};
     NSString *names[2] = {@"ff7_backdrop_shrink", @"ff7_backdrop_blur"};
-    MTLPixelFormat formats[2] = {MTLPixelFormatBGRA8Unorm, MTLPixelFormatBGRA8Unorm_sRGB};
-    for (int i = 0; i < 4; ++i) {
+    MTLPixelFormat formats[3] = {MTLPixelFormatBGRA8Unorm, MTLPixelFormatBGRA8Unorm_sRGB,
+                                 MTLPixelFormatRGBA16Float};
+    for (int i = 0; i < 6; ++i) {
       MTLRenderPipelineDescriptor *d = [MTLRenderPipelineDescriptor new];
       d.vertexFunction = [lib newFunctionWithName:@"ff7_backdrop_vertex"];
-      d.fragmentFunction = [lib newFunctionWithName:names[i / 2]];
-      d.colorAttachments[0].pixelFormat = formats[i % 2];
+      d.fragmentFunction = [lib newFunctionWithName:names[i / 3]];
+      d.colorAttachments[0].pixelFormat = formats[i % 3];
       states[i] = [device newRenderPipelineStateWithDescriptor:d error:&error];
       if (!states[i]) {
-        NSLog(@"FF7MetalView: backdrop pipeline %@: %@", names[i / 2], error);
+        NSLog(@"FF7MetalView: backdrop pipeline %@: %@", names[i / 3], error);
         return;
       }
     }
@@ -151,10 +153,10 @@ fragment float4 ff7_backdrop_blur(V in [[stage_in]], texture2d<float> src [[text
       return;
     }
     os_unfair_lock_lock(&strongSelf->_lock);
-    strongSelf->_shrink[0] = states[0];
-    strongSelf->_shrink[1] = states[1];
-    strongSelf->_blur[0] = states[2];
-    strongSelf->_blur[1] = states[3];
+    for (int i = 0; i < 3; ++i) {
+      strongSelf->_shrink[i] = states[i];
+      strongSelf->_blur[i] = states[3 + i];
+    }
     strongSelf->_due = YES;
     os_unfair_lock_unlock(&strongSelf->_lock);
   });
@@ -180,9 +182,10 @@ fragment float4 ff7_backdrop_blur(V in [[stage_in]], texture2d<float> src [[text
   FF7BackdropMode mode = _mode;
   CAMetalLayer *layer = _layer;
   MTLPixelFormat format = frame.pixelFormat;
-  int f = format == MTLPixelFormatBGRA8Unorm_sRGB ? 1 : 0;
+  int f = format == MTLPixelFormatBGRA8Unorm_sRGB ? 1 : format == MTLPixelFormatRGBA16Float ? 2 : 0;
   id<MTLRenderPipelineState> shrink = _shrink[f], blur = _blur[f];
-  BOOL known = format == MTLPixelFormatBGRA8Unorm || format == MTLPixelFormatBGRA8Unorm_sRGB;
+  BOOL known = format == MTLPixelFormatBGRA8Unorm || format == MTLPixelFormatBGRA8Unorm_sRGB
+               || format == MTLPixelFormatRGBA16Float;
   CFTimeInterval now = CACurrentMediaTime();
   BOOL go = known && mode != FF7BackdropOff && layer && shrink && blur && frame && buffer
             && (_due || now - _last >= kBackdropInterval);
@@ -284,6 +287,13 @@ void (*ff7_mtl_present_hook)(void *commandBuffer, void *texture) = ff7_backdrop_
 static volatile float g_display_hz;
 extern "C" float ff7_platform_display_hz(void) { return g_display_hz; }
 
+/* HDR highlights: how far past SDR white the screen can show now (UIScreen.currentEDRHeadroom,
+ * 1 when it can't), read each frame by the core's post shaders (FFNx-edr patch). Capped: at low
+ * brightness the headroom can reach 8 or more, and a spell at 8x white in a dark room glares. */
+static const float kEDRMaxHeadroom = 3.0f;
+static volatile float g_edr_headroom = 1.0f;
+extern "C" float ff7_platform_edr_headroom(void) { return g_edr_headroom; }
+
 @implementation FF7MetalView {
   id<MTLDevice> _device;
   id<MTLCommandQueue> _queue;
@@ -292,6 +302,8 @@ extern "C" float ff7_platform_display_hz(void) { return g_display_hz; }
   /* the small blurred copy, behind the game layer: enlarged over the bars (glow) or mirrored
    * below the picture (reflection) */
   CAMetalLayer *_backdrop;
+  /* the engine made the game layer half-float (HDR highlights): extended sRGB */
+  BOOL _edr;
 }
 
 - (void)setReflection:(BOOL)reflection {
@@ -421,10 +433,40 @@ extern "C" float ff7_platform_display_hz(void) { return g_display_hz; }
                           (int)drawable.height);
 }
 
+/* HDR highlights: the engine sets the game layer half-float when enable_edr is on (it reads
+ * FFNx.toml at start); the layers then take extended sRGB, so values past 1.0 show brighter
+ * than white. The post shaders keep sRGB's curve (not linear light), so the picture below the
+ * highlights is the same with or without. Back to the default colour space if it goes back. */
+- (void)followEngineColour {
+  BOOL edr = _metal.pixelFormat == MTLPixelFormatRGBA16Float;
+  if (edr == _edr) {
+    return;
+  }
+  _edr = edr;
+  CGColorSpaceRef space = edr ? CGColorSpaceCreateWithName(kCGColorSpaceExtendedSRGB) : NULL;
+  [CATransaction begin];
+  [CATransaction setDisableActions:YES];
+  for (CAMetalLayer *layer in @[ _metal, _backdrop ]) {
+    layer.colorspace = space;
+    layer.wantsExtendedDynamicRangeContent = edr;
+  }
+  [CATransaction commit];
+  CGColorSpaceRelease(space);
+  fprintf(stderr, "[metal] game layer %s: %s\n", edr ? "half-float" : "back to 8-bit",
+          edr ? "extended sRGB, EDR on" : "default colour space");
+  [self updateBackdrop];
+}
+
 - (void)tick:(CADisplayLink *)link {
   const CFTimeInterval period = link.targetTimestamp - link.timestamp;
   if (period > 0.002) {
     g_display_hz = (float)round(1.0 / period);
+  }
+  [self followEngineColour];
+  if (_edr) {
+    UIScreen *screen = self.window.windowScene.screen;
+    const float headroom = screen ? (float)screen.currentEDRHeadroom : 1.0f;
+    g_edr_headroom = headroom > 1.0f ? MIN(headroom, kEDRMaxHeadroom) : 1.0f;
   }
   if (ff7_engine_owns_present()) {
     ff7_platform_note_present();

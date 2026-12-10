@@ -24,6 +24,7 @@ enum GameOptions {
         static let autofire = "ff7.autofire"
         static let rumble = "ff7.rumble"
         static let screenFilter = "ff7.screenFilter"
+        static let hdr = "ff7.hdr"
         static let lighting = "ff7.lighting"
         static let lightingOffInBattle = "ff7.lightingOffInBattle"
         static let ownVolumes = "ff7.ownVolumes"
@@ -76,6 +77,9 @@ enum GameOptions {
         return [
             "enable_lighting": lighting ? "true" : "false",
             "screen_filter": "\(ScreenFilter.current.rawValue)",
+            // HDR highlights: a half-float drawable and the post shaders' highlight boost (the
+            // core's FFNx-edr patch); FF7MetalView follows the engine into extended range
+            "enable_edr": d.bool(forKey: Key.hdr) ? "true" : "false",
             "ff7r_lighting_off_in_battle": lighting && d.bool(forKey: Key.lightingOffInBattle) ? "true" : "false",
             "external_music_volume": own ? "\(d.integer(forKey: Key.musicVolume))" : "-1",
             "external_sfx_volume": own ? "\(d.integer(forKey: Key.sfxVolume))" : "-1",

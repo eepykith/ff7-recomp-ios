@@ -13,6 +13,7 @@ struct SettingsView: View {
     @AppStorage("screenGlow") private var screenGlow = false
     @AppStorage(GameOptions.Key.stretch) private var stretch = false
     @AppStorage(GameOptions.Key.screenFilter) private var screenFilter = ScreenFilter.off
+    @AppStorage(GameOptions.Key.hdr) private var hdr = false
     @AppStorage(GameOptions.Key.lighting) private var lighting = false
     @AppStorage(GameOptions.Key.lightingOffInBattle) private var lightingOffInBattle = false
     @AppStorage(GameOptions.Key.shadowDetail) private var shadowDetail = 4096
@@ -61,6 +62,7 @@ struct SettingsView: View {
                     ForEach(ScreenFilter.allCases) { Text($0.label).tag($0) }
                 }
                 .onChange(of: screenFilter) { _, f in ff7_ios_set_screen_filter(Int32(f.rawValue)) }
+                Toggle("HDR highlights", isOn: $hdr)
                 Toggle("Screen glow", isOn: $screenGlow)
                 Toggle("Screen reflection", isOn: $screenReflection)
                 if screenReflection {
@@ -77,7 +79,7 @@ struct SettingsView: View {
             } header: {
                 Text("Display")
             } footer: {
-                Text(model.aspect.detail + " " + model.frameRate.detail + " Both apply the next time the game starts. Keep normal speed: when the \(Device.name) can't draw every frame in time (a heavy spell, a warm phone at 120 FPS), a few frames are skipped so the game doesn't slow down; it never skips while it keeps up. Stretch to fill: in 16:9 the picture is widened to the whole screen, on its side, with no bars; in 4:3 the game also draws into the black bands it keeps at the top and bottom, so the picture meets the screen glow; held upright with the status panel, the picture is widened to the screen's sides. Advanced lighting is FFNx's real-time lighting and shadows: it looks better and works the GPU harder; Off in battles keeps it for the field and the world map. Shadow detail: Medium and Low draw softer shadows for less GPU work and heat. Screen filter: CRT draws scanlines, a fine RGB mask and darker corners like an old TV; Scanlines draws the lines alone; LCD grid outlines each of the game's pixels like a handheld's screen. Screen glow fills the black bars beside the picture with its blurred colours. Screen reflection shows a soft mirror of the game below it on an iPhone Duo held upright, open or half-folded, and on an iPad held upright, or sideways in 16:9, where the picture then keeps to the top; its strength sets how bright it is. Screen filter, glow and reflection change right away.")
+                Text(model.aspect.detail + " " + model.frameRate.detail + " Both apply the next time the game starts. Keep normal speed: when the \(Device.name) can't draw every frame in time (a heavy spell, a warm phone at 120 FPS), a few frames are skipped so the game doesn't slow down; it never skips while it keeps up. Stretch to fill: in 16:9 the picture is widened to the whole screen, on its side, with no bars; in 4:3 the game also draws into the black bands it keeps at the top and bottom, so the picture meets the screen glow; held upright with the status panel, the picture is widened to the screen's sides. Advanced lighting is FFNx's real-time lighting and shadows: it looks better and works the GPU harder; Off in battles keeps it for the field and the world map. Shadow detail: Medium and Low draw softer shadows for less GPU work and heat. Screen filter: CRT draws scanlines, a fine RGB mask and darker corners like an old TV; Scanlines draws the lines alone; LCD grid outlines each of the game's pixels like a handheld's screen. HDR highlights: the brightest light in the game, such as spells, Mako, fire and flashes, goes brighter than white on the \(Device.name)'s screen; the rest of the picture stays as it is. It applies the next time the game starts and uses a little more battery. Screen glow fills the black bars beside the picture with its blurred colours. Screen reflection shows a soft mirror of the game below it on an iPhone Duo held upright, open or half-folded, and on an iPad held upright, or sideways in 16:9, where the picture then keeps to the top; its strength sets how bright it is. Screen filter, glow and reflection change right away.")
             }
 
             Section {
