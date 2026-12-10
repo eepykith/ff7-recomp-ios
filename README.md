@@ -569,31 +569,36 @@ Played on an **iPhone Duo** through Midgar and out onto the world map; the full 
 
 Checked against [FF7Recomp for Android](https://github.com/bhuiyah/ff7-recomp-android) 2.0.39
 (2026-12-09). Both run the same shared engine core, so most of the game plays the same.
+🟢 ahead &nbsp; ✅ has it &nbsp; ➖ partly &nbsp; ❌ not yet
 
-**On par**
-- The engine: Android's fixes and features through 2.0.36 (crashes, mods, field movies,
-  RetroAchievements), plus Game boosters, rumble and save states.
-- Mods: ready-made setups (Remastered, Remastered Lite, Chibi, Original game), mod profiles, a
-  conflict check, and the 7th Heaven mod format.
-- The status panel: the Auto, Commands, Materia and Items tabs, missable warnings, the battle
-  commands with Android 2.0.30's layout and colours, and enemy details as Sense would tell them.
-- Battle HP on the panel drops when the damage number shows, not when the action starts.
-- Steam achievements, Steam Cloud saves, RetroAchievements sign-in, and a CRT screen filter.
-
-**Ahead of Android**
-- **Direct battle taps** (0.9.1): a tap on a target, command, list entry or party member goes
-  straight there. Android 2.0.39 still steps the cursor one press at a time.
-- **Party switching**: tap a member whose ATB is full and the menu is theirs in one Triangle
-  press. Android's panel has no tap for this.
-- **Queued commands** get a red outline on the party strips; ready members a gold one.
-- **Enemies that run away** (the Prowler) leave the panel. On Android their name and HP bar stay.
-- **Enemies that fall** stay on the panel through their dissolve, and stand-ins with no name (the
-  Rufus fight) are skipped.
-- **HDR highlights** on HDR screens.
-
-**Android has, iOS not yet:** community setups (sharing mod lists), any RetroArch shader preset
-(iOS has CRT, Scanlines and LCD grid), Side by side and Swap screens layouts, and drawing the
-panel in a language mod's font.
+| | iOS | Android |
+| --- | :---: | :---: |
+| **Engine** | | |
+| Shared fixes and features (crashes, mods, field movies) | ✅ through 2.0.36 | ✅ |
+| Game boosters, rumble, save states | ✅ | ✅ |
+| HDR highlights on HDR screens | 🟢 | ❌ |
+| **Mods** | | |
+| Ready-made setups (Remastered, Lite, Chibi, Original) | ✅ | ✅ |
+| Mod profiles, conflict check, 7th Heaven mod format | ✅ | ✅ |
+| Community setups (sharing mod lists) | ❌ | ✅ |
+| **Status panel** | | |
+| Auto, Commands, Materia and Items tabs; missable warnings | ✅ | ✅ |
+| Battle commands in Android 2.0.30's layout and colours | ✅ | ✅ |
+| Enemy details as Sense tells them | ✅ | ✅ |
+| HP drops when the damage number shows | ✅ | ✅ |
+| Panel in a language mod's font | ❌ | ✅ |
+| **Battle taps** | | |
+| Target, command and list taps go straight there | 🟢 | ➖ steps the cursor |
+| Tap a ready party member to hand them the menu | 🟢 | ❌ |
+| Gold outline when ready, red when a command is queued | 🟢 | ❌ |
+| Enemies that run away leave the panel | 🟢 | ❌ |
+| Fallen enemies stay through their dissolve; nameless stand-ins skipped | 🟢 | ❌ |
+| **Screen and layout** | | |
+| Screen filters | ➖ CRT, Scanlines, LCD grid | ✅ any RetroArch shader preset |
+| Side by side and Swap screens layouts | ❌ | ✅ |
+| **Accounts** | | |
+| Steam achievements and Steam Cloud saves | ✅ | ✅ |
+| RetroAchievements sign-in | ✅ | ✅ |
 
 ### Known gaps
 
