@@ -92,6 +92,13 @@ struct BattleMenuView: View {
     private static let cursorTint = Color(red: 1, green: 0.85, blue: 0.3).opacity(0.28)
     private static let grey = Color(red: 0.5, green: 0.56, blue: 0.69)
 
+    /// The elements of what is being aimed (as Android's bottom screen): the list entry the
+    /// game's cursor was last on (a spell, a summon, an E.Skill...), 0 after a plain command.
+    /// The core sends no list while aiming, so it is kept from before; the static keeps it when
+    /// the view is made again (a tab switched back).
+    @State private var pickedElem = BattleMenuView.lastElem
+    @MainActor private static var lastElem = 0
+
     var body: some View {
         VStack(spacing: 6) {
             HStack {
@@ -110,6 +117,8 @@ struct BattleMenuView: View {
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
+        .onAppear { notePick(menu) }
+        .onChange(of: menu) { _, m in notePick(m) }
         .padding(8)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .ff7Window(limit: menu.st == 0x18)
@@ -310,10 +319,40 @@ struct BattleMenuView: View {
 
     private func targetCell(_ name: String, actor: Int, t: BattleMenuState.Target, big: Bool) -> some View {
         let can = t.mask & (1 << actor) != 0
+        let foe = actor >= 4 ? enemies.first { $0.slot + 3 == actor } : nil
         // enemies (actors 4-9) red, the party blue, so the two sides read apart at a glance
-        return cell(name, on: t.cur == actor, small: !big, tall: big, enabled: can, enemy: actor >= 4) {
+        return cell(name, on: t.cur == actor, small: !big, tall: big, enabled: can, enemy: actor >= 4,
+                    badge: foe.flatMap { Self.effect($0, pickedElem) }) {
             BattleTap.target(actor: actor)
         }
+    }
+
+    /// Keeps the elements of the entry the game's cursor is on; a command window clears them.
+    private func notePick(_ m: BattleMenuState) {
+        var e = pickedElem
+        if let l = m.list, l.items.indices.contains(l.cursor), !l.items[l.cursor].n.isEmpty {
+            e = l.items[l.cursor].e
+        } else if m.st == 1 || m.st == 3 {
+            e = 0                                // the commands (Attack, Steal...) or Defend
+        }
+        if e != pickedElem { pickedElem = e }
+        Self.lastElem = e
+    }
+
+    private static let elements = ["Fire", "Ice", "Lightning", "Earth", "Poison", "Gravity", "Water", "Wind",
+                                   "Holy", "Restorative", "Cut", "Hit", "Punch", "Shoot", "Shout", "Hidden"]
+
+    /// What the aimed elements do to an enemy, as Sense tells it (Android's elementEffect): the
+    /// strongest of Absorbs, Immune, Weak ×2 and Half; nil when nothing.
+    private static func effect(_ e: CompanionSnapshot.Enemy, _ mask: Int) -> (String, Color)? {
+        let el = (0..<9).filter { mask & (1 << $0) != 0 }.map { elements[$0] }
+        guard !el.isEmpty else { return nil }
+        let soft = Color(red: 0.6, green: 0.63, blue: 0.66)
+        if el.contains(where: e.absorb.contains) { return ("Absorbs", Color(red: 0.35, green: 0.82, blue: 0.48)) }
+        if el.contains(where: e.void.contains) { return ("Immune", soft) }
+        if el.contains(where: e.weak.contains) { return ("Weak ×2", Color(red: 1, green: 0.82, blue: 0.29)) }
+        if el.contains(where: e.half.contains) { return ("Half", soft) }
+        return nil
     }
 
     /// The Limit command (kernel command 0x14), which takes Attack's place when the gauge is full.
@@ -329,13 +368,25 @@ struct BattleMenuView: View {
     // ---- a button ----------------------------------------------------------------------------
 
     private func cell(_ label: String, on: Bool, small: Bool = false, tall: Bool = false, enabled: Bool = true, enemy: Bool = false,
-                      action: @escaping () -> Void) -> some View {
+                      badge: (String, Color)? = nil, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(label)
-                .font(.system(size: tall ? 19 : small ? 13 : 15, weight: .semibold))
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .foregroundStyle(enabled ? .white : Self.grey)
+            HStack(spacing: 5) {
+                Text(label)
+                    .font(.system(size: tall ? 19 : small ? 13 : 15, weight: .semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .foregroundStyle(enabled ? .white : Self.grey)
+                // what the aimed spell's element does to this enemy (Weak ×2, Absorbs...)
+                if let (text, color) = badge {
+                    Text(text)
+                        .font(.system(size: tall ? 12 : 10, weight: .bold))
+                        .lineLimit(1)
+                        .fixedSize()
+                        .foregroundStyle(Color(white: 0.1))
+                        .padding(.horizontal, 5).padding(.vertical, 2)
+                        .background(RoundedRectangle(cornerRadius: 5).fill(color))
+                }
+            }
                 .padding(.horizontal, 6)
                 .frame(maxWidth: .infinity, minHeight: tall ? 60 : small ? 34 : 40)
                 .ff7Window(highlight: on ? Self.cursorTint : nil, enemy: enemy)
