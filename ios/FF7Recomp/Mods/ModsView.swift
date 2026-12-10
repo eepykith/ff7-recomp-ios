@@ -10,6 +10,9 @@ final class ModsModel: ObservableObject {
     @Published private(set) var report = ModConflicts.Report()
     /// How much room each mod takes, and what is free (ModStorage).
     @Published private(set) var storage = ModStorage()
+    /// The saved mod lists and the one in use (ModProfiles).
+    @Published private(set) var profiles: [String] = []
+    @Published private(set) var activeProfile = ModProfiles.defaultName
 
     let library: ModLibrary
     /// The game's language, if known; falls back to the saved profile's.
@@ -29,7 +32,83 @@ final class ModsModel: ObservableObject {
         language = gameLanguage ?? loaded.language ?? "en"
         mods = loaded.mods
         save()   // records newly found mods and the game language
+        refreshProfiles()
         measure()
+    }
+
+    // MARK: Profiles
+
+    private var store: ModProfiles { library.profiles }
+
+    private func refreshProfiles() {
+        profiles = store.names()
+        activeProfile = store.active
+    }
+
+    /// Why a profile name can't be used, or nil.
+    func checkProfileName(_ name: String, except: String? = nil) -> String? {
+        store.check(ModProfiles.clean(name), except: except)
+    }
+
+    func switchProfile(to name: String) {
+        guard name != activeProfile else { return }
+        do {
+            try store.switchTo(name)
+        } catch {
+            errorMessage = "Could not switch to \(name): \(error.localizedDescription)"
+        }
+        reload()
+        keepTrimmedOptions()
+    }
+
+    /// A new profile, then switches to it: the same mods in the same order, all switched off
+    /// (the original game), or a copy of the one in use.
+    func newProfile(_ rawName: String, copy: Bool) {
+        let name = ModProfiles.clean(rawName)
+        if let why = store.check(name) { errorMessage = why; return }
+        let entries: [ModProfile.Entry] = mods.map {
+            .init(path: $0.fileName, enabled: copy && $0.enabled, options: $0.options)
+        }
+        do {
+            try store.create(name, profile: ModProfile(language: language, mods: entries))
+        } catch {
+            errorMessage = "Could not make the profile: \(error.localizedDescription)"
+            return
+        }
+        switchProfile(to: name)
+    }
+
+    func renameProfile(_ old: String, to rawName: String) {
+        let name = ModProfiles.clean(rawName)
+        guard name != old else { return }
+        if let why = store.check(name, except: old) { errorMessage = why; return }
+        do { try store.rename(old, to: name) } catch { errorMessage = error.localizedDescription }
+        refreshProfiles()
+    }
+
+    func deleteProfile(_ name: String) {
+        let wasActive = name == activeProfile
+        do { try store.delete(name) } catch { errorMessage = error.localizedDescription }
+        if wasActive { reload(); keepTrimmedOptions() } else { refreshProfiles() }
+    }
+
+    /// A trimmed mod only has the files for the options it was trimmed with (ModTrimmer): a
+    /// profile that chose others gets the trimmed ones back, and is told so.
+    private func keepTrimmedOptions() {
+        var changed: [String] = []
+        for i in mods.indices {
+            guard let lock = trimLock(mods[i]), let defs = mods[i].info?.options, !defs.isEmpty else { continue }
+            let wanted = chosenOptions(mods[i])
+            guard defs.contains(where: { lock[$0.id] != nil && lock[$0.id] != wanted[$0.id] }) else { continue }
+            mods[i].options = defs.compactMap { d in
+                let v = lock[d.id] ?? mods[i].value(of: d)
+                return v == d.defaultValue ? nil : ModProfile.Option(id: d.id, value: v)
+            }
+            changed.append(mods[i].displayName)
+        }
+        guard !changed.isEmpty else { return }
+        save()
+        errorMessage = "\(changed.joined(separator: ", ")) \(changed.count == 1 ? "was" : "were") trimmed, so \(changed.count == 1 ? "its" : "their") options stay as trimmed in this profile too."
     }
 
     func measure() {
@@ -175,6 +254,28 @@ struct ModsView: View {
     @ObservedObject private var queue = DownloadQueue.shared
     @State private var optionsFor: ModItem?
     @State private var deleting: ModItem?
+    @State private var profilePrompt: ProfilePrompt?
+    @State private var profileName = ""
+    @State private var deletingProfile: String?
+
+    private enum ProfilePrompt: Identifiable {
+        case new, duplicate, rename
+        var id: Self { self }
+        var title: String {
+            switch self {
+            case .new: return "New Profile"
+            case .duplicate: return "Duplicate Profile"
+            case .rename: return "Rename Profile"
+            }
+        }
+        var message: String {
+            switch self {
+            case .new: return "The same mods in the same order, all switched off: the original game. Switch on the ones you want."
+            case .duplicate: return "A copy of this profile: the same mods switched on, in the same order, with the same options."
+            case .rename: return ""
+            }
+        }
+    }
 
     var body: some View {
         List {
@@ -195,6 +296,9 @@ struct ModsView: View {
                 }
             } footer: {
                 Text("Browse 7th Heaven's catalogs and download mods into FF7Recomp › Mods.")
+            }
+            if !model.mods.isEmpty || model.profiles.count > 1 {
+                profileSection
             }
             if !model.report.lines.isEmpty {
                 Section {
@@ -287,12 +391,77 @@ struct ModsView: View {
         .sheet(item: $optionsFor) { mod in
             NavigationStack { ModOptionsView(model: model, modID: mod.id) }
         }
+        .alert(profilePrompt?.title ?? "", isPresented: Binding(
+            get: { profilePrompt != nil }, set: { if !$0 { profilePrompt = nil } })) {
+            TextField("Name", text: $profileName)
+            Button(profilePrompt == .rename ? "Rename" : "Make") { finishProfilePrompt() }
+                .disabled(model.checkProfileName(profileName, except: profilePrompt == .rename ? model.activeProfile : nil) != nil)
+            Button("Cancel", role: .cancel) { profilePrompt = nil }
+        } message: {
+            Text(profilePrompt?.message ?? "")
+        }
+        .confirmationDialog("Delete the profile \(deletingProfile ?? "")?", isPresented: Binding(
+            get: { deletingProfile != nil }, set: { if !$0 { deletingProfile = nil } }), titleVisibility: .visible) {
+            Button("Delete Profile", role: .destructive) {
+                if let p = deletingProfile { model.deleteProfile(p) }
+                deletingProfile = nil
+            }
+            Button("Cancel", role: .cancel) { deletingProfile = nil }
+        } message: {
+            Text("Only its list of mods, their order and options are deleted. The mods stay, and so do your saves.")
+        }
         .confirmationDialog("Delete \(deleting?.displayName ?? "")?", isPresented: Binding(
             get: { deleting != nil }, set: { if !$0 { deleting = nil } }), titleVisibility: .visible) {
             Button("Delete", role: .destructive) { if let m = deleting { model.delete(m) }; deleting = nil }
             Button("Cancel", role: .cancel) { deleting = nil }
         } message: {
             Text("It's removed from FF7Recomp › Mods. You can download it again from Get Mods.")
+        }
+    }
+
+    private var profileSection: some View {
+        Section {
+            Picker(selection: Binding(get: { model.activeProfile }, set: { model.switchProfile(to: $0) })) {
+                ForEach(model.profiles, id: \.self) { Text($0).tag($0) }
+            } label: {
+                Label("Profile", systemImage: "square.stack.3d.up")
+            }
+            .pickerStyle(.menu)
+            Menu {
+                Button { startProfilePrompt(.new) } label: { Label("New Profile…", systemImage: "plus") }
+                Button { startProfilePrompt(.duplicate) } label: { Label("Duplicate…", systemImage: "plus.square.on.square") }
+                Button { startProfilePrompt(.rename) } label: { Label("Rename…", systemImage: "pencil") }
+                if model.profiles.count > 1 {
+                    Button(role: .destructive) { deletingProfile = model.activeProfile } label: {
+                        Label("Delete…", systemImage: "trash")
+                    }
+                }
+            } label: {
+                Label("Manage Profiles", systemImage: "ellipsis.circle")
+            }
+        } header: {
+            Text("Profile")
+        } footer: {
+            Text("Each profile keeps its own load order, switches and options; mods are stored once, so a profile takes no extra room. All profiles share your saves: a save made with a gameplay mod such as Echo-S may play differently without it.")
+        }
+    }
+
+    private func startProfilePrompt(_ kind: ProfilePrompt) {
+        switch kind {
+        case .new: profileName = ""
+        case .duplicate: profileName = model.activeProfile + " copy"
+        case .rename: profileName = model.activeProfile
+        }
+        profilePrompt = kind
+    }
+
+    private func finishProfilePrompt() {
+        guard let kind = profilePrompt else { return }
+        profilePrompt = nil
+        switch kind {
+        case .new: model.newProfile(profileName, copy: false)
+        case .duplicate: model.newProfile(profileName, copy: true)
+        case .rename: model.renameProfile(model.activeProfile, to: profileName)
         }
     }
 

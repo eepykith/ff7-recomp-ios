@@ -141,6 +141,14 @@ final class ModLibrary {
 
     static func isIRO(_ name: String) -> Bool { name.lowercased().hasSuffix(".iro") }
 
+    /// The saved mod lists (ModProfiles); the active one is profile.xml.
+    var profiles: ModProfiles { ModProfiles(paths: paths) }
+
+    /// The Profiles folder sits in the mods folder but isn't a mod.
+    static func isProfilesFolder(_ name: String) -> Bool {
+        name.caseInsensitiveCompare(ModProfiles.folder) == .orderedSame
+    }
+
     /// The saved profile's mods that are still present, in saved order, then any new ones
     /// found in the folder (disabled, sorted by name). Returns the profile language too.
     func load() -> (language: String?, mods: [ModItem]) {
@@ -171,6 +179,7 @@ final class ModLibrary {
             mods: mods.map { .init(path: $0.fileName, enabled: $0.enabled, options: $0.options) }
         )
         try ModProfileXML.write(profile, to: paths.modProfile)
+        try profiles.keepActive()
     }
 
     /// Copies a `.iro` file or a mod folder into the mods folder, replacing one of the same
@@ -183,7 +192,8 @@ final class ModLibrary {
         var isDir: ObjCBool = false
         _ = fm.fileExists(atPath: url.path, isDirectory: &isDir)
         let name = url.lastPathComponent
-        guard isDir.boolValue || Self.isIRO(name), name != "profile.xml", !name.hasPrefix(".") else {
+        guard isDir.boolValue || Self.isIRO(name), name != "profile.xml", !name.hasPrefix("."),
+              !Self.isProfilesFolder(name) else {
             throw ModLibraryError.notAMod(name)
         }
         try fm.createDirectory(at: paths.mods, withIntermediateDirectories: true)
@@ -205,7 +215,7 @@ final class ModLibrary {
     private func presentEntries() -> [(name: String, kind: ModItem.Kind)] {
         let names = (try? fm.contentsOfDirectory(atPath: paths.mods.path)) ?? []
         return names.sorted { $0.localizedStandardCompare($1) == .orderedAscending }.compactMap { name in
-            if name.hasPrefix(".") { return nil }
+            if name.hasPrefix(".") || Self.isProfilesFolder(name) { return nil }
             var isDir: ObjCBool = false
             guard fm.fileExists(atPath: paths.mods.appendingPathComponent(name).path, isDirectory: &isDir) else { return nil }
             if isDir.boolValue { return (name, .folder) }
