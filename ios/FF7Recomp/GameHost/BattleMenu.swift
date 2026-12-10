@@ -257,7 +257,14 @@ struct BattleMenuView: View {
                         if e.n.isEmpty {
                             Color.clear.frame(height: 36).id(i)
                         } else {
-                            Button { BattleTap.entry(i, window: menu.st) } label: {
+                            Button {
+                                // a tap jumps straight to aiming (direct taps), so the game's cursor
+                                // may never be seen on this entry: its element is kept from here
+                                Self.tapHold = (menu.st, e.e)
+                                pickedElem = e.e
+                                Self.lastElem = e.e
+                                BattleTap.entry(i, window: menu.st)
+                            } label: {
                                 HStack(spacing: 4) {
                                     Text(e.n).lineLimit(1).minimumScaleFactor(0.6)
                                     Spacer(minLength: 2)
@@ -328,7 +335,15 @@ struct BattleMenuView: View {
     }
 
     /// Keeps the elements of the entry the game's cursor is on; a command window clears them.
+    /// The list a tapped entry was in, and its element: while that list is still showing, the
+    /// cursor there is the game's old one and doesn't say what was picked.
+    @MainActor private static var tapHold: (st: Int, e: Int)?
+
     private func notePick(_ m: BattleMenuState) {
+        if let h = Self.tapHold {
+            if m.st == h.st && m.list != nil { return }
+            Self.tapHold = nil
+        }
         var e = pickedElem
         if let l = m.list, l.items.indices.contains(l.cursor), !l.items[l.cursor].n.isEmpty {
             e = l.items[l.cursor].e
