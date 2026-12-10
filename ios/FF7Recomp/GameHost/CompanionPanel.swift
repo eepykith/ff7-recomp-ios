@@ -5,6 +5,8 @@ import SwiftUI
 struct CompanionSnapshot: Decodable, Equatable {
     struct Member: Decodable, Equatable {
         var name = "", lv = 0, hp = 0, mhp = 1, mp = 0, mmp = 1, limit = 0, limlv = 1, atb = -1
+        /// In battle: a command is chosen and waits its turn (ATB full, out of the game's ready line).
+        var queued = false
         /// Equipped weapon, armor and accessory names, and the materia in them.
         var wpn = "", arm = "", acc = ""
         var mat: [Materia] = []
@@ -71,7 +73,7 @@ struct CompanionSnapshot: Decodable, Equatable {
 }
 
 extension CompanionSnapshot.Member {
-    private enum CodingKeys: String, CodingKey { case name, lv, hp, mhp, mp, mmp, limit, limlv, atb, wpn, arm, acc, mat }
+    private enum CodingKeys: String, CodingKey { case name, lv, hp, mhp, mp, mmp, limit, limlv, atb, queued, wpn, arm, acc, mat }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
@@ -83,6 +85,7 @@ extension CompanionSnapshot.Member {
         limit = try c.decodeIfPresent(Int.self, forKey: .limit) ?? 0
         limlv = try c.decodeIfPresent(Int.self, forKey: .limlv) ?? 1
         atb = try c.decodeIfPresent(Int.self, forKey: .atb) ?? -1
+        queued = (try c.decodeIfPresent(Int.self, forKey: .queued) ?? 0) != 0
         wpn = try c.decodeIfPresent(String.self, forKey: .wpn) ?? ""
         arm = try c.decodeIfPresent(String.self, forKey: .arm) ?? ""
         acc = try c.decodeIfPresent(String.self, forKey: .acc) ?? ""
@@ -266,10 +269,10 @@ struct CompanionPanel: View {
         .frame(height: 50)
     }
 
-    /// A member whose ATB is full and who can act (HP left).
+    /// A member whose ATB is full and who can act (HP left), with no command waiting yet.
     static func ready(_ m: CompanionSnapshot.Member?) -> Bool {
         guard let m else { return false }
-        return m.hp > 0 && m.atb >= 0xFF00
+        return m.hp > 0 && m.atb >= 0xFF00 && !m.queued
     }
 
     /// A new stretch closes the list; one seen for the first time opens it once.
@@ -428,12 +431,14 @@ struct CompanionPanel: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .ff7Window(highlight: active ? Color(red: 1, green: 0.85, blue: 0.3).opacity(0.28) : nil)
-        .overlay {   // ready to take over the menu: a tap switches to them
-            if ready {
+        .overlay {   // gold: ready to take over the menu (a tap switches to them); red: a command waits its turn
+            if let m, m.queued {
+                RoundedRectangle(cornerRadius: 7).strokeBorder(Color(red: 0.92, green: 0.26, blue: 0.24), lineWidth: 2)
+            } else if ready {
                 RoundedRectangle(cornerRadius: 7).strokeBorder(Color(red: 1, green: 0.82, blue: 0.29), lineWidth: 2)
             }
         }
-        .accessibilityHint(ready ? "Switches the battle menu to this character" : "")
+        .accessibilityHint(m?.queued == true ? "Command chosen, waiting to act" : ready ? "Switches the battle menu to this character" : "")
     }
 
     private func stat(_ label: String, _ fraction: Double, _ color: Color, text: Color = .white) -> some View {

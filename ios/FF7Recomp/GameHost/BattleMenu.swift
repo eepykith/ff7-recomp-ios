@@ -54,6 +54,8 @@ enum BattleTap {
     static func entry(_ index: Int, window: Int) { ff7_ios_battle_tap(4, Int32(index), Int32(window)) }
     static func target(actor: Int) { ff7_ios_battle_tap(5, Int32(actor), 0) }
     static func back() { ff7_ios_battle_tap(6, 0, 0) }
+    /// OK on the targets as the game aims them: one, a whole side (an All-linked spell) or everyone.
+    static func confirm() { ff7_ios_battle_tap(9, 0, 0) }
     /// The menu to another party member with full ATB: the engine presses Triangle once per
     /// member in between, waiting for the game to take each press.
     static func switchTo(slot: Int) { ff7_ios_battle_tap(8, Int32(slot), 0) }
@@ -281,7 +283,7 @@ struct BattleMenuView: View {
                     }
                 }
                 // a target covering a whole side (or everyone): the hand is already there
-                cell("OK", on: false, small: true) { BattleTap.target(actor: t.cur) }
+                cell("OK", on: false, small: true) { BattleTap.confirm() }
             }
             .padding(.leading, hand ? 14 : 4).padding(.trailing, 4).padding(.vertical, 4)   // room for the cursor
         }
