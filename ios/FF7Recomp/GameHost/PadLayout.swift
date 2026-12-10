@@ -11,8 +11,8 @@ enum PadElement: String, CaseIterable, Identifiable, Codable {
     var label: String {
         switch self {
         case .dpad: return "D-pad"
-        case .ok: return "OK (B)"
-        case .back: return "Back (A)"
+        case .ok: return "OK (A)"
+        case .back: return "Back (B)"
         case .menu: return "Menu (Y)"
         case .swap: return "Switch (X)"
         case .l1: return "L1"
@@ -25,8 +25,8 @@ enum PadElement: String, CaseIterable, Identifiable, Codable {
     /// The letter on the button, and the word under it.
     var face: (title: String, caption: String?) {
         switch self {
-        case .ok: return ("B", "OK")
-        case .back: return ("A", "Back")
+        case .ok: return ("A", "OK")
+        case .back: return ("B", "Back")
         case .menu: return ("Y", "Menu")
         case .swap: return ("X", "Switch")
         case .l1: return ("L1", nil)
@@ -157,8 +157,8 @@ extension PlayLayout {
         return it
     }
 
-    /// The pad as it comes: a round d-pad in the left column; in the right column a big OK (B)
-    /// with Back (A) below to its left, and the smaller Menu (Y) and Switch (X) above them;
+    /// The pad as it comes: a round d-pad in the left column; in the right column a big OK (A)
+    /// with Back (B) below to its left, and the smaller Menu (Y) and Switch (X) above them;
     /// L1 / Select and Start / R1 in pairs at the top of the columns.
     func defaultPadItems() -> [PadItem] {
         let s = scale
