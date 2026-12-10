@@ -15,6 +15,7 @@ struct SettingsView: View {
     @AppStorage(GameOptions.Key.sideBySide) private var sideBySide = false
     @AppStorage(GameOptions.Key.swapSides) private var swapSides = false
     @AppStorage(GameOptions.Key.screenFilter) private var screenFilter = ScreenFilter.off
+    @ObservedObject private var shaders = RetroArchShaders.shared
     @AppStorage(GameOptions.Key.hdr) private var hdr = false
     @AppStorage(GameOptions.Key.lighting) private var lighting = false
     @AppStorage(GameOptions.Key.lightingOffInBattle) private var lightingOffInBattle = false
@@ -82,6 +83,16 @@ struct SettingsView: View {
                     info("Screen filter", "CRT draws scanlines, a fine RGB mask and darker corners like an old TV. Scanlines draws the lines alone. LCD grid outlines each of the game's pixels like a handheld's screen. Changes right away.")
                 }
                 .onChange(of: screenFilter) { _, f in ff7_ios_set_screen_filter(Int32(f.rawValue)) }
+                NavigationLink {
+                    RetroArchShadersView()
+                } label: {
+                    LabeledContent {
+                        Text(shaders.preset.isEmpty ? "Off" : RetroArchShaders.label(shaders.preset))
+                            .lineLimit(1)
+                    } label: {
+                        info("RetroArch shader", "RetroArch's shader presets from libretro's slang pack, such as CRT-Royale, on the game's picture. Download the pack and pick a preset there; each preset's own settings have sliders. Applies the next time the game starts.")
+                    }
+                }
                 Toggle(isOn: $hdr) {
                     info("HDR highlights", "The brightest light in the game, such as spells, Mako, fire and flashes, goes brighter than white on the \(Device.name)'s screen; the rest of the picture stays as it is. Uses a little more battery. Applies the next time the game starts.")
                 }

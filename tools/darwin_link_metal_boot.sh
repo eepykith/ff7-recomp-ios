@@ -156,6 +156,11 @@ if [[ -n "$FFMPEG_DIR" ]]; then
   for l in avformat avcodec swscale swresample avutil; do CORE_LIBS+=("$FFMPEG_DIR/lib/lib$l.a"); done
   echo "FFmpeg: $FFMPEG_DIR"
 fi
+# RetroArch shader presets (the core's src/apple/slang_metal.mm and librashader), when the core
+# builds them (core 1.4+).
+for l in libff7_slang.a liblibrashader.a; do
+  if [[ -f "$B/$l" ]]; then CORE_LIBS+=("$B/$l"); fi
+done
 
 # FF7_LINK_MODE=bundle: merge the core into one static library for an app to link
 # (the iOS app: ios/project.yml), instead of linking ff7_metal_boot.

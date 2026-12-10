@@ -217,6 +217,7 @@ final class AppModel: ObservableObject {
         files.installRuntime()
         files.setFrameRate(frameRate)
         files.setGameOptions()
+        RetroArchShaders.shared.writeSettings()   // the preset's absolute path, for this install
         ModCacheRefresh.run(paths: paths)   // after an app or mod update, no stale cached mod files
         files.setAspect(aspect)
         files.setSteamAchievements(steam.active)
