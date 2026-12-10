@@ -1,19 +1,21 @@
 import SwiftUI
 
-/// The status panel's tabs (as on FF7Recomp for Android's second screen, without its Map and
-/// Extras): Auto (the enemies as Sense would tell them in battle, the party elsewhere), Commands
-/// (the touch battle menu), Materia, Items and Key items. The choice is kept between games.
+/// The status panel's tabs (as on FF7Recomp for Android's second screen): Auto (the enemies as
+/// Sense would tell them in battle, the map on the world map, the party elsewhere), Enemy Info,
+/// Materia, Items, Key items, Map and Extras. The choice is kept between games.
 enum PanelTab: String, CaseIterable, Identifiable {
-    case auto, enemies, materia, items, keys
+    case auto, enemies, materia, items, keys, map, extras
     static let key = "ff7.panelTab"
     var id: String { rawValue }
     var title: String {
         switch self {
         case .auto: return "Auto"
-        case .enemies: return "Enemy Info"
+        case .enemies: return "Enemy\nInfo"
         case .materia: return "Materia"
         case .items: return "Items"
-        case .keys: return "Key items"
+        case .keys: return "Key\nItems"
+        case .map: return "Map"
+        case .extras: return "Extras"
         }
     }
 }
@@ -36,11 +38,14 @@ struct PanelTabBar: View {
                     tab = t
                 } label: {
                     Text(t.title)
-                        .font(.system(size: 12, weight: selected ? .bold : .semibold))
-                        .lineLimit(1)
+                        // the two-word titles on two lines ("Enemy" over "Info"), a touch smaller
+                        .font(.system(size: t.title.contains("\n") ? 10.5 : 12, weight: selected ? .bold : .semibold))
+                        .lineLimit(2)
+                        .multilineTextAlignment(.center)
+                        .lineSpacing(-2)
                         .minimumScaleFactor(0.7)
                         .foregroundStyle(selected ? .white : glow ? Self.gold : CompanionPanel.soft.opacity(0.8))
-                        .padding(.horizontal, 5)       // room inside the border before the text shrinks
+                        .padding(.horizontal, 3)       // room inside the border before the text shrinks
                         .frame(maxWidth: .infinity, minHeight: 28)
                         .background {
                             RoundedRectangle(cornerRadius: 6)

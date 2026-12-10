@@ -57,6 +57,52 @@ struct CompanionSnapshot: Decodable, Equatable {
     var achpts = 0
     /// The battle menu (battle only; `st` -1 while nobody is choosing).
     var bm = BattleMenuState()
+    /// The world map: the party's place there now (only while on it), where it was last (from
+    /// the savemap), and the vehicles, each ["buggy", x, z].
+    var wx: Int?, wz: Int?
+    var wlead: [Int] = []
+    var veh: [Vehicle] = []
+    struct Vehicle: Decodable, Equatable {
+        var kind = "", x = 0, z = 0
+        init(from decoder: Decoder) throws {
+            var c = try decoder.unkeyedContainer()   // ["highwind", 123456, 98765]
+            kind = try c.decode(String.self)
+            x = try c.decode(Int.self)
+            z = try c.decode(Int.self)
+        }
+    }
+    /// Extras: slow motion (percent, 0 off), the speed as the game shows it ("2", "1.5"), the
+    /// save's counters and the date points ([name, points] for Aerith, Tifa, Yuffie, Barret).
+    var slow = 0
+    var speedx = ""
+    var stats = Stats()
+    var love: [DatePoints] = []
+    struct Stats: Decodable, Equatable {
+        var battles = 0, escapes = 0, kills = 0, races = 0, countdown = 0
+        init() {}
+        private enum CodingKeys: String, CodingKey { case battles, escapes, kills, races, countdown }
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            battles = try c.decodeIfPresent(Int.self, forKey: .battles) ?? 0
+            escapes = try c.decodeIfPresent(Int.self, forKey: .escapes) ?? 0
+            kills = try c.decodeIfPresent(Int.self, forKey: .kills) ?? 0
+            races = try c.decodeIfPresent(Int.self, forKey: .races) ?? 0
+            countdown = try c.decodeIfPresent(Int.self, forKey: .countdown) ?? 0
+        }
+    }
+    struct DatePoints: Decodable, Equatable {
+        var name = "", points = 0
+        init(from decoder: Decoder) throws {
+            var c = try decoder.unkeyedContainer()   // ["Aerith", 50]
+            name = try c.decode(String.self)
+            points = try c.decode(Int.self)
+        }
+    }
+    /// Where to put the party on the map: now, or on its last visit.
+    var you: (x: Int, z: Int)? {
+        if let x = wx, let z = wz { return (x, z) }
+        return wlead.count == 2 ? (wlead[0], wlead[1]) : nil
+    }
 
     static let empty = CompanionSnapshot()
 
@@ -114,6 +160,7 @@ extension CompanionSnapshot.Enemy {
 extension CompanionSnapshot {
     private enum CodingKeys: String, CodingKey {
         case ready, mode, loc, gil, time, speed, noenc, bplus, cine, gm, party, enemies, inv, keys, achseq, ach, achpts, bm
+        case wx, wz, wlead, veh, slow, speedx, stats, love
     }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -135,6 +182,14 @@ extension CompanionSnapshot {
         ach = try c.decodeIfPresent(String.self, forKey: .ach) ?? ""
         achpts = try c.decodeIfPresent(Int.self, forKey: .achpts) ?? 0
         bm = (try? c.decodeIfPresent(BattleMenuState.self, forKey: .bm)) ?? BattleMenuState()
+        wx = try c.decodeIfPresent(Int.self, forKey: .wx)
+        wz = try c.decodeIfPresent(Int.self, forKey: .wz)
+        wlead = (try? c.decodeIfPresent([Int].self, forKey: .wlead)) ?? []
+        veh = (try? c.decodeIfPresent([Vehicle].self, forKey: .veh)) ?? []
+        slow = try c.decodeIfPresent(Int.self, forKey: .slow) ?? 0
+        speedx = (try? c.decodeIfPresent(String.self, forKey: .speedx)) ?? ""
+        stats = (try? c.decodeIfPresent(Stats.self, forKey: .stats)) ?? Stats()
+        love = (try? c.decodeIfPresent([DatePoints].self, forKey: .love)) ?? []
     }
 }
 
@@ -207,6 +262,8 @@ struct CompanionPanel: View {
             case .materia: PanelMateria(party: state.party)
             case .items: PanelItems(items: state.inv)
             case .keys: PanelKeyItems(keys: state.keys)
+            case .map: PanelWorldMap(state: state)
+            case .extras: PanelExtras(state: state)
             }
         }
         .foregroundStyle(.white)
@@ -238,6 +295,8 @@ struct CompanionPanel: View {
             }
             if let ms = stretch, missOpen {
                 missList(ms)
+            } else if state.mode == "world" {
+                PanelWorldMap(state: state)
             } else {
                 ForEach(0..<3, id: \.self) { i in
                     member(i < state.party.count ? state.party[i] : nil)
@@ -349,31 +408,49 @@ struct CompanionPanel: View {
         .padding(.trailing, reserveOutside ? reserveTrailing : 0)
     }
 
+    /// The enemies in one row, two to a row's width as before; with more than two the row
+    /// scrolls on its own like a ticker, so the header never grows.
     private var enemies: some View {
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)],
-                  spacing: 4) {
-            ForEach(state.enemies, id: \.slot) { e in
-                VStack(spacing: 2) {
-                    HStack {
-                        Text(e.name.isEmpty ? "#\(e.slot)" : e.name)
-                            .foregroundStyle(e.hp > 0 ? .white : Color(red: 0.5, green: 0.56, blue: 0.69))
-                            .lineLimit(1)
-                        Spacer(minLength: 4)
-                        Text("\(e.hp)/\(e.mhp)").foregroundStyle(Self.soft)
-                            .lineLimit(1)
-                            .fixedSize()           // the numbers whole; the name gives way
+        GeometryReader { geo in
+            let tileW = max(1, (geo.size.width - Self.enemyGap) / 2)
+            if state.enemies.count <= 2 {
+                HStack(spacing: Self.enemyGap) {
+                    ForEach(state.enemies, id: \.slot) { e in enemyTile(e).frame(width: tileW) }
+                    Spacer(minLength: 0)
+                }
+            } else {
+                EnemyTicker(count: state.enemies.count, step: tileW + Self.enemyGap, gap: Self.enemyGap) {
+                    HStack(spacing: Self.enemyGap) {
+                        ForEach(state.enemies, id: \.slot) { e in enemyTile(e).frame(width: tileW) }
                     }
-                    .font(.system(size: 11, weight: .semibold).monospacedDigit())
-                    Self.bar(Double(e.hp) / Double(e.mhp), Color(red: 0.88, green: 0.31, blue: 0.31), height: 4)
                 }
             }
         }
+        .frame(height: 21)
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
         .padding(.trailing, reserveOutside ? 0 : reserveTrailing)
         .frame(maxWidth: .infinity, minHeight: 34)
         .ff7Window()
         .padding(.trailing, reserveOutside ? reserveTrailing : 0)
+    }
+
+    private static let enemyGap: CGFloat = 14
+
+    private func enemyTile(_ e: CompanionSnapshot.Enemy) -> some View {
+        VStack(spacing: 2) {
+            HStack {
+                Text(e.name.isEmpty ? "#\(e.slot)" : e.name)
+                    .foregroundStyle(e.hp > 0 ? .white : Color(red: 0.5, green: 0.56, blue: 0.69))
+                    .lineLimit(1)
+                Spacer(minLength: 4)
+                Text("\(e.hp)/\(e.mhp)").foregroundStyle(Self.soft)
+                    .lineLimit(1)
+                    .fixedSize()           // the numbers whole; the name gives way
+            }
+            .font(.system(size: 11, weight: .semibold).monospacedDigit())
+            Self.bar(Double(e.hp) / Double(e.mhp), Color(red: 0.88, green: 0.31, blue: 0.31), height: 4)
+        }
     }
 
     @ViewBuilder
@@ -478,59 +555,67 @@ struct CompanionPanel: View {
     }
 }
 
-/// The panel's touch buttons: Menu (the game's main menu, a Triangle press), Save and Load
-/// (save states), and the boosters: speed 1x/2x/3x, random battles on/off, battle enhancement.
+/// The panel's touch buttons, one row of seven as on FF7Recomp for Android's bottom panel: Menu
+/// (the game's main menu, a Triangle press), Save and Load (save states), and the boosters:
+/// speed 1x/2x/3x, slow motion, random battles off, battle enhancement. A booster that is on
+/// is outlined in gold.
 struct CompanionDeck: View {
-    /// One slim row, so the panel above keeps most of the height (PlayLayout sizes the deck from it).
-    static let rowHeight: CGFloat = 30, spacing: CGFloat = 4
+    /// One row of icon-over-name buttons, so the panel above keeps most of the height
+    /// (PlayLayout sizes the deck from it).
+    static let rowHeight: CGFloat = 44, spacing: CGFloat = 4
+    static let gold = Color(red: 1, green: 0.82, blue: 0.29)
     let state: CompanionSnapshot
     let columns: Int
     let onNote: (String) -> Void
 
-    private enum Command: Int { case speed = 1, save = 2, load = 3, battles = 4, battlePlus = 5 }
+    private enum Command: Int { case speed = 1, save = 2, load = 3, battles = 4, battlePlus = 5, slow = 6 }
 
     var body: some View {
-        let items: [(String, Bool, () -> Void)] = [
+        let speed = max(1, state.speed)
+        let items: [(icon: String, name: String, on: Bool, action: () -> Void)] = [
             // in battle the same button (Triangle) switches to the next ready party member
-            (state.mode == "battle" ? "Switch" : "Menu", false, { PadInput.shared.tap(UInt16(FF7_PAD_Y)) }),
-            ("Save", false, { send(.save); onNote("Saving state…") }),
-            ("Load", false, { send(.load); onNote("Loading state…") }),
-            ("Speed \(max(1, state.speed))×", state.speed > 1, { send(.speed) }),
-            (state.noenc == 1 ? "No battles" : "Battles", state.noenc == 1, { send(.battles) }),
-            ("Battle+", state.bplus == 1, { send(.battlePlus) }),
+            ("☰", state.mode == "battle" ? "Switch" : "Menu", false, { PadInput.shared.tap(UInt16(FF7_PAD_Y)) }),
+            ("💾", "Save", false, { send(.save); onNote("Saving state…") }),
+            ("📂", "Load", false, { send(.load); onNote("Loading state…") }),
+            ("⏩", speed > 1 ? "Speed \(state.speedx.isEmpty ? "\(speed)" : state.speedx)×" : "Speed", speed > 1, { send(.speed) }),
+            ("🐢", state.slow > 0 ? (state.slow == 50 ? "Slow ½×" : state.slow == 25 ? "Slow ¼×" : "Slow") : "Slow", state.slow > 0, { send(.slow) }),
+            ("🛡️", "No battles", state.noenc == 1, { send(.battles) }),
+            ("✚", "Battle+", state.bplus == 1, { send(.battlePlus) }),
         ]
-        // one row: the everyday buttons, then Extras for the encounter switches
-        HStack(spacing: Self.spacing) {
-            ForEach(items.indices.prefix(4), id: \.self) { i in
-                let item = items[i]
-                Button(action: item.2) { label(item.0, on: item.1) }
-                    .buttonStyle(DeckButtonStyle())
-            }
-            Menu {
-                ForEach(items.indices.dropFirst(4), id: \.self) { i in
+        GeometryReader { g in
+            // as on Android: icon and name the same size, 30 units on a 160-unit-wide button
+            let width = (g.size.width - Self.spacing * CGFloat(items.count - 1)) / CGFloat(items.count)
+            let size = min(13, max(8, width * 30 / 160))
+            HStack(spacing: Self.spacing) {
+                ForEach(items.indices, id: \.self) { i in
                     let item = items[i]
-                    Button(action: item.2) {
-                        if item.1 { Label(item.0, systemImage: "checkmark") } else { Text(item.0) }
-                    }
+                    Button(action: item.action) { label(item.icon, item.name, on: item.on, size: size) }
+                        .buttonStyle(DeckButtonStyle())
                 }
-            } label: {
-                label("Extras", on: state.noenc == 1 || state.bplus == 1)
             }
-            .menuOrder(.fixed)
         }
+        .frame(height: Self.rowHeight)
         .disabled(state.ready != 1)
         .opacity(state.ready == 1 ? 1 : 0.4)
     }
 
-    private func label(_ text: String, on: Bool) -> some View {
-        Text(text)
-            .font(.system(size: 12, weight: .semibold))
-            .lineLimit(1)
-            .minimumScaleFactor(0.6)
-            .foregroundStyle(.white)
-            .padding(.horizontal, 5)                   // room inside the border before the text shrinks
-            .frame(maxWidth: .infinity, minHeight: Self.rowHeight)
-            .ff7Window(highlight: on ? Color.green.opacity(0.3) : nil)
+    private func label(_ icon: String, _ text: String, on: Bool, size: CGFloat) -> some View {
+        // Android puts the icon's baseline at 40% of the button and the name's at 80%
+        VStack(spacing: max(2, Self.rowHeight * 0.4 - size)) {
+            Text(icon)
+                .font(.system(size: size))
+            Text(text)
+                .font(.system(size: size, weight: .semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)               // Android's fitLabel: down to 70%
+        }
+        .foregroundStyle(on ? Self.gold : .white)
+        .padding(.horizontal, 3)                       // room inside the border before the text shrinks
+        .frame(maxWidth: .infinity, minHeight: Self.rowHeight)
+        .ff7Window()
+        .overlay {
+            if on { RoundedRectangle(cornerRadius: 7).strokeBorder(Self.gold, lineWidth: 2) }
+        }
     }
 
     private func send(_ command: Command) {
@@ -545,5 +630,37 @@ private struct DeckButtonStyle: ButtonStyle {
                 RoundedRectangle(cornerRadius: 7)
                     .fill(Color.white.opacity(configuration.isPressed ? 0.3 : 0))
             }
+    }
+}
+
+/// A row that scrolls left on its own, round and round: the content twice, side by side, moved
+/// by one copy's width (`count` tiles of `step`) and started over. Faded at both ends.
+private struct EnemyTicker<Content: View>: View {
+    let count: Int
+    let step: CGFloat
+    let gap: CGFloat
+    @ViewBuilder let content: () -> Content
+
+    private static var speed: Double { 24 }      // points a second
+
+    var body: some View {
+        let period = CGFloat(count) * step
+        // the space the header gives, with the wide strip laid in it from the left and cut to it
+        Color.clear.overlay(alignment: .leading) {
+            TimelineView(.periodic(from: .now, by: 1.0 / 30)) { ctx in
+                let off = CGFloat((ctx.date.timeIntervalSinceReferenceDate * Self.speed)
+                    .truncatingRemainder(dividingBy: Double(period)))
+                HStack(spacing: 0) {
+                    content().padding(.trailing, gap)   // one copy (period - gap wide), then the gap to the next
+                    content()
+                }
+                .fixedSize()
+                .offset(x: -off)
+            }
+        }
+        .clipped()
+        .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.04),
+                                     .init(color: .black, location: 0.96), .init(color: .clear, location: 1)],
+                             startPoint: .leading, endPoint: .trailing))
     }
 }
