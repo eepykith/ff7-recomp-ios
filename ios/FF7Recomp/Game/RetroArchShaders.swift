@@ -14,7 +14,9 @@ final class RetroArchShaders: ObservableObject {
 
     /// libretro's slang shader pack, the one RetroArch's online updater downloads.
     static let packURL = URL(string: "https://buildbot.libretro.com/assets/frontend/shaders_slang.zip")!
-    static let presetKey = "ff7.slang.preset"
+    nonisolated static let presetKey = "ff7.slang.preset"
+    /// A preset is chosen (Screen filter then stays off: the preset replaces it).
+    nonisolated static var presetChosen: Bool { !(UserDefaults.standard.string(forKey: presetKey) ?? "").isEmpty }
     static func paramsKey(_ preset: String) -> String { "ff7.slang.params." + preset }
 
     enum Download: Equatable {

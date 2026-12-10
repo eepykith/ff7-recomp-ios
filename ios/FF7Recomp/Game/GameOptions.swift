@@ -84,7 +84,7 @@ enum GameOptions {
         let own = d.bool(forKey: Key.ownVolumes)
         return [
             "enable_lighting": lighting ? "true" : "false",
-            "screen_filter": "\(ScreenFilter.current.rawValue)",
+            "screen_filter": "\(ScreenFilter.applied.rawValue)",
             // HDR highlights: a half-float drawable and the post shaders' highlight boost (the
             // core's FFNx-edr patch); FF7MetalView follows the engine into extended range
             "enable_edr": d.bool(forKey: Key.hdr) ? "true" : "false",
@@ -114,6 +114,9 @@ enum ScreenFilter: Int, CaseIterable, Identifiable {
     static var current: ScreenFilter {
         ScreenFilter(rawValue: UserDefaults.standard.integer(forKey: GameOptions.Key.screenFilter)) ?? .off
     }
+    /// What the engine gets: off while a RetroArch shader is on, which draws over the filtered
+    /// picture from the frame before it (RetroArchShaders); the choice is kept for later.
+    static var applied: ScreenFilter { RetroArchShaders.presetChosen ? .off : current }
     var label: String {
         switch self {
         case .off: return "Off"

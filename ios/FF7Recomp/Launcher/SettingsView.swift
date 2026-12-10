@@ -80,8 +80,9 @@ struct SettingsView: View {
                 Picker(selection: $screenFilter) {
                     ForEach(ScreenFilter.allCases) { Text($0.label).tag($0) }
                 } label: {
-                    info("Screen filter", "CRT draws scanlines, a fine RGB mask and darker corners like an old TV. Scanlines draws the lines alone. LCD grid outlines each of the game's pixels like a handheld's screen. Changes right away.")
+                    info("Screen filter", "CRT draws scanlines, a fine RGB mask and darker corners like an old TV. Scanlines draws the lines alone. LCD grid outlines each of the game's pixels like a handheld's screen. Changes right away. Off while a RetroArch shader is on: the shader draws the whole picture, and its presets have CRT, scanline and LCD looks of their own.")
                 }
+                .disabled(!shaders.preset.isEmpty)
                 .onChange(of: screenFilter) { _, f in ff7_ios_set_screen_filter(Int32(f.rawValue)) }
                 NavigationLink {
                     RetroArchShadersView()
