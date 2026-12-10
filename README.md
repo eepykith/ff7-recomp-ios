@@ -39,13 +39,23 @@
 > the device, so your computer does it once.
 
 > [!NOTE]
-> **Pre-release, [v0.9](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.9).** Played
+> **Pre-release, [v0.9.1](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.9.1).** Played
 > on an iPhone Duo through Midgar and out onto the world map; the full game is expected to be
 > playable. Expect rough edges. Sideload only — not on the App Store.
 
 ---
 
-## What's new in 0.9
+## What's new in 0.9.1
+
+**Direct battle taps.** Tapping a target, a command, a spell, an item or a party member on the
+status panel now goes straight there instead of stepping the game's cursor one press at a time.
+OK casts on everyone an All spell aims at; tapping one member casts on just them. Party strips have
+a gold outline when a member is ready to choose and a red one once their command is waiting to act.
+Enemies that run away, like the Prowler, leave the panel. How this compares with FF7Recomp for
+Android: [Status › Compared with FF7Recomp for Android](#compared-with-ff7recomp-for-android).
+[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.9.1)
+
+## New in 0.9
 
 **Ready-made setups.** Mods › Ready-made Setups has four mod lists put together as a whole, from
 FF7Recomp for Android 2.0: **Remastered** (voices, remastered music, new models and textures,
@@ -126,6 +136,7 @@ through floors), with a **Shadow detail** setting.
 
 ## Recent
 
+- [**0.9.1**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.9.1): direct battle taps: panel taps go straight to the target, command, list entry or party member; red outline for queued commands; enemies that run away leave the panel.
 - [**0.9**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.9): ready-made mod setups, mod profiles, HDR highlights.
 - [**0.8**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.8): RetroAchievements sign-in, screen filters, a Steam achievements list, the battle commands in Auto with an Enemy Info tab.
 - [**0.7c**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7c): the game no longer crashes when the world map first loads after Midgar.
@@ -552,6 +563,36 @@ Played on an **iPhone Duo** through Midgar and out onto the world map; the full 
 - **Everyday iOS** — pauses for calls and when you leave the app; the silent switch mutes it;
   files in the Files app.
 
+### Compared with FF7Recomp for Android
+
+Checked against [FF7Recomp for Android](https://github.com/bhuiyah/ff7-recomp-android) 2.0.39
+(2026-12-09). Both run the same shared engine core, so most of the game plays the same.
+
+**On par**
+- The engine: Android's fixes and features through 2.0.36 (crashes, mods, field movies,
+  RetroAchievements), plus Game boosters, rumble and save states.
+- Mods: ready-made setups (Remastered, Remastered Lite, Chibi, Original game), mod profiles, a
+  conflict check, and the 7th Heaven mod format.
+- The status panel: the Auto, Commands, Materia and Items tabs, missable warnings, the battle
+  commands with Android 2.0.30's layout and colours, and enemy details as Sense would tell them.
+- Battle HP on the panel drops when the damage number shows, not when the action starts.
+- Steam achievements, Steam Cloud saves, RetroAchievements sign-in, and a CRT screen filter.
+
+**Ahead of Android**
+- **Direct battle taps** (0.9.1): a tap on a target, command, list entry or party member goes
+  straight there. Android 2.0.39 still steps the cursor one press at a time.
+- **Party switching**: tap a member whose ATB is full and the menu is theirs in one Triangle
+  press. Android's panel has no tap for this.
+- **Queued commands** get a red outline on the party strips; ready members a gold one.
+- **Enemies that run away** (the Prowler) leave the panel. On Android their name and HP bar stay.
+- **Enemies that fall** stay on the panel through their dissolve, and stand-ins with no name (the
+  Rufus fight) are skipped.
+- **HDR highlights** on HDR screens.
+
+**Android has, iOS not yet:** community setups (sharing mod lists), any RetroArch shader preset
+(iOS has CRT, Scanlines and LCD grid), Side by side and Swap screens layouts, and drawing the
+panel in a language mod's font.
+
 ### Known gaps
 
 | Area | Status |
@@ -585,6 +626,7 @@ Planned by version; the order may change as reports come in.
 
 | Version | Highlights |
 | --- | --- |
+| [**0.9.1**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.9.1) | Direct battle taps: targets, commands, lists and party switches go straight there; OK confirms All spells; gold and red outlines for ready and queued members; enemies that run away leave the panel; engine core v1.3.1 |
 | [**0.9**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.9) | Ready-made setups (Remastered, Remastered Lite, Chibi, Original game) from Android 2.0; mod profiles; HDR highlights on HDR screens; engine core v1.3.0 |
 | [**0.8**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.8) | RetroAchievements sign-in and a list of what this version can unlock; Steam achievements list; screen filters (CRT, Scanlines, LCD grid); commands in Auto with Android 2.0.30's layout and colours, a cursor through the whole menu with a hand you can turn off, an Enemy Info tab; Settings › Achievements and Saves; engine core v1.2.0 with Android 2.0.36's RetroAchievements and mod fixes |
 | [**0.7c**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7c) | No crash when the world map first loads after Midgar |
