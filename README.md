@@ -39,13 +39,31 @@
 > the device, so your computer does it once.
 
 > [!NOTE]
-> **Pre-release, [v0.8](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.8).** Played
+> **Pre-release, [v0.9](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.9).** Played
 > on an iPhone Duo through Midgar and out onto the world map; the full game is expected to be
 > playable. Expect rough edges. Sideload only — not on the App Store.
 
 ---
 
-## What's new in 0.8
+## What's new in 0.9
+
+**Ready-made setups.** Mods › Ready-made Setups has four mod lists put together as a whole, from
+FF7Recomp for Android 2.0: **Remastered** (voices, remastered music, new models and textures,
+upscaled movies), **Remastered Lite** (about 1 GB), **Chibi** and **Original game**. Pick one and it
+becomes a profile of its own, with its mods in the right order; missing ones download and switch on
+in their places as they finish.
+
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.9/setups-use.gif" alt="Animation: using the Remastered Lite setup, which becomes a profile and starts its downloads" width="280"> <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.9/profiles-switch.gif" alt="Animation: switching mod profiles on the Mods page" width="280"></p>
+
+**Mod profiles.** Keep several mod lists, each with its own load order, switches and options, and
+switch between them on the Mods page: a full overhaul for one playthrough, the original look for
+another. Mods are stored once, so a profile takes no extra room.
+
+**HDR highlights.** Settings › Display › HDR highlights: on an HDR screen, spells, Mako and other
+bright, colourful light shine brighter than white; the rest of the picture stays as it was.
+[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.9)
+
+## New in 0.8
 
 **RetroAchievements.** Sign in under Settings › Achievements and FF7's RetroAchievements set
 unlocks on your account as you play (Casual). Settings lists the ones this version can unlock, with
@@ -108,6 +126,7 @@ through floors), with a **Shadow detail** setting.
 
 ## Recent
 
+- [**0.9**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.9): ready-made mod setups, mod profiles, HDR highlights.
 - [**0.8**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.8): RetroAchievements sign-in, screen filters, a Steam achievements list, the battle commands in Auto with an Enemy Info tab.
 - [**0.7c**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7c): the game no longer crashes when the world map first loads after Midgar.
 - [**0.7b**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7b): the status panel no longer lists a nameless "#3" target in the Rufus fight.
@@ -472,6 +491,10 @@ Use them to back up, move between devices, or add files by hand.
 Browse **Get Mods** in the app, or drop archives into the `Mods` folder. The Mods list sets the
 load order; the first mod wins.
 
+**Ready-made Setups** (Mods page) are tested mod lists from FF7Recomp for Android: pick one and it
+becomes a profile, downloading what's missing. **Profiles** keep several mod lists to switch
+between; they share your saves and the mods themselves (FF7Recomp › Mods › Profiles in Files).
+
 ### Tested together (iPhone Duo, 0.2.x)
 
 Eight mods on at once (about 63,000 replaced files), with save states, in a short playthrough:
@@ -556,12 +579,13 @@ Planned by version; the order may change as reports come in.
 | Version | Plan |
 | --- | --- |
 | **Later — Mac, iCloud, MetalFX, more devices** | The game on the Mac, from the same Builder. **More devices**: regular iPhones and iPads tested on real hardware beyond the Duo. Saves, save states and mods synced through iCloud. MetalFX upscaling for less heat and longer battery. Controller rumble, DualSense adaptive triggers, and Taptic feedback on the touch pad. |
-| **Toward 1.0** | **Mod profiles**: keep several mod lists and switch between them, such as a full overhaul for one playthrough and the original look for another. HDR for brighter magic and Mako glow; an external display with the device as controller and status panel; in-app install help. |
+| **Toward 1.0** | Community setups (sharing your own mod lists); an external display with the device as controller and status panel; in-app install help. |
 
 ### Shipped
 
 | Version | Highlights |
 | --- | --- |
+| [**0.9**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.9) | Ready-made setups (Remastered, Remastered Lite, Chibi, Original game) from Android 2.0; mod profiles; HDR highlights on HDR screens; engine core v1.3.0 |
 | [**0.8**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.8) | RetroAchievements sign-in and a list of what this version can unlock; Steam achievements list; screen filters (CRT, Scanlines, LCD grid); commands in Auto with Android 2.0.30's layout and colours, a cursor through the whole menu with a hand you can turn off, an Enemy Info tab; Settings › Achievements and Saves; engine core v1.2.0 with Android 2.0.36's RetroAchievements and mod fixes |
 | [**0.7c**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7c) | No crash when the world map first loads after Midgar |
 | [**0.7b**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7b) | The status panel skips the Rufus fight's nameless stand-in enemy ("#3"), which can't be targeted |
