@@ -139,18 +139,18 @@ through floors), with a **Shadow detail** setting.
 - [**0.9.1**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.9.1): direct battle taps: panel taps go straight to the target, command, list entry or party member; red outline for queued commands; enemies that run away leave the panel.
 - [**0.9**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.9): ready-made mod setups, mod profiles, HDR highlights.
 - [**0.8**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.8): RetroAchievements sign-in, screen filters, a Steam achievements list, the battle commands in Auto with an Enemy Info tab.
+
+<details>
+<summary>Show more</summary>
+
 - [**0.7c**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7c): the game no longer crashes when the world map first loads after Midgar.
 - [**0.7b**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7b): the status panel no longer lists a nameless "#3" target in the Rufus fight.
 - [**0.7a**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7a): an enemy that takes a defeated one's place, such as the Heli Gunner in the Shinra HQ elevator, shows on the status panel.
 - [**0.6.2**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.6.2): battle menu colors: enemy targets red, the party blue, Limit pink when ready.
 - [**0.6.1**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.6.1): battle menu targets no longer cycle in fights with several enemies.
-
 - [**0.5.6**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.6): Steam Cloud fixes: deleted saves stay deleted, no save swaps after Play; Builder sign-in fixes.
-
 - [**0.5.5**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.5): FF7Recomp Builder for Windows, with the Steam sign-in code for achievements.
-
 - [**0.5.4**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.4): screen glow and reflection from a small blurred copy, so 120 FPS holds with them on; Back in the guide.
-
 - [**0.5.3a**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.3a): enemy health bars on the status panel match the battle screen.
 - [**0.5.3**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.3): iPad: the whole screen upright and sideways, screen reflection; "iPad" in the app's text; welcome and Settings fixes.
 - [**0.5.2**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5.2): big mods install; a room check before downloading; clear failures; how much room each mod takes.
@@ -159,6 +159,8 @@ through floors), with a **Shadow detail** setting.
 - [**0.5**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.5): a new engine, [FF7Recomp Core for Apple](https://github.com/eepykith/ff7recomp-core) 1.1, with 63 fixes and features from FF7Recomp for Android; Game boosters, Always run, hold OK to repeat, rumble, "60 FPS, battles at 30", Advanced lighting and volumes. Save states from earlier versions don't load in 0.5 and later.
 - [**0.4.1**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.4.1): Steam Cloud saves, shared with the PC game or FF7Recomp devices only.
 - [**0.4**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.4): Steam achievements with an unlock banner; home screen art from your opening movie; a welcome screen.
+
+</details>
 
 Every version is listed under [Roadmap › Shipped](#shipped).
 
