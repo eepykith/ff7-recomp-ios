@@ -51,8 +51,20 @@
 unlocks on your account as you play (Casual). Settings lists the ones this version can unlock, with
 those you have. **A Steam achievements list** too, with icons, under the same page.
 
+<p align="center">
+  <img src="docs/media/0.8/ra-achievements-list.png" alt="Settings, Achievements: Can unlock here lists the RetroAchievements this version can track, such as Score One for the Planet and The Great Escape, with their points" width="300">
+  <img src="docs/media/0.8/steam-achievements-list.png" alt="Steam Achievements: 3 of 31 on Steam, each with its icon, a green tick on First Blood and Breaking New Ground" width="300">
+</p>
+<p align="center"><sub>RetroAchievements this version can unlock, and the Steam achievements list. Taken in 0.8</sub></p>
+
 **Screen filters.** Settings › Display › Screen filter: CRT, Scanlines or LCD grid, changed right
 away.
+
+<p align="center">
+  <img src="docs/media/0.8/screen-filter-menu.png" alt="Settings, Display: the Screen filter menu open with Off, CRT, Scanlines and LCD grid" width="360">
+  <img src="docs/media/0.8/scanlines-closeup.png" alt="Scanlines over a battle on the world map, close up" width="300">
+</p>
+<p align="center"><sub>The Screen filter menu, and Scanlines in a battle, close up. Taken in 0.8</sub></p>
 
 **A new battle panel.** In battle the Auto tab now opens the commands on each turn, laid out and
 coloured as in FF7Recomp for Android 2.0.30, so each character's buttons stay in the same places.
