@@ -8,8 +8,15 @@ You need a Mac with Apple silicon, Xcode, your Steam copy of FINAL FANTASY VII (
 layout, as Steam installs it today), and:
 
 ```bash
-brew install cmake llvm xcodegen
+brew install cmake llvm xcodegen rustup
 python3 -m pip install --user capstone pefile    # the lifter's modules
+```
+
+Rust builds librashader, which runs RetroArch shader presets. Once, after installing rustup:
+
+```bash
+"$(brew --prefix rustup)/bin/rustup" default stable
+"$(brew --prefix rustup)/bin/rustup" target add aarch64-apple-ios aarch64-apple-ios-sim
 ```
 
 ## 1. Set up the core
