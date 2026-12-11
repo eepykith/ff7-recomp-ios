@@ -47,7 +47,7 @@ final class WorldMap: ObservableObject {
     }
 
     /// A .tex file of an LGP archive, its top-left w x h; nil when it is not there.
-    nonisolated private static func tex(_ lgp: URL, name: String, w maxW: Int, h maxH: Int) -> UIImage? {
+    nonisolated static func tex(_ lgp: URL, name: String, w maxW: Int, h maxH: Int) -> UIImage? {
         guard let f = try? FileHandle(forReadingFrom: lgp) else { return nil }
         defer { try? f.close() }
         func read(_ off: UInt64, _ n: Int) -> Data? {

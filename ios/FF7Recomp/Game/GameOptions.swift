@@ -36,6 +36,10 @@ enum GameOptions {
         static let swapSides = "ff7.swapSides"
         /// Landscape without Side by side: the battle menu rises from the bottom on each turn.
         static let battleTray = "ff7.battleTray"
+        /// Landscape without Side by side: a drawer swiped in from the left edge.
+        static let sideDrawer = "ff7.sideDrawer"
+        /// Landscape without Side by side: the enemies' names and HP over the battle, top left, with the battle tray up.
+        static let battleHud = "ff7.battleHud"
     }
 
     /// Registered defaults, so reads before the first change see them. On an iPad, Stretch to

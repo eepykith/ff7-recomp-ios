@@ -15,6 +15,8 @@ struct SettingsView: View {
     @AppStorage(GameOptions.Key.sideBySide) private var sideBySide = false
     @AppStorage(GameOptions.Key.swapSides) private var swapSides = false
     @AppStorage(GameOptions.Key.battleTray) private var battleTray = true
+    @AppStorage(GameOptions.Key.sideDrawer) private var sideDrawer = true
+    @AppStorage(GameOptions.Key.battleHud) private var battleHud = true
     @AppStorage(GameOptions.Key.screenFilter) private var screenFilter = ScreenFilter.off
     @ObservedObject private var shaders = RetroArchShaders.shared
     @AppStorage(GameOptions.Key.hdr) private var hdr = false
@@ -133,15 +135,30 @@ struct SettingsView: View {
                     Toggle(isOn: $swapSides) {
                         info("Swap sides", "The status panel on the left and the game on the right.")
                     }
-                } else {
-                    Toggle(isOn: $battleTray) {
-                        info("Battle tray", "Held sideways with Side by side off, the battle menu rises from the bottom on each turn: the party, Back and Switch, and the commands, spells and targets to tap. It drops once the action is chosen, and the on-screen pad steps aside while it's up. Not shown with a controller.")
-                    }
                 }
             } header: {
                 Text("Status panel")
             } footer: {
                 Text("The status panel shows on an iPhone Duo held upright, on an iPad, and with Side by side.")
+            }
+
+            if !sideBySide {
+                Section {
+                    Toggle(isOn: $battleTray) {
+                        info("Battle tray", "The battle menu rises from the bottom on each turn: the party, Back and Switch, and the commands, spells and targets to tap, with enemies listed by name. It drops once the action is chosen, and the on-screen pad steps aside while it's up. Not shown with a controller.")
+                    }
+                    Toggle(isOn: $battleHud) {
+                        info("Enemy HP", "With the battle tray up, each enemy's name and HP bar over the battle in the top-left corner (\"Grunt A\", \"Grunt B\" for twins). The one you're targeting turns gold.")
+                    }
+                    .disabled(!battleTray)
+                    Toggle(isOn: $sideDrawer) {
+                        info("Side drawer", "Swipe in from the left edge for a drawer over the game. In battle it shows each enemy's weaknesses and what can be stolen or dropped; outside battle, the Extras tab. The status panel's buttons (Save, Load, Speed and the rest) sit at its bottom. Swipe it back or tap the game to close it.")
+                    }
+                } header: {
+                    Text("Single Screen Mode")
+                } footer: {
+                    Text("Held sideways with Side by side off, with the game on the whole screen.")
+                }
             }
 
             Section {

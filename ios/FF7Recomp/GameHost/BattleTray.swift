@@ -25,14 +25,14 @@ struct BattleTray: View {
 
     var body: some View {
         GeometryReader { geo in
-            let gap: CGFloat = 6
-            let keysW: CGFloat = 64
-            // two command rows in what is left of the height: less the tray's padding (18 plus
-            // the bottom inset), the menu's margins (about 16) and the gap between them
-            let rowH = max(24, min(44, (geo.size.height - 18 - inset.bottom - 16 - gap) / 2))
-            let inner = geo.size.width - 12 - inset.leading - inset.trailing
+            let gap: CGFloat = 5
+            let keysW: CGFloat = 60
+            // two command rows in what is left of the height: less the tray's padding (12 plus
+            // the bottom inset), the menu's margins (12) and the gap between them
+            let rowH = max(24, min(52, (geo.size.height - 12 - inset.bottom - 12 - gap) / 2))
+            let inner = geo.size.width - 4 - inset.leading - inset.trailing
             HStack(spacing: gap) {
-                VStack(spacing: 4) {
+                VStack(spacing: 3) {
                     ForEach(0..<3, id: \.self) { i in
                         let m = i < state.party.count ? state.party[i] : nil
                         let canSwitch = state.bm.choosing && i != state.bm.who && CompanionPanel.ready(m)
@@ -62,8 +62,8 @@ struct BattleTray: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .padding(.leading, 6 + inset.leading).padding(.trailing, 6 + inset.trailing)
-            .padding(.bottom, 4 + inset.bottom).padding(.top, 14)
+            .padding(.leading, 2 + inset.leading).padding(.trailing, 2 + inset.trailing)
+            .padding(.bottom, 2 + inset.bottom).padding(.top, 10)
             .frame(width: geo.size.width, height: geo.size.height)
             .overlay(alignment: .top) {
                 Capsule().fill(.white.opacity(0.3)).frame(width: 44, height: 4)
@@ -89,5 +89,108 @@ struct BattleTray: View {
         }
         .buttonStyle(.plain)
         .disabled(!on)
+    }
+}
+
+/// The side drawer: in landscape with no status panel on screen, a swipe in from the left edge
+/// slides this out over the left of the game. In battle each enemy's full name (A/B for twins)
+/// and HP, then what Sense would tell for each kind (PanelEnemyDetails); outside battle the
+/// Extras tab. Below either, the status panel's buttons (CompanionDeck). A swipe back left, or a
+/// tap on the game beside it, puts it away.
+struct SideDrawer: View {
+    let state: CompanionSnapshot
+    let onClose: () -> Void
+    /// The screen's safe area on the left (the drawer runs from the very edge).
+    var leading: CGFloat = 0
+    @State private var note: String?
+
+    var body: some View {
+        let battle = state.mode == "battle"
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text(battle ? "Enemies" : "Extras").font(.system(size: 17, weight: .bold))
+                Spacer()
+                if let note {
+                    Text(note)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(Color(red: 1, green: 0.88, blue: 0.38))
+                        .transition(.opacity)
+                }
+                Button(action: onClose) {
+                    Image(systemName: "chevron.left").font(.system(size: 15, weight: .semibold))
+                        .frame(width: 36, height: 28)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(CompanionPanel.soft)
+            }
+            if battle {   // the HP is over the battle, top left (BattleHud)
+                PanelEnemyDetails(enemies: state.enemies)
+            } else {
+                PanelExtras(state: state)
+            }
+            CompanionDeck(state: state, columns: 7) { text in
+                withAnimation { note = text }
+                Task {
+                    try? await Task.sleep(nanoseconds: 1_500_000_000)
+                    withAnimation { if note == text { note = nil } }
+                }
+            }
+        }
+        .foregroundStyle(.white)
+        .padding(.leading, 10 + leading).padding(.trailing, 10).padding(.vertical, 10)
+        .frame(maxHeight: .infinity, alignment: .top)
+        .background(Color(white: 0.04), in: UnevenRoundedRectangle(bottomLeadingRadius: 0, bottomTrailingRadius: 16, topTrailingRadius: 16))
+        .environment(\.colorScheme, .dark)
+        .simultaneousGesture(DragGesture(minimumDistance: 12).onEnded {
+            if $0.translation.width < -40 && abs($0.translation.width) > abs($0.translation.height) { onClose() }
+        })
+    }
+}
+
+/// The enemies' names and HP bars drawn straight over the battle, top left, while the battle
+/// tray is up (Android's BattleHud, 2.0.20): "Grunt A", "Grunt B" for twins, two columns past
+/// three, gold where the game's hand is while a target is chosen. Not touchable.
+struct BattleHud: View {
+    let state: CompanionSnapshot
+    /// The game's picture on screen.
+    let picture: CGRect
+
+    var body: some View {
+        let foes = state.enemies.filter { $0.hp > 0 }
+        let names = BattleMenuView.listNames(foes)
+        let t = state.bm.st == 0 ? state.bm.tgt : nil
+        let allFoes = t.map { $0.mode & 2 != 0 || $0.mode & 4 != 0 } ?? false
+        let s = picture.height / 1080
+        let size = max(12, 32 * s), colW = max(120, 330 * s)
+        let cols = foes.count > 3 ? 2 : 1
+        LazyVGrid(columns: Array(repeating: GridItem(.fixed(colW), spacing: max(12, 34 * s), alignment: .leading), count: cols),
+                  alignment: .leading, spacing: max(4, 14 * s)) {
+            ForEach(foes.indices, id: \.self) { i in
+                let e = foes[i]
+                let lit = t != nil && (allFoes || t?.cur == e.slot + 3)
+                let f = Double(e.hp) / Double(max(e.mhp, 1))
+                VStack(alignment: .leading, spacing: max(2, 5 * s)) {
+                    Text((lit ? "\u{25B8} " : "") + names[i])
+                        .font(.system(size: size, weight: .bold))
+                        .foregroundStyle(lit ? Color(red: 1, green: 0.82, blue: 0.29) : .white)
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                        .shadow(color: .black, radius: 0, x: 1, y: 1)
+                        .shadow(color: .black, radius: 1.5)
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(Color.black.opacity(0.55)).frame(height: max(5, 10 * s))
+                        Capsule().fill(f > 0.5 ? Color(red: 0.48, green: 0.82, blue: 0.48) : f > 0.25 ? Color(red: 0.88, green: 0.69, blue: 0.25) : Color(red: 0.88, green: 0.31, blue: 0.31))
+                            .frame(width: colW * max(0, min(1, f)), height: max(3, 7 * s))
+                            .padding(.leading, 1.5)
+                    }
+                    .frame(width: colW, alignment: .leading)
+                }
+            }
+        }
+        .padding(.leading, max(10, 28 * s)).padding(.top, max(14, 58 * s))
+        .frame(width: picture.width, height: picture.height, alignment: .topLeading)
+        .offset(x: picture.minX, y: picture.minY)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }

@@ -50,6 +50,12 @@ struct GameHostView: View {
     @State private var trayUp = false
     /// Its handle put it away for this turn; back once nobody is choosing.
     @State private var trayHidden = false
+    /// Settings › Single Screen Mode › Side drawer.
+    @AppStorage(GameOptions.Key.sideDrawer) private var sideDrawerOn = true
+    /// Settings › Single Screen Mode › Enemy HP.
+    @AppStorage(GameOptions.Key.battleHud) private var battleHud = true
+    /// The side drawer, swiped in from the left edge (BattleTray.swift).
+    @State private var sideDrawer = false
 
     var body: some View {
         GeometryReader { safeGeo in
@@ -69,6 +75,8 @@ struct GameHostView: View {
                 // the battle tray: landscape with no status panel on screen, and no controller
                 let trayAllowed = battleTray && layout.panel == nil && !controller && geo.size.width > geo.size.height
                 let trayShown = trayAllowed && trayUp && !trayHidden
+                // the side drawer: landscape with no status panel or deck on screen
+                let drawerAllowed = sideDrawerOn && layout.panel == nil && layout.deck == nil && geo.size.width > geo.size.height
                 ZStack(alignment: .topLeading) {
                     Color.black
 
@@ -175,6 +183,10 @@ struct GameHostView: View {
                     .opacity(trayShown ? 0 : 1)
                     .allowsHitTesting(!trayShown)
 
+                    if trayShown && battleHud && companion.mode == "battle" {
+                        BattleHud(state: companion, picture: fill ? CGRect(origin: .zero, size: geo.size) : layout.picture)
+                            .transition(.opacity)
+                    }
                     if trayShown {
                         // the whole width, from the top of the game's own battle windows (y 342
                         // of 480) down, so it never covers the fighters, who the game keeps above
@@ -186,6 +198,34 @@ struct GameHostView: View {
                             .frame(width: geo.size.width, height: height)
                             .offset(x: 0, y: geo.size.height - height)
                             .transition(.move(edge: .bottom))
+                    }
+
+                    // with the battle tray up, the drawer and its edge stop just above it
+                    let trayTop = (fill ? 0 : layout.picture.minY) + (fill ? geo.size.height : layout.picture.height) * 342 / 480
+                    let drawerHeight = trayShown ? max(0, trayTop - 4) : geo.size.height
+                    if drawerAllowed && !sideDrawer {
+                        // a thin strip at the left edge: a swipe in from it opens the side drawer
+                        Color.clear
+                            .frame(width: safe.leading + 16, height: drawerHeight)
+                            .contentShape(Rectangle())
+                            .gesture(DragGesture(minimumDistance: 10).onEnded {
+                                if $0.translation.width > 30 && $0.translation.width > abs($0.translation.height) {
+                                    withAnimation(.spring(duration: 0.3)) { sideDrawer = true }
+                                }
+                            })
+                    }
+                    if drawerAllowed && sideDrawer {
+                        // a tap on the game beside it puts it away
+                        Color.black.opacity(0.25)
+                            .frame(width: geo.size.width, height: drawerHeight)
+                            .contentShape(Rectangle())
+                            .onTapGesture { withAnimation(.easeIn(duration: 0.2)) { sideDrawer = false } }
+                            .transition(.opacity)
+                        SideDrawer(state: companion,
+                                    onClose: { withAnimation(.easeIn(duration: 0.2)) { sideDrawer = false } },
+                                    leading: safe.leading)
+                            .frame(width: min(400, geo.size.width * 0.45) + safe.leading, height: drawerHeight)
+                            .transition(.move(edge: .leading))
                     }
                 }
                 .task(id: trayAllowed) {
@@ -218,6 +258,14 @@ struct GameHostView: View {
                             } else if s != companion { companion = s }
                         }
                         try? await Task.sleep(nanoseconds: battle ? 50_000_000 : 250_000_000)
+                    }
+                }
+                .task(id: sideDrawer && drawerAllowed) {
+                    // the side drawer's state while it is out (live HP, statuses, switches)
+                    while sideDrawer && drawerAllowed && !Task.isCancelled {
+                        let next = CompanionSnapshot.read()
+                        if next != companion { companion = next }
+                        try? await Task.sleep(nanoseconds: next.mode == "battle" ? 50_000_000 : 100_000_000)
                     }
                 }
                 .task(id: layout.panel != nil) {

@@ -4,7 +4,7 @@ import SwiftUI
 /// (src/ffnx_port/companion.cpp, ff7_ios_companion_json).
 struct CompanionSnapshot: Decodable, Equatable {
     struct Member: Decodable, Equatable {
-        var name = "", lv = 0, hp = 0, mhp = 1, mp = 0, mmp = 1, limit = 0, limlv = 1, atb = -1
+        var name = "", id = -1, lv = 0, hp = 0, mhp = 1, mp = 0, mmp = 1, limit = 0, limlv = 1, atb = -1
         /// In battle: a command is chosen and waits its turn (ATB full, out of the game's ready line).
         var queued = false
         /// Equipped weapon, armor and accessory names, and the materia in them.
@@ -119,10 +119,11 @@ struct CompanionSnapshot: Decodable, Equatable {
 }
 
 extension CompanionSnapshot.Member {
-    private enum CodingKeys: String, CodingKey { case name, lv, hp, mhp, mp, mmp, limit, limlv, atb, queued, wpn, arm, acc, mat }
+    private enum CodingKeys: String, CodingKey { case name, id, lv, hp, mhp, mp, mmp, limit, limlv, atb, queued, wpn, arm, acc, mat }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
+        id = try c.decodeIfPresent(Int.self, forKey: .id) ?? -1
         lv = try c.decodeIfPresent(Int.self, forKey: .lv) ?? 0
         hp = try c.decodeIfPresent(Int.self, forKey: .hp) ?? 0
         mhp = max(1, try c.decodeIfPresent(Int.self, forKey: .mhp) ?? 1)
@@ -268,7 +269,7 @@ struct CompanionPanel: View {
         }
         .foregroundStyle(.white)
         .clipped()   // never drawn outside its place (over the picture or the buttons)
-        .onAppear { noteStretch(stretch) }
+        .onAppear { noteStretch(stretch); Portraits.shared.load() }
         .onChange(of: stretch) { _, ms in noteStretch(ms) }
         .overlay {
             Color.black.opacity(state.cine == 1 ? 0.75 : 0)
@@ -283,7 +284,11 @@ struct CompanionPanel: View {
     @ViewBuilder
     private var auto: some View {
         if battle {
-            partyStrips
+            if state.bm.choosing && state.bm.who < state.party.count {
+                turnStrip
+            } else {
+                partyStrips
+            }
             if state.bm.choosing {
                 BattleMenuView(menu: state.bm, party: state.party, enemies: state.enemies)
             } else {
@@ -314,6 +319,88 @@ struct CompanionPanel: View {
         } else {
             PanelNote(text: "In battle, each enemy's HP, weaknesses and what it can drop or be stolen show here. The Auto tab shows them too between turns, and the battle commands on each turn.")
         }
+    }
+
+    /// Whose turn it is, as Android's bottom screen has it: "Cloud's turn" with their HP and MP
+    /// and this battle's Limit gauge, and the other two beside it (HP and ATB; gold when ready,
+    /// a tap gives them the menu; red when their command waits its turn).
+    private var turnStrip: some View {
+        let who = state.bm.who
+        let me = state.party[who]
+        let lim = state.bm.limit(who)
+        // next up: a ready one first (gold, a tap gives them the menu), else the fullest ATB
+        let others = (0..<min(3, state.party.count)).filter { $0 != who }
+        let next = others.filter { !state.party[$0].queued }
+            .max { (Self.ready(state.party[$0]) ? 70000 : state.party[$0].atb) < (Self.ready(state.party[$1]) ? 70000 : state.party[$1].atb) }
+        return HStack(spacing: 8) {
+            PortraitView(member: me, limitReady: lim >= 1)
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text("\(me.name)'s turn")
+                        .font(.system(size: 13, weight: .bold))
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                        .layoutPriority(1)
+                    Spacer(minLength: 4)
+                    Text("HP \(me.hp)  MP \(me.mp)")
+                        .font(.system(size: 11, weight: .semibold).monospacedDigit())
+                        .foregroundStyle(me.hp * 4 <= me.mhp ? Color(red: 1, green: 0.82, blue: 0.25) : Self.soft)
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                }
+                HStack(spacing: 6) {
+                    Text(lim >= 1 ? "LIMIT!" : "Limit")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(lim >= 1 ? Self.gold : Self.soft)
+                        .frame(width: 36, alignment: .leading)
+                    LimitBar(fraction: lim)
+                }
+            }
+            .frame(maxWidth: .infinity)
+
+            // the others, inside the same window (as Android's): face, name, HP and ATB
+            if !others.isEmpty { VStack(spacing: 2) {
+                ForEach(others, id: \.self) { i in
+                    let m = state.party[i]
+                    let canSwitch = Self.ready(m)
+                    HStack(spacing: 4) {
+                        PortraitView(member: m, limitReady: state.bm.limit(i) >= 1)
+                        VStack(alignment: .leading, spacing: 1) {
+                            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                                Text(m.name).font(.system(size: 10, weight: .bold)).foregroundStyle(Self.soft)
+                                    .lineLimit(1).minimumScaleFactor(0.6)
+                                Spacer(minLength: 1)
+                                if i == next {
+                                    Text("NEXT").font(.system(size: 8, weight: .heavy)).foregroundStyle(Self.gold)
+                                } else {
+                                    Text("HP \(m.hp)")
+                                        .font(.system(size: 9, weight: .semibold).monospacedDigit())
+                                        .foregroundStyle(m.hp * 4 <= m.mhp ? Color(red: 1, green: 0.82, blue: 0.25) : .white)
+                                        .lineLimit(1).minimumScaleFactor(0.7)
+                                }
+                            }
+                            Self.bar(m.atb >= 0 ? Double(m.atb) / 65535 : 0, Color(red: 0.94, green: 0.82, blue: 0.3), height: 3)
+                        }
+                    }
+                    .padding(.horizontal, 3).padding(.vertical, 1)
+                    .frame(maxHeight: .infinity)
+                    .overlay {   // gold: ready, a tap gives them the menu; red: their command waits its turn
+                        if m.queued {
+                            RoundedRectangle(cornerRadius: 5).strokeBorder(Color(red: 0.92, green: 0.26, blue: 0.24), lineWidth: 1.5)
+                        } else if canSwitch {
+                            RoundedRectangle(cornerRadius: 5).strokeBorder(Self.gold, lineWidth: 1.5)
+                        }
+                    }
+                    .contentShape(Rectangle())
+                    .onTapGesture { if canSwitch { BattleTap.switchTo(slot: i) } }
+                    .accessibilityHint(m.queued ? "Command chosen, waiting to act" : canSwitch ? "Switches the battle menu to this character" : i == next ? "Next to act" : "")
+                }
+            }
+            .frame(width: 132) }
+        }
+        .padding(.leading, 6).padding(.trailing, others.isEmpty ? 10 : 4).padding(.vertical, 5)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .ff7Window(highlight: nil)
+        .overlay { ActiveTurnGlow() }
+        .frame(height: 60)
     }
 
     private var partyStrips: some View {
@@ -501,13 +588,19 @@ struct CompanionPanel: View {
         Group {
             if let m {
                 let hf = Double(m.hp) / Double(m.mhp)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(m.name).font(.system(size: 12, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
-                    Text("\(m.hp)/\(m.mhp)")
-                        .font(.system(size: 11, weight: .semibold).monospacedDigit())
-                        .foregroundStyle(hf <= 0.25 ? Color(red: 1, green: 0.82, blue: 0.25) : .white)
-                        .lineLimit(1).minimumScaleFactor(0.7)
-                    Self.bar(m.atb >= 0 ? Double(m.atb) / 65535 : 0, Color(red: 0.94, green: 0.82, blue: 0.3), height: 4)
+                let name = Text(m.name).font(.system(size: 12, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
+                let hp = Text("\(m.hp)/\(m.mhp)")
+                    .font(.system(size: 11, weight: .semibold).monospacedDigit())
+                    .foregroundStyle(hf <= 0.25 ? Color(red: 1, green: 0.82, blue: 0.25) : .white)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                let atb = Self.bar(m.atb >= 0 ? Double(m.atb) / 65535 : 0, Color(red: 0.94, green: 0.82, blue: 0.3), height: 4)
+                // name over HP; in a short card (the battle tray) side by side
+                ViewThatFits(in: .vertical) {
+                    VStack(alignment: .leading, spacing: 2) { name; hp; atb }
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(alignment: .firstTextBaseline, spacing: 4) { name; Spacer(minLength: 2); hp }
+                        atb
+                    }
                 }
                 .padding(.horizontal, 8)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
@@ -685,5 +778,22 @@ struct ActiveTurnGlow: View {
                 guard !reduceMotion else { return }
                 withAnimation(.easeInOut(duration: 0.55).repeatForever(autoreverses: true)) { bright = true }
             }
+    }
+}
+
+/// This battle's Limit gauge: pink filling up, and flashing through the hues once it is full.
+private struct LimitBar: View {
+    let fraction: Double
+
+    var body: some View {
+        if fraction >= 1 {
+            TimelineView(.animation) { ctx in
+                let t = ctx.date.timeIntervalSinceReferenceDate
+                CompanionPanel.bar(1, Color(hue: (t * 0.8).truncatingRemainder(dividingBy: 1), saturation: 0.6, brightness: 1), height: 7)
+            }
+            .frame(height: 7)
+        } else {
+            CompanionPanel.bar(fraction, Color(red: 0.94, green: 0.5, blue: 0.69), height: 6)
+        }
     }
 }
