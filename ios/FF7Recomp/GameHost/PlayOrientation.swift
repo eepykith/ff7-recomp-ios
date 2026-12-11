@@ -1,21 +1,18 @@
 import SwiftUI
 
-/// Which way play may turn, shared by the game and Settings › Size and layout, so the editor
-/// shows the layout play really uses on this screen.
+/// Play is landscape only (direct touch, docs/direct-touch-plan.md): the whole game is played
+/// by touching the picture, so it always fills a screen on its side, the iPhone Duo open or
+/// shut and an iPad alike.
 enum PlayOrientation {
-    /// Upright play: on the iPhone Duo, while the hinge is open or half open (closed, the outer
-    /// screen plays landscape only). Without a hinge, only on a large screen near 4:3: the
-    /// shorter side at least 600 pt and the longer under 1.6 times it (an iPad), not a regular
-    /// iPhone (about 2.2:1).
-    static func allowsPortrait(_ size: CGSize, hingeOpen: Bool?) -> Bool {
-        if let hingeOpen { return hingeOpen }
+    /// A large screen near 4:3: the shorter side at least 600 pt and the longer under 1.6 times
+    /// it (an iPad), not a regular iPhone (about 2.2:1).
+    static func isNear4by3(_ size: CGSize) -> Bool {
         let short = min(size.width, size.height), long = max(size.width, size.height)
         return short >= 600 && long / short < 1.6
     }
 
-    static func lock(for size: CGSize, hingeOpen: Bool?) {
-        guard size.width > 0, size.height > 0 else { return }
-        OrientationLock.set(allowsPortrait(size, hingeOpen: hingeOpen) ? [.landscape, .portrait] : .landscape)
+    static func lock() {
+        OrientationLock.set(.landscape)
     }
 }
 

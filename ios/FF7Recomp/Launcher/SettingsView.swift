@@ -3,17 +3,12 @@ import SwiftUI
 struct SettingsView: View {
     @ObservedObject var model: AppModel
     @State private var confirmRemove = false
-    @AppStorage(TouchPadMode.key) private var touchPadMode = TouchPadMode.auto
     @AppStorage(LauncherAppearance.key) private var appearance = LauncherAppearance.system
-    @State private var showButtons = false
-    @State private var editLayout = false
     @AppStorage("ff7.fpsStats") private var fpsStats = false
     @AppStorage("screenReflection") private var screenReflection = true
     @AppStorage("reflectionStrength") private var reflectionStrength = 1.5
     @AppStorage("screenGlow") private var screenGlow = false
     @AppStorage(GameOptions.Key.stretch) private var stretch = false
-    @AppStorage(GameOptions.Key.sideBySide) private var sideBySide = false
-    @AppStorage(GameOptions.Key.swapSides) private var swapSides = false
     @AppStorage(GameOptions.Key.screenFilter) private var screenFilter = ScreenFilter.off
     @ObservedObject private var shaders = RetroArchShaders.shared
     @AppStorage(GameOptions.Key.hdr) private var hdr = false
@@ -60,7 +55,7 @@ struct SettingsView: View {
                     info("Keep normal speed", "When the \(Device.name) can't draw every frame in time (a heavy spell, a warm phone at 120 FPS), a few frames are skipped so the game doesn't slow down. It never skips while it keeps up.")
                 }
                 Toggle(isOn: $stretch) {
-                    info("Stretch to fill", "In 16:9 the picture is widened to the whole screen, on its side, with no bars. In 4:3 the game also draws into the black bands it keeps at the top and bottom, so the picture meets the screen glow. Held upright with the status panel, the picture is widened to the screen's sides.")
+                    info("Stretch to fill", "In 16:9 the picture is widened to the whole screen, on its side, with no bars. In 4:3 the game also draws into the black bands it keeps at the top and bottom, so the picture meets the screen glow.")
                 }
                 Toggle(isOn: $lighting) {
                     info("Advanced lighting", "FFNx's real-time lighting and shadows. It looks better and works the GPU harder.")
@@ -101,7 +96,7 @@ struct SettingsView: View {
                     info("Screen glow", "Fills the black bars beside the picture with its blurred colours. Changes right away.")
                 }
                 Toggle(isOn: $screenReflection) {
-                    info("Screen reflection", "A soft mirror of the game below it, on an iPhone Duo held upright (open or half-folded) and on an iPad held upright, or sideways in 16:9, where the picture then keeps to the top. Reflection strength sets how bright it is. Changes right away.")
+                    info("Screen reflection", "A soft mirror of the game below it, on an iPad held sideways in 16:9, where the picture then keeps to the top. Reflection strength sets how bright it is. Changes right away.")
                 }
                 if screenReflection {
                     LabeledContent("Reflection strength") {
@@ -125,33 +120,14 @@ struct SettingsView: View {
                 Toggle(isOn: $battleHand) {
                     info("Hand cursor in battle commands", "In battle, the Auto tab shows the commands on each turn, and the game's cursor is a gold outline there. With this on, the hand points at it too.")
                 }
-                Toggle(isOn: $sideBySide) {
-                    info("Side by side", "Held sideways, the game sits on one side and the status panel with its buttons on the other, so you can play in landscape with it. The picture gets smaller to make room. The on-screen pad keeps a layout of its own for each side.")
-                }
-                if sideBySide {
-                    Toggle(isOn: $swapSides) {
-                        info("Swap sides", "The status panel on the left and the game on the right.")
-                    }
-                }
             } header: {
                 Text("Status panel")
             } footer: {
-                Text("The status panel shows on an iPhone Duo held upright, on an iPad, and with Side by side.")
+                Text("Swipe up from the bottom of the game for the status panel. The game slows almost to a stop while it's open.")
             }
 
             Section {
-                Picker(selection: $touchPadMode) {
-                    ForEach(TouchPadMode.allCases) { Text($0.label).tag($0) }
-                } label: {
-                    info("On-screen pad", "A connected game controller plays the game either way; the on-screen pad and any controller work together.")
-                }
-                Button("Buttons shown…") { showButtons = true }
-                HStack {
-                    Button("Size and layout…") { editLayout = true }
-                    Spacer()
-                    InfoButton(title: "Size and layout", text: "Drag the pad's buttons where you want them and set their size. The layout is kept for each way you hold the \(Device.name), and for each side with Side by side.")
-                }
-                .buttonStyle(.borderless)
+                NavigationLink("Touch gestures") { TouchGesturesHelp() }
                 Toggle(isOn: $alwaysRun) {
                     info("Always run", "Moving runs, and holding the run button walks. Applies the next time the game starts.")
                 }
@@ -231,8 +207,6 @@ struct SettingsView: View {
             }
         }
         .navigationTitle("Settings")
-        .sheet(isPresented: $showButtons) { ButtonsShownView() }
-        .fullScreenCover(isPresented: $editLayout) { PadLayoutEditor() }
         .confirmationDialog("Remove the game files?", isPresented: $confirmRemove, titleVisibility: .visible) {
             Button("Remove game files", role: .destructive) { model.removeFiles() }
         } message: {
@@ -320,44 +294,6 @@ struct ShareSheet: UIViewControllerRepresentable {
         UIActivityViewController(activityItems: items, applicationActivities: nil)
     }
     func updateUIViewController(_ vc: UIActivityViewController, context: Context) {}
-}
-
-/// Settings > Buttons shown: which parts of the on-screen pad are drawn. A hidden button still
-/// works on a game controller.
-struct ButtonsShownView: View {
-    @Environment(\.dismiss) private var dismiss
-    @AppStorage(PadSettings.shownKey) private var hiddenList = ""
-
-    var body: some View {
-        let shown = PadSettings.shown(hiddenList)
-        NavigationStack {
-            List {
-                Section {
-                    ForEach(PadElement.allCases) { el in
-                        Toggle(el.label, isOn: Binding {
-                            shown.contains(el)
-                        } set: { on in
-                            var s = shown
-                            if on { s.insert(el) } else { s.remove(el) }
-                            hiddenList = PadSettings.hiddenList(s)
-                        })
-                    }
-                } footer: {
-                    Text("Hidden buttons still work on a game controller.")
-                }
-            }
-            .navigationTitle("Buttons shown")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Show all") { hiddenList = "" }.disabled(hiddenList.isEmpty)
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                }
-            }
-        }
-    }
 }
 
 /// Settings' Achievements row: what's signed in.

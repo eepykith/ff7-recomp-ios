@@ -5,15 +5,19 @@ import SwiftUI
 /// Play surface. FF7MetalView presents a CAMetalLayer that FFNx draws into once the lifted game
 /// is linked (FF7RecompBundled); without it the layer clears to a status color.
 ///
-/// The Metal view is sized to the game's picture, 4:3 or 16:9 (PlayLayout, AspectMode), with
-/// the on-screen pad in the columns beside it. When the screen changes size (iPhone Duo folding, split screen) the view
-/// follows and FFNx resets its swapchain to the new size (FF7_IOS_SURFACE_RESIZE).
+/// Direct touch (docs/direct-touch-plan.md): the picture is the whole screen and there is no
+/// on-screen pad. GestureSurface takes every touch on it; the status panel, its buttons, the
+/// guide and Quit are in the sheet (swipe up from the bottom edge), which slows the game almost
+/// to a stop while it is open.
 ///
-/// Landscape only on phone-shaped screens. The iPhone Duo may also turn upright while its hinge
-/// is open or half open (the hinge status, iOS 27.1), with the picture on top and the pad below;
-/// shut, it goes back to landscape on the outer screen. Without a hinge, a large screen near 4:3
-/// (an iPad) may turn upright too.
-/// Boots when the Metal layer is wider than tall, which the 4:3 picture is either way.
+/// The Metal view is sized to the game's picture, 4:3 or 16:9 (PlayLayout, AspectMode): as
+/// large as fits. When the
+/// screen changes size (iPhone Duo folding, split screen) the view follows and FFNx resets its
+/// swapchain to the new size (FF7_IOS_SURFACE_RESIZE).
+///
+/// Landscape only, on every device: the iPhone Duo open or shut and an iPad too. Where iOS
+/// won't turn the window (an app that can be resized: the open Duo, an iPad), an upright window
+/// gets the play view drawn on its side. Boots when the Metal layer is wider than tall.
 struct GameHostView: View {
     let gameDir: String?
 
@@ -29,10 +33,6 @@ struct GameHostView: View {
     @AppStorage("reflectionStrength") private var reflectionStrength = 1.5
     @AppStorage("screenGlow") private var screenGlow = false
     @AppStorage(GameOptions.Key.stretch) private var stretch = false
-    @AppStorage(GameOptions.Key.sideBySide) private var sideBySide = false
-    @AppStorage(GameOptions.Key.swapSides) private var swapSides = false
-    @State private var controller = Self.hasGamepad()
-    @AppStorage(TouchPadMode.key) private var touchPadMode = TouchPadMode.auto
     @State private var companion = CompanionSnapshot.empty
     @State private var note: String?
     /// The achievement banner at the top of the picture: "Achievement unlocked" and its name.
@@ -40,43 +40,44 @@ struct GameHostView: View {
     @Environment(\.scenePhase) private var scenePhase
     /// A call (or another app's alarm, Siri) has taken the audio.
     @State private var audioInterrupted = false
-    /// The guide in the status panel's place (upright on the iPhone Duo).
-    @State private var guideInPanel = false
-    /// The guide full screen over the paused game (no status panel on this screen).
+    /// The guide full screen over the paused game.
     @State private var guideFull = false
+    /// The companion sheet is up (the game in slow motion).
+    @State private var sheetOpen = false
+    /// The speed the game had when the sheet opened, given back when it closes.
+    @State private var speedBeforeSheet = 1.0
 
     var body: some View {
         GeometryReader { safeGeo in
-            let safe = safeGeo.safeAreaInsets
+            // Landscape only. iOS turns the window for us on a phone; where the app can be resized
+            // (the iPhone Duo open, an iPad) it ignores the lock, so an upright window gets the
+            // play view drawn on its side (a quarter turn clockwise), touches and all.
+            let screenSafe = safeGeo.safeAreaInsets
+            let full = CGSize(width: safeGeo.size.width + screenSafe.leading + screenSafe.trailing,
+                              height: safeGeo.size.height + screenSafe.top + screenSafe.bottom)
+            let sideways = full.height > full.width
+            let safe = sideways ? EdgeInsets(top: screenSafe.trailing, leading: screenSafe.top,
+                                             bottom: screenSafe.leading, trailing: screenSafe.bottom) : screenSafe
             GeometryReader { geo in
-                // Screen reflection: the iPhone Duo upright with its hinge open; an iPad upright,
-                // or in landscape when the picture leaves a band below it (it then keeps to the top)
-                let iPad = hingeOpen == nil && PlayOrientation.allowsPortrait(geo.size, hingeOpen: nil)
-                let side = GameOptions.panelSide(sideBySide: sideBySide, swap: swapSides)
-                let reflectBelow = screenReflection && iPad && !stretch && side == nil   // Stretch to fill and Side by side win
+                // Screen reflection: only an iPad, when the 16:9 picture leaves a band below it
+                // (it then keeps to the top)
+                let iPad = hingeOpen == nil && PlayOrientation.isNear4by3(geo.size)
+                let reflect = screenReflection && iPad && !stretch
                     && PlayLayout.reflectsInLandscape(size: geo.size, aspect: AspectMode.playing.ratio)
-                let layout = PlayLayout(size: geo.size, safe: safe,
-                                        padHidden: touchPadMode.hidesPad(controller: controller),
-                                        aspect: AspectMode.playing.ratio,
-                                        pictureAtTop: reflectBelow, fold: !iPad, sideBySide: side)
-                let beside = layout.panelSide != nil
+                let layout = PlayLayout(size: geo.size, safe: safe, aspect: AspectMode.playing.ratio,
+                                        pictureAtTop: reflect)
                 ZStack(alignment: .topLeading) {
                     Color.black
 
-                    let reflect = reflectBelow
-                        || (screenReflection && (hingeOpen == true || iPad) && layout.panel != nil && !beside)
                     // Settings › Display › Stretch to fill: the 16:9 picture widened to the whole
                     // screen on its side (no bars, no glow)
-                    let fill = stretch && AspectMode.playing == .widescreen && layout.panel == nil && !reflect
-                    // upright with the status panel: the picture keeps the top half and is widened
-                    // to the screen's edges (4:3 leaves narrow side bars there otherwise)
-                    let fillWidth = stretch && layout.panel != nil && !beside && layout.picture.width < geo.size.width
-                    let glow = screenGlow && !reflect && !fill && !fillWidth && !beside ? Self.glowScale(picture: layout.picture, in: geo.size) : 0
+                    let fill = stretch && AspectMode.playing == .widescreen && !reflect
+                    let glow = screenGlow && !reflect && !fill ? Self.glowScale(picture: layout.picture, in: geo.size) : 0
                     MetalSurfaceView(reflection: reflect, glowScale: glow)
                         .frame(width: layout.picture.width, height: layout.picture.height)
-                        .scaleEffect(x: fill || fillWidth ? geo.size.width / max(layout.picture.width, 1) : 1,
+                        .scaleEffect(x: fill ? geo.size.width / max(layout.picture.width, 1) : 1,
                                      y: fill ? geo.size.height / max(layout.picture.height, 1) : 1)
-                        .offset(x: fill || fillWidth ? (geo.size.width - layout.picture.width) / 2 : layout.picture.minX,
+                        .offset(x: fill ? (geo.size.width - layout.picture.width) / 2 : layout.picture.minX,
                                 y: fill ? (geo.size.height - layout.picture.height) / 2 : layout.picture.minY)
 
                     // Screen glow: FF7MetalView draws a small, blurred and dimmed copy of the picture
@@ -87,23 +88,33 @@ struct GameHostView: View {
                         // FF7MetalView draws the mirrored copy just below the picture, already blurred
                         // (a small copy, about 30 times a second); fade it here
                         let top = layout.picture.maxY
-                        let light = touchPadMode.hidesPad(controller: controller)
-                        ZStack {
-                            // strength 1 is the original look (1.5 is the default); lower values darken it toward nothing.
-                            // Above 1 the top veil fades out by 1.5, then the bottom eases to half black by 2.
-                            let base = light ? 0.25 : 0.45
-                            let strength = min(max(reflectionStrength, 0.1), 2.0)
-                            let topVeil = strength <= 1 ? 1 - strength * (1 - base)
-                                                        : base * max(0, 1.5 - strength) / 0.5
-                            let bottomVeil = strength <= 1.5 ? 1.0 : 1 - (strength - 1.5)
-                            LinearGradient(colors: [.black.opacity(topVeil), .black.opacity(bottomVeil)],
-                                           startPoint: .top, endPoint: .bottom)
-                        }
-                        .frame(width: geo.size.width, height: max(0, geo.size.height - top))
-                        .offset(x: 0, y: top)
-                        .allowsHitTesting(false)
+                        // strength 1 is the original look (1.5 is the default); lower values darken it toward nothing.
+                        // Above 1 the top veil fades out by 1.5, then the bottom eases to half black by 2.
+                        let base = 0.25
+                        let strength = min(max(reflectionStrength, 0.1), 2.0)
+                        let topVeil = strength <= 1 ? 1 - strength * (1 - base)
+                                                    : base * max(0, 1.5 - strength) / 0.5
+                        let bottomVeil = strength <= 1.5 ? 1.0 : 1 - (strength - 1.5)
+                        LinearGradient(colors: [.black.opacity(topVeil), .black.opacity(bottomVeil)],
+                                       startPoint: .top, endPoint: .bottom)
+                            .frame(width: geo.size.width, height: max(0, geo.size.height - top))
+                            .offset(x: 0, y: top)
+                            .allowsHitTesting(false)
                     }
 
+                    // every touch on the screen: the gestures (TouchGestures.swift)
+                    GestureSurface { openSheet() }
+                        .frame(width: geo.size.width, height: geo.size.height)
+
+                    // where the sheet comes from, faintly
+                    Capsule()
+                        .fill(.white.opacity(sheetOpen ? 0 : 0.22))
+                        .frame(width: 44, height: 4)
+                        .position(x: geo.size.width / 2, y: geo.size.height - max(safe.bottom, 8) - 2)
+                        .allowsHitTesting(false)
+
+                    let top = max(layout.picture.minY, 0)
+                    let bannerWidth = min(layout.picture.width, geo.size.width)
                     if showStatus {
                         Text(status)
                             .font(.caption.monospaced())
@@ -112,61 +123,41 @@ struct GameHostView: View {
                             .multilineTextAlignment(.center)
                             .padding(8)
                             .background(.black.opacity(0.55), in: RoundedRectangle(cornerRadius: 8))
-                            .frame(width: layout.picture.width)
-                            .offset(x: layout.picture.minX, y: layout.picture.minY + 8)
+                            .frame(width: bannerWidth)
+                            .offset(x: max(layout.picture.minX, 0), y: top + max(safe.top, 8))
                             .transition(.opacity)
+                            .allowsHitTesting(false)
                     }
 
                     if let unlocked {
                         AchievementBanner(name: unlocked.name, points: unlocked.points)
-                            .frame(width: layout.picture.width)
-                            .offset(x: layout.picture.minX, y: layout.picture.minY + 10)
+                            .frame(width: bannerWidth)
+                            .offset(x: max(layout.picture.minX, 0), y: top + max(safe.top, 10))
                             .transition(.move(edge: .top).combined(with: .opacity))
                             .allowsHitTesting(false)
                     }
 
-                    if let panel = layout.panel, guideInPanel {
-                        GuideView(compact: true, reserveTrailing: layout.panelReservesQuit ? 86 * layout.scale : 0) { guideInPanel = false }
-                            .clipShape(RoundedRectangle(cornerRadius: 10))
-                            .frame(width: panel.width, height: panel.height)
-                            .offset(x: panel.minX, y: panel.minY)
-                    } else if let panel = layout.panel {
-                        CompanionPanel(state: companion, reserveTrailing: layout.panelReservesQuit ? 88 * layout.scale : 0,
-                                       reserveOutside: layout.panelSide == .right)   // pad hidden: quit and the guide button sit on the panel
-                            .frame(width: panel.width, height: panel.height)
-                            .overlay(alignment: .bottom) {
-                                if let note {
-                                    Text(note)
-                                        .font(.system(size: 15, weight: .semibold))
-                                        .foregroundStyle(Color(red: 1, green: 0.88, blue: 0.38))
-                                        .padding(.horizontal, 10).padding(.vertical, 4)
-                                        .background(.black.opacity(0.7), in: Capsule())
-                                        .padding(.bottom, 6)
-                                        .transition(.opacity)
-                                }
-                            }
-                            .offset(x: panel.minX, y: panel.minY)
-                    }
-                    if let deck = layout.deck {
-                        CompanionDeck(state: companion, columns: layout.deckColumns) { text in
+                    if sheetOpen {
+                        CompanionSheet(state: companion, ownSpeed: speedBeforeSheet, note: note, onNote: { text in
                             withAnimation { note = text }
                             Task {
                                 try? await Task.sleep(nanoseconds: 1_500_000_000)
                                 withAnimation { if note == text { note = nil } }
                             }
-                        }
-                        .frame(width: deck.width, height: deck.height)
-                        .offset(x: deck.minX, y: deck.minY)
+                        }, onGuide: {
+                            closeSheet()
+                            guideFull = true
+                        }, onQuit: {
+                            confirmQuit = true
+                        }, onClose: closeSheet)
+                        .frame(width: geo.size.width, height: geo.size.height)
+                        .transition(.move(edge: .bottom))
                     }
-
-                    TouchPadView(layout: layout, guideOpen: guideInPanel && layout.panel != nil, onGuide: {
-                        if layout.panel != nil { guideInPanel.toggle() } else { guideFull = true }
-                    }) { confirmQuit = true }
                 }
-                .task(id: layout.panel != nil) {
-                    // the panel's state, ten times a second while it is on screen (twenty in
+                .task(id: sheetOpen) {
+                    // the panel's state, ten times a second while the sheet is up (twenty in
                     // battle, where the core refreshes it that often for the touch battle menu)
-                    while layout.panel != nil && !Task.isCancelled {
+                    while sheetOpen && !Task.isCancelled {
                         let next = CompanionSnapshot.read()
                         if next != companion { companion = next }
                         try? await Task.sleep(nanoseconds: next.mode == "battle" ? 50_000_000 : 100_000_000)
@@ -189,15 +180,13 @@ struct GameHostView: View {
                         try? await Task.sleep(nanoseconds: 500_000_000)
                     }
                 }
-                .onAppear {
-                    lockOrientation(for: geo.size)
-                    PadSettings.rememberInsets(safe, for: geo.size)
-                }
-                .onChange(of: geo.size) { PadSettings.rememberInsets(safe, for: geo.size) }
-                .onChange(of: safe) { PadSettings.rememberInsets(safe, for: geo.size) }
-                .onChange(of: allowsPortrait(geo.size)) { lockOrientation(for: geo.size) }
+                .onAppear { PlayOrientation.lock() }
                 .watchHinge { hingeOpen = $0 }
             }
+            .ignoresSafeArea()
+            .frame(width: sideways ? full.height : full.width, height: sideways ? full.width : full.height)
+            .rotationEffect(.degrees(sideways ? 90 : 0))
+            .frame(width: full.width, height: full.height)
             .ignoresSafeArea()
         }
         .background(Color.black)
@@ -215,6 +204,7 @@ struct GameHostView: View {
         .navigationBarBackButtonHidden(true)
         .statusBarHidden(true)
         .persistentSystemOverlays(.hidden)
+        .defersSystemGestures(on: .vertical)
         .fullScreenCover(isPresented: $guideFull) {
             GuideView { guideFull = false }
                 .statusBarHidden(true)
@@ -273,12 +263,6 @@ struct GameHostView: View {
             withAnimation(.spring(duration: 0.4)) { unlocked = ("First Blood", 5) }
         }
         #endif
-        .onReceive(NotificationCenter.default.publisher(for: .GCControllerDidConnect)) { _ in
-            controller = Self.hasGamepad()
-        }
-        .onReceive(NotificationCenter.default.publisher(for: .GCControllerDidDisconnect)) { _ in
-            controller = Self.hasGamepad()
-        }
         // Leaving the app, the app switcher, Control Center, a call: the game stops at its next
         // frame with its sound, and goes on where it was when FF7Recomp is back in front.
         .onChange(of: scenePhase) {
@@ -320,6 +304,7 @@ struct GameHostView: View {
             EventLog.write("silence hint \(EventLog.audioState())")
         }
         .onDisappear {
+            PadInput.shared.setTouchButtons(0)
             PadInput.shared.stopControllers()
             ff7_platform_set_paused(0)
             EngineBridge.shutdown()
@@ -353,18 +338,23 @@ struct GameHostView: View {
         }
     }
 
-    /// A controller the game can be played with (a full gamepad: d-pad, four face buttons,
-    /// shoulders). Then the on-screen pad is not drawn, as on the AYN Thor.
-    static func hasGamepad() -> Bool {
-        // FF7_TOUCHPAD=1: as if no controller were connected (testing, a controller nearby)
-        if ProcessInfo.processInfo.environment["FF7_TOUCHPAD"] == "1" { return false }
-        return GCController.controllers().contains { $0.extendedGamepad != nil }
+    /// Up with the sheet: the game slows almost to a stop (GameSpeed.sheet), and the speed it
+    /// had is kept for when the sheet closes.
+    private func openSheet() {
+        guard !sheetOpen else { return }
+        PadInput.shared.setTouchButtons(0)
+        companion = CompanionSnapshot.read()
+        speedBeforeSheet = GameSpeed.current(companion)
+        GameSpeed.set(GameSpeed.sheet)
+        withAnimation(.spring(duration: 0.35)) { sheetOpen = true }
     }
 
-    private func allowsPortrait(_ size: CGSize) -> Bool { PlayOrientation.allowsPortrait(size, hingeOpen: hingeOpen) }
-
-    private func lockOrientation(for size: CGSize) {
-        PlayOrientation.lock(for: size, hingeOpen: hingeOpen)
+    /// The sheet goes down and the game's speed comes back, unless the player changed the
+    /// speed in the sheet (Speed or Slow): theirs stays.
+    private func closeSheet() {
+        guard sheetOpen else { return }
+        GameSpeed.set(speedBeforeSheet, unless: GameSpeed.sheet)
+        withAnimation(.spring(duration: 0.3)) { sheetOpen = false }
     }
 
     /// Ends the game: the lifted game boots once per process (its guest memory is fixed), so

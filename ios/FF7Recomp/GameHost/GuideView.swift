@@ -3,8 +3,8 @@ import SwiftUI
 import UniformTypeIdentifiers
 import WebKit
 
-/// The player's own game guides (a GameFAQs walkthrough, a PDF), read beside the game: in the
-/// status panel's place on the iPhone Duo upright, full screen over the paused game otherwise.
+/// The player's own game guides (a GameFAQs walkthrough, a PDF), read
+/// full screen over the paused game (from the sheet).
 /// FF7Recomp ships no guides; they go in Files > On My iPhone > FF7Recomp > Guides (TXT, HTML
 /// or PDF), or "Add a guide…" copies one in. Each guide keeps its place.
 enum GuideLibrary {

@@ -16,13 +16,11 @@ Direct touch fuses them. The game fills the screen, there is no pad, and you tou
 
 Decisions so far (2026-12-10):
 
-- **Every layout**: landscape, the iPhone Duo upright (open and half open) and closed, iPad.
-  On the Duo upright the picture takes the whole open screen; the status panel becomes the sheet.
+- **Landscape only** (changed 2026-12-10): every device plays on its side, the iPhone Duo open
+  or shut and an iPad too. No upright play on this branch; the status panel becomes the sheet.
 - **The pad goes away on this branch.** No Pad / Direct touch setting; a Bluetooth controller
   still works alongside.
 - **Run by dragging further** from where the drag started (Cancel held while walking).
-- **Duo upright: the picture fills the height** of the open screen and its sides are cropped
-  (no reflection band); the crop is centred, and touches account for it.
 - **The sheet puts the game in near-pause slow motion** rather than pausing it (see phase 5).
 - **Not offered to Android.** The hit map lives in our core only.
 - **The game's own rules stay in charge.** As with direct battle taps, a touch never does
@@ -84,8 +82,7 @@ reached yet.
 - Remove the pad from the play view, its settings (buttons shown, size and layout) and its
   editor; keep a controller working.
 - Touch layer with the gesture table and the coordinate change; the drag stick through `PadInput`.
-- The picture fills the screen in every layout. On the Duo upright it fills the open screen's
-  height and its sides are cropped (centred); the reflection band goes away there.
+- Landscape only; the picture is as large as the screen allows.
 - The status panel's buttons (Save, Load, Speed, No battles...) move into the sheet.
 
 Done when the whole game can be played, clumsily, with gestures alone.
@@ -166,6 +163,7 @@ Project each actor's position to the screen.
 ## Settled questions (2026-12-10)
 
 - Run: drag further from the start.
-- Duo upright: fill the height, crop the sides.
+- Landscape only. (First "Duo upright: fill the height, crop the sides"; the crop cut dialog
+  boxes in two, so upright play was dropped instead.)
 - The sheet: near-pause slow motion, not a pause.
 - Upstream: not offered to Android.
