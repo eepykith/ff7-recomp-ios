@@ -44,6 +44,8 @@ struct GameHostView: View {
     @State private var guideFull = false
     /// The companion sheet is up (the game in slow motion).
     @State private var sheetOpen = false
+    /// In battle: the battle tray is up (BattleTray.swift).
+    @State private var trayUp = false
     /// The speed the game had when the sheet opened, given back when it closes.
     @State private var speedBeforeSheet = 1.0
 
@@ -137,6 +139,20 @@ struct GameHostView: View {
                             .allowsHitTesting(false)
                     }
 
+                    if trayUp && !sheetOpen {
+                        // the battle tray: the whole width, from the top of the game's own battle
+                        // windows (y 342 of 480) down, so it never covers the fighters, who the
+                        // game keeps above those windows
+                        let drawn = fill ? CGRect(origin: .zero, size: geo.size) : layout.picture
+                        let top = drawn.minY + drawn.height * 342 / 480
+                        let height = max(0, geo.size.height - top)
+                        BattleTray(state: companion, onSheet: { openSheet() },
+                                   inset: EdgeInsets(top: 0, leading: 0, bottom: safe.bottom * 0.5, trailing: 0))
+                            .frame(width: geo.size.width, height: height)
+                            .offset(x: 0, y: geo.size.height - height)
+                            .transition(.move(edge: .bottom))
+                    }
+
                     if sheetOpen {
                         CompanionSheet(state: companion, ownSpeed: speedBeforeSheet, note: note, onNote: { text in
                             withAnimation { note = text }
@@ -161,6 +177,31 @@ struct GameHostView: View {
                         let next = CompanionSnapshot.read()
                         if next != companion { companion = next }
                         try? await Task.sleep(nanoseconds: next.mode == "battle" ? 50_000_000 : 100_000_000)
+                    }
+                }
+                .task {
+                    // the battle tray: up while someone's ATB is full and their menu is open,
+                    // down once the action is chosen (after a moment with nobody choosing, so it
+                    // stays put when one turn hands over to the next). The panel's state twenty
+                    // times a second in battle, four times outside it (to see one start).
+                    var idleSince: Date?
+                    while !Task.isCancelled {
+                        let s = CompanionSnapshot.read()
+                        let battle = s.mode == "battle"
+                        let choosing = battle && s.bm.choosing
+                        if choosing {
+                            idleSince = nil
+                            if battle && !sheetOpen && s != companion { companion = s }
+                            if !trayUp { withAnimation(.spring(duration: 0.3)) { trayUp = true } }
+                        } else if trayUp {
+                            let since = idleSince ?? Date()
+                            idleSince = since
+                            if !battle || Date().timeIntervalSince(since) > 0.35 {
+                                withAnimation(.easeIn(duration: 0.25)) { trayUp = false }
+                                idleSince = nil
+                            } else if !sheetOpen && s != companion { companion = s }
+                        }
+                        try? await Task.sleep(nanoseconds: battle ? 50_000_000 : 250_000_000)
                     }
                 }
                 .task {

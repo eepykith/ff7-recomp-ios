@@ -92,11 +92,15 @@ Done when the whole game can be played, clumsily, with gestures alone.
 The 2D windows FF7 draws are rectangles in game coordinates, and the core can already read most
 of their contents.
 
-- **Battle menu.** `battle_menu.cpp` knows the open window (0x91EF9C), the slot, the command
-  grid and the cursor structs (0xDC20A0: column, row, columns, rows shown, first row, scroll).
-  Missing: where each window is drawn on screen and the row height. Find them in the window
-  draw calls of `sub_006DB0EE`, or measure them from the cursor's own draw position. Then a tap
-  on a row is "this entry", driven by the existing step-and-check code.
+- **Battle tray (done instead of taps on the game's battle windows).** When someone's ATB is
+  full and their menu opens, a tray rises by itself over the game's own battle windows: the
+  whole width, from the top of those windows (y 342 of 480) down, so the fighters stay in view.
+  A third is the party (names, HP, tap a ready member to switch), two thirds the panel's battle
+  menu (commands in their usual layout, lists in four columns, every target in one row), driven
+  by the existing direct battle taps. It drops a moment after the action is chosen; its handle
+  opens the sheet. `GameHost/BattleTray.swift`.
+
+  ![The battle tray](media/battle-tray-wide.png)
 - **Dialog and choices.** `text_box_data` (FFNx `ff7.h`) has each window's position and size;
   `field_cursor_pos_x/y` the choice hand. A tap inside a choice window picks the line under
   the finger (row from `current_line_row` / the font height); a tap elsewhere is OK.

@@ -321,7 +321,7 @@ struct CompanionPanel: View {
             ForEach(0..<3, id: \.self) { i in
                 let m = i < state.party.count ? state.party[i] : nil
                 let canSwitch = state.bm.choosing && i != state.bm.who && Self.ready(m)
-                strip(m, active: state.bm.choosing && i == state.bm.who, ready: canSwitch)
+                Self.strip(m, active: state.bm.choosing && i == state.bm.who, ready: canSwitch)
                     .contentShape(Rectangle())
                     .onTapGesture { if canSwitch { BattleTap.switchTo(slot: i) } }
             }
@@ -496,7 +496,8 @@ struct CompanionPanel: View {
 
     /// A party member in one small window, beside the battle menu: name, HP and ATB.
     @ViewBuilder
-    private func strip(_ m: CompanionSnapshot.Member?, active: Bool, ready: Bool = false) -> some View {
+    /// A party member in battle: name, HP and ATB (also the battle tray's, BattleTray.swift).
+    static func strip(_ m: CompanionSnapshot.Member?, active: Bool, ready: Bool = false) -> some View {
         Group {
             if let m {
                 let hf = Double(m.hp) / Double(m.mhp)
