@@ -14,6 +14,7 @@ struct SettingsView: View {
     @AppStorage(GameOptions.Key.stretch) private var stretch = false
     @AppStorage(GameOptions.Key.sideBySide) private var sideBySide = false
     @AppStorage(GameOptions.Key.swapSides) private var swapSides = false
+    @AppStorage(GameOptions.Key.battleTray) private var battleTray = true
     @AppStorage(GameOptions.Key.screenFilter) private var screenFilter = ScreenFilter.off
     @ObservedObject private var shaders = RetroArchShaders.shared
     @AppStorage(GameOptions.Key.hdr) private var hdr = false
@@ -131,6 +132,10 @@ struct SettingsView: View {
                 if sideBySide {
                     Toggle(isOn: $swapSides) {
                         info("Swap sides", "The status panel on the left and the game on the right.")
+                    }
+                } else {
+                    Toggle(isOn: $battleTray) {
+                        info("Battle tray", "Held sideways with Side by side off, the battle menu rises from the bottom on each turn: the party, Back and Switch, and the commands, spells and targets to tap. It drops once the action is chosen, and the on-screen pad steps aside while it's up. Not shown with a controller.")
                     }
                 }
             } header: {

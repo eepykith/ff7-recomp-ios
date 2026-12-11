@@ -34,6 +34,8 @@ enum GameOptions {
         /// Landscape: the status panel beside the game (Android's Side by side); swapped: on the left.
         static let sideBySide = "ff7.sideBySide"
         static let swapSides = "ff7.swapSides"
+        /// Landscape without Side by side: the battle menu rises from the bottom on each turn.
+        static let battleTray = "ff7.battleTray"
     }
 
     /// Registered defaults, so reads before the first change see them. On an iPad, Stretch to

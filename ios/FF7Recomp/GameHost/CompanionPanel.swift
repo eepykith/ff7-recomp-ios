@@ -321,7 +321,7 @@ struct CompanionPanel: View {
             ForEach(0..<3, id: \.self) { i in
                 let m = i < state.party.count ? state.party[i] : nil
                 let canSwitch = state.bm.choosing && i != state.bm.who && Self.ready(m)
-                strip(m, active: state.bm.choosing && i == state.bm.who, ready: canSwitch)
+                Self.strip(m, active: state.bm.choosing && i == state.bm.who, ready: canSwitch)
                     .contentShape(Rectangle())
                     .onTapGesture { if canSwitch { BattleTap.switchTo(slot: i) } }
             }
@@ -496,7 +496,8 @@ struct CompanionPanel: View {
 
     /// A party member in one small window, beside the battle menu: name, HP and ATB.
     @ViewBuilder
-    private func strip(_ m: CompanionSnapshot.Member?, active: Bool, ready: Bool = false) -> some View {
+    /// A party member in battle: name, HP and ATB (also the battle tray's, BattleTray.swift).
+    static func strip(_ m: CompanionSnapshot.Member?, active: Bool, ready: Bool = false) -> some View {
         Group {
             if let m {
                 let hf = Double(m.hp) / Double(m.mhp)
@@ -515,15 +516,17 @@ struct CompanionPanel: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .ff7Window(highlight: active ? Color(red: 1, green: 0.85, blue: 0.3).opacity(0.28) : nil)
-        .overlay {   // gold: ready to take over the menu (a tap switches to them); red: a command waits its turn
-            if let m, m.queued {
+        .ff7Window(highlight: nil)
+        .overlay {   // green, pulsing: whose turn it is; gold: ready to take over the menu (a tap switches to them); red: a command waits its turn
+            if active {
+                ActiveTurnGlow()
+            } else if let m, m.queued {
                 RoundedRectangle(cornerRadius: 7).strokeBorder(Color(red: 0.92, green: 0.26, blue: 0.24), lineWidth: 2)
             } else if ready {
                 RoundedRectangle(cornerRadius: 7).strokeBorder(Color(red: 1, green: 0.82, blue: 0.29), lineWidth: 2)
             }
         }
-        .accessibilityHint(m?.queued == true ? "Command chosen, waiting to act" : ready ? "Switches the battle menu to this character" : "")
+        .accessibilityHint(active ? "Choosing this character's action" : m?.queued == true ? "Command chosen, waiting to act" : ready ? "Switches the battle menu to this character" : "")
     }
 
     private func stat(_ label: String, _ fraction: Double, _ color: Color, text: Color = .white) -> some View {
@@ -662,5 +665,25 @@ private struct EnemyTicker<Content: View>: View {
         .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.04),
                                      .init(color: .black, location: 0.96), .init(color: .clear, location: 1)],
                              startPoint: .leading, endPoint: .trailing))
+    }
+}
+
+/// The pulsing green fill and border on the party strip of the member whose menu is open.
+/// Holds steady when Reduce Motion is on.
+struct ActiveTurnGlow: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var bright = false
+    private let green = Color(red: 0.3, green: 0.95, blue: 0.45)
+
+    var body: some View {
+        let level = reduceMotion ? 1 : (bright ? 1 : 0.3)
+        RoundedRectangle(cornerRadius: 7)
+            .fill(green.opacity(0.32 * level))
+            .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(green.opacity(0.45 + 0.55 * level), lineWidth: 2.5))
+            .allowsHitTesting(false)
+            .onAppear {
+                guard !reduceMotion else { return }
+                withAnimation(.easeInOut(duration: 0.55).repeatForever(autoreverses: true)) { bright = true }
+            }
     }
 }

@@ -44,6 +44,12 @@ struct GameHostView: View {
     @State private var guideInPanel = false
     /// The guide full screen over the paused game (no status panel on this screen).
     @State private var guideFull = false
+    /// Settings › Status panel › Battle tray (BattleTray.swift).
+    @AppStorage(GameOptions.Key.battleTray) private var battleTray = true
+    /// In battle: the battle tray is up.
+    @State private var trayUp = false
+    /// Its handle put it away for this turn; back once nobody is choosing.
+    @State private var trayHidden = false
 
     var body: some View {
         GeometryReader { safeGeo in
@@ -60,6 +66,9 @@ struct GameHostView: View {
                                         aspect: AspectMode.playing.ratio,
                                         pictureAtTop: reflectBelow, fold: !iPad, sideBySide: side)
                 let beside = layout.panelSide != nil
+                // the battle tray: landscape with no status panel on screen, and no controller
+                let trayAllowed = battleTray && layout.panel == nil && !controller && geo.size.width > geo.size.height
+                let trayShown = trayAllowed && trayUp && !trayHidden
                 ZStack(alignment: .topLeading) {
                     Color.black
 
@@ -162,6 +171,54 @@ struct GameHostView: View {
                     TouchPadView(layout: layout, guideOpen: guideInPanel && layout.panel != nil, onGuide: {
                         if layout.panel != nil { guideInPanel.toggle() } else { guideFull = true }
                     }) { confirmQuit = true }
+                    // the tray does what the pad would in the battle menu: the pad steps aside
+                    .opacity(trayShown ? 0 : 1)
+                    .allowsHitTesting(!trayShown)
+
+                    if trayShown {
+                        // the whole width, from the top of the game's own battle windows (y 342
+                        // of 480) down, so it never covers the fighters, who the game keeps above
+                        let drawn = fill ? CGRect(origin: .zero, size: geo.size) : layout.picture
+                        let top = drawn.minY + drawn.height * 342 / 480
+                        let height = max(0, geo.size.height - top)
+                        BattleTray(state: companion, onHide: { withAnimation(.easeIn(duration: 0.25)) { trayHidden = true } },
+                                   inset: EdgeInsets(top: 0, leading: safe.leading, bottom: safe.bottom * 0.5, trailing: safe.trailing))
+                            .frame(width: geo.size.width, height: height)
+                            .offset(x: 0, y: geo.size.height - height)
+                            .transition(.move(edge: .bottom))
+                    }
+                }
+                .task(id: trayAllowed) {
+                    // the battle tray: up while someone's ATB is full and their menu is open,
+                    // down once the action is chosen (after a moment with nobody choosing, so it
+                    // stays put when one turn hands over to the next). The panel's state twenty
+                    // times a second in battle, four times outside it (to see one start).
+                    guard trayAllowed else {
+                        trayUp = false
+                        return
+                    }
+                    var idleSince: Date?
+                    var lastWho = -1
+                    while !Task.isCancelled {
+                        let s = CompanionSnapshot.read()
+                        let battle = s.mode == "battle"
+                        if battle && s.bm.choosing {
+                            idleSince = nil
+                            if s.bm.who != lastWho { lastWho = s.bm.who; trayHidden = false }   // put away for one turn only
+                            if s != companion { companion = s }
+                            if !trayUp { withAnimation(.spring(duration: 0.3)) { trayUp = true } }
+                        } else if trayUp {
+                            let since = idleSince ?? Date()
+                            idleSince = since
+                            if !battle || Date().timeIntervalSince(since) > 0.35 {
+                                withAnimation(.easeIn(duration: 0.25)) { trayUp = false }
+                                trayHidden = false
+                                idleSince = nil
+                                lastWho = -1
+                            } else if s != companion { companion = s }
+                        }
+                        try? await Task.sleep(nanoseconds: battle ? 50_000_000 : 250_000_000)
+                    }
                 }
                 .task(id: layout.panel != nil) {
                     // the panel's state, ten times a second while it is on screen (twenty in
