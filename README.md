@@ -51,27 +51,60 @@
 buttons under it (Settings › Status panel › Side by side; Swap sides puts it on the left). It's
 off by default: leave it off and the game fills the screen in landscape, with the status panel
 only when you hold the device upright.
-**RetroArch shaders**: Settings › Display › RetroArch shader downloads libretro's slang shaders and
-lets you pick any preset, such as CRT-Royale or crt-geom, with sliders for its settings.
 
 <p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.10/side-by-side.png" alt="Side by side on an iPhone 18 Pro (simulator): the game with the crt-geom shader on the left, the status panel with its tabs and seven buttons on the right" width="640"></p>
 
-**Map and Extras tabs.** Map shows the world map with where the party and each vehicle are, and
-Auto switches to it on the world map. Extras has big switches for Speed, Slow, No battles and
-Battle+, the save's counters, and the date points that decide the Gold Saucer date. The buttons
-under the panel are one row of seven with icons, as on Android, with a new **Slow** booster.
+**RetroArch shaders.** Settings › Display › RetroArch shader downloads libretro's slang shader pack
+(about 2,700 presets) and puts any of them on the game's picture: CRT-Royale, crt-geom, scanlines,
+LCD grids, smoothing and more. Search the list by name, and tune the preset with a slider for each
+of its settings. A preset applies the next time the game starts; heavy ones cost frame rate and
+battery. As on FF7Recomp for Android 2.0.18.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.10/panel-tour.gif" alt="Animation: the status panel goes from Auto to Map, with the world map, then Extras; No battles and Battle+ are switched on and turn gold" width="440">
-  <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.10/map-tab-duo.png" alt="The Map tab on the world map on an iPhone Duo, with the party's marker" width="220">
+  <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.10/crt-geom-closeup.png" alt="The game's picture through the crt-geom preset: a curved screen with rounded corners and scanlines" width="440">
+</p>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.10/shader-page.png" alt="Settings, RetroArch shader: the shader pack with 2,668 presets, the crt-geom preset and Turn off" width="290">
+  <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.10/shader-search.png" alt="The preset list searched for royale, showing CRT-Royale variants" width="290">
+  <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.10/shader-sliders.png" alt="Sliders for crt-geom's settings, such as curvature radius and corner size" width="290">
 </p>
 
-**Weakness badges and big targets.** When you aim a spell or item with an element, each enemy's
-button says Weak ×2, Half, Immune or Absorbs, for every level of the spell. The side the action is
-meant for gets the big buttons, and with more than two enemies the header scrolls by as a ticker.
+**Map tab.** The world map, read from your game files, with a pulsing marker where the party is
+and where each vehicle was left (Highwind, buggy, Tiny Bronco, chocobo, submarine). Auto switches
+to it on the world map; before you get there it shows the party's last visit.
+
+<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.10/map-tab-duo.png" alt="The Map tab on the world map on an iPhone Duo, with the party's marker" width="300"></p>
+
+**Extras tab.** Big switches for Speed, Slow, No battles and Battle+; a banner while a countdown
+runs; the save's counters (battles fought, escapes, enemies defeated, chocobo races won, key
+items); and the date points for Aerith, Tifa, Yuffie and Barret, with a heart on who you'll get
+on the Gold Saucer date.
+
+<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.10/extras-tab-duo.png" alt="The Extras tab on an iPhone Duo: the four switches, the counters and the date points, Aerith in the lead" width="300"></p>
+
+**The panel's buttons, as on Android.** One row of seven with icons under the panel: Menu, Save,
+Load, Speed, Slow, No battles and Battle+. A booster that's on is outlined in gold. **Slow** (half
+or quarter speed) is new, and No battles and Battle+ no longer hide in a menu.
+
+<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.10/panel-tour.gif" alt="Animation: the status panel goes from Auto to Map, then Extras; No battles and Battle+ are switched on and turn gold in the row of buttons" width="440"></p>
+
+**Weakness badges.** Aim a spell or item with an element and each enemy's button says how it takes
+it: **Weak ×2** in gold, Half, Immune or Absorbs. Every level of a spell counts, so Fire, Fira and
+Firaga all show it.
+
+<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.10/weakness-badges.gif" alt="Animation on an iPhone Duo: Aerith picks Fire and all three Kalm Fangs show Weak ×2 in gold" width="300"></p>
+
+**Big target buttons.** When you aim, the side the action is meant for gets the big buttons: the
+enemies for attacks and attack magic, the party for Cure, Potion and the like. The other side
+stays small and can still be picked. As on Android 2.0.25.
+
+<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.10/big-targets-duo.png" alt="Aiming at the last Kalm Fang on an iPhone Duo: a big enemy button, with Cloud, Aerith and Tifa small below it" width="300"></p>
+
+**A scrolling battle header.** With more than two enemies, their names and health scroll by in
+the header instead of making the panel taller.
 [Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.10)
 
-<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.10/weakness-badges.gif" alt="Animation on an iPhone Duo: Aerith picks Fire and all three Kalm Fangs show Weak ×2 in gold on big target buttons" width="300"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.10/battle-ticker.gif" alt="Animation: three Kalm Fangs and their HP scroll across the battle header" width="440"></p>
 
 ## New in 0.9.1
 
