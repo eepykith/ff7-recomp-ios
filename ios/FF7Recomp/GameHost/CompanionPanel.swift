@@ -599,7 +599,8 @@ struct CompanionPanel: View {
 
     @ViewBuilder
     /// A party member in battle: name, HP and MP, the ATB around the window (also the battle tray's, BattleTray.swift).
-    static func strip(_ m: CompanionSnapshot.Member?, active: Bool, ready: Bool = false) -> some View {
+    /// With `limit` (the tray's), a small Limit bar under the name.
+    static func strip(_ m: CompanionSnapshot.Member?, active: Bool, ready: Bool = false, limit: Double? = nil) -> some View {
         Group {
             if let m {
                 let name = Text(m.name).font(.system(size: 12, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
@@ -612,12 +613,19 @@ struct CompanionPanel: View {
                     .foregroundStyle(levelColor(m.mp, m.mmp, soft))
                     .lineLimit(1).minimumScaleFactor(0.7)
                 // name over HP over MP; in a short card (the battle tray) HP beside the name, MP
-                // under it, or all on one line
+                // under it (the Limit bar under the name, beside MP), or all on one line
                 ViewThatFits(in: .vertical) {
                     VStack(alignment: .leading, spacing: 1) { name; hp; mp }
                     VStack(alignment: .leading, spacing: 0) {
                         HStack(alignment: .firstTextBaseline, spacing: 4) { name; Spacer(minLength: 2); hp }
-                        HStack { Spacer(minLength: 0); mp }
+                        HStack(spacing: 6) {
+                            if let limit {
+                                LimitBar(fraction: limit, height: 4)
+                                    .frame(maxWidth: 90)
+                                    .accessibilityLabel(limit >= 1 ? "Limit ready" : "Limit \(Int(limit * 100)) percent")
+                            }
+                            Spacer(minLength: 0); mp
+                        }
                     }
                     HStack(alignment: .firstTextBaseline, spacing: 6) { name; Spacer(minLength: 2); hp; mp }
                 }
@@ -867,18 +875,19 @@ private struct BoxOutline: Shape {
 }
 
 /// This battle's Limit gauge: pink filling up, and flashing through the hues once it is full.
-private struct LimitBar: View {
+struct LimitBar: View {
     let fraction: Double
+    var height: CGFloat = 6
 
     var body: some View {
         if fraction >= 1 {
             TimelineView(.animation) { ctx in
                 let t = ctx.date.timeIntervalSinceReferenceDate
-                CompanionPanel.bar(1, Color(hue: (t * 0.8).truncatingRemainder(dividingBy: 1), saturation: 0.6, brightness: 1), height: 7)
+                CompanionPanel.bar(1, Color(hue: (t * 0.8).truncatingRemainder(dividingBy: 1), saturation: 0.6, brightness: 1), height: height + 1)
             }
-            .frame(height: 7)
+            .frame(height: height + 1)
         } else {
-            CompanionPanel.bar(fraction, Color(red: 0.94, green: 0.5, blue: 0.69), height: 6)
+            CompanionPanel.bar(fraction, Color(red: 0.94, green: 0.5, blue: 0.69), height: height)
         }
     }
 }

@@ -36,7 +36,8 @@ struct BattleTray: View {
                     ForEach(0..<3, id: \.self) { i in
                         let m = i < state.party.count ? state.party[i] : nil
                         let canSwitch = state.bm.choosing && i != state.bm.who && CompanionPanel.ready(m)
-                        CompanionPanel.strip(m, active: state.bm.choosing && i == state.bm.who, ready: canSwitch)
+                        CompanionPanel.strip(m, active: state.bm.choosing && i == state.bm.who, ready: canSwitch,
+                                             limit: m == nil ? nil : state.bm.limit(i))
                             .contentShape(Rectangle())
                             .onTapGesture { if canSwitch { BattleTap.switchTo(slot: i) } }
                     }
