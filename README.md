@@ -39,13 +39,30 @@
 > the device, so your computer does it once.
 
 > [!NOTE]
-> **Pre-release, [v0.11](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.11).** Played
+> **Pre-release, [v0.11.1](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.11.1).** Played
 > on an iPhone Duo through Midgar and out onto the world map; the full game is expected to be
 > playable. Expect rough edges. Sideload only — not on the App Store.
 
 ---
 
-## What's new in 0.11
+## What's new in 0.11.1
+
+**Enemy HP for the whole battle.** Settings › Single Screen Mode › Enemy HP › Always show keeps
+the enemy HP in the top-left corner up from the start of the battle to the end: between turns,
+with the tray put away, with a controller, or with the battle tray off. Off by default.
+
+<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.11.1/enemy-hp-always.png" alt="Two Custom Sweepers with their HP bars at the top left while the game's own battle menu is up and the battle tray is put away (simulator)" width="520"></p>
+
+**A handle for the side drawer.** A small handle on the left edge shows where the drawer is; tap
+or pull it to open the drawer, and the open drawer has one to close it.
+
+**HP and MP in full in the turn header.** The panel's battle header puts the name over the Limit
+bar, with HP over MP in full beside them, as the battle tray has them.
+[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.11.1)
+
+<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.11.1/turn-header.png" alt="The panel's turn header: Cloud's portrait, Ex-SOLDIER's turn over the Limit bar, HP 291/302 over MP 54/56 (simulator)" width="480"></p>
+
+## New in 0.11
 
 **Single Screen Mode.** Hold the device sideways with Side by side off and the game fills the
 whole screen. Battles can now be played by touch there too, without the status panel. Its
@@ -233,13 +250,14 @@ through floors), with a **Shadow detail** setting.
 
 ## Recent
 
+- [**0.11.1**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.11.1): enemy HP for the whole battle (Always show), a handle for the side drawer, HP and MP in full in the turn header.
 - [**0.11**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.11): Single Screen Mode: a battle tray to play battles by touch full screen, enemy HP over the battle, a side drawer; portraits and "Cloud's turn" on the panel.
 - [**0.10**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.10): Side by side, RetroArch shaders, Map and Extras tabs, a seven-button row with Slow, weakness badges and big target buttons.
-- [**0.9.1**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.9.1): direct battle taps: panel taps go straight to the target, command, list entry or party member; red outline for queued commands; enemies that run away leave the panel.
 
 <details>
 <summary>Show more</summary>
 
+- [**0.9.1**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.9.1): direct battle taps: panel taps go straight to the target, command, list entry or party member; red outline for queued commands; enemies that run away leave the panel.
 - [**0.9**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.9): ready-made mod setups, mod profiles, HDR highlights.
 - [**0.8**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.8): RetroAchievements sign-in, screen filters, a Steam achievements list, the battle commands in Auto with an Enemy Info tab.
 - [**0.7c**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.7c): the game no longer crashes when the world map first loads after Midgar.
@@ -743,6 +761,7 @@ Planned by version; the order may change as reports come in.
 
 | Version | Highlights |
 | --- | --- |
+| [**0.11.1**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.11.1) | Enemy HP for the whole battle in Single Screen Mode (Always show), a grab handle for the side drawer, HP and MP in full in the panel's turn header; engine core v1.4.0 |
 | [**0.11**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.11) | Single Screen Mode: a battle tray rising on each turn with named targets, enemy HP over the battle, a side drawer with enemy details and Extras; portraits and an Android-style turn header on the panel; engine core v1.4.0 |
 | [**0.10**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.10) | Side by side; RetroArch shader presets; Map and Extras tabs with date points and counters; seven panel buttons as on Android with a Slow booster; weakness badges and big target buttons; a scrolling battle header; engine core v1.4.0 |
 | [**0.9.1**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.9.1) | Direct battle taps: targets, commands, lists and party switches go straight there; OK confirms All spells; gold and red outlines for ready and queued members; enemies that run away leave the panel; engine core v1.3.1 |
