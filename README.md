@@ -53,6 +53,12 @@ with the tray put away, with a controller, or with the battle tray off. Off by d
 
 <p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.11.1/enemy-hp-always.png" alt="Two Custom Sweepers with their HP bars at the top left while the game's own battle menu is up and the battle tray is put away (simulator)" width="520"></p>
 
+**The ATB as a gold outline.** Each party card, in the battle tray and on the panel, draws its
+ATB gauge around its edge: the gold line runs round as it fills and closes when they're ready.
+Red still means a command is waiting, green whose turn it is.
+
+<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.11.1/atb-outline.gif" alt="Cloud's card turns from red to a gold line running round its edge until it closes and Switch lights up (simulator)" width="480"></p>
+
 **A handle for the side drawer.** A small handle on the left edge shows where the drawer is; tap
 or pull it to open the drawer, and the open drawer has one to close it.
 
@@ -250,7 +256,7 @@ through floors), with a **Shadow detail** setting.
 
 ## Recent
 
-- [**0.11.1**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.11.1): enemy HP for the whole battle (Always show), a handle for the side drawer, HP and MP in full in the turn header.
+- [**0.11.1**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.11.1): enemy HP for the whole battle (Always show), the ATB as a gold outline round each party card, a handle for the side drawer, HP and MP in full in the turn header.
 - [**0.11**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.11): Single Screen Mode: a battle tray to play battles by touch full screen, enemy HP over the battle, a side drawer; portraits and "Cloud's turn" on the panel.
 - [**0.10**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.10): Side by side, RetroArch shaders, Map and Extras tabs, a seven-button row with Slow, weakness badges and big target buttons.
 
@@ -761,7 +767,7 @@ Planned by version; the order may change as reports come in.
 
 | Version | Highlights |
 | --- | --- |
-| [**0.11.1**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.11.1) | Enemy HP for the whole battle in Single Screen Mode (Always show), a grab handle for the side drawer, HP and MP in full in the panel's turn header; engine core v1.4.0 |
+| [**0.11.1**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.11.1) | Enemy HP for the whole battle in Single Screen Mode (Always show), the ATB as a gold outline round each party card, a grab handle for the side drawer, HP and MP in full in the panel's turn header; engine core v1.4.0 |
 | [**0.11**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.11) | Single Screen Mode: a battle tray rising on each turn with named targets, enemy HP over the battle, a side drawer with enemy details and Extras; portraits and an Android-style turn header on the panel; engine core v1.4.0 |
 | [**0.10**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.10) | Side by side; RetroArch shader presets; Map and Extras tabs with date points and counters; seven panel buttons as on Android with a Slow booster; weakness badges and big target buttons; a scrolling battle header; engine core v1.4.0 |
 | [**0.9.1**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.9.1) | Direct battle taps: targets, commands, lists and party switches go straight there; OK confirms All spells; gold and red outlines for ready and queued members; enemies that run away leave the panel; engine core v1.3.1 |
