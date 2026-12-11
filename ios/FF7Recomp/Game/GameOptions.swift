@@ -40,6 +40,8 @@ enum GameOptions {
         static let sideDrawer = "ff7.sideDrawer"
         /// Landscape without Side by side: the enemies' names and HP over the battle, top left, with the battle tray up.
         static let battleHud = "ff7.battleHud"
+        /// Enemy HP through the whole battle, not only while the battle tray is up.
+        static let battleHudAlways = "ff7.battleHudAlways"
     }
 
     /// Registered defaults, so reads before the first change see them. On an iPad, Stretch to

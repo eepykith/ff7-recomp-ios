@@ -17,6 +17,7 @@ struct SettingsView: View {
     @AppStorage(GameOptions.Key.battleTray) private var battleTray = true
     @AppStorage(GameOptions.Key.sideDrawer) private var sideDrawer = true
     @AppStorage(GameOptions.Key.battleHud) private var battleHud = true
+    @AppStorage(GameOptions.Key.battleHudAlways) private var battleHudAlways = false
     @AppStorage(GameOptions.Key.screenFilter) private var screenFilter = ScreenFilter.off
     @ObservedObject private var shaders = RetroArchShaders.shared
     @AppStorage(GameOptions.Key.hdr) private var hdr = false
@@ -150,7 +151,14 @@ struct SettingsView: View {
                     Toggle(isOn: $battleHud) {
                         info("Enemy HP", "With the battle tray up, each enemy's name and HP bar over the battle in the top-left corner (\"Grunt A\", \"Grunt B\" for twins). The one you're targeting turns gold.")
                     }
-                    .disabled(!battleTray)
+                    .disabled(!battleTray && !battleHudAlways)
+                    if battleHud {
+                        // under Enemy HP, set in to show it belongs to it
+                        Toggle(isOn: $battleHudAlways) {
+                            info("Always show", "Enemy HP stays up for the whole battle, not only while the battle tray is up: between turns, with the tray put away, with a controller, and with the battle tray off.")
+                        }
+                        .padding(.leading, 20)
+                    }
                     Toggle(isOn: $sideDrawer) {
                         info("Side drawer", "Swipe in from the left edge for a drawer over the game. In battle it shows each enemy's weaknesses and what can be stolen or dropped; outside battle, the Extras tab. The status panel's buttons (Save, Load, Speed and the rest) sit at its bottom. Swipe it back or tap the game to close it.")
                     }

@@ -194,3 +194,14 @@ struct BattleHud: View {
         .accessibilityHidden(true)
     }
 }
+
+/// The side drawer's grab handle: a short upright bar on a dark tab, so it shows over any scene.
+struct DrawerHandle: View {
+    var body: some View {
+        UnevenRoundedRectangle(bottomTrailingRadius: 10, topTrailingRadius: 10)
+            .fill(Color.black.opacity(0.45))
+            .frame(width: 14, height: 64)
+            .overlay(Capsule().fill(.white.opacity(0.55)).frame(width: 4, height: 40))
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+    }
+}

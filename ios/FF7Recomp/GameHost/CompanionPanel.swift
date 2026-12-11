@@ -322,7 +322,7 @@ struct CompanionPanel: View {
     }
 
     /// Whose turn it is, as Android's bottom screen has it: "Cloud's turn" with their HP and MP
-    /// and this battle's Limit gauge, and the other two beside it (HP and ATB; gold when ready,
+    /// and this battle's Limit gauge, and the other two beside it (HP over MP; their ATB in gold around them, full when ready,
     /// a tap gives them the menu; red when their command waits its turn).
     private var turnStrip: some View {
         let who = state.bm.who
@@ -334,59 +334,69 @@ struct CompanionPanel: View {
             .max { (Self.ready(state.party[$0]) ? 70000 : state.party[$0].atb) < (Self.ready(state.party[$1]) ? 70000 : state.party[$1].atb) }
         return HStack(spacing: 8) {
             PortraitView(member: me, limitReady: lim >= 1)
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
+            // the name over the Limit bar, and beside them HP over MP, both in full, as the
+            // battle tray has them
+            HStack(alignment: .center, spacing: 8) {
+                VStack(alignment: .leading, spacing: 4) {
                     Text("\(me.name)'s turn")
                         .font(.system(size: 13, weight: .bold))
                         .lineLimit(1).minimumScaleFactor(0.6)
-                        .layoutPriority(1)
-                    Spacer(minLength: 4)
-                    Text("HP \(me.hp)  MP \(me.mp)")
-                        .font(.system(size: 11, weight: .semibold).monospacedDigit())
-                        .foregroundStyle(me.hp * 4 <= me.mhp ? Color(red: 1, green: 0.82, blue: 0.25) : Self.soft)
-                        .lineLimit(1).minimumScaleFactor(0.7)
+                    HStack(spacing: 6) {
+                        Text(lim >= 1 ? "LIMIT!" : "Limit")
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundStyle(lim >= 1 ? Self.gold : Self.soft)
+                            .frame(width: 36, alignment: .leading)
+                        LimitBar(fraction: lim)
+                    }
                 }
-                HStack(spacing: 6) {
-                    Text(lim >= 1 ? "LIMIT!" : "Limit")
-                        .font(.system(size: 10, weight: .bold))
-                        .foregroundStyle(lim >= 1 ? Self.gold : Self.soft)
-                        .frame(width: 36, alignment: .leading)
-                    LimitBar(fraction: lim)
+                .frame(maxWidth: .infinity)
+                VStack(alignment: .trailing, spacing: 1) {
+                    Text("HP \(me.hp)/\(me.mhp)").foregroundStyle(Self.levelColor(me.hp, me.mhp, .white))
+                    Text("MP \(me.mp)/\(me.mmp)").foregroundStyle(Self.levelColor(me.mp, me.mmp, Self.soft))
                 }
+                .font(.system(size: 11, weight: .semibold).monospacedDigit())
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .fixedSize()
             }
             .frame(maxWidth: .infinity)
 
-            // the others, inside the same window (as Android's): face, name, HP and ATB
+            // the others, inside the same window (as Android's): face, name and HP, the ATB around them
             if !others.isEmpty { VStack(spacing: 2) {
                 ForEach(others, id: \.self) { i in
                     let m = state.party[i]
                     let canSwitch = Self.ready(m)
                     HStack(spacing: 4) {
                         PortraitView(member: m, limitReady: state.bm.limit(i) >= 1)
-                        VStack(alignment: .leading, spacing: 1) {
+                        // name and HP, then NEXT and MP: HP over MP, in full, as the tray has them
+                        VStack(alignment: .leading, spacing: 0) {
                             HStack(alignment: .firstTextBaseline, spacing: 3) {
                                 Text(m.name).font(.system(size: 10, weight: .bold)).foregroundStyle(Self.soft)
                                     .lineLimit(1).minimumScaleFactor(0.6)
                                 Spacer(minLength: 1)
+                                Text("HP \(m.hp)/\(m.mhp)")
+                                    .font(.system(size: 9, weight: .semibold).monospacedDigit())
+                                    .foregroundStyle(Self.levelColor(m.hp, m.mhp, .white))
+                                    .lineLimit(1).minimumScaleFactor(0.7)
+                            }
+                            HStack(alignment: .firstTextBaseline, spacing: 3) {
                                 if i == next {
                                     Text("NEXT").font(.system(size: 8, weight: .heavy)).foregroundStyle(Self.gold)
-                                } else {
-                                    Text("HP \(m.hp)")
-                                        .font(.system(size: 9, weight: .semibold).monospacedDigit())
-                                        .foregroundStyle(m.hp * 4 <= m.mhp ? Color(red: 1, green: 0.82, blue: 0.25) : .white)
-                                        .lineLimit(1).minimumScaleFactor(0.7)
                                 }
+                                Spacer(minLength: 1)
+                                Text("MP \(m.mp)/\(m.mmp)")
+                                    .font(.system(size: 9, weight: .semibold).monospacedDigit())
+                                    .foregroundStyle(Self.levelColor(m.mp, m.mmp, Self.soft))
+                                    .lineLimit(1).minimumScaleFactor(0.7)
                             }
-                            Self.bar(m.atb >= 0 ? Double(m.atb) / 65535 : 0, Color(red: 0.94, green: 0.82, blue: 0.3), height: 3)
                         }
                     }
                     .padding(.horizontal, 3).padding(.vertical, 1)
                     .frame(maxHeight: .infinity)
-                    .overlay {   // gold: ready, a tap gives them the menu; red: their command waits its turn
+                    .overlay {   // the ATB, gold around the box (full: ready, a tap gives them the menu); red: their command waits its turn
                         if m.queued {
                             RoundedRectangle(cornerRadius: 5).strokeBorder(Color(red: 0.92, green: 0.26, blue: 0.24), lineWidth: 1.5)
-                        } else if canSwitch {
-                            RoundedRectangle(cornerRadius: 5).strokeBorder(Self.gold, lineWidth: 1.5)
+                        } else {
+                            AtbOutline(fraction: canSwitch ? 1 : Self.atbFraction(m), cornerRadius: 5, lineWidth: 1.5)
                         }
                     }
                     .contentShape(Rectangle())
@@ -394,7 +404,7 @@ struct CompanionPanel: View {
                     .accessibilityHint(m.queued ? "Command chosen, waiting to act" : canSwitch ? "Switches the battle menu to this character" : i == next ? "Next to act" : "")
                 }
             }
-            .frame(width: 132) }
+            .frame(width: 156) }
         }
         .padding(.leading, 6).padding(.trailing, others.isEmpty ? 10 : 4).padding(.vertical, 5)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -545,7 +555,7 @@ struct CompanionPanel: View {
         Group {
             if let m {
                 let hf = Double(m.hp) / Double(m.mhp)
-                let low = hf <= 0.25
+                let low = hf <= 0.5
                 GeometryReader { geo in
                     let compact = geo.size.height < 76
                     VStack(alignment: .leading, spacing: compact ? 2 : 4) {
@@ -556,17 +566,14 @@ struct CompanionPanel: View {
                         }
                         HStack(alignment: .top, spacing: 14) {
                             stat("HP \(m.hp)/\(m.mhp)", hf,
-                                 low ? Color(red: 0.88, green: 0.69, blue: 0.13) : Color(red: 0.25, green: 0.82, blue: 0.44),
-                                 text: low ? Color(red: 1, green: 0.82, blue: 0.25) : .white)
-                            stat("MP \(m.mp)/\(m.mmp)", Double(m.mp) / Double(m.mmp), Color(red: 0.25, green: 0.56, blue: 0.94))
+                                 hf <= 0.2 ? Color(red: 0.88, green: 0.27, blue: 0.24) : low ? Color(red: 0.88, green: 0.69, blue: 0.13) : Color(red: 0.25, green: 0.82, blue: 0.44),
+                                 text: Self.levelColor(m.hp, m.mhp, .white))
+                            stat("MP \(m.mp)/\(m.mmp)", Double(m.mp) / Double(m.mmp), Color(red: 0.25, green: 0.56, blue: 0.94),
+                                 text: Self.levelColor(m.mp, m.mmp, .white))
                         }
-                        HStack(alignment: .top, spacing: 14) {
-                            if m.atb >= 0 {
-                                stat("ATB", Double(m.atb) / 65535, Color(red: 0.94, green: 0.82, blue: 0.3))
-                            } else {
-                                stat("Limit \(m.limlv)", Double(m.limit) / 255, Color(red: 0.94, green: 0.38, blue: 0.69),
-                                     text: Color(red: 1, green: 0.69, blue: 0.82))
-                            }
+                        HStack(alignment: .top, spacing: 14) {   // the ATB is the gold outline (below)
+                            stat("Limit \(m.limlv)", Double(m.limit) / 255, Color(red: 0.94, green: 0.38, blue: 0.69),
+                                 text: Color(red: 1, green: 0.69, blue: 0.82))
                             Color.clear.frame(height: 1)
                         }
                     }
@@ -579,28 +586,40 @@ struct CompanionPanel: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .ff7Window()
+        .overlay {   // in battle, the ATB around the window
+            if let m, m.atb >= 0 {
+                if m.queued {
+                    RoundedRectangle(cornerRadius: 7).strokeBorder(Color(red: 0.92, green: 0.26, blue: 0.24), lineWidth: 2)
+                } else {
+                    AtbOutline(fraction: Self.atbFraction(m), cornerRadius: 7, lineWidth: 2)
+                }
+            }
+        }
     }
 
-    /// A party member in one small window, beside the battle menu: name, HP and ATB.
     @ViewBuilder
-    /// A party member in battle: name, HP and ATB (also the battle tray's, BattleTray.swift).
+    /// A party member in battle: name, HP and MP, the ATB around the window (also the battle tray's, BattleTray.swift).
     static func strip(_ m: CompanionSnapshot.Member?, active: Bool, ready: Bool = false) -> some View {
         Group {
             if let m {
-                let hf = Double(m.hp) / Double(m.mhp)
                 let name = Text(m.name).font(.system(size: 12, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
                 let hp = Text("\(m.hp)/\(m.mhp)")
                     .font(.system(size: 11, weight: .semibold).monospacedDigit())
-                    .foregroundStyle(hf <= 0.25 ? Color(red: 1, green: 0.82, blue: 0.25) : .white)
+                    .foregroundStyle(levelColor(m.hp, m.mhp, .white))
                     .lineLimit(1).minimumScaleFactor(0.7)
-                let atb = Self.bar(m.atb >= 0 ? Double(m.atb) / 65535 : 0, Color(red: 0.94, green: 0.82, blue: 0.3), height: 4)
-                // name over HP; in a short card (the battle tray) side by side
+                let mp = Text("MP \(m.mp)/\(m.mmp)")
+                    .font(.system(size: 10, weight: .semibold).monospacedDigit())
+                    .foregroundStyle(levelColor(m.mp, m.mmp, soft))
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                // name over HP over MP; in a short card (the battle tray) HP beside the name, MP
+                // under it, or all on one line
                 ViewThatFits(in: .vertical) {
-                    VStack(alignment: .leading, spacing: 2) { name; hp; atb }
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: 1) { name; hp; mp }
+                    VStack(alignment: .leading, spacing: 0) {
                         HStack(alignment: .firstTextBaseline, spacing: 4) { name; Spacer(minLength: 2); hp }
-                        atb
+                        HStack { Spacer(minLength: 0); mp }
                     }
+                    HStack(alignment: .firstTextBaseline, spacing: 6) { name; Spacer(minLength: 2); hp; mp }
                 }
                 .padding(.horizontal, 8)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
@@ -610,13 +629,13 @@ struct CompanionPanel: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .ff7Window(highlight: nil)
-        .overlay {   // green, pulsing: whose turn it is; gold: ready to take over the menu (a tap switches to them); red: a command waits its turn
+        .overlay {   // green, pulsing: whose turn it is; gold around the box: the ATB, full when ready to take over the menu (a tap switches to them); red: a command waits its turn
             if active {
                 ActiveTurnGlow()
             } else if let m, m.queued {
                 RoundedRectangle(cornerRadius: 7).strokeBorder(Color(red: 0.92, green: 0.26, blue: 0.24), lineWidth: 2)
-            } else if ready {
-                RoundedRectangle(cornerRadius: 7).strokeBorder(Color(red: 1, green: 0.82, blue: 0.29), lineWidth: 2)
+            } else if let m {
+                AtbOutline(fraction: ready ? 1 : atbFraction(m), cornerRadius: 7, lineWidth: 2)
             }
         }
         .accessibilityHint(active ? "Choosing this character's action" : m?.queued == true ? "Command chosen, waiting to act" : ready ? "Switches the battle menu to this character" : "")
@@ -635,6 +654,19 @@ struct CompanionPanel: View {
     }
 
     static let soft = Color(red: 0.86, green: 0.86, blue: 0.94)
+
+    /// HP or MP text: its usual colour, yellow at half or less, red when critical (a fifth or less).
+    static func levelColor(_ cur: Int, _ max: Int, _ normal: Color) -> Color {
+        let f = Double(cur) / Double(Swift.max(1, max))
+        if f <= 0.2 { return Color(red: 1, green: 0.36, blue: 0.33) }
+        if f <= 0.5 { return Color(red: 1, green: 0.82, blue: 0.25) }
+        return normal
+    }
+
+    /// How full a member's ATB gauge is, 0 to 1 (0 when the core sends none).
+    static func atbFraction(_ m: CompanionSnapshot.Member) -> Double {
+        m.atb >= 0 ? min(1, Double(m.atb) / 65535) : 0
+    }
 
     static func bar(_ fraction: Double, _ color: Color, height: CGFloat) -> some View {
         GeometryReader { g in
@@ -770,14 +802,67 @@ struct ActiveTurnGlow: View {
 
     var body: some View {
         let level = reduceMotion ? 1 : (bright ? 1 : 0.3)
+        // full on the left, fading from the middle, gone by the right edge (where the others wait)
+        let fade = { (o: Double) in
+            LinearGradient(stops: [.init(color: green.opacity(o), location: 0),
+                                   .init(color: green.opacity(o), location: 0.5),
+                                   .init(color: green.opacity(0), location: 1)],
+                           startPoint: .leading, endPoint: .trailing)
+        }
         RoundedRectangle(cornerRadius: 7)
-            .fill(green.opacity(0.32 * level))
-            .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(green.opacity(0.45 + 0.55 * level), lineWidth: 2.5))
+            .fill(fade(0.32 * level))
+            .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(fade(0.45 + 0.55 * level), lineWidth: 2.5))
             .allowsHitTesting(false)
             .onAppear {
                 guard !reduceMotion else { return }
                 withAnimation(.easeInOut(duration: 0.55).repeatForever(autoreverses: true)) { bright = true }
             }
+    }
+}
+
+/// A member's ATB as a gold line drawn around their box, clockwise from the top-left corner,
+/// over a faint full outline; all the way round (and bright) once their turn is ready.
+struct AtbOutline: View {
+    let fraction: Double
+    var cornerRadius: CGFloat = 7
+    var lineWidth: CGFloat = 2
+    private let gold = Color(red: 1, green: 0.82, blue: 0.29)
+
+    var body: some View {
+        let f = max(0, min(1, fraction))
+        ZStack {
+            BoxOutline(cornerRadius: cornerRadius, inset: lineWidth / 2)
+                .stroke(gold.opacity(0.18), lineWidth: lineWidth)
+            BoxOutline(cornerRadius: cornerRadius, inset: lineWidth / 2)
+                .trim(from: 0, to: f)
+                .stroke(gold.opacity(f >= 1 ? 1 : 0.85), style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+        }
+        .animation(.linear(duration: 0.1), value: f)
+        .allowsHitTesting(false)
+    }
+}
+
+/// A rounded box whose path starts just right of the top-left corner and runs clockwise,
+/// so a trim fills it like a gauge.
+private struct BoxOutline: Shape {
+    let cornerRadius: CGFloat
+    let inset: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: inset, dy: inset)
+        let c = max(0, min(cornerRadius - inset, min(r.width, r.height) / 2))
+        var p = Path()
+        p.move(to: CGPoint(x: r.minX + c, y: r.minY))
+        p.addLine(to: CGPoint(x: r.maxX - c, y: r.minY))
+        p.addArc(center: CGPoint(x: r.maxX - c, y: r.minY + c), radius: c, startAngle: .degrees(-90), endAngle: .degrees(0), clockwise: false)
+        p.addLine(to: CGPoint(x: r.maxX, y: r.maxY - c))
+        p.addArc(center: CGPoint(x: r.maxX - c, y: r.maxY - c), radius: c, startAngle: .degrees(0), endAngle: .degrees(90), clockwise: false)
+        p.addLine(to: CGPoint(x: r.minX + c, y: r.maxY))
+        p.addArc(center: CGPoint(x: r.minX + c, y: r.maxY - c), radius: c, startAngle: .degrees(90), endAngle: .degrees(180), clockwise: false)
+        p.addLine(to: CGPoint(x: r.minX, y: r.minY + c))
+        p.addArc(center: CGPoint(x: r.minX + c, y: r.minY + c), radius: c, startAngle: .degrees(180), endAngle: .degrees(270), clockwise: false)
+        p.closeSubpath()
+        return p
     }
 }
 

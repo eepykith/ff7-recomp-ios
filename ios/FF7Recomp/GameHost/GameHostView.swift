@@ -54,6 +54,8 @@ struct GameHostView: View {
     @AppStorage(GameOptions.Key.sideDrawer) private var sideDrawerOn = true
     /// Settings › Single Screen Mode › Enemy HP.
     @AppStorage(GameOptions.Key.battleHud) private var battleHud = true
+    /// Settings › Single Screen Mode › Enemy HP › Always show.
+    @AppStorage(GameOptions.Key.battleHudAlways) private var battleHudAlways = false
     /// The side drawer, swiped in from the left edge (BattleTray.swift).
     @State private var sideDrawer = false
 
@@ -75,6 +77,9 @@ struct GameHostView: View {
                 // the battle tray: landscape with no status panel on screen, and no controller
                 let trayAllowed = battleTray && layout.panel == nil && !controller && geo.size.width > geo.size.height
                 let trayShown = trayAllowed && trayUp && !trayHidden
+                // Enemy HP all battle long (Always show): landscape, no status panel on screen;
+                // a controller or the battle tray off doesn't hide it
+                let hudAlways = battleHud && battleHudAlways && layout.panel == nil && geo.size.width > geo.size.height
                 // the side drawer: landscape with no status panel or deck on screen
                 let drawerAllowed = sideDrawerOn && layout.panel == nil && layout.deck == nil && geo.size.width > geo.size.height
                 ZStack(alignment: .topLeading) {
@@ -183,7 +188,8 @@ struct GameHostView: View {
                     .opacity(trayShown ? 0 : 1)
                     .allowsHitTesting(!trayShown)
 
-                    if trayShown && battleHud && companion.mode == "battle" {
+                    // Enemy HP: with the battle tray up, or the whole battle with Always show
+                    if (trayShown || hudAlways) && battleHud && companion.mode == "battle" {
                         BattleHud(state: companion, picture: fill ? CGRect(origin: .zero, size: geo.size) : layout.picture)
                             .transition(.opacity)
                     }
@@ -213,6 +219,16 @@ struct GameHostView: View {
                                     withAnimation(.spring(duration: 0.3)) { sideDrawer = true }
                                 }
                             })
+                        // and its grab handle, halfway down: a tap or a pull opens it too
+                        DrawerHandle()
+                            .frame(width: 28, height: 96)
+                            .contentShape(Rectangle())
+                            .onTapGesture { withAnimation(.spring(duration: 0.3)) { sideDrawer = true } }
+                            .gesture(DragGesture(minimumDistance: 8).onEnded {
+                                if $0.translation.width > 20 { withAnimation(.spring(duration: 0.3)) { sideDrawer = true } }
+                            })
+                            .offset(x: safe.leading, y: (drawerHeight - 96) / 2)
+                            .transition(.opacity)
                     }
                     if drawerAllowed && sideDrawer {
                         // a tap on the game beside it puts it away
@@ -225,6 +241,14 @@ struct GameHostView: View {
                                     onClose: { withAnimation(.easeIn(duration: 0.2)) { sideDrawer = false } },
                                     leading: safe.leading)
                             .frame(width: min(400, geo.size.width * 0.45) + safe.leading, height: drawerHeight)
+                            .overlay(alignment: .trailing) {
+                                // the same handle on its right edge: a tap or a push back closes it
+                                DrawerHandle()
+                                    .frame(width: 28, height: 96)
+                                    .contentShape(Rectangle())
+                                    .onTapGesture { withAnimation(.easeIn(duration: 0.2)) { sideDrawer = false } }
+                                    .offset(x: 14)
+                            }
                             .transition(.move(edge: .leading))
                     }
                 }
@@ -258,6 +282,18 @@ struct GameHostView: View {
                             } else if s != companion { companion = s }
                         }
                         try? await Task.sleep(nanoseconds: battle ? 50_000_000 : 250_000_000)
+                    }
+                }
+                .task(id: hudAlways) {
+                    // Enemy HP with Always show: the battle's state between turns too, when the
+                    // battle tray (which reads it only while someone is choosing) is down. Twenty
+                    // times a second in battle, four outside it (to see one start).
+                    while hudAlways && !Task.isCancelled {
+                        let next = CompanionSnapshot.read()
+                        if next.mode == "battle" || companion.mode == "battle" {
+                            if next != companion { companion = next }
+                        }
+                        try? await Task.sleep(nanoseconds: next.mode == "battle" ? 50_000_000 : 250_000_000)
                     }
                 }
                 .task(id: sideDrawer && drawerAllowed) {
