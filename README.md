@@ -39,13 +39,40 @@
 > the device, so your computer does it once.
 
 > [!NOTE]
-> **Pre-release, [v0.11.1](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.11.1).** Played
+> **Pre-release, [v0.12](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.12).** Played
 > on an iPhone Duo through Midgar and out onto the world map; the full game is expected to be
 > playable. Expect rough edges. Sideload only — not on the App Store.
 
 ---
 
-## What's new in 0.11.1
+## What's new in 0.12
+
+### Updates, for the Builder and the app
+
+**The Builder updates itself.** When a newer release is out, the Mac and Windows Builders say
+**Builder Update Available** when they open; **Update and Restart** downloads the new one, puts it
+in place and opens it again. Your game, Steam download and builds stay. 0.12 should be the last Builder
+to download by hand.
+
+**The app tells you when there's an update.** When a new version is out, FF7Recomp's main page shows
+**Builder Update Available** under Settings; a tap opens the release.
+
+<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.12/builder-update-row.png" alt="The main page with Builder Update Available - v0.12 under Settings (simulator, a newer release made up for the picture)" width="520"></p>
+
+### Also new
+
+**What can be missed, in the side drawer.** In Single Screen Mode the drawer has Auto and Extras
+tabs outside battles: Auto lists what can be missed in this part of the story, and the drawer's
+handle glows light yellow while something can be.
+
+<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.12/drawer-auto.png" alt="The side drawer on the Shinra Building's 70th floor: Auto and Extras tabs, Can be missed here: 3, and the list (simulator)" width="420"> <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.12/handle-glow.png" alt="The drawer's handle glowing light yellow on the left edge (simulator)" width="200"></p>
+
+**A Limit bar in the battle tray** under each party member's name, and **the guide and quit
+buttons stay up** while the tray is. [Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.12)
+
+<p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/0.12/tray-limit.png" alt="The battle tray's party cards, each with a pink Limit bar under the name (simulator)" width="420"></p>
+
+## New in 0.11.1
 
 **Enemy HP for the whole battle.** Settings › Single Screen Mode › Enemy HP › Always show keeps
 the enemy HP in the top-left corner up from the start of the battle to the end: between turns,
@@ -256,13 +283,14 @@ through floors), with a **Shadow detail** setting.
 
 ## Recent
 
+- [**0.12**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.12): **updates**: the Builder updates itself and the app tells you when there's a new version; in Single Screen Mode, what can be missed in the side drawer with a glowing handle, Limit bars in the battle tray.
 - [**0.11.1**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.11.1): enemy HP for the whole battle (Always show), the ATB as a gold outline round each party card, a handle for the side drawer, HP and MP in full in the turn header.
 - [**0.11**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.11): Single Screen Mode: a battle tray to play battles by touch full screen, enemy HP over the battle, a side drawer; portraits and "Cloud's turn" on the panel.
-- [**0.10**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.10): Side by side, RetroArch shaders, Map and Extras tabs, a seven-button row with Slow, weakness badges and big target buttons.
 
 <details>
 <summary>Show more</summary>
 
+- [**0.10**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.10): Side by side, RetroArch shaders, Map and Extras tabs, a seven-button row with Slow, weakness badges and big target buttons.
 - [**0.9.1**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.9.1): direct battle taps: panel taps go straight to the target, command, list entry or party member; red outline for queued commands; enemies that run away leave the panel.
 - [**0.9**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.9): ready-made mod setups, mod profiles, HDR highlights.
 - [**0.8**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.8): RetroAchievements sign-in, screen filters, a Steam achievements list, the battle commands in Auto with an Enemy Info tab.
@@ -767,6 +795,7 @@ Planned by version; the order may change as reports come in.
 
 | Version | Highlights |
 | --- | --- |
+| [**0.12**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.12) | **Updates:** the Mac and Windows Builders update themselves from GitHub, and the app shows Builder Update Available on its main page; the side drawer's Auto tab with what can be missed and a glowing handle; Limit bars in the battle tray; guide and quit stay up over the tray; engine core v1.4.0 |
 | [**0.11.1**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.11.1) | Enemy HP for the whole battle in Single Screen Mode (Always show), the ATB as a gold outline round each party card, a grab handle for the side drawer, HP and MP in full in the panel's turn header; engine core v1.4.0 |
 | [**0.11**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.11) | Single Screen Mode: a battle tray rising on each turn with named targets, enemy HP over the battle, a side drawer with enemy details and Extras; portraits and an Android-style turn header on the panel; engine core v1.4.0 |
 | [**0.10**](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v0.10) | Side by side; RetroArch shader presets; Map and Extras tabs with date points and counters; seven panel buttons as on Android with a Slow booster; weakness badges and big target buttons; a scrolling battle header; engine core v1.4.0 |
