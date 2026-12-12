@@ -58,6 +58,9 @@ struct GameHostView: View {
     @AppStorage(GameOptions.Key.battleHudAlways) private var battleHudAlways = false
     /// The side drawer, swiped in from the left edge (BattleTray.swift).
     @State private var sideDrawer = false
+    /// The story is in a stretch with things that can be missed: the drawer's handle glows.
+    @State private var missablesHere = false
+    @AppStorage(Missables.enabledKey) private var missablesOn = true
 
     var body: some View {
         GeometryReader { safeGeo in
@@ -181,12 +184,11 @@ struct GameHostView: View {
                         .offset(x: deck.minX, y: deck.minY)
                     }
 
+                    // the tray does what the pad would in the battle menu: the pad steps aside
+                    // while it's up, and quit and the guide stay
                     TouchPadView(layout: layout, guideOpen: guideInPanel && layout.panel != nil, onGuide: {
                         if layout.panel != nil { guideInPanel.toggle() } else { guideFull = true }
-                    }) { confirmQuit = true }
-                    // the tray does what the pad would in the battle menu: the pad steps aside
-                    .opacity(trayShown ? 0 : 1)
-                    .allowsHitTesting(!trayShown)
+                    }, padHidden: trayShown) { confirmQuit = true }
 
                     // Enemy HP: with the battle tray up, or the whole battle with Always show
                     if (trayShown || hudAlways) && battleHud && companion.mode == "battle" {
@@ -220,7 +222,7 @@ struct GameHostView: View {
                                 }
                             })
                         // and its grab handle, halfway down: a tap or a pull opens it too
-                        DrawerHandle()
+                        DrawerHandle(glow: missablesHere)
                             .frame(width: 28, height: 96)
                             .contentShape(Rectangle())
                             .onTapGesture { withAnimation(.spring(duration: 0.3)) { sideDrawer = true } }
@@ -295,6 +297,16 @@ struct GameHostView: View {
                         }
                         try? await Task.sleep(nanoseconds: next.mode == "battle" ? 50_000_000 : 250_000_000)
                     }
+                }
+                .task(id: drawerAllowed && missablesOn) {
+                    // whether the story is in a missable stretch, once a second, for the handle
+                    while drawerAllowed && missablesOn && !Task.isCancelled {
+                        let s = CompanionSnapshot.read()
+                        let here = s.mode != "battle" && Missables.at(s.gm) != nil
+                        if here != missablesHere { missablesHere = here }
+                        try? await Task.sleep(nanoseconds: 1_000_000_000)
+                    }
+                    missablesHere = false
                 }
                 .task(id: sideDrawer && drawerAllowed) {
                     // the side drawer's state while it is out (live HP, statuses, switches)

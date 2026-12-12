@@ -25,13 +25,15 @@ enum PanelTab: String, CaseIterable, Identifiable {
 struct PanelTabBar: View {
     @Binding var tab: PanelTab
     var alert = false
+    /// The tabs to offer (the side drawer has only Auto and Extras).
+    var tabs: [PanelTab] = PanelTab.allCases
     @State private var pulse = false
 
     private static let gold = Color(red: 1, green: 0.82, blue: 0.29)
 
     var body: some View {
         HStack(spacing: 4) {
-            ForEach(PanelTab.allCases) { t in
+            ForEach(tabs) { t in
                 let selected = t == tab
                 let glow = alert && t == .auto
                 Button {

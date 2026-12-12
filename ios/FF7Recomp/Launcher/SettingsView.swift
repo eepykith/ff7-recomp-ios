@@ -70,9 +70,11 @@ struct SettingsView: View {
                     info("Advanced lighting", "FFNx's real-time lighting and shadows. It looks better and works the GPU harder.")
                 }
                 if lighting {
+                    // under Advanced lighting, set in to show it belongs to it
                     Toggle(isOn: $lightingOffInBattle) {
                         info("Off in battles", "Keeps advanced lighting for the field and the world map, and turns it off in battles.")
                     }
+                    .padding(.leading, 20)
                     Picker(selection: $shadowDetail) {
                         Text("High").tag(4096)
                         Text("Medium").tag(2048)

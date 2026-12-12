@@ -104,12 +104,25 @@ struct SideDrawer: View {
     /// The screen's safe area on the left (the drawer runs from the very edge).
     var leading: CGFloat = 0
     @State private var note: String?
+    /// Outside battle: Auto (what can be missed here, the map on the world map) or Extras.
+    @AppStorage("ff7.drawerTab") private var tab = PanelTab.auto
+    @AppStorage(Missables.enabledKey) private var missablesOn = true
+    @State private var missOpen = false
+
+    private var stretch: Missables.Stretch? {
+        missablesOn && state.mode != "battle" ? Missables.at(state.gm) : nil
+    }
 
     var body: some View {
         let battle = state.mode == "battle"
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text(battle ? "Enemies" : "Extras").font(.system(size: 17, weight: .bold))
+                if battle {
+                    Text("Enemies").font(.system(size: 17, weight: .bold))
+                } else {
+                    PanelTabBar(tab: $tab, tabs: [.auto, .extras])
+                        .frame(maxWidth: 180)
+                }
                 Spacer()
                 if let note {
                     Text(note)
@@ -127,6 +140,8 @@ struct SideDrawer: View {
             }
             if battle {   // the HP is over the battle, top left (BattleHud)
                 PanelEnemyDetails(enemies: state.enemies)
+            } else if tab == .auto {
+                auto
             } else {
                 PanelExtras(state: state)
             }
@@ -146,6 +161,29 @@ struct SideDrawer: View {
         .simultaneousGesture(DragGesture(minimumDistance: 12).onEnded {
             if $0.translation.width < -40 && abs($0.translation.width) > abs($0.translation.height) { onClose() }
         })
+        .onAppear { missOpen = stretch != nil }
+        .onChange(of: stretch) { _, ms in missOpen = ms != nil }
+    }
+
+    /// Auto, as on the status panel: the missable strip and list while the story is in such a
+    /// stretch (open on its own here, the drawer being opened to look), the map on the world map.
+    @ViewBuilder
+    private var auto: some View {
+        if let ms = stretch {
+            CompanionPanel.missStrip(ms, open: $missOpen)
+            if missOpen {
+                CompanionPanel.missList(ms, open: $missOpen)
+            }
+        }
+        if stretch == nil || !missOpen {
+            if state.mode == "world" {
+                PanelWorldMap(state: state)
+            } else if stretch == nil {
+                PanelNote(text: "Nothing can be missed in this part of the story. When something can, it's listed here.")
+            } else {
+                Spacer(minLength: 0)
+            }
+        }
     }
 }
 
@@ -198,11 +236,29 @@ struct BattleHud: View {
 
 /// The side drawer's grab handle: a short upright bar on a dark tab, so it shows over any scene.
 struct DrawerHandle: View {
+    /// Something can be missed in this part of the story (the drawer's Auto tab lists it): the
+    /// grip glows light yellow.
+    var glow = false
+    @State private var pulse = false
+
+    private static let yellow = Color(red: 1, green: 0.92, blue: 0.55)
+
     var body: some View {
         UnevenRoundedRectangle(bottomTrailingRadius: 10, topTrailingRadius: 10)
             .fill(Color.black.opacity(0.45))
             .frame(width: 14, height: 64)
-            .overlay(Capsule().fill(.white.opacity(0.55)).frame(width: 4, height: 40))
+            .overlay(
+                Capsule().fill(glow ? Self.yellow : .white.opacity(0.55)).frame(width: 4, height: 40)
+                    .shadow(color: glow ? Self.yellow.opacity(pulse ? 0.9 : 0.4) : .clear, radius: pulse ? 6 : 3)
+            )
+            .overlay {
+                if glow {
+                    UnevenRoundedRectangle(bottomTrailingRadius: 10, topTrailingRadius: 10)
+                        .strokeBorder(Self.yellow.opacity(pulse ? 0.7 : 0.3), lineWidth: 1)
+                }
+            }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .onAppear { withAnimation(.easeInOut(duration: 1.2).repeatForever()) { pulse = true } }
+            .accessibilityLabel(glow ? "Side drawer: something can be missed here" : "Side drawer")
     }
 }

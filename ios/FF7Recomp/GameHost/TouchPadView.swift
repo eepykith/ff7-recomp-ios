@@ -247,6 +247,8 @@ struct TouchPadView: View {
     var guideOpen = false
     /// The book beside quit: the player's guides (GuideView).
     var onGuide: () -> Void = {}
+    /// The pad's buttons and d-pad step aside (the battle tray is up); quit and the guide stay.
+    var padHidden = false
     let onQuit: () -> Void
 
     @State private var held: UInt16 = 0
@@ -259,7 +261,7 @@ struct TouchPadView: View {
             adjust: PadSettings.layouts(layoutJSON)[layout.padKey] ?? [:])
         let quitSide = 36 * layout.scale
         ZStack(alignment: .topLeading) {
-            if !items.isEmpty {
+            if !items.isEmpty && !padHidden {
                 ZStack(alignment: .topLeading) {
                     ForEach(items) { PadItemView(item: $0, held: held) }
                 }
@@ -291,6 +293,11 @@ struct TouchPadView: View {
                       y: layout.quitY + quitSide / 2 + (layout.guideBelowQuit ? quitSide + 10 * layout.scale : 0))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .animation(.easeInOut(duration: 0.2), value: padHidden)
+        .onChange(of: padHidden) { _, hidden in
+            // nothing stays held while the pad is away
+            if hidden { held = 0; PadInput.shared.setTouchButtons(0) }
+        }
         .onDisappear {
             held = 0
             PadInput.shared.setTouchButtons(0)

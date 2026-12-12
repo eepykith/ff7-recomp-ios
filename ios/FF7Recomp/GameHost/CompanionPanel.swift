@@ -296,10 +296,10 @@ struct CompanionPanel: View {
             }
         } else {
             if let ms = stretch {
-                missStrip(ms)
+                Self.missStrip(ms, open: $missOpen)
             }
             if let ms = stretch, missOpen {
-                missList(ms)
+                Self.missList(ms, open: $missOpen)
             } else if state.mode == "world" {
                 PanelWorldMap(state: state)
             } else {
@@ -440,9 +440,12 @@ struct CompanionPanel: View {
 
     private static let gold = Color(red: 1, green: 0.82, blue: 0.29)
 
-    private func missStrip(_ ms: Missables.Stretch) -> some View {
-        Button {
-            withAnimation(.easeInOut(duration: 0.2)) { missOpen.toggle() }
+    /// The gold "Can be missed here" strip; a tap opens or closes the list (the panel's Auto tab
+    /// and the side drawer's).
+    static func missStrip(_ ms: Missables.Stretch, open: Binding<Bool>) -> some View {
+        let missOpen = open.wrappedValue
+        return Button {
+            withAnimation(.easeInOut(duration: 0.2)) { open.wrappedValue.toggle() }
         } label: {
             HStack {
                 Text("Can be missed here: \(ms.things.count)")
@@ -462,7 +465,7 @@ struct CompanionPanel: View {
         .accessibilityHint(missOpen ? "Shows the party again" : "Lists what can be missed here")
     }
 
-    private func missList(_ ms: Missables.Stretch) -> some View {
+    static func missList(_ ms: Missables.Stretch, open: Binding<Bool>) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 8) {
                 Text(ms.heading)
@@ -481,7 +484,7 @@ struct CompanionPanel: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .ff7Window()
-        .onTapGesture { withAnimation(.easeInOut(duration: 0.2)) { missOpen = false } }
+        .onTapGesture { withAnimation(.easeInOut(duration: 0.2)) { open.wrappedValue = false } }
     }
 
     private var header: some View {
