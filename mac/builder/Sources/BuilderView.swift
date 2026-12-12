@@ -6,6 +6,7 @@ import SwiftUI
 struct BuilderView: View {
     @StateObject private var builder = Builder()
     @StateObject private var steam = SteamDownloader()
+    @StateObject private var selfUpdate = SelfUpdate()
     @State private var pickFolder = false
     @State private var showSteam = false
     @State private var showCode = false
@@ -18,6 +19,10 @@ struct BuilderView: View {
                 Text("FF7Recomp Builder").font(.largeTitle.bold())
                 Text("Builds FF7Recomp for your iPhone or iPad from your own copy of the 2026 Steam re-release of FINAL FANTASY VII (not the 2013 Steam version): the game translated for iOS/iPadOS, with your game files in it, ready to sign and install.")
                     .foregroundStyle(.secondary)
+            }
+
+            if selfUpdate.state != .idle {
+                updateBanner
             }
 
             GroupBox {
@@ -119,6 +124,7 @@ struct BuilderView: View {
                 .font(.footnote).foregroundStyle(.secondary)
         }
         .padding(24)
+        .task { await selfUpdate.check() }
         .sheet(isPresented: $showSteam) {
             SteamDownloadView(steam: steam, onDone: { folder in builder.choose(folder) }, onRemoved: forgetDownload)
         }
@@ -128,6 +134,48 @@ struct BuilderView: View {
         .removeDownloadDialog(isPresented: $confirmRemove, steam: steam, onRemoved: forgetDownload)
         .fileImporter(isPresented: $pickFolder, allowedContentTypes: [.folder]) { result in
             if case .success(let url) = result { builder.choose(url) }
+        }
+    }
+
+    /// A newer Builder on GitHub: it downloads and puts itself in place, then opens again.
+    private var updateBanner: some View {
+        GroupBox {
+            HStack(alignment: .center, spacing: 12) {
+                Image(systemName: "arrow.down.circle.fill").font(.title2).foregroundStyle(.green)
+                VStack(alignment: .leading, spacing: 3) {
+                    switch selfUpdate.state {
+                    case .available(let version, let size):
+                        Text("Builder Update Available - v\(version)").font(.headline)
+                        Text("You have \(selfUpdate.current). The update downloads\(size > 0 ? " (" + ByteCountFormatter.string(fromByteCount: size, countStyle: .file) + ")" : ""), replaces this app and opens it again. Your game and builds stay.")
+                            .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    case .downloading(let f):
+                        Text("Downloading the new Builder… \(Int((f * 100).rounded())) %").font(.headline)
+                        ProgressView(value: f)
+                    case .installing:
+                        Text("Putting the new Builder in place…").font(.headline)
+                        ProgressView()
+                    case .failed(let message):
+                        Text("The Builder couldn't update itself").font(.headline)
+                        Text(message).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    case .idle:
+                        EmptyView()
+                    }
+                }
+                Spacer(minLength: 8)
+                switch selfUpdate.state {
+                case .available:
+                    Button("Update and Restart") { selfUpdate.update() }
+                        .buttonStyle(.borderedProminent)
+                        .disabled(builder.phase == .building)
+                case .downloading:
+                    Button("Cancel") { selfUpdate.cancel() }
+                case .failed:
+                    Button("Open Release Page") { selfUpdate.openReleasePage() }
+                default:
+                    EmptyView()
+                }
+            }
+            .padding(6)
         }
     }
 

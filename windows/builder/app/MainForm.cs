@@ -35,6 +35,13 @@ sealed class MainForm : Form
 
     // build
     Phase phase = Phase.Idle;
+
+    // a newer Builder on GitHub (SelfUpdate): shown under the title
+    readonly TableLayoutPanel updatePanel = Table(2);
+    readonly Label updateText = Wrap("");
+    readonly Button updateButton = new() { Text = "Update and restart", AutoSize = true, Padding = new Padding(10, 4, 10, 4) };
+    SelfUpdate.Release? release;
+    CancellationTokenSource? updating;
     string? output;
     BuildRun? run;
     readonly Label headline = new() { AutoSize = true, Font = new Font("Segoe UI", 11f, FontStyle.Bold), Margin = new Padding(3, 3, 3, 6) };
@@ -80,7 +87,17 @@ sealed class MainForm : Form
         Controls.Add(root);
 
         // title
-        root.Controls.Add(new Label { Text = "FF7Recomp Builder", AutoSize = true, Font = new Font("Segoe UI", 20f, FontStyle.Bold) }, 0, 0);
+        var top = Table(1);
+        top.Controls.Add(new Label { Text = "FF7Recomp Builder", AutoSize = true, Font = new Font("Segoe UI", 20f, FontStyle.Bold) }, 0, 0);
+        updatePanel.ColumnStyles[0] = new ColumnStyle(SizeType.Percent, 100);
+        updatePanel.ColumnStyles[1] = new ColumnStyle(SizeType.AutoSize);
+        updatePanel.Margin = new Padding(0, 4, 0, 8);
+        updatePanel.Visible = false;
+        updateText.ForeColor = Green;
+        updatePanel.Controls.Add(updateText, 0, 0);
+        updatePanel.Controls.Add(updateButton, 1, 0);
+        top.Controls.Add(updatePanel, 0, 1);
+        root.Controls.Add(top, 0, 0);
         var lead = Wrap("Builds FF7Recomp for your iPhone or iPad from your own copy of the 2026 Steam re-release of FINAL FANTASY VII (not the 2013 Steam version): the game translated for iOS/iPadOS, with your game files in it, ready to sign and install.");
         lead.ForeColor = Gray;
         lead.Margin = new Padding(3, 0, 3, 12);
@@ -164,6 +181,8 @@ sealed class MainForm : Form
         FormClosing += OnClosing;
         root.Layout += (_, _) => { if (IsHandleCreated) BeginInvoke(FitWrapping); };
         Shown += (_, _) => FitWrapping();
+        Shown += async (_, _) => ShowUpdate(await SelfUpdate.CheckAsync());
+        updateButton.Click += (_, _) => RunUpdate();
 
         // a folder chosen before, else Steam's libraries
         var saved = Parts.SavedGame;
@@ -175,6 +194,56 @@ sealed class MainForm : Form
         }
         ShowPhase(Phase.Idle);
         RefreshGame(null);
+    }
+
+    void ShowUpdate(SelfUpdate.Release? r)
+    {
+        release = r;
+        if (r == null || IsDisposed) return;
+        var mb = r.Size > 0 ? $" ({r.Size / 1_000_000} MB)" : "";
+        updateText.Text = $"Builder Update Available - v{r.Version}. You have {SelfUpdate.Current}. The update downloads{mb}, replaces this Builder and opens it again. Your game and builds stay.";
+        updateButton.Text = "Update and restart";
+        updateButton.Enabled = phase != Phase.Building;
+        updatePanel.Visible = true;
+        FitWrapping();
+    }
+
+    async void RunUpdate()
+    {
+        if (release == null) return;
+        if (updating != null) { updating.Cancel(); return; }
+        if (!SelfUpdate.CanWrite())
+        {
+            updateText.Text = $"The Builder can't write to its folder ({AppContext.BaseDirectory.TrimEnd('\\')}). Move the FF7Recomp Builder folder somewhere of yours (Documents) and update again, or download the new Builder by hand.";
+            updateText.ForeColor = Orange;
+            updateButton.Text = "Open release page";
+            SelfUpdate.OpenPage(release.Page);
+            return;
+        }
+        updating = new CancellationTokenSource();
+        updateButton.Text = "Cancel";
+        build.Enabled = false;
+        var progress = new Progress<double>(f => updateText.Text = $"Downloading the new Builder… {(int)Math.Round(f * 100)} %");
+        try
+        {
+            await SelfUpdate.PrepareAsync(release, progress, updating.Token);
+            updateText.Text = "Putting the new Builder in place…";
+            Close();
+        }
+        catch (OperationCanceledException)
+        {
+            updating = null;
+            ShowUpdate(release);
+            ShowPhase(phase);
+        }
+        catch (Exception e)
+        {
+            updating = null;
+            updateText.Text = $"The Builder couldn't update itself ({e.Message}). Download the new Builder from GitHub by hand.";
+            updateText.ForeColor = Orange;
+            updateButton.Text = "Update and restart";
+            ShowPhase(phase);
+        }
     }
 
     bool fitting;
@@ -407,6 +476,7 @@ sealed class MainForm : Form
     void UpdateButtons()
     {
         var building = phase == Phase.Building;
+        if (updating == null) updateButton.Enabled = !building;
         build.Visible = !building;
         stop.Visible = building;
         build.Enabled = !building && gameRoot != null && Parts.Complete;

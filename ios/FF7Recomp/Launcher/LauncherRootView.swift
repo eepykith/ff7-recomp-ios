@@ -56,6 +56,7 @@ struct LauncherHomeView: View {
     @State private var crashZip: URL?
     @AppStorage("ff7.crashOffered") private var crashOffered = ""
     @Environment(\.openURL) private var openURL
+    @ObservedObject private var update = BuilderUpdate.shared
 
     init(model: AppModel) {
         self.model = model
@@ -92,6 +93,25 @@ struct LauncherHomeView: View {
                     } label: {
                         Label("Settings", systemImage: "gearshape")
                     }
+
+                    // a newer Builder is out on GitHub: a tap opens its release
+                    if let version = update.available {
+                        Button {
+                            openURL(update.page)
+                        } label: {
+                            Label {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("Builder Update Available - v\(version)")
+                                        .foregroundStyle(.primary)
+                                    Text("Build FF7Recomp again with the new Builder to get it.")
+                                        .font(.footnote)
+                                        .foregroundStyle(.secondary)
+                                }
+                            } icon: {
+                                Image(systemName: "arrow.down.circle.fill").foregroundStyle(.green)
+                            }
+                        }
+                    }
                 } footer: {
                     if !model.modsUnlocked {
                         Text("Mods unlock once the game files are confirmed.")
@@ -101,6 +121,7 @@ struct LauncherHomeView: View {
             .navigationTitle("FF7Recomp")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar(.hidden, for: .navigationBar)
+            .task { await update.check() }
             .onAppear {
                 LogBundle.refreshFolder()
                 if LogBundle.lastSessionCrashed(), let id = LogBundle.crashID(), id != crashOffered {

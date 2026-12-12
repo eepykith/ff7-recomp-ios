@@ -30,6 +30,9 @@ fi
 xcodebuild -project "$ROOT/mac/builder/FF7RecompBuilder.xcodeproj" -scheme FF7RecompBuilder \
   -destination 'generic/platform=macOS' -configuration Release -derivedDataPath "$DD" MARKETING_VERSION="$APP_VERSION" -quiet clean build
 
+# its release, letter and all ("0.7a"): the Builder compares it with GitHub's latest to update itself
+printf '%s\n' "$VERSION" > "$APP/Contents/Resources/release-version"
+
 # the builder's own executable: no debug map (it names this Mac's build folders), then sign again
 strip -S "$APP/Contents/MacOS/FF7Recomp Builder"
 # no compiled Python left by local test runs (it names this Mac; the Builder runs Python with -B)
