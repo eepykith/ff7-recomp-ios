@@ -16,7 +16,10 @@ struct BuilderView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("FF7Recomp Builder").font(.largeTitle.bold())
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Text("FF7Recomp Builder").font(.largeTitle.bold())
+                    Text("v\(selfUpdate.current)").font(.title2).foregroundStyle(.secondary)
+                }
                 Text("Builds FF7Recomp for your iPhone or iPad from your own copy of the 2026 Steam re-release of FINAL FANTASY VII (not the 2013 Steam version): the game translated for iOS/iPadOS, with your game files in it, ready to sign and install.")
                     .foregroundStyle(.secondary)
             }

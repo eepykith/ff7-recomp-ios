@@ -67,7 +67,7 @@ sealed class MainForm : Form
 
     public MainForm()
     {
-        Text = "FF7Recomp Builder";
+        Text = "FF7Recomp Builder " + SelfUpdate.Current;
         Font = new Font("Segoe UI", 9f);
         AutoScaleMode = AutoScaleMode.Dpi;
         AutoScaleDimensions = new SizeF(96f, 96f);
@@ -88,7 +88,10 @@ sealed class MainForm : Form
 
         // title
         var top = Table(1);
-        top.Controls.Add(new Label { Text = "FF7Recomp Builder", AutoSize = true, Font = new Font("Segoe UI", 20f, FontStyle.Bold) }, 0, 0);
+        var title = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = Padding.Empty };
+        title.Controls.Add(new Label { Text = "FF7Recomp Builder", AutoSize = true, Font = new Font("Segoe UI", 20f, FontStyle.Bold) });
+        title.Controls.Add(new Label { Text = "v" + SelfUpdate.Current, AutoSize = true, Font = new Font("Segoe UI", 14f), ForeColor = Gray, Margin = new Padding(6, 12, 0, 0) });
+        top.Controls.Add(title, 0, 0);
         updatePanel.ColumnStyles[0] = new ColumnStyle(SizeType.Percent, 100);
         updatePanel.ColumnStyles[1] = new ColumnStyle(SizeType.AutoSize);
         updatePanel.Margin = new Padding(0, 4, 0, 8);
