@@ -19,11 +19,17 @@ final class AppModel: ObservableObject {
     }
 
     @Published var route: Route
+    /// The setup screen's Continue after a first build on this device: the welcome screen next.
+    @Published private(set) var welcomeAfterBuild = false
     @Published private(set) var filesState: GameFiles.State = .missing
     @Published private(set) var job: Job?
     @Published var message: String?
     /// The play view is up (LauncherHomeView pushes GameHostView while this is true).
     @Published var playing = false
+    /// Play found a state from when the game last left the screen (ResumeState): the launcher
+    /// asks whether to pick up there, then answerResume(_:) goes on with Play.
+    @Published var resumeOffer: ResumeState.Info?
+    private var resumeChoice: Bool?
     /// The game's frame rate: FFNx's ff7_fps_limiter, written into FFNx.toml at Play.
     @Published var frameRate: FrameRate = (UserDefaults.standard.object(forKey: FrameRate.key) as? Int).flatMap(FrameRate.init(rawValue:)) ?? .standard {
         didSet { UserDefaults.standard.set(frameRate.rawValue, forKey: FrameRate.key) }
@@ -43,10 +49,15 @@ final class AppModel: ObservableObject {
     let cloud: SteamCloudSaves
     /// RetroAchievements, Casual (opt-in: only after signing in, Settings).
     let ra: RetroAchievements
+    #if FF7_ONDEVICE_BUILDER
+    /// Building the game on the device (FF7RecompOnDevice).
+    let builder: OnDeviceBuilder
+    #endif
     let homeArt: HomeArt
     /// Play is waiting for the saves to sync with Steam Cloud.
     @Published private(set) var syncingSaves = false
     private var cancelFlag = CancelFlag()
+    private var downloadTask: Task<Void, Never>?
 
     var engineVersion: String { EngineBridge.version() }
     /// The game is compiled into this app (the Mac build).
@@ -75,6 +86,9 @@ final class AppModel: ObservableObject {
         steam = SteamAchievements(paths: paths)
         cloud = SteamCloudSaves(steam: steam, paths: paths)
         ra = RetroAchievements(paths: paths)
+        #if FF7_ONDEVICE_BUILDER
+        builder = OnDeviceBuilder(paths: paths)
+        #endif
         homeArt = HomeArt(paths: paths)
         route = .setup
         #if DEBUG
@@ -110,7 +124,7 @@ final class AppModel: ObservableObject {
         #endif
     }
 
-    private static let confirmedKey = "ff7.gameFilesConfirmed"
+    nonisolated private static let confirmedKey = "ff7.gameFilesConfirmed"
 
     func refresh() {
         if filesBuiltIn { files.useBundledGame() }
@@ -132,7 +146,67 @@ final class AppModel: ObservableObject {
         }
     }
 
-    func cancelJob() { cancelFlag.set() }
+    func cancelJob() {
+        cancelFlag.set()
+        downloadTask?.cancel()
+    }
+
+    /// Download from Steam (SteamGameFiles.swift): the game files the signed-in Steam account owns,
+    /// with the screen kept on. Stop, or leaving the app, ends it; downloading again goes on
+    /// where it was.
+    func downloadFromSteam() {
+        guard job == nil else { return }
+        message = nil
+        job = Job(title: "Downloading from Steam", detail: "Connecting to Steam…", fraction: nil)
+        UIApplication.shared.isIdleTimerDisabled = true
+        let staging = paths.root.appendingPathComponent("steam-download", isDirectory: true)
+        let files = files, steam = steam
+        EventLog.write("[steam] game download: start")
+        downloadTask = Task { [weak self] in
+            var failure: String?
+            do {
+                try GameFiles.checkRoomForSteamDownload(staging: staging)
+                let c = try await steam.session()
+                defer { c.close() }
+                try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: true)
+                var backup = URLResourceValues()
+                backup.isExcludedFromBackup = true
+                var folder = staging
+                try? folder.setResourceValues(backup)
+                let d = SteamGameDownload(connection: c, destination: staging)
+                d.include = GameFiles.steamWants
+                var last = Date.distantPast
+                try await d.run { p in
+                    let now = Date()
+                    guard now.timeIntervalSince(last) > 0.25 || p.phase == "Done" else { return }
+                    last = now
+                    Task { @MainActor [weak self] in
+                        guard self?.job != nil else { return }
+                        if p.total > 0 {
+                            self?.job?.detail = String(format: "%.2f of %.2f GB", Double(p.done) / 1e9, Double(p.total) / 1e9)
+                            self?.job?.fraction = Double(p.done) / Double(p.total)
+                        } else {
+                            self?.job?.detail = p.phase
+                        }
+                    }
+                }
+                self?.job = Job(title: "Putting the game files in place", detail: "", fraction: nil)
+                try await Task.detached(priority: .userInitiated) { try files.adoptSteamDownload(from: staging) }.value
+                EventLog.write("[steam] game download: done")
+            } catch is CancellationError {
+                failure = "Stopped. Download again to go on where it was."
+            } catch {
+                failure = Task.isCancelled ? "Stopped. Download again to go on where it was." : SteamAchievements.describe(error)
+                EventLog.write("[steam] game download: \(SteamAchievements.describe(error))")
+            }
+            UIApplication.shared.isIdleTimerDisabled = false
+            guard let self else { return }
+            self.downloadTask = nil
+            self.job = nil
+            self.message = failure
+            self.refresh()
+        }
+    }
 
     func removeFiles() {
         do { try files.remove() } catch { message = error.localizedDescription }
@@ -173,14 +247,39 @@ final class AppModel: ObservableObject {
 
     func continueToLauncher() {
         guard canPlay else { return }
-        UserDefaults.standard.set(true, forKey: Self.confirmedKey)
+        confirmFiles()
         route = .home
     }
 
-    /// The first launch of a Builder IPA: the welcome screen instead of the game files' status.
-    var showsWelcome: Bool {
-        filesBuiltIn && canPlay && !UserDefaults.standard.bool(forKey: Self.confirmedKey)
+    /// The setup screen's Continue (or Done): the welcome screen the first time the game was built
+    /// on this device, else the main menu. Someone who had FF7Recomp before (it was installed
+    /// over theirs) goes straight on; What's New greets them there.
+    func finishSetup() {
+        #if FF7_ONDEVICE_BUILDER
+        if canPlay && !UserDefaults.standard.bool(forKey: Self.confirmedKey) {
+            welcomeAfterBuild = true
+            return
+        }
+        #endif
+        continueToLauncher()
     }
+
+    /// The first launch of a Builder IPA, or the first Continue after building on this device:
+    /// the welcome screen instead of the game files' status.
+    var showsWelcome: Bool {
+        (filesBuiltIn || welcomeAfterBuild) && canPlay && !UserDefaults.standard.bool(forKey: Self.confirmedKey)
+    }
+
+    /// The game files are confirmed: from now on the app opens on the main menu. The first time
+    /// (a new install), this version's What's New counts as seen; the welcome said it all.
+    private func confirmFiles() {
+        if !UserDefaults.standard.bool(forKey: Self.confirmedKey) { WhatsNew.markSeen() }
+        UserDefaults.standard.set(true, forKey: Self.confirmedKey)
+        welcomeAfterBuild = false
+    }
+
+    /// Has the setup been confirmed (this install, or one it was installed over).
+    nonisolated static var filesConfirmed: Bool { UserDefaults.standard.bool(forKey: confirmedKey) }
 
     func showSetup() {
         refresh()
@@ -195,6 +294,11 @@ final class AppModel: ObservableObject {
         guard canPlay else { route = .setup; return }
         if Self.previewLauncher { continueToLauncher(); return }
         guard !syncingSaves else { return }
+        if resumeChoice == nil {
+            if ResumeState.enabled, let info = ResumeState.info(paths) { resumeOffer = info; return }
+            ResumeState.discard(paths)   // none, or one this app can't use (from before an update)
+            resumeChoice = false
+        }
         if cloud.active || ra.signedIn {
             syncingSaves = true
             Task {
@@ -211,8 +315,19 @@ final class AppModel: ObservableObject {
         startGame()
     }
 
+    /// The launcher's answer to "Continue where you left off?": Continue picks up there, Start
+    /// Normally deletes the state. Either way Play goes on.
+    func answerResume(_ resume: Bool) {
+        resumeOffer = nil
+        resumeChoice = resume
+        if !resume { ResumeState.discard(paths) }
+        play()
+    }
+
     private func startGame() {
         CloudSync.gameStarted.set()   // a sync still running from here on leaves the saves alone
+        ResumeState.prepareLaunch(paths, resume: resumeChoice == true)
+        resumeChoice = nil
         UserFolders.prepare(paths: paths)
         files.installRuntime()
         files.setFrameRate(frameRate)
@@ -222,7 +337,7 @@ final class AppModel: ObservableObject {
         files.setAspect(aspect)
         files.setSteamAchievements(steam.active)
         AspectMode.playing = aspect
-        UserDefaults.standard.set(true, forKey: Self.confirmedKey)
+        confirmFiles()
         route = .home
         playing = true
     }

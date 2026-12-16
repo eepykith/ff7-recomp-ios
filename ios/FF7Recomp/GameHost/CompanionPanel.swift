@@ -4,7 +4,7 @@ import SwiftUI
 /// (src/ffnx_port/companion.cpp, ff7_ios_companion_json).
 struct CompanionSnapshot: Decodable, Equatable {
     struct Member: Decodable, Equatable {
-        var name = "", lv = 0, hp = 0, mhp = 1, mp = 0, mmp = 1, limit = 0, limlv = 1, atb = -1
+        var name = "", id = -1, lv = 0, hp = 0, mhp = 1, mp = 0, mmp = 1, limit = 0, limlv = 1, atb = -1
         /// In battle: a command is chosen and waits its turn (ATB full, out of the game's ready line).
         var queued = false
         /// Equipped weapon, armor and accessory names, and the materia in them.
@@ -62,6 +62,14 @@ struct CompanionSnapshot: Decodable, Equatable {
     var wx: Int?, wz: Int?
     var wlead: [Int] = []
     var veh: [Vehicle] = []
+    /// The live area map in a field (AreaMap.swift; the core's areamap.cpp): its revision, the
+    /// player [x, z, degrees] and the other characters [[x, z], ...].
+    var map: AreaLive?
+    struct AreaLive: Decodable, Equatable {
+        var rev = 0
+        var p: [Int]?
+        var a: [[Int]]?
+    }
     struct Vehicle: Decodable, Equatable {
         var kind = "", x = 0, z = 0
         init(from decoder: Decoder) throws {
@@ -114,15 +122,18 @@ struct CompanionSnapshot: Decodable, Equatable {
         let n = ff7_ios_companion_json(&buffer, Int32(buffer.count))
         guard n > 0 else { return .empty }
         let data = Data(bytes: buffer, count: Int(n))
-        return (try? JSONDecoder().decode(CompanionSnapshot.self, from: data)) ?? .empty
+        let s = (try? JSONDecoder().decode(CompanionSnapshot.self, from: data)) ?? .empty
+        AreaMapModel.shared.note(s)
+        return s
     }
 }
 
 extension CompanionSnapshot.Member {
-    private enum CodingKeys: String, CodingKey { case name, lv, hp, mhp, mp, mmp, limit, limlv, atb, queued, wpn, arm, acc, mat }
+    private enum CodingKeys: String, CodingKey { case name, id, lv, hp, mhp, mp, mmp, limit, limlv, atb, queued, wpn, arm, acc, mat }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
+        id = try c.decodeIfPresent(Int.self, forKey: .id) ?? -1
         lv = try c.decodeIfPresent(Int.self, forKey: .lv) ?? 0
         hp = try c.decodeIfPresent(Int.self, forKey: .hp) ?? 0
         mhp = max(1, try c.decodeIfPresent(Int.self, forKey: .mhp) ?? 1)
@@ -160,7 +171,7 @@ extension CompanionSnapshot.Enemy {
 extension CompanionSnapshot {
     private enum CodingKeys: String, CodingKey {
         case ready, mode, loc, gil, time, speed, noenc, bplus, cine, gm, party, enemies, inv, keys, achseq, ach, achpts, bm
-        case wx, wz, wlead, veh, slow, speedx, stats, love
+        case wx, wz, wlead, veh, slow, speedx, stats, love, map
     }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -190,6 +201,7 @@ extension CompanionSnapshot {
         speedx = (try? c.decodeIfPresent(String.self, forKey: .speedx)) ?? ""
         stats = (try? c.decodeIfPresent(Stats.self, forKey: .stats)) ?? Stats()
         love = (try? c.decodeIfPresent([DatePoints].self, forKey: .love)) ?? []
+        map = try? c.decodeIfPresent(AreaLive.self, forKey: .map)
     }
 }
 
@@ -262,13 +274,14 @@ struct CompanionPanel: View {
             case .materia: PanelMateria(party: state.party)
             case .items: PanelItems(items: state.inv)
             case .keys: PanelKeyItems(keys: state.keys)
-            case .map: PanelWorldMap(state: state)
+            case .map:
+                if AreaMapModel.shared.shows(state) { PanelAreaMap(state: state) } else { PanelWorldMap(state: state) }
             case .extras: PanelExtras(state: state)
             }
         }
         .foregroundStyle(.white)
         .clipped()   // never drawn outside its place (over the picture or the buttons)
-        .onAppear { noteStretch(stretch) }
+        .onAppear { noteStretch(stretch); Portraits.shared.load() }
         .onChange(of: stretch) { _, ms in noteStretch(ms) }
         .overlay {
             Color.black.opacity(state.cine == 1 ? 0.75 : 0)
@@ -283,7 +296,11 @@ struct CompanionPanel: View {
     @ViewBuilder
     private var auto: some View {
         if battle {
-            partyStrips
+            if state.bm.choosing && state.bm.who < state.party.count {
+                turnStrip
+            } else {
+                partyStrips
+            }
             if state.bm.choosing {
                 BattleMenuView(menu: state.bm, party: state.party, enemies: state.enemies)
             } else {
@@ -291,12 +308,14 @@ struct CompanionPanel: View {
             }
         } else {
             if let ms = stretch {
-                missStrip(ms)
+                Self.missStrip(ms, open: $missOpen)
             }
             if let ms = stretch, missOpen {
-                missList(ms)
+                Self.missList(ms, open: $missOpen)
             } else if state.mode == "world" {
                 PanelWorldMap(state: state)
+            } else if state.mode == "field" && AreaMapModel.shared.shows(state) {
+                PanelAreaMap(state: state)
             } else {
                 ForEach(0..<3, id: \.self) { i in
                     member(i < state.party.count ? state.party[i] : nil)
@@ -314,6 +333,98 @@ struct CompanionPanel: View {
         } else {
             PanelNote(text: "In battle, each enemy's HP, weaknesses and what it can drop or be stolen show here. The Auto tab shows them too between turns, and the battle commands on each turn.")
         }
+    }
+
+    /// Whose turn it is, as Android's bottom screen has it: "Cloud's turn" with their HP and MP
+    /// and this battle's Limit gauge, and the other two beside it (HP over MP; their ATB in gold around them, full when ready,
+    /// a tap gives them the menu; red when their command waits its turn).
+    private var turnStrip: some View {
+        let who = state.bm.who
+        let me = state.party[who]
+        let lim = state.bm.limit(who)
+        // next up: a ready one first (gold, a tap gives them the menu), else the fullest ATB
+        let others = (0..<min(3, state.party.count)).filter { $0 != who }
+        let next = others.filter { !state.party[$0].queued }
+            .max { (Self.ready(state.party[$0]) ? 70000 : state.party[$0].atb) < (Self.ready(state.party[$1]) ? 70000 : state.party[$1].atb) }
+        return HStack(spacing: 8) {
+            PortraitView(member: me, limitReady: lim >= 1)
+            // the name over the Limit bar, and beside them HP over MP, both in full, as the
+            // battle tray has them
+            HStack(alignment: .center, spacing: 8) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("\(me.name)'s turn")
+                        .font(.system(size: 13, weight: .bold))
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                    HStack(spacing: 6) {
+                        Text(lim >= 1 ? "LIMIT!" : "Limit")
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundStyle(lim >= 1 ? Self.gold : Self.soft)
+                            .frame(width: 36, alignment: .leading)
+                        LimitBar(fraction: lim)
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                VStack(alignment: .trailing, spacing: 1) {
+                    Text("HP \(me.hp)/\(me.mhp)").foregroundStyle(Self.levelColor(me.hp, me.mhp, .white))
+                    Text("MP \(me.mp)/\(me.mmp)").foregroundStyle(Self.levelColor(me.mp, me.mmp, Self.soft))
+                }
+                .font(.system(size: 11, weight: .semibold).monospacedDigit())
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .fixedSize()
+            }
+            .frame(maxWidth: .infinity)
+
+            // the others, inside the same window (as Android's): face, name and HP, the ATB around them
+            if !others.isEmpty { VStack(spacing: 2) {
+                ForEach(others, id: \.self) { i in
+                    let m = state.party[i]
+                    let canSwitch = Self.ready(m)
+                    HStack(spacing: 4) {
+                        PortraitView(member: m, limitReady: state.bm.limit(i) >= 1)
+                        // name and HP, then NEXT and MP: HP over MP, in full, as the tray has them
+                        VStack(alignment: .leading, spacing: 0) {
+                            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                                Text(m.name).font(.system(size: 10, weight: .bold)).foregroundStyle(Self.soft)
+                                    .lineLimit(1).minimumScaleFactor(0.6)
+                                Spacer(minLength: 1)
+                                Text("HP \(m.hp)/\(m.mhp)")
+                                    .font(.system(size: 9, weight: .semibold).monospacedDigit())
+                                    .foregroundStyle(Self.levelColor(m.hp, m.mhp, .white))
+                                    .lineLimit(1).minimumScaleFactor(0.7)
+                            }
+                            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                                if i == next {
+                                    Text("NEXT").font(.system(size: 8, weight: .heavy)).foregroundStyle(Self.gold)
+                                }
+                                Spacer(minLength: 1)
+                                Text("MP \(m.mp)/\(m.mmp)")
+                                    .font(.system(size: 9, weight: .semibold).monospacedDigit())
+                                    .foregroundStyle(Self.levelColor(m.mp, m.mmp, Self.soft))
+                                    .lineLimit(1).minimumScaleFactor(0.7)
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 3).padding(.vertical, 1)
+                    .frame(maxHeight: .infinity)
+                    .overlay {   // the ATB, gold around the box (full: ready, a tap gives them the menu); red: their command waits its turn
+                        if m.queued {
+                            RoundedRectangle(cornerRadius: 5).strokeBorder(Color(red: 0.92, green: 0.26, blue: 0.24), lineWidth: 1.5)
+                        } else {
+                            AtbOutline(fraction: canSwitch ? 1 : Self.atbFraction(m), cornerRadius: 5, lineWidth: 1.5)
+                        }
+                    }
+                    .contentShape(Rectangle())
+                    .onTapGesture { if canSwitch { BattleTap.switchTo(slot: i) } }
+                    .accessibilityHint(m.queued ? "Command chosen, waiting to act" : canSwitch ? "Switches the battle menu to this character" : i == next ? "Next to act" : "")
+                }
+            }
+            .frame(width: 156) }
+        }
+        .padding(.leading, 6).padding(.trailing, others.isEmpty ? 10 : 4).padding(.vertical, 5)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .ff7Window(highlight: nil)
+        .overlay { ActiveTurnGlow() }
+        .frame(height: 60)
     }
 
     private var partyStrips: some View {
@@ -343,9 +454,12 @@ struct CompanionPanel: View {
 
     private static let gold = Color(red: 1, green: 0.82, blue: 0.29)
 
-    private func missStrip(_ ms: Missables.Stretch) -> some View {
-        Button {
-            withAnimation(.easeInOut(duration: 0.2)) { missOpen.toggle() }
+    /// The gold "Can be missed here" strip; a tap opens or closes the list (the panel's Auto tab
+    /// and the side tray's).
+    static func missStrip(_ ms: Missables.Stretch, open: Binding<Bool>) -> some View {
+        let missOpen = open.wrappedValue
+        return Button {
+            withAnimation(.easeInOut(duration: 0.2)) { open.wrappedValue.toggle() }
         } label: {
             HStack {
                 Text("Can be missed here: \(ms.things.count)")
@@ -365,7 +479,7 @@ struct CompanionPanel: View {
         .accessibilityHint(missOpen ? "Shows the party again" : "Lists what can be missed here")
     }
 
-    private func missList(_ ms: Missables.Stretch) -> some View {
+    static func missList(_ ms: Missables.Stretch, open: Binding<Bool>) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 8) {
                 Text(ms.heading)
@@ -384,7 +498,7 @@ struct CompanionPanel: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .ff7Window()
-        .onTapGesture { withAnimation(.easeInOut(duration: 0.2)) { missOpen = false } }
+        .onTapGesture { withAnimation(.easeInOut(duration: 0.2)) { open.wrappedValue = false } }
     }
 
     private var header: some View {
@@ -458,7 +572,7 @@ struct CompanionPanel: View {
         Group {
             if let m {
                 let hf = Double(m.hp) / Double(m.mhp)
-                let low = hf <= 0.25
+                let low = hf <= 0.5
                 GeometryReader { geo in
                     let compact = geo.size.height < 76
                     VStack(alignment: .leading, spacing: compact ? 2 : 4) {
@@ -469,17 +583,14 @@ struct CompanionPanel: View {
                         }
                         HStack(alignment: .top, spacing: 14) {
                             stat("HP \(m.hp)/\(m.mhp)", hf,
-                                 low ? Color(red: 0.88, green: 0.69, blue: 0.13) : Color(red: 0.25, green: 0.82, blue: 0.44),
-                                 text: low ? Color(red: 1, green: 0.82, blue: 0.25) : .white)
-                            stat("MP \(m.mp)/\(m.mmp)", Double(m.mp) / Double(m.mmp), Color(red: 0.25, green: 0.56, blue: 0.94))
+                                 hf <= 0.2 ? Color(red: 0.88, green: 0.27, blue: 0.24) : low ? Color(red: 0.88, green: 0.69, blue: 0.13) : Color(red: 0.25, green: 0.82, blue: 0.44),
+                                 text: Self.levelColor(m.hp, m.mhp, .white))
+                            stat("MP \(m.mp)/\(m.mmp)", Double(m.mp) / Double(m.mmp), Color(red: 0.25, green: 0.56, blue: 0.94),
+                                 text: Self.levelColor(m.mp, m.mmp, .white))
                         }
-                        HStack(alignment: .top, spacing: 14) {
-                            if m.atb >= 0 {
-                                stat("ATB", Double(m.atb) / 65535, Color(red: 0.94, green: 0.82, blue: 0.3))
-                            } else {
-                                stat("Limit \(m.limlv)", Double(m.limit) / 255, Color(red: 0.94, green: 0.38, blue: 0.69),
-                                     text: Color(red: 1, green: 0.69, blue: 0.82))
-                            }
+                        HStack(alignment: .top, spacing: 14) {   // the ATB is the gold outline (below)
+                            stat("Limit \(m.limlv)", Double(m.limit) / 255, Color(red: 0.94, green: 0.38, blue: 0.69),
+                                 text: Color(red: 1, green: 0.69, blue: 0.82))
                             Color.clear.frame(height: 1)
                         }
                     }
@@ -492,22 +603,51 @@ struct CompanionPanel: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .ff7Window()
+        .overlay {   // in battle, the ATB around the window
+            if let m, m.atb >= 0 {
+                if m.queued {
+                    RoundedRectangle(cornerRadius: 7).strokeBorder(Color(red: 0.92, green: 0.26, blue: 0.24), lineWidth: 2)
+                } else {
+                    AtbOutline(fraction: Self.atbFraction(m), cornerRadius: 7, lineWidth: 2)
+                }
+            }
+        }
     }
 
-    /// A party member in one small window, beside the battle menu: name, HP and ATB.
     @ViewBuilder
-    /// A party member in battle: name, HP and ATB (also the battle tray's, BattleTray.swift).
-    static func strip(_ m: CompanionSnapshot.Member?, active: Bool, ready: Bool = false) -> some View {
+    /// A party member in battle: name, HP and MP, the ATB around the window (also the battle tray's, BattleTray.swift).
+    /// With `limit` (the tray's), a small Limit bar under the name.
+    static func strip(_ m: CompanionSnapshot.Member?, active: Bool, ready: Bool = false, limit: Double? = nil) -> some View {
         Group {
             if let m {
-                let hf = Double(m.hp) / Double(m.mhp)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(m.name).font(.system(size: 12, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
-                    Text("\(m.hp)/\(m.mhp)")
-                        .font(.system(size: 11, weight: .semibold).monospacedDigit())
-                        .foregroundStyle(hf <= 0.25 ? Color(red: 1, green: 0.82, blue: 0.25) : .white)
-                        .lineLimit(1).minimumScaleFactor(0.7)
-                    Self.bar(m.atb >= 0 ? Double(m.atb) / 65535 : 0, Color(red: 0.94, green: 0.82, blue: 0.3), height: 4)
+                let name = Text(m.name).font(.system(size: 12, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
+                let hp = Text("\(m.hp)/\(m.mhp)")
+                    .font(.system(size: 11, weight: .semibold).monospacedDigit())
+                    .foregroundStyle(levelColor(m.hp, m.mhp, .white))
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                let mp = Text("MP \(m.mp)/\(m.mmp)")
+                    .font(.system(size: 10, weight: .semibold).monospacedDigit())
+                    .foregroundStyle(levelColor(m.mp, m.mmp, soft))
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                // name over HP over MP; in a short card (the battle tray) HP beside the name, MP
+                // under it, or all on one line. The Limit bar is in every one of them: under the
+                // name, or beside it on the one line
+                let limitBar = limit.map { l in
+                    LimitBar(fraction: l, height: 4)
+                        .frame(height: 5)   // full is a point taller: the same room, so the layout never jumps
+                        .accessibilityLabel(l >= 1 ? "Limit ready" : "Limit \(Int(l * 100)) percent")
+                }
+                ViewThatFits(in: .vertical) {
+                    VStack(alignment: .leading, spacing: 1) { name; limitBar?.frame(maxWidth: 90); hp; mp }
+                        .padding(.vertical, limit == nil ? 0 : 4)   // four lines only with room to spare
+                    VStack(alignment: .leading, spacing: 0) {
+                        HStack(alignment: .firstTextBaseline, spacing: 4) { name; Spacer(minLength: 2); hp }
+                        HStack(spacing: 6) {
+                            limitBar?.frame(maxWidth: 90)
+                            Spacer(minLength: 0); mp
+                        }
+                    }
+                    HStack(alignment: .firstTextBaseline, spacing: 6) { name; limitBar?.frame(maxWidth: 40); Spacer(minLength: 2); hp; mp }
                 }
                 .padding(.horizontal, 8)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
@@ -516,15 +656,17 @@ struct CompanionPanel: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .ff7Window(highlight: active ? Color(red: 1, green: 0.85, blue: 0.3).opacity(0.28) : nil)
-        .overlay {   // gold: ready to take over the menu (a tap switches to them); red: a command waits its turn
-            if let m, m.queued {
+        .ff7Window(highlight: nil)
+        .overlay {   // green, pulsing: whose turn it is; gold around the box: the ATB, full when ready to take over the menu (a tap switches to them); red: a command waits its turn
+            if active {
+                ActiveTurnGlow()
+            } else if let m, m.queued {
                 RoundedRectangle(cornerRadius: 7).strokeBorder(Color(red: 0.92, green: 0.26, blue: 0.24), lineWidth: 2)
-            } else if ready {
-                RoundedRectangle(cornerRadius: 7).strokeBorder(Color(red: 1, green: 0.82, blue: 0.29), lineWidth: 2)
+            } else if let m {
+                AtbOutline(fraction: ready ? 1 : atbFraction(m), cornerRadius: 7, lineWidth: 2)
             }
         }
-        .accessibilityHint(m?.queued == true ? "Command chosen, waiting to act" : ready ? "Switches the battle menu to this character" : "")
+        .accessibilityHint(active ? "Choosing this character's action" : m?.queued == true ? "Command chosen, waiting to act" : ready ? "Switches the battle menu to this character" : "")
     }
 
     private func stat(_ label: String, _ fraction: Double, _ color: Color, text: Color = .white) -> some View {
@@ -540,6 +682,19 @@ struct CompanionPanel: View {
     }
 
     static let soft = Color(red: 0.86, green: 0.86, blue: 0.94)
+
+    /// HP or MP text: its usual colour, yellow at half or less, red when critical (a fifth or less).
+    static func levelColor(_ cur: Int, _ max: Int, _ normal: Color) -> Color {
+        let f = Double(cur) / Double(Swift.max(1, max))
+        if f <= 0.2 { return Color(red: 1, green: 0.36, blue: 0.33) }
+        if f <= 0.5 { return Color(red: 1, green: 0.82, blue: 0.25) }
+        return normal
+    }
+
+    /// How full a member's ATB gauge is, 0 to 1 (0 when the core sends none).
+    static func atbFraction(_ m: CompanionSnapshot.Member) -> Double {
+        m.atb >= 0 ? min(1, Double(m.atb) / 65535) : 0
+    }
 
     static func bar(_ fraction: Double, _ color: Color, height: CGFloat) -> some View {
         GeometryReader { g in
@@ -663,5 +818,96 @@ private struct EnemyTicker<Content: View>: View {
         .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.04),
                                      .init(color: .black, location: 0.96), .init(color: .clear, location: 1)],
                              startPoint: .leading, endPoint: .trailing))
+    }
+}
+
+/// The pulsing green fill and border on the party strip of the member whose menu is open.
+/// Holds steady when Reduce Motion is on.
+struct ActiveTurnGlow: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var bright = false
+    private let green = Color(red: 0.3, green: 0.95, blue: 0.45)
+
+    var body: some View {
+        let level = reduceMotion ? 1 : (bright ? 1 : 0.3)
+        // full on the left, fading from the middle, gone by the right edge (where the others wait)
+        let fade = { (o: Double) in
+            LinearGradient(stops: [.init(color: green.opacity(o), location: 0),
+                                   .init(color: green.opacity(o), location: 0.5),
+                                   .init(color: green.opacity(0), location: 1)],
+                           startPoint: .leading, endPoint: .trailing)
+        }
+        RoundedRectangle(cornerRadius: 7)
+            .fill(fade(0.32 * level))
+            .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(fade(0.45 + 0.55 * level), lineWidth: 2.5))
+            .allowsHitTesting(false)
+            .onAppear {
+                guard !reduceMotion else { return }
+                withAnimation(.easeInOut(duration: 0.55).repeatForever(autoreverses: true)) { bright = true }
+            }
+    }
+}
+
+/// A member's ATB as a gold line drawn around their box, clockwise from the top-left corner,
+/// over a faint full outline; all the way round (and bright) once their turn is ready.
+struct AtbOutline: View {
+    let fraction: Double
+    var cornerRadius: CGFloat = 7
+    var lineWidth: CGFloat = 2
+    private let gold = Color(red: 1, green: 0.82, blue: 0.29)
+
+    var body: some View {
+        let f = max(0, min(1, fraction))
+        ZStack {
+            BoxOutline(cornerRadius: cornerRadius, inset: lineWidth / 2)
+                .stroke(gold.opacity(0.18), lineWidth: lineWidth)
+            BoxOutline(cornerRadius: cornerRadius, inset: lineWidth / 2)
+                .trim(from: 0, to: f)
+                .stroke(gold.opacity(f >= 1 ? 1 : 0.85), style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+        }
+        .animation(.linear(duration: 0.1), value: f)
+        .allowsHitTesting(false)
+    }
+}
+
+/// A rounded box whose path starts just right of the top-left corner and runs clockwise,
+/// so a trim fills it like a gauge.
+private struct BoxOutline: Shape {
+    let cornerRadius: CGFloat
+    let inset: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: inset, dy: inset)
+        let c = max(0, min(cornerRadius - inset, min(r.width, r.height) / 2))
+        var p = Path()
+        p.move(to: CGPoint(x: r.minX + c, y: r.minY))
+        p.addLine(to: CGPoint(x: r.maxX - c, y: r.minY))
+        p.addArc(center: CGPoint(x: r.maxX - c, y: r.minY + c), radius: c, startAngle: .degrees(-90), endAngle: .degrees(0), clockwise: false)
+        p.addLine(to: CGPoint(x: r.maxX, y: r.maxY - c))
+        p.addArc(center: CGPoint(x: r.maxX - c, y: r.maxY - c), radius: c, startAngle: .degrees(0), endAngle: .degrees(90), clockwise: false)
+        p.addLine(to: CGPoint(x: r.minX + c, y: r.maxY))
+        p.addArc(center: CGPoint(x: r.minX + c, y: r.maxY - c), radius: c, startAngle: .degrees(90), endAngle: .degrees(180), clockwise: false)
+        p.addLine(to: CGPoint(x: r.minX, y: r.minY + c))
+        p.addArc(center: CGPoint(x: r.minX + c, y: r.minY + c), radius: c, startAngle: .degrees(180), endAngle: .degrees(270), clockwise: false)
+        p.closeSubpath()
+        return p
+    }
+}
+
+/// This battle's Limit gauge: pink filling up, and flashing through the hues once it is full.
+struct LimitBar: View {
+    let fraction: Double
+    var height: CGFloat = 6
+
+    var body: some View {
+        if fraction >= 1 {
+            TimelineView(.animation) { ctx in
+                let t = ctx.date.timeIntervalSinceReferenceDate
+                CompanionPanel.bar(1, Color(hue: (t * 0.8).truncatingRemainder(dividingBy: 1), saturation: 0.6, brightness: 1), height: height + 1)
+            }
+            .frame(height: height + 1)
+        } else {
+            CompanionPanel.bar(fraction, Color(red: 0.94, green: 0.5, blue: 0.69), height: height)
+        }
     }
 }

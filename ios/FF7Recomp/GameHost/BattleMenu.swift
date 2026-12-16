@@ -18,6 +18,14 @@ struct BattleMenuState: Decodable, Equatable {
         /// magic); without it, on the party (Cure, Potion...). Older cores do not send it.
         var flags = 0
         var forEnemies: Bool { flags & 2 != 0 }
+        /// Aimed at several: 4 everyone, 5 the party, 6 the enemies. Without the 4 it is one
+        /// target: 0 anyone, 1 one of the party, 2 one enemy (most Limits).
+        var allEnemies: Bool { mode == 4 || mode == 6 }
+        /// The actors this can be aimed at: a Limit (flag 0x10) keeps to its side.
+        var reach: Int {
+            guard flags & 0x10 != 0, mode & 3 != 0 else { return mask }
+            return mask & (mode & 3 == 1 ? 0xF : 0x3F0)
+        }
 
         init() {}
         private enum CodingKeys: String, CodingKey { case cur, mode, mask, flags }
@@ -42,10 +50,24 @@ struct BattleMenuState: Decodable, Equatable {
     var busy = 0
     /// The most commands past the first column any party member has (columns = 1 + (xmax + 3) / 4).
     var xmax = 0
+    /// The battle's Limit gauges (0-255) for slots 0-2, and the bits of those whose Limit is ready
+    /// (the party's own `limit` is the last battle's).
+    var lim: [Int] = []
+    var limReady = 0
 
     var choosing: Bool { st >= 0 && who >= 0 }
 
-    private enum CodingKeys: String, CodingKey { case st, who, cc, cmds, list, tgt, busy, xmax }
+    /// Someone is choosing in a window BattleMenuView doesn't draw (Tifa's and Cait Sith's slot
+    /// reels, ...): the game's own is the one to look at, with the pad.
+    var needsPad: Bool { choosing && st > 3 && list == nil }
+
+    /// A party slot's Limit gauge in this battle, 0...1 (1 when ready).
+    func limit(_ slot: Int) -> Double {
+        if limReady & (1 << slot) != 0 { return 1 }
+        return slot < lim.count ? min(254, Double(lim[slot])) / 255 : 0
+    }
+
+    private enum CodingKeys: String, CodingKey { case st, who, cc, cmds, list, tgt, busy, xmax, lim, limReady = "ready" }
     init() {}
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -57,6 +79,8 @@ struct BattleMenuState: Decodable, Equatable {
         tgt = try c.decodeIfPresent(Target.self, forKey: .tgt)
         busy = try c.decodeIfPresent(Int.self, forKey: .busy) ?? 0
         xmax = try c.decodeIfPresent(Int.self, forKey: .xmax) ?? 0
+        lim = try c.decodeIfPresent([Int].self, forKey: .lim) ?? []
+        limReady = try c.decodeIfPresent(Int.self, forKey: .limReady) ?? 0
     }
 }
 
@@ -86,9 +110,10 @@ struct BattleMenuView: View {
     let enemies: [CompanionSnapshot.Enemy]
     /// The command buttons' height: the battle tray (BattleTray.swift) makes them smaller to
     /// fit below the fighters.
-    var rowHeight: CGFloat = 44
-    /// The battle tray's layout: across a whole screen and short, so lists go in four columns and
-    /// every target in one row (the commands keep their usual layout, at the tray's row height).
+    var rowHeight: CGFloat = 38
+    /// The battle tray's layout: across a whole screen and short, so items go in four columns and
+    /// every target in one row (spells keep the game's places, and the commands
+    /// their usual layout, at the tray's row height).
     var wide = false
 
     /// Settings › Status panel: the hand beside the game's cursor (the gold outline stays).
@@ -105,9 +130,16 @@ struct BattleMenuView: View {
     @State private var pickedElem = BattleMenuView.lastElem
     @MainActor private static var lastElem = 0
 
+    /// The tray's targets: the party's, not the enemies' (BattleTray's Party key).
+    var showsParty = false
+    /// The tray has OK outside the window.
+    var okOutside = false
+
     var body: some View {
         VStack(spacing: 6) {
-            HStack {
+            // the tray has no room for a title, and the commands need none (whose turn it is
+            // shows above them); a list or the targets get theirs, with Back beside it
+            if !wide && menu.st != 1 && menu.st != 2 && menu.st != 3 { HStack {
                 Text(title).font(.system(size: 14, weight: .bold)).lineLimit(1)
                 Spacer(minLength: 6)
                 if menu.st != 1 && menu.st != 2 && menu.st != 3 {
@@ -119,28 +151,27 @@ struct BattleMenuView: View {
                     }
                     .buttonStyle(BattleButtonStyle())
                 }
-            }
+            } }
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
         .onAppear { notePick(menu) }
         .onChange(of: menu) { _, m in notePick(m) }
-        .padding(8)
+        .padding(4)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .ff7Window(limit: menu.st == 0x18)
         .opacity(menu.busy == 1 ? 0.85 : 1)
     }
 
     private var title: String {
-        let name = menu.who < party.count ? party[menu.who].name : ""
         switch menu.st {
         case 0: return "Target"
-        case 4: return "\(name) · E.Skill"
-        case 5: return "\(name) · Item"
-        case 6: return "\(name) · Magic"
-        case 7: return "\(name) · Summon"
-        case 0x18: return "\(name) · Limit"
-        default: return name
+        case 4: return "E.Skill"
+        case 5: return "Item"
+        case 6: return "Magic"
+        case 7: return "Summon"
+        case 0x18: return "Limit"
+        default: return menu.who < party.count ? party[menu.who].name : ""
         }
     }
 
@@ -150,7 +181,7 @@ struct BattleMenuView: View {
         case 1, 2, 3: commands
         case 0: if wide { wideTargets } else { targets }
         default:
-            if let list = menu.list { entries(list) } else { padOnly }
+            if let list = menu.list { entries(list) } else { padOnly }   // BattleMenuState.needsPad
         }
     }
 
@@ -164,28 +195,36 @@ struct BattleMenuView: View {
     /// moves when the turn passes.
     private var commands: some View {
         let cols = min(4, max(1 + (max(0, menu.xmax) + 3) / 4, (menu.cmds.map(\.c).max() ?? 0) + 1))
-        let rowH = rowHeight, gap: CGFloat = 6
-        let gridH = 4 * rowH + 3 * gap
+        let rowH = rowHeight, gap: CGFloat = 5
+        // the tray is short: each column of four goes in two columns of two (rows 0-1, then 2-3)
+        let rows = wide ? 2 : 4
+        let shown = wide ? cols * 2 : cols
         let on = { (col: Int, row: Int) in menu.st == 1 && menu.cc.count == 2 && menu.cc[0] == col && menu.cc[1] == row }
-        return ScrollView {
+        // the buttons grow to fill the window: on the panel from 38 up, as tall as it has room for
+        // (TV mode, an upright Duo), in the tray from its row height up to 96
+        let grid = { (rowH: CGFloat) -> AnyView in
+            let gridH = CGFloat(rows) * rowH + CGFloat(rows - 1) * gap
+            return AnyView(
             GeometryReader { geo in
-                let side = min(90, geo.size.width * (cols > 2 ? 0.13 : 0.17))
+                let side = min(90, geo.size.width * (shown > 2 ? 0.13 : 0.17))
                 HStack(spacing: gap) {
                     commandButton("\u{2039} Change", color: Self.smallCommand, on: menu.st == 2, small: true) { BattleTap.change() }
                         .frame(width: side, height: gridH)
                     HStack(spacing: gap) {
-                        ForEach(0..<cols, id: \.self) { col in
+                        ForEach(0..<shown, id: \.self) { place in
                             VStack(spacing: gap) {
-                                ForEach(0..<4, id: \.self) { row in
+                                ForEach(0..<rows, id: \.self) { line in
+                                    let col = wide ? place / 2 : place
+                                    let row = wide ? (place % 2) * 2 + line : line
                                     if let cmd = menu.cmds.first(where: { $0.c == col && $0.r == row }) {
                                         commandButton(cmd.n.isEmpty ? "?" : cmd.n, color: Self.commandColor(cmd.id),
-                                                      on: on(col, row), small: cols > 2, limit: cmd.id == Self.limitCommand) {
+                                                      on: on(col, row), small: shown > 2, limit: cmd.id == Self.limitCommand) {
                                             BattleTap.command(column: col, row: row)
                                         }
                                         .frame(height: rowH)
                                     } else {
                                         // a place this character doesn't have: a faint outline, so the others stay put
-                                        RoundedRectangle(cornerRadius: rowH * 0.22)
+                                        RoundedRectangle(cornerRadius: min(rowH * 0.22, Self.maxRadius))
                                             .strokeBorder(Color.white.opacity(0.19), lineWidth: 1)
                                             .frame(height: rowH)
                                     }
@@ -198,28 +237,170 @@ struct BattleMenuView: View {
                 }
             }
             .frame(height: gridH)
-            .padding(.leading, hand ? 14 : 4).padding(.trailing, 4)   // room for the cursor
-            .padding(.vertical, 4)
+            .padding(.horizontal, 2)   // the cursor sits over Change's edge
+            .padding(.vertical, 2))
         }
+        if wide {
+            // the tray: its two rows fill the height it has; only when that is less than the
+            // tray's row height do they scroll
+            return AnyView(GeometryReader { g in
+                let fit = (g.size.height - 4 - gap) / 2
+                if fit >= rowH {
+                    grid(min(fit, 96))
+                } else {
+                    ScrollView { grid(rowH) }
+                }
+            })
+        }
+        return AnyView(GeometryReader { g in
+            grid(max(rowH, (g.size.height - 4 - CGFloat(rows - 1) * gap) / CGFloat(rows)))
+        })
     }
 
-    /// The tray's targets: the enemies, the party and OK in one row.
+    /// The tray's targets, one side at a time so the names have the room: the enemies from the top
+    /// down, each with its full name (A, B, C... when names repeat) and HP, in two columns when
+    /// there are more than three, so all six fit; or the party (the tray's Party key changes
+    /// sides). Then OK, large and green, unless the tray has it outside the window.
     private var wideTargets: some View {
         let t = menu.tgt ?? .init()
         let foes = enemies.filter { $0.hp > 0 }
-        let enemiesBig = t.forEnemies || party.isEmpty, partyBig = !t.forEnemies || foes.isEmpty
-        return HStack(spacing: 6) {
-            ForEach(foes, id: \.slot) { e in
-                targetCell(e.name.isEmpty ? "#\(e.slot)" : e.name, actor: e.slot + 3, t: t, big: enemiesBig)
+        let names = Self.listNames(foes)
+        let lead: CGFloat = hand ? 14 : 4
+        return GeometryReader { g in
+            let okW: CGFloat = okOutside ? 0 : 80
+            HStack(spacing: 0) {
+                Group { if showsParty {
+                    VStack(spacing: 4) {
+                        ForEach(party.indices, id: \.self) { i in
+                            targetCell(party[i].name, actor: i, t: t, big: true, height: (g.size.height - 16) / 3)
+                        }
+                    }
+                    .padding(.vertical, 4).padding(.leading, lead).padding(.trailing, 4)
+                } else {
+                    enemyTargets(foes, names: names, t: t, columns: foes.count > 3 ? 2 : 1, lead: lead, height: g.size.height)
+                } }
+                .frame(width: max(0, g.size.width - (okOutside ? 0 : okW + 4)))
+                if !okOutside {
+                    Self.okButton.frame(width: okW).padding(.vertical, 4).padding(.trailing, 4)
+                }
             }
-            ForEach(party.indices, id: \.self) { i in
-                targetCell(party[i].name, actor: i, t: t, big: partyBig)
-            }
-            cell("OK", on: false, small: true) { BattleTap.confirm() }
-                .frame(maxWidth: 80)
         }
-        .frame(maxHeight: .infinity)
-        .padding(.leading, hand ? 14 : 4).padding(.trailing, 4).padding(.vertical, 4)
+    }
+
+    /// OK at the targets: the action on what the game is aiming at.
+    static var okButton: some View {
+        Button { BattleTap.confirm() } label: {
+            ZStack {
+                RoundedRectangle(cornerRadius: 9).fill(Color(hex: 0x2E8A4A))
+                RoundedRectangle(cornerRadius: 9).strokeBorder(Color.white.opacity(0.8), lineWidth: 1.5)
+                Text("OK").font(.system(size: 22, weight: .bold)).foregroundStyle(.white)
+                    .shadow(color: .black.opacity(0.6), radius: 1, x: 0, y: 1)
+            }
+        }
+        .buttonStyle(BattleButtonStyle())
+    }
+
+    /// Whether the tray lists the party rather than the enemies: the side the action is meant for,
+    /// or with the Party / Enemies key the other; only a side that can be aimed at.
+    static func showsParty(_ menu: BattleMenuState, otherSide: Bool) -> Bool {
+        guard let t = menu.tgt else { return false }
+        guard canChangeSides(menu) else { return t.reach & 0x3F0 == 0 }
+        return t.forEnemies == otherSide
+    }
+
+    /// The action can be aimed at both sides.
+    static func canChangeSides(_ menu: BattleMenuState) -> Bool {
+        guard let t = menu.tgt else { return false }
+        return t.reach & 0x7 != 0 && t.reach & 0x3F0 != 0
+    }
+
+    /// The enemies to aim at, three rows to the tray's height; more scroll, inside the window,
+    /// keeping the game's cursor in view.
+    private func enemyTargets(_ foes: [CompanionSnapshot.Enemy], names: [String], t: BattleMenuState.Target,
+                              columns: Int, lead: CGFloat, height: CGFloat) -> some View {
+        let rowH = max(24, min(38, (height - 8 - 8) / 3))
+        return ScrollViewReader { proxy in
+            ScrollView {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: lead), count: columns), spacing: 4) {
+                    ForEach(foes.indices, id: \.self) { i in
+                        enemyRow(foes[i], name: names[i], t: t, height: rowH).id(foes[i].slot + 3)
+                    }
+                }
+                .padding(.leading, lead).padding(.trailing, 4).padding(.vertical, 4)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .clipped()      // it would go on drawing into the screen's bottom safe area, below the window
+            .onAppear { proxy.scrollTo(t.cur) }
+            .onChange(of: t.cur) { _, cur in withAnimation(.easeOut(duration: 0.15)) { proxy.scrollTo(cur) } }
+        }
+    }
+
+    /// The enemies' names for the list, with A, B, C... after names that repeat.
+    static func listNames(_ foes: [CompanionSnapshot.Enemy]) -> [String] {
+        var seen: [String: Int] = [:]
+        let counts = Dictionary(foes.map { ($0.name, 1) }, uniquingKeysWith: +)
+        return foes.map { e in
+            let base = e.name.isEmpty ? "#\(e.slot)" : e.name
+            guard counts[e.name, default: 0] > 1 else { return base }
+            let n = seen[e.name, default: 0]
+            seen[e.name] = n + 1
+            return "\(base) \(Character(UnicodeScalar(65 + min(n, 25))!))"
+        }
+    }
+
+    /// One enemy in the tray's list: its full name, what the aimed element does, and the HP it has
+    /// left (the full figures are over the battle). All on one line where the whole name fits, else
+    /// the name on a line of its own; its letter shows however long the name is.
+    private func enemyRow(_ e: CompanionSnapshot.Enemy, name: String, t: BattleMenuState.Target, height: CGFloat) -> some View {
+        let actor = e.slot + 3
+        let can = t.reach & (1 << actor) != 0
+        let on = t.cur == actor
+        return Button { BattleTap.target(actor: actor) } label: {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 6) {
+                    Text(name).font(.system(size: height < 26 ? 13 : 15, weight: .semibold)).lineLimit(1).fixedSize()
+                    effectBadge(e)
+                    Spacer(minLength: 4)
+                    hpLeft(e, size: 12)
+                }
+                // the two lines' own spacing is drawn in, so both fit the tray's short rows
+                VStack(alignment: .leading, spacing: height < 26 ? -3 : height < 34 ? -2 : 0) {
+                    Text(name).font(.system(size: height < 26 ? 11 : height < 34 ? 13 : 14, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.65).truncationMode(.middle)
+                    HStack(spacing: 4) {
+                        hpLeft(e, size: height < 26 ? 8 : height < 34 ? 9 : 10)
+                        Spacer(minLength: 2)
+                        effectBadge(e, small: true, size: height < 26 ? 8 : 9)
+                    }
+                }
+            }
+            .foregroundStyle(can ? .white : Self.grey)
+            .padding(.horizontal, 7)
+            .frame(maxWidth: .infinity, minHeight: height, maxHeight: height)
+            .ff7Window(highlight: on ? Self.cursorTint : nil, enemy: true)
+            .opacity(can ? 1 : 0.55)
+            .battleCursor(on, radius: 7, hand: hand)
+        }
+        .buttonStyle(BattleButtonStyle())
+        .disabled(!can)
+    }
+
+    private func hpLeft(_ e: CompanionSnapshot.Enemy, size: CGFloat) -> some View {
+        Text("\(e.hp)")
+            .font(.system(size: size, weight: .semibold).monospacedDigit())
+            .foregroundStyle(CompanionPanel.soft)
+            .lineLimit(1).fixedSize()
+    }
+
+    @ViewBuilder
+    private func effectBadge(_ e: CompanionSnapshot.Enemy, small: Bool = false, size: CGFloat = 10) -> some View {
+        if let (text, color) = Self.effect(e, pickedElem) {
+            Text(text)
+                .font(.system(size: size, weight: .bold))
+                .lineLimit(1).fixedSize()
+                .foregroundStyle(Color(white: 0.1))
+                .padding(.horizontal, small ? 4 : 5).padding(.vertical, small ? 0 : 2)
+                .background(RoundedRectangle(cornerRadius: small ? 4 : 5).fill(color))
+        }
     }
 
     // the command colours of Android 2.0.30 (CompanionView.cmdColor)
@@ -240,11 +421,16 @@ struct BattleMenuView: View {
 
     /// A command: its colour (Limit cycling through the hues, as the game flashes it), a light
     /// border, and the game's cursor as a gold outline with the hand at the left.
+    /// The command buttons' corners stop rounding more past this, however tall they grow.
+    static let maxRadius: CGFloat = 16
+
     private func commandButton(_ label: String, color: Color, on: Bool, small: Bool = false, limit: Bool = false,
                                action: @escaping () -> Void) -> some View {
         Button(action: action) {
             GeometryReader { g in
-                let r = min(g.size.width, g.size.height) * 0.22
+                let r = min(min(g.size.width, g.size.height) * 0.22, Self.maxRadius)
+                // tall buttons (a tall panel) get a little bigger words
+                let grow = min(1.4, max(1, g.size.height / 56))
                 TimelineView(.animation(paused: !limit)) { ctx in
                     let t = ctx.date.timeIntervalSinceReferenceDate
                     let fill = limit ? Color(hue: (t * 0.8).truncatingRemainder(dividingBy: 1), saturation: 0.65, brightness: 0.85) : color
@@ -253,7 +439,7 @@ struct BattleMenuView: View {
                         RoundedRectangle(cornerRadius: r)
                             .strokeBorder(limit ? Color.white : Color.white.opacity(0.56), lineWidth: limit ? 2.5 : 1.5)
                         Text(label)
-                            .font(.system(size: small ? 13 : 15, weight: .semibold))
+                            .font(.system(size: (small ? 13 : 15) * grow, weight: .semibold))
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)
                             .foregroundStyle(.white)
@@ -270,17 +456,44 @@ struct BattleMenuView: View {
 
     // ---- lists -------------------------------------------------------------------------------
 
+    @ViewBuilder
     private func entries(_ list: BattleMenuState.List) -> some View {
-        let cols = wide ? 4 : max(1, min(list.cols, 3))
+        // Magic, Summon and E.Skill have fixed places in the game: the tray shows them as the game's
+        // own window does, its columns and its gaps, scrolled where it is. The game shows four rows;
+        // the tray shows as many of them as can still be tapped (three on most screens). Items and
+        // Limits have no such places, so they go in four columns, only the ones that can be picked.
+        if wide && (menu.st == 4 || menu.st == 6 || menu.st == 7) && list.shown > 0 {
+            GeometryReader { g in
+                let gap: CGFloat = 4, room = g.size.height - 8 + gap      // less the margins
+                let rows = max(1, min(list.shown, Int(room / (22 + gap))))
+                entryGrid(list, cols: max(1, min(list.cols, 4)), packed: false,
+                          rowH: min(52, room / CGFloat(rows) - gap), gap: gap, gameRows: rows)
+            }
+        } else {
+            entryGrid(list, cols: wide ? 4 : max(1, min(list.cols, 3)), packed: wide, rowH: 32)
+        }
+    }
+
+    /// `packed` leaves out the empty places; `gameRows` (the rows that fit) keeps the game's
+    /// first row on top, or the first that still shows the cursor.
+    private func entryGrid(_ list: BattleMenuState.List, cols: Int, packed: Bool, rowH: CGFloat, gap: CGFloat = 6,
+                           gameRows: Int? = nil) -> some View {
+        let asGame = gameRows != nil
         let grid = Array(repeating: GridItem(.flexible(), spacing: 6), count: cols)
         let cursor = list.cursor
+        let shown = list.items.indices.filter { !packed || !list.items[$0].n.isEmpty }
+        let goal = gameRows.map { (list.top + max(0, list.row - $0 + 1)) * max(1, list.cols) } ?? cursor
+        let anchor: UnitPoint = asGame ? .top : .center
         return ScrollViewReader { proxy in
             ScrollView {
-                LazyVGrid(columns: grid, spacing: 6) {
-                    ForEach(list.items.indices, id: \.self) { i in
+                LazyVGrid(columns: grid, spacing: gap) {
+                    ForEach(shown, id: \.self) { i in
                         let e = list.items[i]
                         if e.n.isEmpty {
-                            Color.clear.frame(height: 36).id(i)
+                            // the game's cursor goes over its empty places too
+                            Color.clear.frame(height: asGame ? rowH : 36)
+                                .battleCursor(asGame && i == cursor, radius: 7, hand: hand)
+                                .id(i)
                         } else {
                             Button {
                                 // a tap jumps straight to aiming (direct taps), so the game's cursor
@@ -302,7 +515,7 @@ struct BattleMenuView: View {
                                 .font(.system(size: 13, weight: .semibold))
                                 .foregroundStyle(e.g == 1 ? Self.grey : .white)
                                 .padding(.horizontal, 8)
-                                .frame(maxWidth: .infinity, minHeight: 36)
+                                .frame(maxWidth: .infinity, minHeight: rowH)
                                 .ff7Window(highlight: i == cursor ? Self.cursorTint : nil)
                                 .battleCursor(i == cursor, radius: 7, hand: hand)
                             }
@@ -312,10 +525,12 @@ struct BattleMenuView: View {
                         }
                     }
                 }
-                .padding(.leading, hand ? 14 : 4).padding(.trailing, 4).padding(.vertical, 4)   // room for the cursor
+                .padding(.leading, hand ? 14 : 4).padding(.trailing, 4)   // room for the cursor
             }
-            .onAppear { proxy.scrollTo(cursor, anchor: .center) }
-            .onChange(of: cursor) { withAnimation(.easeOut(duration: 0.15)) { proxy.scrollTo(cursor, anchor: .center) } }
+            .contentMargins(.vertical, 4, for: .scrollContent)      // and above and below, wherever it is scrolled
+            .clipped()      // it would go on drawing into the screen's bottom safe area, below the window
+            .onAppear { proxy.scrollTo(goal, anchor: anchor) }
+            .onChange(of: cursor) { withAnimation(.easeOut(duration: 0.15)) { proxy.scrollTo(goal, anchor: anchor) } }
         }
     }
 
@@ -327,33 +542,39 @@ struct BattleMenuView: View {
         // The side the action is meant for gets the big buttons (Android 2.0.25); the other side
         // stays small but still there to pick. With nobody on that side, the other one is normal.
         let enemiesBig = t.forEnemies || party.isEmpty, partyBig = !t.forEnemies || foes.isEmpty
-        return ScrollView {
-            VStack(spacing: 6) {
+        let names = Self.listNames(foes)
+        // OK stays below the scrolling targets, so it can always be tapped without scrolling
+        return VStack(spacing: 4) {
+          ScrollView {
+            VStack(spacing: 4) {
                 if !foes.isEmpty {
-                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 6), GridItem(.flexible(), spacing: 6)], spacing: 6) {
-                        ForEach(foes, id: \.slot) { e in
-                            let actor = e.slot + 3
-                            targetCell(e.name.isEmpty ? "#\(e.slot)" : e.name, actor: actor, t: t, big: enemiesBig)
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 4), GridItem(.flexible(), spacing: 4)], spacing: 4) {
+                        ForEach(foes.indices, id: \.self) { i in
+                            targetCell(names[i], actor: foes[i].slot + 3, t: t, big: enemiesBig)
                         }
                     }
                 }
-                HStack(spacing: 6) {
+                HStack(spacing: 4) {
                     ForEach(party.indices, id: \.self) { i in
                         targetCell(party[i].name, actor: i, t: t, big: partyBig)
                     }
                 }
-                // a target covering a whole side (or everyone): the hand is already there
-                cell("OK", on: false, small: true) { BattleTap.confirm() }
             }
             .padding(.leading, hand ? 14 : 4).padding(.trailing, 4).padding(.vertical, 4)   // room for the cursor
+          }
+          // a target covering a whole side (or everyone): the hand is already there
+          // green, like the tray's OK
+          Self.okButton
+            .frame(height: 38)
+            .padding(.leading, hand ? 14 : 4).padding(.trailing, 4).padding(.bottom, 2)
         }
     }
 
-    private func targetCell(_ name: String, actor: Int, t: BattleMenuState.Target, big: Bool) -> some View {
-        let can = t.mask & (1 << actor) != 0
+    private func targetCell(_ name: String, actor: Int, t: BattleMenuState.Target, big: Bool, height: CGFloat? = nil) -> some View {
+        let can = t.reach & (1 << actor) != 0
         let foe = actor >= 4 ? enemies.first { $0.slot + 3 == actor } : nil
         // enemies (actors 4-9) red, the party blue, so the two sides read apart at a glance
-        return cell(name, on: t.cur == actor, small: !big, tall: big, enabled: can, enemy: actor >= 4,
+        return cell(name, on: t.cur == actor, small: !big, tall: big, height: height, enabled: can, enemy: actor >= 4,
                     badge: foe.flatMap { Self.effect($0, pickedElem) }) {
             BattleTap.target(actor: actor)
         }
@@ -407,7 +628,7 @@ struct BattleMenuView: View {
 
     // ---- a button ----------------------------------------------------------------------------
 
-    private func cell(_ label: String, on: Bool, small: Bool = false, tall: Bool = false, enabled: Bool = true, enemy: Bool = false,
+    private func cell(_ label: String, on: Bool, small: Bool = false, tall: Bool = false, height: CGFloat? = nil, enabled: Bool = true, enemy: Bool = false,
                       badge: (String, Color)? = nil, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 5) {
@@ -415,6 +636,7 @@ struct BattleMenuView: View {
                     .font(.system(size: tall ? 19 : small ? 13 : 15, weight: .semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
+                    .truncationMode(.middle)    // twins keep their letter
                     .foregroundStyle(enabled ? .white : Self.grey)
                 // what the aimed spell's element does to this enemy (Weak ×2, Absorbs...)
                 if let (text, color) = badge {
@@ -428,7 +650,7 @@ struct BattleMenuView: View {
                 }
             }
                 .padding(.horizontal, 6)
-                .frame(maxWidth: .infinity, minHeight: tall ? 60 : small ? 34 : 40)
+                .frame(maxWidth: .infinity, minHeight: height ?? (tall ? 44 : small ? 30 : 34))
                 .ff7Window(highlight: on ? Self.cursorTint : nil, enemy: enemy)
                 .opacity(enabled ? 1 : 0.55)
                 .battleCursor(on, radius: 7, hand: hand)

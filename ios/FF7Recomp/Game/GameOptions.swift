@@ -24,6 +24,8 @@ enum GameOptions {
         static let autofire = "ff7.autofire"
         static let rumble = "ff7.rumble"
         static let screenFilter = "ff7.screenFilter"
+        /// Settings > Display > Sharpen: 0 off .. 10 (FFNx's sharpen, the post shaders)
+        static let sharpen = "ff7.sharpen"
         static let hdr = "ff7.hdr"
         static let lighting = "ff7.lighting"
         static let lightingOffInBattle = "ff7.lightingOffInBattle"
@@ -31,6 +33,18 @@ enum GameOptions {
         static let musicVolume = "ff7.musicVolume"
         static let sfxVolume = "ff7.sfxVolume"
         static let stretch = "ff7.stretch"
+        /// Landscape: the status panel beside the game (Android's Side by side); swapped: on the left.
+        static let sideBySide = "ff7.sideBySide"
+        static let swapSides = "ff7.swapSides"
+        /// Landscape without Side by side: the battle menu rises from the bottom on each turn.
+        static let battleTray = "ff7.battleTray"
+        /// Landscape without Side by side: the side tray, swiped in from the left edge, or the right one.
+        static let sideTray = "ff7.sideDrawer"      // its name up to 0.12
+        static let sideTrayRight = "ff7.sideTrayRight"
+        /// Landscape without Side by side: the enemies' names and HP over the battle, top left, with the battle tray up.
+        static let battleHud = "ff7.battleHud"
+        /// Enemy HP through the whole battle, not only while the battle tray is up.
+        static let battleHudAlways = "ff7.battleHudAlways"
     }
 
     /// Registered defaults, so reads before the first change see them. On an iPad, Stretch to
@@ -77,6 +91,7 @@ enum GameOptions {
         return [
             "enable_lighting": lighting ? "true" : "false",
             "screen_filter": "\(ScreenFilter.applied.rawValue)",
+            "sharpen": "\(sharpen)",
             // HDR highlights: a half-float drawable and the post shaders' highlight boost (the
             // core's FFNx-edr patch); FF7MetalView follows the engine into extended range
             "enable_edr": d.bool(forKey: Key.hdr) ? "true" : "false",
@@ -91,6 +106,12 @@ enum GameOptions {
     static var shadowDetail: Int {
         let v = d.integer(forKey: Key.shadowDetail)
         return [1024, 2048, 4096].contains(v) ? v : 4096
+    }
+
+    /// Settings > Display > Sharpen (0 off .. 10): contrast-adaptive sharpening in the post
+    /// shaders; off while a RetroArch shader is on, which draws the whole picture itself.
+    static var sharpen: Int {
+        RetroArchShaders.presetChosen ? 0 : max(0, min(10, d.integer(forKey: Key.sharpen)))
     }
 
     /// 16:9 stretched to fill the screen's width and height (landscape).

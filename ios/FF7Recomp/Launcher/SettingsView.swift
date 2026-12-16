@@ -4,12 +4,20 @@ struct SettingsView: View {
     @ObservedObject var model: AppModel
     @State private var confirmRemove = false
     @AppStorage(LauncherAppearance.key) private var appearance = LauncherAppearance.system
+    @State private var reporting = false
     @AppStorage("ff7.fpsStats") private var fpsStats = false
+    @AppStorage(ResumeState.key) private var resumeState = true
     @AppStorage("screenReflection") private var screenReflection = true
     @AppStorage("reflectionStrength") private var reflectionStrength = 1.5
     @AppStorage("screenGlow") private var screenGlow = false
     @AppStorage(GameOptions.Key.stretch) private var stretch = false
+    @AppStorage(GameOptions.Key.sideBySide) private var sideBySide = false
+    @AppStorage(GameOptions.Key.swapSides) private var swapSides = false
+    @AppStorage(GameOptions.Key.battleTray) private var battleTray = true
+    @AppStorage(GameOptions.Key.battleHud) private var battleHud = true
+    @AppStorage(GameOptions.Key.battleHudAlways) private var battleHudAlways = false
     @AppStorage(GameOptions.Key.screenFilter) private var screenFilter = ScreenFilter.off
+    @AppStorage(GameOptions.Key.sharpen) private var sharpen = 0
     @ObservedObject private var shaders = RetroArchShaders.shared
     @AppStorage(GameOptions.Key.hdr) private var hdr = false
     @AppStorage(GameOptions.Key.lighting) private var lighting = false
@@ -27,6 +35,14 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
+            Section {
+                NavigationLink { UserGuideView() } label: {
+                    Label("User guide", systemImage: "book")
+                }
+            } footer: {
+                Text("Every feature: what it does and how to use it, with a search. Works without internet.")
+            }
+
             Section {
                 Picker("Appearance", selection: $appearance) {
                     ForEach(LauncherAppearance.allCases) { Text($0.label).tag($0) }
@@ -61,9 +77,11 @@ struct SettingsView: View {
                     info("Advanced lighting", "FFNx's real-time lighting and shadows. It looks better and works the GPU harder.")
                 }
                 if lighting {
+                    // under Advanced lighting, set in to show it belongs to it
                     Toggle(isOn: $lightingOffInBattle) {
                         info("Off in battles", "Keeps advanced lighting for the field and the world map, and turns it off in battles.")
                     }
+                    .padding(.leading, 20)
                     Picker(selection: $shadowDetail) {
                         Text("High").tag(4096)
                         Text("Medium").tag(2048)
@@ -79,6 +97,16 @@ struct SettingsView: View {
                 }
                 .disabled(!shaders.preset.isEmpty)
                 .onChange(of: screenFilter) { _, f in ff7_ios_set_screen_filter(Int32(f.rawValue)) }
+                VStack(alignment: .leading, spacing: 4) {
+                    LabeledContent {
+                        Text(sharpen == 0 ? "Off" : "\(sharpen * 10)%").monospacedDigit()
+                    } label: {
+                        info("Sharpen", "Makes small details and text crisper without bright halos around edges, for hardly any work. Changes right away. Off while a RetroArch shader is on.")
+                    }
+                    Slider(value: Binding(get: { Double(sharpen) }, set: { sharpen = Int($0.rounded()) }), in: 0...10, step: 1)
+                }
+                .disabled(!shaders.preset.isEmpty)
+                .onChange(of: sharpen) { _, v in ff7_ios_set_sharpen(Int32(v)) }
                 NavigationLink {
                     RetroArchShadersView()
                 } label: {
@@ -126,6 +154,27 @@ struct SettingsView: View {
                 Text("Swipe up from the bottom of the game for the status panel. The game slows almost to a stop while it's open.")
             }
 
+            if !sideBySide {
+                Section {
+                    Toggle(isOn: $battleTray) {
+                        info("Battle tray", "In battle, the battle menu sits along the bottom, below the fighters: the party, Back and Switch, and the commands, spells and targets to tap, with enemies listed by name. Its handle puts it away for the turn.")
+                    }
+                    Toggle(isOn: $battleHud) {
+                        info("Enemy HP", "With the battle tray up, each enemy's name and HP bar over the battle in the top-left corner (\"Grunt A\", \"Grunt B\" for twins). The one you're targeting turns gold.")
+                    }
+                    .disabled(!battleTray && !battleHudAlways)
+                    if battleHud {
+                        // under Enemy HP, set in to show it belongs to it
+                        Toggle(isOn: $battleHudAlways) {
+                            info("Always show", "Enemy HP stays up for the whole battle, not only while the battle tray is up: with the tray put away, and with the battle tray off.")
+                        }
+                        .padding(.leading, 20)
+                    }
+                } header: {
+                    Text("Battle")
+                }
+            }
+
             Section {
                 NavigationLink("Touch gestures") { TouchGesturesHelp() }
                 Toggle(isOn: $alwaysRun) {
@@ -159,8 +208,11 @@ struct SettingsView: View {
 
             Section {
                 NavigationLink("Game boosters") { GameBoostersView() }
+                Toggle(isOn: $resumeState) {
+                    info("Pick up where you left off", "When FF7Recomp leaves the screen (Home, the app switcher, locking the \(Device.name)), the game makes a save state. If iOS closes the app while it's away, Play offers to continue from there. Quitting from the game's ✕ deletes it.")
+                }
             } footer: {
-                Text("Speed, random battles, Battle+, EXP, AP and Gil after battle, and Save anywhere.")
+                Text("Boosters: speed, random battles, Battle+, EXP, AP and Gil after battle, and Save anywhere.")
             }
 
             Section {
@@ -176,7 +228,7 @@ struct SettingsView: View {
 
             Section("Game files") {
                 LabeledContent("Files", value: model.hasFiles ? "Here" : "Not here")
-                LabeledContent("Game build", value: model.hasGameCode ? "Built in" : "Not built")
+                LabeledContent("Game build", value: model.hasGameCode ? Self.builtText : "Not built")
                 Button("Game files…") { model.showSetup() }
                 Button("Remove game files", role: .destructive) { confirmRemove = true }
                     .disabled(model.filesState == .missing)
@@ -192,7 +244,7 @@ struct SettingsView: View {
                 Toggle(isOn: $fpsStats) {
                     info("Performance stats", "Adds the frame rate and the game's CPU time per frame to the log every 5 seconds, from the next time the game starts.")
                 }
-                Link(destination: LogBundle.reportURL()) {
+                Button { reporting = true } label: {
                     Label("Report a problem", systemImage: "exclamationmark.bubble")
                 }
             } header: {
@@ -205,8 +257,18 @@ struct SettingsView: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
+            #if FF7_ONDEVICE_BUILDER
+            Section {
+                RepoButtons()
+            } header: {
+                Text("Get Updates in Your App Store")
+            } footer: {
+                Text("Adds FF7Recomp's repo to your app store, so it shows each new FF7Recomp and installs it over this one. Your game files, saves and mods stay; when an update changes the engine, FF7Recomp asks you to build the game again.")
+            }
+            #endif
         }
         .navigationTitle("Settings")
+        .sheet(isPresented: $reporting) { ReportView() }
         .confirmationDialog("Remove the game files?", isPresented: $confirmRemove, titleVisibility: .visible) {
             Button("Remove game files", role: .destructive) { model.removeFiles() }
         } message: {
@@ -216,6 +278,12 @@ struct SettingsView: View {
 }
 
 extension SettingsView {
+    #if FF7_ONDEVICE_BUILDER
+    static var builtText: String { "Built on this \(Device.name)" }
+    #else
+    static var builtText: String { "Built in" }
+    #endif
+
     /// A setting's name with its ⓘ: tap it for what the setting does.
     func info(_ title: String, _ text: String) -> some View {
         HStack(spacing: 6) {

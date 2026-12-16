@@ -7,3 +7,6 @@
 #include "../../../src/ios_mods/ff7_unzip.h"
 #include "../../../src/ios/ff7_ios_log.h"
 #include "../../../src/ios/ff7_ios_still.h"
+#include "../../../mac/builder/Vendor/ff7_decoders.h"
+#include "../../../src/ios_builder/ff7_builder.h"
+#include "../../../src/ios_builder/ff7_toolchain.h"

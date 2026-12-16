@@ -25,8 +25,13 @@ struct GameHostView: View {
     @State private var showStatus = true
     @State private var booted = false
     @State private var confirmQuit = false
+    @State private var reporting = false
     /// Quit is sending the saves to Steam Cloud first.
     @State private var quitting = false
+    /// The game runs on, still on screen (the scene is inactive), until the resume state is
+    /// taken at its next frame (ResumeState); at most half a second.
+    @State private var resumeHold = false
+    @State private var lastResumeSave = Date.distantPast
     /// true while the iPhone Duo's hinge is open or half open, false while shut; nil without a hinge.
     @State private var hingeOpen: Bool?
     @AppStorage("screenReflection") private var screenReflection = true
@@ -44,8 +49,18 @@ struct GameHostView: View {
     @State private var guideFull = false
     /// The companion sheet is up (the game in slow motion).
     @State private var sheetOpen = false
-    /// In battle: the battle tray is up (BattleTray.swift).
+    /// Settings › Battle › Battle tray (BattleTray.swift).
+    @AppStorage(GameOptions.Key.battleTray) private var battleTray = true
+    /// In battle: the battle tray is up.
     @State private var trayUp = false
+    /// Its handle put it away for this turn; back on the next one.
+    @State private var trayHidden = false
+    /// Settings › Battle › Enemy HP.
+    @AppStorage(GameOptions.Key.battleHud) private var battleHud = true
+    /// Settings › Battle › Enemy HP › Always show.
+    @AppStorage(GameOptions.Key.battleHudAlways) private var battleHudAlways = false
+    /// TV mode (main's): read by code shared with main; this build plays on the screen.
+    @ObservedObject private var tv = TVScreen.shared
     /// The speed the game had when the sheet opened, given back when it closes.
     @State private var speedBeforeSheet = 1.0
 
@@ -68,6 +83,10 @@ struct GameHostView: View {
                     && PlayLayout.reflectsInLandscape(size: geo.size, aspect: AspectMode.playing.ratio)
                 let layout = PlayLayout(size: geo.size, safe: safe, aspect: AspectMode.playing.ratio,
                                         pictureAtTop: reflect)
+                // the battle tray (landscape always here) and Enemy HP all battle long
+                let trayAllowed = battleTray
+                let trayShown = trayAllowed && trayUp && !trayHidden && !sheetOpen
+                let hudAlways = battleHud && battleHudAlways
                 ZStack(alignment: .topLeading) {
                     Color.black
 
@@ -139,18 +158,30 @@ struct GameHostView: View {
                             .allowsHitTesting(false)
                     }
 
-                    if trayUp && !sheetOpen {
-                        // the battle tray: the whole width, from the top of the game's own battle
-                        // windows (y 342 of 480) down, so it never covers the fighters, who the
-                        // game keeps above those windows
+                    // Enemy HP: with the battle tray up, or the whole battle with Always show
+                    if (trayShown || (hudAlways && !sheetOpen)) && battleHud && companion.mode == "battle" {
+                        BattleHud(state: companion, picture: fill ? CGRect(origin: .zero, size: geo.size) : layout.picture)
+                            .transition(.opacity)
+                    }
+                    if trayShown {
+                        // the whole width, from the top of the game's own battle windows (y 342
+                        // of 480) down, so it never covers the fighters, who the game keeps above
                         let drawn = fill ? CGRect(origin: .zero, size: geo.size) : layout.picture
                         let top = drawn.minY + drawn.height * 342 / 480
                         let height = max(0, geo.size.height - top)
-                        BattleTray(state: companion, onSheet: { openSheet() },
-                                   inset: EdgeInsets(top: 0, leading: 0, bottom: safe.bottom * 0.5, trailing: 0))
+                        // An iPhone Duo's outer screen: its camera is either in the top left corner,
+                        // clear of the tray, which then starts at the very edge, or in the bottom
+                        // right one, where the tray keeps its OK above it. That side's screen
+                        // corners are round at the bottom then, so the left gets a margin.
+                        let outer = geo.size.height < 520 && geo.size.width < geo.size.height * 1.6
+                        BattleTray(state: companion, onHide: { withAnimation(.easeIn(duration: 0.25)) { trayHidden = true } },
+                                   inset: EdgeInsets(top: 0, leading: !outer ? safe.leading : safe.trailing > 0 ? 6 : 0,
+                                                     bottom: safe.bottom * 0.5, trailing: safe.trailing),
+                                   cameraStrip: outer ? safe.trailing : 0)
                             .frame(width: geo.size.width, height: height)
                             .offset(x: 0, y: geo.size.height - height)
                             .transition(.move(edge: .bottom))
+                            .zIndex(1)      // without one it drops behind the game as it leaves, and just vanishes
                     }
 
                     if sheetOpen {
@@ -179,29 +210,55 @@ struct GameHostView: View {
                         try? await Task.sleep(nanoseconds: next.mode == "battle" ? 50_000_000 : 100_000_000)
                     }
                 }
-                .task {
-                    // the battle tray: up while someone's ATB is full and their menu is open,
-                    // down once the action is chosen (after a moment with nobody choosing, so it
-                    // stays put when one turn hands over to the next). The panel's state twenty
-                    // times a second in battle, four times outside it (to see one start).
-                    var idleSince: Date?
+                .task(id: trayAllowed) {
+                    // the battle tray (main's): up the whole battle, so it doesn't keep rising and
+                    // dropping between turns (the party's outlines show whose turn it is, whose ATB
+                    // fills and who has a command waiting). It makes way only while someone is in a
+                    // window it doesn't draw (slot reels, ...: gestures drive those here), and drops
+                    // when the battle ends. The panel's state twenty times a second in battle, four
+                    // times outside it (to see one start).
+                    guard trayAllowed else {
+                        trayUp = false
+                        return
+                    }
+                    var padSince: Date?
+                    var lastWho = -1
                     while !Task.isCancelled {
                         let s = CompanionSnapshot.read()
                         let battle = s.mode == "battle"
-                        let choosing = battle && s.bm.choosing
-                        if choosing {
-                            idleSince = nil
-                            if battle && !sheetOpen && s != companion { companion = s }
+                        if !(battle && s.bm.needsPad) { padSince = nil }
+                        if battle && s.bm.needsPad {
+                            let since = padSince ?? Date()
+                            padSince = since
+                            if trayUp && Date().timeIntervalSince(since) > 0.1 {
+                                withAnimation(.easeIn(duration: 0.2)) { trayUp = false }
+                            }
+                        } else if battle {
+                            // put away with its handle: for this turn only, back on the next one
+                            if s.bm.choosing {
+                                if s.bm.who != lastWho { lastWho = s.bm.who; trayHidden = false }
+                            } else {
+                                lastWho = -1
+                            }
+                            if s != companion { companion = s }
                             if !trayUp { withAnimation(.spring(duration: 0.3)) { trayUp = true } }
                         } else if trayUp {
-                            let since = idleSince ?? Date()
-                            idleSince = since
-                            if !battle || Date().timeIntervalSince(since) > 0.35 {
-                                withAnimation(.easeIn(duration: 0.25)) { trayUp = false }
-                                idleSince = nil
-                            } else if !sheetOpen && s != companion { companion = s }
+                            withAnimation(.easeIn(duration: 0.25)) { trayUp = false }
+                            trayHidden = false
+                            lastWho = -1
                         }
                         try? await Task.sleep(nanoseconds: battle ? 50_000_000 : 250_000_000)
+                    }
+                }
+                .task(id: hudAlways) {
+                    // Enemy HP with Always show: the battle's state when the battle tray isn't
+                    // reading it (switched off, put away for the slot reels)
+                    while hudAlways && !Task.isCancelled {
+                        let next = CompanionSnapshot.read()
+                        if next.mode == "battle" || companion.mode == "battle" {
+                            if next != companion { companion = next }
+                        }
+                        try? await Task.sleep(nanoseconds: next.mode == "battle" ? 50_000_000 : 250_000_000)
                     }
                 }
                 .task {
@@ -231,6 +288,7 @@ struct GameHostView: View {
             .ignoresSafeArea()
         }
         .background(Color.black)
+        .background(TVAccessory().frame(width: 0, height: 0).allowsHitTesting(false))   // offers the TV its scene
         .overlay {
             if quitting {
                 VStack(spacing: 12) {
@@ -252,13 +310,17 @@ struct GameHostView: View {
                 .persistentSystemOverlays(.hidden)
         }
         .onChange(of: guideFull) { updatePause() }
+        .sheet(isPresented: $reporting) { ReportView() }
+        .onChange(of: reporting) { updatePause() }
         .confirmationDialog("Quit the game?", isPresented: $confirmQuit, titleVisibility: .visible) {
             Button("Quit", role: .destructive) { quit() }
+            Button("Report a Problem") { reporting = true }
         } message: {
             Text("FF7Recomp closes. Open it again to play. Progress since your last save is lost.")
         }
         .onAppear {
-            EventLog.write("play view open \(EventLog.audioState())")
+            tv.gameOpen = true
+            EventLog.write("play view open\(tv.connected ? " (TV mode)" : "") \(EventLog.audioState())")
             PadInput.shared.startControllers()
         }
         .task { await bootWhenLandscape() }
@@ -306,9 +368,12 @@ struct GameHostView: View {
         #endif
         // Leaving the app, the app switcher, Control Center, a call: the game stops at its next
         // frame with its sound, and goes on where it was when FF7Recomp is back in front.
-        .onChange(of: scenePhase) {
+        .onChange(of: scenePhase) { oldPhase, _ in
             EventLog.write("scene \(scenePhase)")
             if scenePhase == .active { reclaimAudio() }
+            // leaving the screen: the resume state first, while the game may still draw
+            if oldPhase == .active && scenePhase == .inactive { saveResumeState() }
+            if scenePhase == .background { finishResumeState() }
             // the game is paused (it stops at its next frame): send its saves to Steam Cloud
             // while iOS gives the app a little time
             if scenePhase == .background, Self.savesSync {
@@ -344,8 +409,10 @@ struct GameHostView: View {
         .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.silenceSecondaryAudioHintNotification)) { _ in
             EventLog.write("silence hint \(EventLog.audioState())")
         }
+        .onChange(of: tv.connected) { _, on in EventLog.write(on ? "TV mode: the game on the TV" : "TV mode off: the game back here") }
         .onDisappear {
             PadInput.shared.setTouchButtons(0)
+            tv.gameOpen = false
             PadInput.shared.stopControllers()
             ff7_platform_set_paused(0)
             EngineBridge.shutdown()
@@ -371,7 +438,8 @@ struct GameHostView: View {
 
     private func updatePause() {
         // the full-screen guide pauses the game; the guide in the panel does not (the game is in view)
-        let pause = scenePhase != .active || audioInterrupted || guideFull
+        let away = scenePhase == .background || (scenePhase == .inactive && !resumeHold)
+        let pause = away || audioInterrupted || guideFull || reporting
         let was = ff7_platform_paused() != 0
         ff7_platform_set_paused(pause ? 1 : 0)
         if pause != was {
@@ -406,7 +474,46 @@ struct GameHostView: View {
     /// quit, after a crash report in the engine log). The game is paused first (it stops at a
     /// frame boundary, sound off), the logs are flushed, and the process ends without cleanup.
     /// Quit: the game pauses, its saves go to Steam Cloud (when on; at most 15 s), then it ends.
+    /// Pick up where you left off (ResumeState): a save state as the app leaves the screen. Not
+    /// while the game is already stopped (a call, the guide, a report: it could not reach its
+    /// next frame), nor twice within 15 s (Control Center pulled down and up again).
+    private func saveResumeState() {
+        guard ResumeState.enabled, booted, !quitting, !resumeHold, ff7_platform_paused() == 0,
+              ["field", "world", "battle", "menu"].contains(CompanionSnapshot.read().mode),   // a game going, not the title
+              Date().timeIntervalSince(lastResumeSave) > 15 else { return }
+        lastResumeSave = Date()
+        ff7_ios_resume_save()
+        guard ff7_ios_savestate_status() == 2 else { return }
+        resumeHold = true
+        Task {
+            var waited = 0
+            while waited < 50 && ff7_ios_savestate_status() == 2 && scenePhase == .inactive {
+                try? await Task.sleep(for: .milliseconds(10))
+                waited += 1
+            }
+            resumeHold = false
+            EventLog.write("resume state \(ff7_ios_savestate_status() == 2 ? "not taken yet" : "taken")")
+            updatePause()
+        }
+    }
+
+    /// In the background the game is stopped; the state taken is still being written: iOS
+    /// gives the app a little time for it.
+    private func finishResumeState() {
+        guard ff7_ios_savestate_status() == 1 else { return }
+        let id = UIApplication.shared.beginBackgroundTask(withName: "Resume state")
+        Task.detached {
+            var waited = 0
+            while waited < 200 && ff7_ios_savestate_status() == 1 {
+                try? await Task.sleep(for: .milliseconds(50))
+                waited += 1
+            }
+            await UIApplication.shared.endBackgroundTask(id)
+        }
+    }
+
     private func quit() {
+        ResumeState.discard(.standard)   // the player chose to stop: no "Continue where you left off?"
         guard Self.savesSync else { Self.quitGame(); return }
         quitting = true
         ff7_platform_set_paused(1)
@@ -473,20 +580,6 @@ private extension GameHostView {
         let s = max(2 * picture.midX / w, 2 * (size.width - picture.midX) / w,
                     2 * picture.midY / h, 2 * (size.height - picture.midY) / h)
         return s * 1.02
-    }
-}
-
-private struct MetalSurfaceView: UIViewRepresentable {
-    var reflection = false
-    var glowScale: CGFloat = 0
-
-    func makeUIView(context: Context) -> FF7MetalView {
-        FF7MetalView(frame: .zero)
-    }
-
-    func updateUIView(_ uiView: FF7MetalView, context: Context) {
-        uiView.reflection = reflection
-        uiView.glowScale = glowScale
     }
 }
 

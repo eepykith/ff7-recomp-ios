@@ -92,13 +92,13 @@ Done when the whole game can be played, clumsily, with gestures alone.
 The 2D windows FF7 draws are rectangles in game coordinates, and the core can already read most
 of their contents.
 
-- **Battle tray (done instead of taps on the game's battle windows).** When someone's ATB is
-  full and their menu opens, a tray rises by itself over the game's own battle windows: the
-  whole width, from the top of those windows (y 342 of 480) down, so the fighters stay in view.
-  A third is the party (names, HP, tap a ready member to switch), two thirds the panel's battle
-  menu (commands in their usual layout, lists in four columns, every target in one row), driven
-  by the existing direct battle taps. It drops a moment after the action is chosen; its handle
-  opens the sheet. `GameHost/BattleTray.swift`.
+- **Battle tray (done instead of taps on the game's battle windows).** The same tray as main
+  (merged from main on 2026-12-15): over the game's own battle windows, the whole width, from
+  their top (y 342 of 480) down, so the fighters stay in view. It stays up the whole battle:
+  the party with HP, MP and Limit, Back and Switch, and the panel's battle menu, driven by the
+  existing direct battle taps; between turns the enemy's details. Enemy HP sits top left. Its
+  handle puts it away for the turn; it makes way for windows it doesn't draw (slot reels),
+  where gestures take over. `GameHost/BattleTray.swift`, settings under Settings › Battle.
 
   ![The battle tray](media/battle-tray-wide.png)
 - **Dialog and choices.** `text_box_data` (FFNx `ff7.h`) has each window's position and size;
