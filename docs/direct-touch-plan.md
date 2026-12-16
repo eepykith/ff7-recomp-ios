@@ -1,6 +1,6 @@
 # Direct touch: one full-screen game you play by touching it
 
-Status: plan (experimental branch, 2026-12-10). Nothing built yet.
+Status: experimental branch. Phase 1 and the battle tray built; phase 1's gaps closed 2026-12-16.
 
 ## The idea
 
@@ -86,6 +86,24 @@ reached yet.
 - The status panel's buttons (Save, Load, Speed, No battles...) move into the sheet.
 
 Done when the whole game can be played, clumsily, with gestures alone.
+
+Gaps closed (2026-12-16, the user's choices):
+
+- **Buttons no gesture has** go in a second row of the sheet's buttons: Start, Select, Next slot
+  (the core's Select + Right) and Run away (holds L1 + R1 until the battle ends or it is tapped
+  again; `PadInput.setHeld`).
+- **A tap beside the open sheet is OK**, as on the game; the sheet closes with its button or by
+  dragging it down.
+- **TV mode:** the game goes to the TV and the device becomes the touch surface (a dark screen,
+  "Playing on the TV"), with the gestures, the battle tray and the sheet.
+- The user guide (docs/GUIDE.md) describes gestures and the sheet; the pad, Side by side and the
+  side tray are gone from it.
+- **Tifa's reels in the battle tray:** the core's "bm" snapshot has `reels` for window 0x1B
+  (byte 0xDC3BAC the reels; 0xDC3A58+i each reel's strip, 16 symbols at 0x91EAD0+16*strip, 0 Miss
+  1 Hit 2 Yeah!; s16 0xDC3C00+2i the position, a symbol every 4, row r shows strip[(r - pos/4) & 15],
+  row 2 counts; 0xDC3C18+i stopped; 0xDC3C24 how many are; drawn by 0x6E3135). The tray draws the
+  reels with Stop/OK (an OK press). Cait Sith's slots (0x6E2170, the 0x91E9D8 strips) are not done:
+  the tray still goes down for them.
 
 ### Phase 2: touch the game's own windows (about 1 to 2 weeks)
 

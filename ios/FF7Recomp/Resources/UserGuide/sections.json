@@ -13,7 +13,7 @@
   "level": 2,
   "chapter": "How each feature is written up",
   "words": [],
-  "text": "Most features start with the same three lines: Where: the path to it, such as Settings › Display › Screen glow. Starts as: how it's set before you change anything. Works on: the devices, or the way of holding them, it needs. Left out when it works everywhere. A few words used throughout: Upright: Portrait: the device taller than it is wide. Sideways: Landscape: the device wider than it is tall. Touch pad: The see-through buttons drawn over the game. Settings calls it the on-screen pad. Status panel: The blue panel with the party, the map, items and more, beside or below the game. ATB: The gauge that fills before a party member can act in battle. Field: Towns, buildings and dungeons: everywhere that isn't the world map, a battle or a menu."
+  "text": "Most features start with the same three lines: Where: the path to it, such as Settings › Display › Screen glow. Starts as: how it's set before you change anything. Works on: the devices, or the way of holding them, it needs. Left out when it works everywhere. A few words used throughout: Sideways: Landscape: the device wider than it is tall. FF7Recomp is always played this way. Gestures: Touches on the game itself that stand in for a pad: tap for OK, drag to walk and so on. The sheet: What rises when you swipe up from the bottom edge: the status panel and its buttons. Status panel: The blue panel with the party, the map, items and more, in the sheet. ATB: The gauge that fills before a party member can act in battle. Field: Towns, buildings and dungeons: everywhere that isn't the world map, a battle or a menu."
  },
  {
   "id": "first-start",
@@ -45,7 +45,7 @@
   "level": 3,
   "chapter": "First start",
   "words": [],
-  "text": "Mods and Settings are on the main page, so you can't reach them while the game is running. Change what you like first, then tap Play: everything you chose is in place when the game starts. To change something later: Save your game. Tap ✕ at the top right, then Quit. Open FF7Recomp again and go to Settings or Mods. Tap Play and load your save. Some things can be changed in the middle of a game, without Settings: speed, slow motion, random battles and Battle+. See The seven buttons."
+  "text": "Mods and Settings are on the main page, so you can't reach them while the game is running. Change what you like first, then tap Play: everything you chose is in place when the game starts. To change something later: Save your game. Swipe up from the bottom edge, tap ⏻ at the top right of the sheet, then Quit. Open FF7Recomp again and go to Settings or Mods. Tap Play and load your save. Some things can be changed in the middle of a game, without Settings: speed, slow motion, random battles and Battle+. See The sheet's buttons."
  },
  {
   "id": "language",
@@ -67,7 +67,7 @@
   "words": [
    "Quit"
   ],
-  "text": "✕ at the top right of the game, then Quit. FF7Recomp closes completely, and you open it again to play. Anything since your last save is lost when you quit. Save first, in the game or with a save state. With Steam Cloud saves on, quitting sends your saves first. That can take up to 15 seconds; the screen says so while it works."
+  "text": "Swipe up from the bottom edge, tap ⏻ at the top right of the sheet, then Quit. FF7Recomp closes completely, and you open it again to play. Anything since your last save is lost when you quit. Save first, in the game or with a save state. With Steam Cloud saves on, quitting sends your saves first. That can take up to 15 seconds; the screen says so while it works."
  },
  {
   "id": "pause-calls-and-other-apps",
@@ -168,19 +168,12 @@
   "chapter": "Ways to hold your device",
   "words": [
    "Fold",
+   "Full screen",
    "Landscape",
    "Portrait",
    "Rotate"
   ],
-  "text": "iPhone Duo: Open or half-folded, upright, The game in the top half, above the fold. The status panel and the touch pad below it. Open, sideways: The game on the whole screen, or beside the status panel with Side by side. Closed, sideways: The same, on the outer screen. iPad: Upright, The game at the top. The status panel and the touch pad below it. Sideways: The game on the whole screen, or beside the status panel with Side by side. Every other iPhone: Sideways only, The game on the whole screen, or beside the status panel with Side by side. So there are two ways to play: With the status panel: held upright, or sideways with Side by side on. With the game on the whole screen: held sideways with Side by side off. The app calls this Single Screen Mode, and it has tools of its own that lie over the game. You can turn, open, close or half-fold the device at any moment. The game follows and keeps going."
- },
- {
-  "id": "side-by-side",
-  "title": "Side by side",
-  "level": 3,
-  "chapter": "Ways to hold your device",
-  "words": [],
-  "text": "Puts the status panel beside the game when you hold the device sideways, so you can have both without turning it upright. The picture gets smaller to make room. Where: Settings › Status panel › Side by side. Starts as: Off. Works on: every iPhone and iPad, held sideways. Swap sides, which appears under it once it's on, puts the panel on the left and the game on the right. Good to know: The touch pad gets its own layout for each side: with the panel on the right, the four main buttons stand in a column at the screen's edge. You can change each one in Size and layout. While Side by side is on, the Single Screen Mode settings are hidden. The battle tray, Enemy HP and side tray aren't needed, since the panel shows the same things."
+  "text": "FF7Recomp is played sideways on every device: an iPhone, an iPad, and an iPhone Duo open or closed. The game fills the screen, as large as it fits, and there are no buttons drawn over it. You play by touching the game (see Touch gestures), and the status panel is in the sheet that rises from the bottom edge. iPhone Duo: Open: the game across both halves. Closed: the same, on the outer screen. iPad: The game on the whole screen. Every other iPhone: The game on the whole screen. You can open, close or half-fold a Duo at any moment. The game follows and keeps going."
  },
  {
   "id": "play-on-a-tv",
@@ -188,7 +181,7 @@
   "level": 3,
   "chapter": "Ways to hold your device",
   "words": [],
-  "text": "Connect a TV and the game plays on the TV, while your device becomes the status panel and the touch pad. How: AirPlay to an Apple TV or AirPlay TV (Control Center › Screen Mirroring), or a cable (USB-C to HDMI, or a Lightning adapter) Starts as: On whenever a TV is connected; there's no setting. Works on: every iPhone and iPad. What you see: On the TV: the game, as large as the TV allows, with bars at the sides when the picture is 4:3. Before you start the game it shows FF7Recomp's name. The sound goes to the TV too. On the device, sideways: the status panel with its buttons below it, as wide and tall as the screen allows. The touch pad keeps to the two sides: on the left L1 and R1, Select and Start in two rows at the top and the d-pad level with the A button, and on the right the four main buttons, as in Side by side. On an iPhone Duo or iPad held upright: the status panel and its buttons from top to bottom, with the touch pad in the columns beside them. Good to know: Connect or disconnect the TV at any moment. The game moves over and keeps going. With a game controller connected the touch pad hides, as it does without a TV, and the panel takes the whole width. The game keeps the device's frame rate setting, but a TV usually shows at most 60 frames a second. Size and layout doesn't change the TV layout yet."
+  "text": "Connect a TV and the game plays on the TV, while your device becomes the surface you touch to play. How: AirPlay to an Apple TV or AirPlay TV (Control Center › Screen Mirroring), or a cable (USB-C to HDMI, or a Lightning adapter) Starts as: On whenever a TV is connected; there's no setting. Works on: every iPhone and iPad. What you see: On the TV: the game, as large as the TV allows, with bars at the sides when the picture is 4:3. Before you start the game it shows FF7Recomp's name. The sound goes to the TV too. On the device: a dark screen that says Playing on the TV. Touch it as you would the game: every gesture works, the battle tray comes up in battle, and the sheet rises from the bottom edge. Good to know: Connect or disconnect the TV at any moment. The game moves over and keeps going. The game keeps the device's frame rate setting, but a TV usually shows at most 60 frames a second."
  },
  {
   "id": "controls",
@@ -199,52 +192,23 @@
   "text": ""
  },
  {
-  "id": "the-touch-buttons",
-  "title": "The touch buttons",
+  "id": "touch-gestures",
+  "title": "Touch gestures",
   "level": 3,
   "chapter": "Controls",
   "words": [
+   "Button layout",
    "Touch controls"
   ],
-  "text": "D-pad: Moves you in eight directions, and the cursor in menus, Moves the cursor. A / OK: Confirm, talk, open chests, climb, Confirm. B / Back: Cancel and close. Hold it while moving to run., Cancel, back one step. Y / Menu: Opens the main menu, Passes the turn to the next party member who's ready. X / Switch: The game's Switch button, The game's Switch button. L1 and R1: The game's shoulder buttons: they page through lists and change party member in menus, and turn the view on the world map, Hold both to run away. Select: The game's Select (Assist) button: shows where you are and marks the exits, Shows or hides the help line. Start: The game's Start button, Pauses the battle. 📖: Opens the guide reader, The same. ✕: Quits the game, The same. How the touch pad feels: Slide, don't lift. Keep your thumb on the d-pad and slide to change direction. A thumb that drifts off the d-pad still steers. Slide between buttons. You can slide from OK to Back, Menu or Switch without lifting. Use several fingers at once, to run in a direction and press OK, for example. A few pictures in this guide are from before version 0.10 and show the letters A and B the other way round. The words OK and Back were always in the same places."
+  "text": "There's no pad on the screen. You touch the game itself: Tap: OK: talk, confirm, open chests, move text on. Touch and hold: Holds OK until you lift. Drag: Walks, in the direction you drag from where your finger came down. A faint ring shows while you hold. Drag further: Runs. Lift: Stops. Tap with a second finger while walking: OK, without stopping. Two-finger tap: Back: cancel and close. Three-finger tap: The game's Switch button. Two-finger swipe left or right: L1 or R1: page through lists and change party member in menus, turn the view on the world map. Swipe down from the top edge: Opens the main menu. In battle, passes the turn to the next party member who's ready. Swipe up from the bottom edge: Opens the sheet. In battle, the battle tray has buttons for every command, spell and target."
  },
  {
-  "id": "button-combinations",
-  "title": "Button combinations",
-  "level": 3,
-  "chapter": "Controls",
-  "words": [
-   "Escape"
-  ],
-  "text": "Select: L1, Saves a save state. Select: R1, Loads the save state. Select: Right or Left, Goes to the next or the previous of the ten slots. L1 and R1 together: Runs away from a battle. They work on the touch pad and on a controller."
- },
- {
-  "id": "move-and-resize-the-buttons",
-  "title": "Move and resize the buttons",
-  "level": 3,
-  "chapter": "Controls",
-  "words": [
-   "Button layout"
-  ],
-  "text": "Where: Settings › Controls › Size and layout…. This opens the touch pad over an empty stand-in for the game. Move a button: drag it. Resize one button: tap it, then use the slider, from 60% to 160%. Resize everything: tap Whole pad, then use the slider. Tap Done to keep the layout, or Cancel to leave it as it was. Reset puts the button you picked back where it was. With Whole pad picked, Reset all puts back every button. Each way of holding the device has its own layout: upright, sideways, a Duo's outer screen, and each side of Side by side. Turn the device, or open or close the Duo, while the editor is up to set up the other one."
- },
- {
-  "id": "choose-which-buttons-show",
-  "title": "Choose which buttons show",
-  "level": 3,
-  "chapter": "Controls",
-  "words": [
-   "Hide buttons"
-  ],
-  "text": "Where: Settings › Controls › Buttons shown…. Starts as: every button shown. A switch for each: D-pad, OK, Back, Menu, Switch, L1, R1, Select and Start. Show all brings them all back. A hidden button still works on a game controller."
- },
- {
-  "id": "show-or-hide-the-whole-touch-pad",
-  "title": "Show or hide the whole touch pad",
+  "id": "the-sheet",
+  "title": "The sheet",
   "level": 3,
   "chapter": "Controls",
   "words": [],
-  "text": "Where: Settings › Controls › On-screen pad. Starts as: Hide with a controller. Hide with a controller: The touch pad goes away when a controller connects and comes back when it disconnects. Always show: Stays up with a controller too. Both work at once. Never show: Never drawn. You need a controller, though the status panel's and the battle tray's buttons still work."
+  "text": "Swipe up from the bottom edge. The sheet holds the status panel, with its buttons below it, and three round buttons at the top: ⌄, top left: Closes the sheet. You can also drag its top bar down. 📖, top right: Opens the guide reader. ⏻, top right: Quits the game, or reports a problem. While the sheet is open the game runs at a quarter of its speed, nearly stopped, and goes back to its own speed when you close it. A tap on the game beside the sheet is OK, as it is with the sheet down."
  },
  {
   "id": "game-controllers",
@@ -258,7 +222,7 @@
    "PlayStation controller",
    "Xbox controller"
   ],
-  "text": "Any controller that iOS supports works, such as Xbox, PlayStation and MFi controllers. Put the controller in pairing mode. On the device, open the iOS Settings app › Bluetooth and pick it. Play. It also works when you connect it in the middle of a game. The buttons go by their place on the controller, not by their letter: OK: Right, B, ○. Back (hold to run): Bottom, A, ✕. Menu: Top, Y, △. Switch: Left, X, □. L1 and R1: Shoulders, LB and RB, L1 and R1. Start: Menu button, right of the middle, Menu ☰, Options. Select: Options button, left of the middle, View ⧉, Create or Share. On an Xbox controller, B is OK and A is Back. The letters on the touch pad are different: there, A is OK. The positions are the same on both: OK on the right, Back below it. Sticks and triggers are passed to the game as well. What changes with a controller connected: The touch pad hides, unless you set it to Always show. The battle tray doesn't come up. Enemy HP can still show, with Always show on. The status panel takes the whole width when the device is upright."
+  "text": "Any controller that iOS supports works, such as Xbox, PlayStation and MFi controllers. Put the controller in pairing mode. On the device, open the iOS Settings app › Bluetooth and pick it. Play. It also works when you connect it in the middle of a game. The buttons go by their place on the controller, not by their letter: OK: Right, B, ○. Back (hold to run): Bottom, A, ✕. Menu: Top, Y, △. Switch: Left, X, □. L1 and R1: Shoulders, LB and RB, L1 and R1. Start: Menu button, right of the middle, Menu ☰, Options. Select: Options button, left of the middle, View ⧉, Create or Share. On an Xbox controller, B is OK and A is Back: the buttons go by place, OK on the right and Back below it. Sticks and triggers are passed to the game as well. The gestures keep working alongside, and the battle tray still comes up, so you can mix both. Button combinations, on a controller: Select: L1, Saves a save state. Select: R1, Loads the save state. Select: Right or Left, Goes to the next or the previous of the ten slots. L1 and R1 together: Runs away from a battle."
  },
  {
   "id": "always-run",
@@ -300,7 +264,7 @@
   "words": [
    "Second screen"
   ],
-  "text": "A second screen for the game, with the party, the enemies, the map, your items and buttons for saving and speed. Everything on it is live. Works on: an iPhone Duo or iPad held upright, and any device held sideways with Side by side on"
+  "text": "A second screen for the game, with the party, the enemies, the map, your items and buttons for saving and speed. Everything on it is live. Where: in the sheet: swipe up from the bottom edge."
  },
  {
   "id": "the-header",
@@ -398,15 +362,16 @@
   "text": "Countdown: the time left, while the game runs a timer. Four switches: Speed, Slow, No battles and Battle+, the same as the buttons but larger and with their state written out. Counters: battles fought, escapes, enemies defeated, chocobo races won and key items. Date points."
  },
  {
-  "id": "the-seven-buttons",
-  "title": "The seven buttons",
+  "id": "the-sheets-buttons",
+  "title": "The sheet's buttons",
   "level": 3,
   "chapter": "Status panel",
   "words": [
+   "Escape",
    "Minigames",
    "Slow motion"
   ],
-  "text": "A row below the panel. In Single Screen Mode, the same row is at the bottom of the side tray. A button that's switched on has a gold outline. ☰ Menu: Opens the game's main menu. In battle it reads Switch and passes the turn to the next party member who's ready. 💾 Save: Makes a save state in the slot you're on. 📂 Load: Loads the save state in that slot. ⏩ Speed: Goes to the next speed: 1×, 2×, 3×, then back to 1×. You can choose the steps. 🐢 Slow: Half speed, then quarter speed, then off. Helps with minigames that need quick presses. 🛡️ No battles: Turns random battles off, and on again. Story battles still happen. ✚ Battle+: Keeps the party's HP and MP full in battle, revives anyone who falls and fills the Limit gauge. Speed and Slow are the same control: choosing one ends the other."
+  "text": "Two rows below the status panel, in the sheet. A button that's switched on has a gold outline. ☰ Menu: Opens the game's main menu. In battle it reads Switch and passes the turn to the next party member who's ready. 💾 Save: Makes a save state in the slot you're on. 📂 Load: Loads the save state in that slot. ⏩ Speed: Goes to the next speed: 1×, 2×, 3×, then back to 1×. You can choose the steps. 🐢 Slow: Half speed, then quarter speed, then off. Helps with minigames that need quick presses. 🛡️ No battles: Turns random battles off, and on again. Story battles still happen. ✚ Battle+: Keeps the party's HP and MP full in battle, revives anyone who falls and fills the Limit gauge. ▶︎ Start: The game's Start button. In battle it pauses the battle. ◉ Select: The game's Select (Assist) button: shows where you are and marks the exits. In battle it shows or hides the help line. 🗂️ Next slot: Goes to the next of the ten slots. 🏃 Run away: In battle, holds L1 and R1 until the party gets away. It reads Running… with a gold outline; tap it again to stop. Speed and Slow are the same control: choosing one ends the other."
  },
  {
   "id": "missable-warnings",
@@ -416,7 +381,7 @@
   "words": [
    "Missables"
   ],
-  "text": "Some items can only be had while the story is in a certain place. While you're in such a place, a gold strip says Can be missed here, with how many things. Where: Settings › Status panel › Missable warnings. Starts as: On. How to use it: Tap the strip for the list: what it is and roughly where. Tap again to close it. The list opens by itself the first time you reach each place. The strip goes away during battles, and once the story has moved on. Where it shows: With the status panel: At the top of the Auto tab. Single Screen Mode: The Auto tab of the side tray. Its handle glows light yellow while there's something to see. It covers 12 parts of the story. It only names places you've already reached, and never says why something will be gone. It goes by how far the story is, so it doesn't know what you've already picked up. A few things are left out on purpose, because naming them would give the story away."
+  "text": "Some items can only be had while the story is in a certain place. While you're in such a place, a gold strip says Can be missed here, with how many things. Where: Settings › Status panel › Missable warnings. Starts as: On. How to use it: Tap the strip for the list: what it is and roughly where. Tap again to close it. The list opens by itself the first time you reach each place. The strip goes away during battles, and once the story has moved on. It shows at the top of the Auto tab, in the sheet. It covers 12 parts of the story. It only names places you've already reached, and never says why something will be gone. It goes by how far the story is, so it doesn't know what you've already picked up. A few things are left out on purpose, because naming them would give the story away."
  },
  {
   "id": "date-points",
@@ -437,43 +402,31 @@
   "text": "The panel fills in once a game is running. On the title screen, the tabs say what they'll show."
  },
  {
-  "id": "single-screen-mode",
-  "title": "Single Screen Mode",
+  "id": "battle-tray-and-enemy-hp",
+  "title": "Battle tray and Enemy HP",
   "level": 2,
-  "chapter": "Single Screen Mode",
-  "words": [
-   "Full screen"
-  ],
-  "text": "The game on the whole screen: the device held sideways with Side by side off. Three tools lie over the game in place of the status panel: the battle tray, Enemy HP and the side tray. Where: Settings › Single Screen Mode. This section is hidden while Side by side is on. Works on: every iPhone and iPad, held sideways."
+  "chapter": "Battle tray and Enemy HP",
+  "words": [],
+  "text": "Two tools that lie over the game in battle. Where: Settings › Battle."
  },
  {
   "id": "battle-tray",
   "title": "Battle tray",
   "level": 3,
-  "chapter": "Single Screen Mode",
+  "chapter": "Battle tray and Enemy HP",
   "words": [],
-  "text": "A low panel along the bottom that stays up for the whole battle, with everything you need to fight by tapping. Where: Settings › Single Screen Mode › Battle tray. Starts as: On. The party, on the left: Name, HP, MP, Limit and ATB of each member. The outline shows where each one is: a pulsing green glow for whose turn it is, gold filling up as the ATB charges, red once a command is chosen and waiting. Tap one with a full gold outline to give them the turn. Back: Goes back one step. Switch: Passes the turn to the next party member who's ready. Party / Enemies, in Switch's place while you pick a target: Changes which side is listed. Commands, lists and targets, on the right: Tap to choose. See Battles by touch. How it behaves: It comes up when the battle starts and stays up until it ends, so it doesn't rise and drop between turns. While nobody is choosing, the right side shows what you know about the enemies. It covers the game's own battle windows, never the fighters. The touch pad steps aside while it's up. 📖 and ✕ stay. It makes way by itself for slot reels and any other window it can't show, and the touch pad comes back. It returns once that window closes. To put it away for this turn, tap or swipe down the small bar at its top. It's back on the next turn. It doesn't come up while a controller is connected."
+  "text": "A low panel along the bottom that stays up for the whole battle, with everything you need to fight by tapping. Where: Settings › Battle › Battle tray. Starts as: On. The party, on the left: Name, HP, MP, Limit and ATB of each member. The outline shows where each one is: a pulsing green glow for whose turn it is, gold filling up as the ATB charges, red once a command is chosen and waiting. Tap one with a full gold outline to give them the turn. Back: Goes back one step. Switch: Passes the turn to the next party member who's ready. Party / Enemies, in Switch's place while you pick a target: Changes which side is listed. Commands, lists and targets, on the right: Tap to choose. See Battles by touch. How it behaves: It comes up when the battle starts and stays up until it ends, so it doesn't rise and drop between turns. While nobody is choosing, the right side shows what you know about the enemies. It covers the game's own battle windows, never the fighters. It makes way by itself for Cait Sith's slots and any other window it can't show; the gestures work there. It returns once that window closes. To put it away for this turn, tap or swipe down the small bar at its top. It's back on the next turn."
  },
  {
   "id": "enemy-hp",
   "title": "Enemy HP",
   "level": 3,
-  "chapter": "Single Screen Mode",
+  "chapter": "Battle tray and Enemy HP",
   "words": [
    "Enemy health",
    "HP bars"
   ],
-  "text": "Each enemy's name and HP bar, in the top left corner of the battle. Enemies of the same kind get letters, such as Grunt A and Grunt B, and the one you're aiming at turns gold. Where: Settings › Single Screen Mode › Enemy HP. Starts as: On. It shows while the battle tray is up. Always show, set in under it, keeps it up for the whole battle: between turns, with the tray put away, with a controller and with the battle tray switched off. It starts as Off."
- },
- {
-  "id": "side-tray",
-  "title": "Side tray",
-  "level": 3,
-  "chapter": "Single Screen Mode",
-  "words": [
-   "Drawer"
-  ],
-  "text": "A tray over one side of the game, with what the status panel would show. Up to version 0.12 it was called the side drawer. Where: Settings › Single Screen Mode › Side tray. Starts as: On. On the right side, set in under it, moves the tray and its handle from the left edge to the right one. It starts as Off. Open it: Swipe in from the screen's edge, or tap or pull the small handle halfway down it. Close it: Swipe it back, tap or push its handle, tap its arrow (‹ or ›), or tap the game beside it. What's in it: In battle: The enemies' details: weaknesses, what to steal, drops, morph and immunities. Outside battle, Auto: What can be missed here, and the map: the area map in the field, the world map on the world map. Outside battle, Extras: The same as the panel's Extras tab. Always, at the bottom: The seven buttons. This is where Save, Load and Speed are in Single Screen Mode. While the tray is open it comes first: the on-screen pad hides until you close it, and a tap on the game beside it closes it rather than pressing anything. The game itself goes on. The handle glows light yellow while something can be missed where you are:"
+  "text": "Each enemy's name and HP bar, in the top left corner of the battle. Enemies of the same kind get letters, such as Grunt A and Grunt B, and the one you're aiming at turns gold. Where: Settings › Battle › Enemy HP. Starts as: On. It shows while the battle tray is up. Always show, set in under it, keeps it up for the whole battle: between turns, with the tray put away and with the battle tray switched off. It starts as Off."
  },
  {
   "id": "battles-by-touch",
@@ -481,7 +434,7 @@
   "level": 2,
   "chapter": "Battles by touch",
   "words": [],
-  "text": "You can play whole battles by tapping. It works the same on the status panel's Auto tab and in the battle tray."
+  "text": "You can play whole battles by tapping. It works the same in the battle tray and on the status panel's Auto tab, in the sheet."
  },
  {
   "id": "choose-an-action",
@@ -491,7 +444,7 @@
   "words": [
    "Row"
   ],
-  "text": "Wait until it's someone's turn: their card turns green. Tap a command, such as Attack, Magic, Summon, Item, E.Skill or Steal. If a list opens, scroll it and tap the spell, summon, skill, item or Limit. It shows the MP cost or how many you have. Tap the target. Back: Goes back one step: from the target to the list, from the list to the commands. ‹ Change, on the left: Moves this party member to the front or back row. Defend ›, on the right: Defends until their next turn. OK, at the targets: Uses the action on everyone the game is aiming at. The touch pad and a controller keep working at the same time. The gold outline is the game's own cursor, so you can mix tapping and buttons freely."
+  "text": "Wait until it's someone's turn: their card turns green. Tap a command, such as Attack, Magic, Summon, Item, E.Skill or Steal. If a list opens, scroll it and tap the spell, summon, skill, item or Limit. It shows the MP cost or how many you have. Tap the target. Back: Goes back one step: from the target to the list, from the list to the commands. ‹ Change, on the left: Moves this party member to the front or back row. Defend ›, on the right: Defends until their next turn. OK, at the targets: Uses the action on everyone the game is aiming at. The gestures and a controller keep working at the same time. The gold outline is the game's own cursor, so you can mix tapping and buttons freely."
  },
  {
   "id": "pick-a-target",
@@ -542,14 +495,14 @@
   "text": "The game's pointing hand, drawn beside the gold outline on the commands, lists and targets. Where: Settings › Status panel › Hand cursor in battle commands. Starts as: On. With it off, the gold outline stays."
  },
  {
-  "id": "what-still-needs-the-buttons",
-  "title": "What still needs the buttons",
+  "id": "slot-reels",
+  "title": "Slot reels",
   "level": 3,
   "chapter": "Battles by touch",
   "words": [
    "Slot reels"
   ],
-  "text": "A few windows aren't drawn as touch buttons, such as the slot reels of Tifa's and Cait Sith's Limits. With the status panel: The panel says Choose this one with the pad. The reels are in the game's picture. With the battle tray: The tray goes down, so you can see the reels, and the touch pad comes back. The tray returns once the reels are done. Press OK to stop each reel, then OK once more to go on."
+  "text": "Tifa's Limit reels show in the battle tray itself, read from the game as they spin: Each reel shows three of its symbols: Yeah!, Hit ♥ or Miss. The row between the red lines is the one that counts. The reel that stops next has a white edge; a stopped one turns gold. Stop stops the next reel. Once they all have, it turns into a green OK, which goes on. A tap on the game above the tray does the same as Stop or OK. Cait Sith's slots aren't drawn in the tray yet. The tray goes down so you can see the game's own window, and returns once it closes. Tap the game to stop each reel, then once more to go on."
  },
  {
   "id": "saving",
@@ -575,7 +528,7 @@
   "words": [
    "Quick save"
   ],
-  "text": "Save: 💾 Save on the status panel, or at the bottom of the side tray, Select + L1. Load: 📂 Load in the same places, Select + R1. A short message says what happened."
+  "text": "Save: 💾 Save, Select + L1. Load: 📂 Load, Select + R1. A short message says what happened."
  },
  {
   "id": "ten-slots",
@@ -585,7 +538,7 @@
   "words": [
    "Slots"
   ],
-  "text": "Select + Right goes to the next slot and Select + Left to the previous one. Small text at the bottom left of the game shows the slot's number, the place, the play time and when it was saved, or that it's empty. From then on, Save and Load use that slot, also after you restart the app. Saving replaces what was in the slot."
+  "text": "🗂️ Next slot in the sheet goes to the next slot, as does Select + Right on a controller; Select + Left goes to the previous one. Small text at the bottom left of the game shows the slot's number, the place, the play time and when it was saved, or that it's empty. From then on, Save and Load use that slot, also after you restart the app. Saving replaces what was in the slot."
  },
  {
   "id": "pick-up-where-you-left-off",
@@ -593,7 +546,7 @@
   "level": 4,
   "chapter": "Saving",
   "words": [],
-  "text": "iOS can close FF7Recomp while it's in the background, for example when another app needs the memory. Without this, everything since your last save point would be lost. Where: Settings › Pick up where you left off (on unless you turn it off). When it saves: each time FF7Recomp leaves the screen: going Home, opening the app switcher, locking the device, or pulling down Control Center. It saves in its own slot, not one of the ten, and shows no message. It doesn't save on the title screen or while a movie is playing. Next time you tap Play: if that save is there, you're asked Continue where you left off?, with the place, the play time and when it was saved. Continue: The game starts and goes straight back to where you were. Start Normally: The game starts as usual, and that save is deleted. Quitting with ✕ › Quit deletes it too, because you chose to stop. If the app closes unexpectedly, the save from the last time it left the screen is still offered."
+  "text": "iOS can close FF7Recomp while it's in the background, for example when another app needs the memory. Without this, everything since your last save point would be lost. Where: Settings › Pick up where you left off (on unless you turn it off). When it saves: each time FF7Recomp leaves the screen: going Home, opening the app switcher, locking the device, or pulling down Control Center. It saves in its own slot, not one of the ten, and shows no message. It doesn't save on the title screen or while a movie is playing. Next time you tap Play: if that save is there, you're asked Continue where you left off?, with the place, the play time and when it was saved. Continue: The game starts and goes straight back to where you were. Start Normally: The game starts as usual, and that save is deleted. Quitting with ⏻ › Quit deletes it too, because you chose to stop. If the app closes unexpectedly, the save from the last time it left the screen is still offered."
  },
  {
   "id": "when-a-state-cant-be-saved-or-loaded",
@@ -665,7 +618,7 @@
   "level": 3,
   "chapter": "Game boosters",
   "words": [],
-  "text": "While you play: The seven buttons, or the Extras tab, Speed, Slow, No battles, Battle+. Every time the game starts: Settings › Game boosters, The same except Slow, plus EXP, AP, Gil and Save anywhere. What you set in Settings is how each game starts. You can still switch it while you play."
+  "text": "While you play: The sheet's buttons, or the Extras tab, Speed, Slow, No battles, Battle+. Every time the game starts: Settings › Game boosters, The same except Slow, plus EXP, AP, Gil and Save anywhere. What you set in Settings is how each game starts. You can still switch it while you play."
  },
  {
   "id": "speed",
@@ -738,7 +691,7 @@
   "words": [
    "Black bars"
   ],
-  "text": "Widens the picture to the edges of the screen, so there are no bars. In 16:9 it fills a sideways screen. Held upright, it widens the picture to the screen's sides. Where: Settings › Display › Stretch to fill. Starts as: Off on iPhone, On on iPad."
+  "text": "Widens the picture to the edges of the screen, so there are no bars. In 16:9 it fills a sideways screen. Where: Settings › Display › Stretch to fill. Starts as: Off on iPhone, On on iPad."
  },
  {
   "id": "frame-rate",
@@ -798,7 +751,7 @@
   "words": [
    "Reflection"
   ],
-  "text": "A soft, blurred mirror of the game below the picture, behind the status panel and the touch pad. Where: Settings › Display › Screen reflection. Starts as: On, with Reflection strength at 150%. The slider goes from 10% to 200%. Works on: an iPhone Duo held upright, open or half-folded; an iPad held upright; and an iPad held sideways in 16:9, with Stretch to fill and Side by side off It uses more battery, most of all at 120 FPS."
+  "text": "A soft, blurred mirror of the game below the picture, in the space a 16:9 picture leaves on an iPad. Where: Settings › Display › Screen reflection. Starts as: On, with Reflection strength at 150%. The slider goes from 10% to 200%. Works on: an iPad, in 16:9, with Stretch to fill off. It uses more battery, most of all at 120 FPS."
  },
  {
   "id": "screen-filter",
@@ -1051,7 +1004,7 @@
    "Offline",
    "Walkthrough"
   ],
-  "text": "Reads a walkthrough right beside the game. This is for guides about the game itself; FF7Recomp doesn't come with one. Where: 📖 beside ✕, while you play."
+  "text": "Reads a walkthrough right beside the game. This is for guides about the game itself; FF7Recomp doesn't come with one. Where: 📖 at the top right of the sheet, while you play."
  },
  {
   "id": "add-a-guide",
@@ -1061,7 +1014,7 @@
   "words": [
    "GameFAQs"
   ],
-  "text": "From GameFAQs: Tap 📖, then Find guides on GameFAQs. If a guide is already open, tap its name at the top first. Open the guide you like. Tap Save guide. Guides split over several pages are saved as one. It's then on your device and works without internet. Your own files: tap Add a guide from Files… and pick TXT, HTML or PDF files. You can also copy them to Files › FF7Recomp › Guides."
+  "text": "From GameFAQs: Open the sheet, tap 📖, then Find guides on GameFAQs. If a guide is already open, tap its name at the top first. Open the guide you like. Tap Save guide. Guides split over several pages are saved as one. It's then on your device and works without internet. Your own files: tap Add a guide from Files… and pick TXT, HTML or PDF files. You can also copy them to Files › FF7Recomp › Guides."
  },
  {
   "id": "read-it",
@@ -1069,7 +1022,7 @@
   "level": 3,
   "chapter": "Guide reader",
   "words": [],
-  "text": "‹: Goes back after you followed a link in the guide. The guide's name: Switches between your guides, or adds one. Small A and large A: Makes the text smaller or larger. Not for PDFs. Magnifying glass: Finds a word in the guide. ✕ in the guide's bar: Closes the guide, not the game. Each guide remembers where you were. With the status panel: In the panel's place. The game goes on, so you can read and play. Single Screen Mode: On the whole screen. The game pauses until you close it."
+  "text": "‹: Goes back after you followed a link in the guide. The guide's name: Switches between your guides, or adds one. Small A and large A: Makes the text smaller or larger. Not for PDFs. Magnifying glass: Finds a word in the guide. ✕ in the guide's bar: Closes the guide, not the game. Each guide remembers where you were. It opens on the whole screen, and the game pauses until you close it."
  },
  {
   "id": "updates",
@@ -1178,7 +1131,7 @@
   "level": 3,
   "chapter": "Help and problem reports",
   "words": [],
-  "text": "The touch buttons are gone: A controller is connected, or On-screen pad is set to Never show. One touch button is missing: Settings › Controls › Buttons shown… › Show all. OK and Back are swapped on my controller: They go by place: OK is on the right, Back at the bottom. See Game controllers. The status panel isn't there: Hold an iPhone Duo or iPad upright, or turn on Side by side. The battle tray doesn't come up: Hold the device sideways, with Side by side off, Battle tray on and no controller connected. If you put it away, it's back next turn. Single Screen Mode isn't in Settings: Side by side is on. Turn it off."
+  "text": "A gesture does nothing: Edge swipes start right at the edge: within a finger's width of the top or bottom. Two- and three-finger taps need the fingers down together. OK and Back are swapped on my controller: They go by place: OK is on the right, Back at the bottom. See Game controllers. Where's the status panel?: Swipe up from the bottom edge: it's in the sheet. The battle tray doesn't come up: Settings › Battle › Battle tray is off. If you put it away, it's back next turn."
  },
  {
   "id": "saves-mods-and-sound",
@@ -1197,7 +1150,7 @@
    "Crash",
    "Logs"
   ],
-  "text": "Report a problem sends a report to FF7Recomp's page on GitHub with everything needed to look into it. It's in three places: Settings › Help › Report a problem. In the game: the ✕ button, then Report a Problem. The game pauses while you write. After a crash: the main page asks by itself. Write a few words about what happened: the place or battle, and what you did just before. You can leave it empty. Tap Send Report. The report carries the version, your device model and iOS version, your settings, your mods, and the game's logs. What's sent shows all of it before you send. It's posted publicly, with no names, accounts or saves in it. Turn off Include logs to send only your words. The first time, FF7Recomp asks you to sign in to GitHub (an account is free): Tap Sign In to GitHub and Send. FF7Recomp copies a code and opens GitHub. Sign in there, paste the code and approve. FF7Recomp may only open reports for you; it can't do anything else on your account. Come back to FF7Recomp. The report sends by itself. After that, a report is two taps. To sign out, tap your GitHub name under the Send button. Rather not sign in in the app? Open GitHub's Form Instead fills in GitHub's report form in Safari; sign in there and tap Submit. Share Logs as a Zip (also Settings › Help › Share logs) packs the full logs to attach yourself. The logs are also in Files › On My iPhone › FF7Recomp › Logs. Is it about speed? Turn on Settings › Help › Performance stats first and play for a few minutes. It adds the frame rate to the logs every 5 seconds."
+  "text": "Report a problem sends a report to FF7Recomp's page on GitHub with everything needed to look into it. It's in three places: Settings › Help › Report a problem. In the game: ⏻ in the sheet, then Report a Problem. The game pauses while you write. After a crash: the main page asks by itself. Write a few words about what happened: the place or battle, and what you did just before. You can leave it empty. Tap Send Report. The report carries the version, your device model and iOS version, your settings, your mods, and the game's logs. What's sent shows all of it before you send. It's posted publicly, with no names, accounts or saves in it. Turn off Include logs to send only your words. The first time, FF7Recomp asks you to sign in to GitHub (an account is free): Tap Sign In to GitHub and Send. FF7Recomp copies a code and opens GitHub. Sign in there, paste the code and approve. FF7Recomp may only open reports for you; it can't do anything else on your account. Come back to FF7Recomp. The report sends by itself. After that, a report is two taps. To sign out, tap your GitHub name under the Send button. Rather not sign in in the app? Open GitHub's Form Instead fills in GitHub's report form in Safari; sign in there and tap Submit. Share Logs as a Zip (also Settings › Help › Share logs) packs the full logs to attach yourself. The logs are also in Files › On My iPhone › FF7Recomp › Logs. Is it about speed? Turn on Settings › Help › Performance stats first and play for a few minutes. It adds the frame rate to the logs every 5 seconds."
  },
  {
   "id": "every-setting",
@@ -1205,7 +1158,7 @@
   "level": 2,
   "chapter": "Every setting",
   "words": [],
-  "text": "In the order of the Settings page. The middle column links to the details. User guide: This guide. Appearance: System, Light or Dark, System. Display: Picture, 16:9 widescreen. Frame rate: Original, fixed. Keep normal speed: On. Stretch to fill: Off; On on iPad. Advanced lighting: Off. Off in battles, under Advanced lighting: Off. Shadow detail, under Advanced lighting: High. Screen filter: Off. RetroArch shader: Off. HDR highlights: Off. Screen glow: Off. Screen reflection: On. Reflection strength, under Screen reflection: 150%. Status panel: Missable warnings, On. Hand cursor in battle commands: On. Side by side: Off. Swap sides, under Side by side: Off. Single Screen Mode: Battle tray, On. Enemy HP: On. Always show, under Enemy HP: Off. Side tray: On. On the right side, under Side tray: Off. Controls: On-screen pad, Hide with a controller. Buttons shown…: All. Size and layout…. Always run: Off. Hold OK to repeat in battles: Off. Rumble: Off. Sound: Set the volumes here, Off. Music and Sound effects, under it: 100%. Game boosters: Speed button, Start at, Draw fewer frames, 1×, 2×, 3×; 1×; On. No random battles: Off. Battle+: Off. EXP, AP and Gil: 1×. Save anywhere: Off. Achievements: Steam achievements, Signed out. RetroAchievements: Signed out. Saves: Steam Cloud saves, Off. Game files: Game files… and Remove game files. Help: Share logs and Report a problem. Performance stats: Off. About: The version you have."
+  "text": "In the order of the Settings page. The middle column links to the details. User guide: This guide. Appearance: System, Light or Dark, System. Display: Picture, 16:9 widescreen. Frame rate: Original, fixed. Keep normal speed: On. Stretch to fill: Off; On on iPad. Advanced lighting: Off. Off in battles, under Advanced lighting: Off. Shadow detail, under Advanced lighting: High. Screen filter: Off. RetroArch shader: Off. HDR highlights: Off. Screen glow: Off. Screen reflection: On. Reflection strength, under Screen reflection: 150%. Status panel: Missable warnings, On. Hand cursor in battle commands: On. Battle: Battle tray, On. Enemy HP: On. Always show, under Enemy HP: Off. Controls: Always run, Off. Hold OK to repeat in battles: Off. Rumble: Off. Sound: Set the volumes here, Off. Music and Sound effects, under it: 100%. Game boosters: Speed button, Start at, Draw fewer frames, 1×, 2×, 3×; 1×; On. No random battles: Off. Battle+: Off. EXP, AP and Gil: 1×. Save anywhere: Off. Achievements: Steam achievements, Signed out. RetroAchievements: Signed out. Saves: Steam Cloud saves, Off. Game files: Game files… and Remove game files. Help: Share logs and Report a problem. Performance stats: Off. About: The version you have."
  },
  {
   "id": "a-z-index",

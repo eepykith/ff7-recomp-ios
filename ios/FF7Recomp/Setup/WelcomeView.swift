@@ -27,7 +27,7 @@ struct WelcomeView: View {
                         point("checkmark.seal.fill", .green, "Built from your own Steam copy",
                               "The game program and its data in English, French, German and Spanish are checked and in this app.")
                         point("gamecontroller.fill", .accentColor, "Play with touch or a controller",
-                              "The on-screen pad and a connected controller work together. Move and resize the pad in Settings › Controls › Size and layout.")
+                              "Touch the game itself: drag to walk, tap for OK, two fingers for Back, swipe up for the status panel. A connected controller works alongside.")
                         point("puzzlepiece.extension.fill", .purple, "Mods are unlocked",
                               "Mods › Get Mods downloads 7th Heaven mods; your own .iro files go in the Files app › FF7Recomp › Mods.")
                         point("trophy.fill", Color(red: 0.85, green: 0.65, blue: 0.15), "Steam achievements, if you like",

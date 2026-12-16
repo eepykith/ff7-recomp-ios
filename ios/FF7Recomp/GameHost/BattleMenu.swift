@@ -39,7 +39,8 @@ struct BattleMenuState: Decodable, Equatable {
     }
 
     /// The open window: -1 nobody choosing, 0 a target, 1 the commands, 2 Change, 3 Defend,
-    /// 4 E.Skill, 5 Item, 6 Magic, 7 Summon, 0x18 Limit; others (slot reels, ...) are left to the pad.
+    /// 4 E.Skill, 5 Item, 6 Magic, 7 Summon, 0x18 Limit, 0x1B Tifa's reels; others (Cait Sith's
+    /// slots, ...) are left to the game's own window.
     var st = -1
     /// The party slot choosing (0-2), or -1.
     var who = -1
@@ -54,12 +55,32 @@ struct BattleMenuState: Decodable, Equatable {
     /// (the party's own `limit` is the last battle's).
     var lim: [Int] = []
     var limReady = 0
+    /// Tifa's Limit reels (window 0x1B), as the core reads them.
+    var reels: Reels?
+
+    struct Reels: Decodable, Equatable {
+        struct Reel: Decodable, Equatable {
+            /// The five symbols the game draws, top to bottom: 0 Miss, 1 Hit, 2 Yeah!. Rows 1-3
+            /// show in its window; row 2 is the one that counts.
+            var s: [Int] = []
+            /// How far the reel has turned past them, in quarters of a symbol (0-3).
+            var o = 0
+            /// 1 once stopped.
+            var d = 0
+        }
+        /// "tifa"
+        var k = ""
+        /// How many reels are stopped: OK stops the next one, and once all are, OK goes on.
+        var stop = 0
+        var r: [Reel] = []
+        var allStopped: Bool { stop >= r.count }
+    }
 
     var choosing: Bool { st >= 0 && who >= 0 }
 
-    /// Someone is choosing in a window BattleMenuView doesn't draw (Tifa's and Cait Sith's slot
-    /// reels, ...): the game's own is the one to look at, with the pad.
-    var needsPad: Bool { choosing && st > 3 && list == nil }
+    /// Someone is choosing in a window BattleMenuView doesn't draw (Cait Sith's slots, ...): the
+    /// game's own is the one to look at, with gestures. Tifa's reels are drawn (`reels`).
+    var needsPad: Bool { choosing && st > 3 && list == nil && reels == nil }
 
     /// A party slot's Limit gauge in this battle, 0...1 (1 when ready).
     func limit(_ slot: Int) -> Double {
@@ -67,7 +88,7 @@ struct BattleMenuState: Decodable, Equatable {
         return slot < lim.count ? min(254, Double(lim[slot])) / 255 : 0
     }
 
-    private enum CodingKeys: String, CodingKey { case st, who, cc, cmds, list, tgt, busy, xmax, lim, limReady = "ready" }
+    private enum CodingKeys: String, CodingKey { case st, who, cc, cmds, list, tgt, busy, xmax, lim, limReady = "ready", reels }
     init() {}
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -81,6 +102,7 @@ struct BattleMenuState: Decodable, Equatable {
         xmax = try c.decodeIfPresent(Int.self, forKey: .xmax) ?? 0
         lim = try c.decodeIfPresent([Int].self, forKey: .lim) ?? []
         limReady = try c.decodeIfPresent(Int.self, forKey: .limReady) ?? 0
+        reels = try c.decodeIfPresent(Reels.self, forKey: .reels)
     }
 }
 
@@ -170,7 +192,7 @@ struct BattleMenuView: View {
         case 5: return "Item"
         case 6: return "Magic"
         case 7: return "Summon"
-        case 0x18: return "Limit"
+        case 0x18, 0x1B: return "Limit"
         default: return menu.who < party.count ? party[menu.who].name : ""
         }
     }
@@ -181,8 +203,89 @@ struct BattleMenuView: View {
         case 1, 2, 3: commands
         case 0: if wide { wideTargets } else { targets }
         default:
-            if let list = menu.list { entries(list) } else { padOnly }   // BattleMenuState.needsPad
+            if let reels = menu.reels { reelsView(reels) }
+            else if let list = menu.list { entries(list) } else { padOnly }   // BattleMenuState.needsPad
         }
+    }
+
+    // ---- Tifa's reels ------------------------------------------------------------------------
+
+    /// Tifa's Limit reels, drawn from the game's own (the core reads each reel's symbols and how
+    /// far it has turned): three symbols each, the middle one the one that counts, and Stop,
+    /// which presses OK as the game's own button would. Once every reel is stopped it reads OK
+    /// and goes on. A tap on the game outside the tray is OK too.
+    private func reelsView(_ reels: BattleMenuState.Reels) -> some View {
+        GeometryReader { geo in
+            let gap: CGFloat = 8
+            let stopW = min(200, geo.size.width * 0.28)
+            let reelW = min(150, (geo.size.width - stopW - gap * CGFloat(reels.r.count + 1)) / CGFloat(max(1, reels.r.count)))
+            HStack(spacing: gap) {
+                Spacer(minLength: 0)
+                ForEach(reels.r.indices, id: \.self) { i in
+                    reelColumn(reels.r[i], next: !reels.allStopped && i == reels.stop)
+                        .frame(width: reelW)
+                }
+                Spacer(minLength: 0)
+                Button { PadInput.shared.tap(UInt16(FF7_PAD_B)) } label: {
+                    Text(reels.allStopped ? "OK" : "Stop")
+                        .font(.system(size: 26, weight: .heavy))
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background(RoundedRectangle(cornerRadius: 14)
+                            .fill(reels.allStopped ? Color(red: 0.16, green: 0.62, blue: 0.33) : Color(red: 0.8, green: 0.22, blue: 0.24)))
+                        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(.white.opacity(0.85), lineWidth: 2))
+                }
+                .buttonStyle(BattleButtonStyle())
+                .frame(width: stopW)
+            }
+            .frame(height: geo.size.height)
+        }
+        .padding(4)
+    }
+
+    /// One reel: rows 1-3 of the five the game draws, moved down by how far it has turned, in a
+    /// white window like the game's; the middle row is marked, and a stopped reel turns gold.
+    private func reelColumn(_ reel: BattleMenuState.Reels.Reel, next: Bool) -> some View {
+        GeometryReader { geo in
+            let rowH = geo.size.height / 3
+            let shift = CGFloat(reel.o) * rowH / 4
+            ZStack(alignment: .top) {
+                Color.white
+                VStack(spacing: 0) {
+                    ForEach(0..<reel.s.count, id: \.self) { r in
+                        Self.reelSymbol(reel.s[r], size: rowH * 0.5).frame(height: rowH)
+                    }
+                }
+                .offset(y: shift - rowH)          // row 0 sits just above the window
+            }
+            .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
+            .clipped()
+            .overlay {
+                // the row that counts
+                Rectangle().strokeBorder(Color(red: 0.95, green: 0.25, blue: 0.3), lineWidth: 2)
+                    .frame(height: rowH).padding(.horizontal, 1)
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: 6)
+                    .strokeBorder(reel.d == 1 ? Color(red: 1, green: 0.82, blue: 0.29) : next ? .white : .white.opacity(0.4),
+                                  lineWidth: reel.d == 1 || next ? 3 : 1)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 6))
+        }
+    }
+
+    private static func reelSymbol(_ s: Int, size: CGFloat) -> some View {
+        Group {
+            switch s {
+            case 2: Text("Yeah!").foregroundStyle(Color(red: 0.85, green: 0.6, blue: 0))
+            case 1: Text("Hit \u{2665}").foregroundStyle(Color(red: 0.1, green: 0.55, blue: 0.25))
+            default: Text("Miss").foregroundStyle(Color(red: 0.75, green: 0.12, blue: 0.16))
+            }
+        }
+        .font(.system(size: max(10, size), weight: .heavy))
+        .lineLimit(1)
+        .minimumScaleFactor(0.5)
+        .frame(maxWidth: .infinity)
     }
 
     // ---- commands ----------------------------------------------------------------------------
@@ -620,7 +723,7 @@ struct BattleMenuView: View {
     private static let limitCommand = 0x14
 
     private var padOnly: some View {
-        Text("Choose this one with the pad")
+        Text("Choose in the game's own window: tap the game for OK, two fingers for Back")
             .font(.system(size: 13, weight: .semibold))
             .foregroundStyle(CompanionPanel.soft)
             .frame(maxWidth: .infinity, maxHeight: .infinity)

@@ -1,7 +1,7 @@
 import Foundation
 import GameController
 
-/// The game's one XInput-style pad (ff7_platform_set_pad), fed by the on-screen pad and any
+/// The game's one XInput-style pad (ff7_platform_set_pad), fed by the touch gestures and any
 /// connected game controller at once: buttons are OR-ed; sticks and triggers come from the
 /// controller.
 final class PadInput {
@@ -10,6 +10,7 @@ final class PadInput {
     private let lock = NSLock()
     private var touchButtons: UInt16 = 0
     private var tapButtons: UInt16 = 0
+    private var heldButtons: UInt16 = 0
     private var pad = ControllerState()
     private var observers: [NSObjectProtocol] = []
 
@@ -21,7 +22,7 @@ final class PadInput {
 
     // MARK: touch
 
-    /// The on-screen pad's buttons under the fingers. Goes to the engine at once; the engine
+    /// The buttons the touch gestures hold. Goes to the engine at once; the engine
     /// keeps every tap visible for a game frame (ff7_platform_set_pad), so none is lost.
     func setTouchButtons(_ buttons: UInt16) {
         lock.lock(); touchButtons = buttons; lock.unlock()
@@ -37,6 +38,17 @@ final class PadInput {
             lock.lock(); tapButtons &= ~bit; lock.unlock()
             push()
         }
+    }
+
+    /// Buttons held until released (the sheet's Run away: L1 and R1 together).
+    func setHeld(_ bits: UInt16, _ on: Bool) {
+        lock.lock(); if on { heldButtons |= bits } else { heldButtons &= ~bits }; lock.unlock()
+        push()
+    }
+
+    func isHeld(_ bits: UInt16) -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        return heldButtons & bits == bits
     }
 
     // MARK: game controllers
@@ -108,11 +120,11 @@ final class PadInput {
 
     private func push() {
         lock.lock()
-        let touch = touchButtons | tapButtons, c = pad
+        let touch = touchButtons | tapButtons | heldButtons, c = pad
         lock.unlock()
         let buttons = touch | c.buttons
         // D-pad presses stay button bits only: FFNx turns them into the game's directions
-        // (dpad_up etc.), so the touch pad needs no faked stick. Sticks and triggers come only
+        // (dpad_up etc.), so the gestures need no faked stick. Sticks and triggers come only
         // from a real controller.
         EngineBridge.setPad(buttons: buttons, lt: c.lt, rt: c.rt, lx: c.lx, ly: c.ly, rx: c.rx, ry: c.ry)
     }

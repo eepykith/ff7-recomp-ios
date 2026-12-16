@@ -2,7 +2,8 @@ import SwiftUI
 import UIKit
 
 /// TV mode: with a TV connected (AirPlay Screen Mirroring, or a cable), the game plays on the TV
-/// and the device shows the status panel full screen, with the on-screen pad beside it.
+/// and the device becomes the touch surface: the gestures, the battle tray and the sheet
+/// (GameHostView, experimental branch).
 ///
 /// iOS gives the app a second scene for the TV (the external-display role: from iOS 27 offered by
 /// the play view, TVAccessory; before that AppDelegate). Its

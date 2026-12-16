@@ -722,7 +722,12 @@ struct CompanionDeck: View {
     static let gold = Color(red: 1, green: 0.82, blue: 0.29)
     let state: CompanionSnapshot
     let columns: Int
+    /// A second row with the buttons no gesture has (the sheet): Start, Select, the next save
+    /// state slot, and Run away.
+    var keys = false
     let onNote: (String) -> Void
+
+    static let runAway = UInt16(FF7_PAD_LEFT_SHOULDER | FF7_PAD_RIGHT_SHOULDER)
 
     private enum Command: Int { case speed = 1, save = 2, load = 3, battles = 4, battlePlus = 5, slow = 6 }
 
@@ -738,9 +743,29 @@ struct CompanionDeck: View {
             ("🛡️", "No battles", state.noenc == 1, { send(.battles) }),
             ("✚", "Battle+", state.bplus == 1, { send(.battlePlus) }),
         ]
+        let battle = state.mode == "battle"
+        let running = PadInput.shared.isHeld(Self.runAway)
+        let more: [(icon: String, name: String, on: Bool, action: () -> Void)] = [
+            ("▶︎", "Start", false, { PadInput.shared.tap(UInt16(FF7_PAD_START)) }),
+            ("◉", "Select", false, { PadInput.shared.tap(UInt16(FF7_PAD_BACK)) }),
+            // the core's Select + Right: the next of the ten slots, named on the game
+            ("🗂️", "Next slot", false, { PadInput.shared.tap(UInt16(FF7_PAD_BACK | FF7_PAD_DPAD_RIGHT)) }),
+            // L1 and R1 held until the party gets away (GameHostView lets go when the battle ends)
+            ("🏃", running ? "Running…" : "Run away", running, { if battle || running { PadInput.shared.setHeld(Self.runAway, !running) } }),
+        ]
+        VStack(spacing: Self.spacing) {
+            row(items)
+            if keys { row(more) }
+        }
+        .frame(height: keys ? Self.rowHeight * 2 + Self.spacing : Self.rowHeight)
+        .disabled(state.ready != 1)
+        .opacity(state.ready == 1 ? 1 : 0.4)
+    }
+
+    private func row(_ items: [(icon: String, name: String, on: Bool, action: () -> Void)]) -> some View {
         GeometryReader { g in
             // as on Android: icon and name the same size, 30 units on a 160-unit-wide button
-            let width = (g.size.width - Self.spacing * CGFloat(items.count - 1)) / CGFloat(items.count)
+            let width = (g.size.width - Self.spacing * CGFloat(columns - 1)) / CGFloat(columns)
             let size = min(13, max(8, width * 30 / 160))
             HStack(spacing: Self.spacing) {
                 ForEach(items.indices, id: \.self) { i in
@@ -751,8 +776,6 @@ struct CompanionDeck: View {
             }
         }
         .frame(height: Self.rowHeight)
-        .disabled(state.ready != 1)
-        .opacity(state.ready == 1 ? 1 : 0.4)
     }
 
     private func label(_ icon: String, _ text: String, on: Bool, size: CGFloat) -> some View {

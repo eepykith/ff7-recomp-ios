@@ -3,7 +3,8 @@ import SwiftUI
 /// Direct touch's companion (docs/direct-touch-plan.md): the status panel and its buttons, with
 /// the guide and Quit, in a sheet that rises from the bottom of the game (swipe up from the
 /// bottom edge). While it is open the game runs in near-pause slow motion (GameSpeed), and the
-/// speed it had comes back when it closes. Tap above it or drag it down to close.
+/// speed it had comes back when it closes. Close it with its button or drag it down; a tap
+/// beside it is OK.
 struct CompanionSheet: View {
     let state: CompanionSnapshot
     /// The speed the game had before the sheet slowed it: the deck's Speed and Slow show this.
@@ -23,9 +24,10 @@ struct CompanionSheet: View {
             let width = min(geo.size.width - 16, landscape ? 720 : 760)
             let height = landscape ? geo.size.height - 24 : min(geo.size.height * 0.62, 900)
             ZStack(alignment: .bottom) {
+                // a tap on the game beside the sheet is OK, as it is with the sheet down
                 Color.black.opacity(0.35)
                     .contentShape(Rectangle())
-                    .onTapGesture(perform: onClose)
+                    .onTapGesture { PadInput.shared.tap(UInt16(FF7_PAD_B)) }
                 VStack(spacing: 8) {
                     header
                     CompanionPanel(state: state, reserveTrailing: 0, reserveOutside: false)
@@ -40,7 +42,7 @@ struct CompanionSheet: View {
                                     .transition(.opacity)
                             }
                         }
-                    CompanionDeck(state: deckState, columns: 7, onNote: onNote)
+                    CompanionDeck(state: deckState, columns: 7, keys: true, onNote: onNote)
                 }
                 .padding(.horizontal, 8)
                 .padding(.bottom, max(geo.safeAreaInsets.bottom, 8))

@@ -79,7 +79,7 @@ struct GameHostView: View {
                 // Screen reflection: only an iPad, when the 16:9 picture leaves a band below it
                 // (it then keeps to the top)
                 let iPad = hingeOpen == nil && PlayOrientation.isNear4by3(geo.size)
-                let reflect = screenReflection && iPad && !stretch
+                let reflect = screenReflection && iPad && !stretch && !tv.playsOnTV
                     && PlayLayout.reflectsInLandscape(size: geo.size, aspect: AspectMode.playing.ratio)
                 let layout = PlayLayout(size: geo.size, safe: safe, aspect: AspectMode.playing.ratio,
                                         pictureAtTop: reflect)
@@ -94,12 +94,30 @@ struct GameHostView: View {
                     // screen on its side (no bars, no glow)
                     let fill = stretch && AspectMode.playing == .widescreen && !reflect
                     let glow = screenGlow && !reflect && !fill ? Self.glowScale(picture: layout.picture, in: geo.size) : 0
-                    MetalSurfaceView(reflection: reflect, glowScale: glow)
-                        .frame(width: layout.picture.width, height: layout.picture.height)
-                        .scaleEffect(x: fill ? geo.size.width / max(layout.picture.width, 1) : 1,
-                                     y: fill ? geo.size.height / max(layout.picture.height, 1) : 1)
-                        .offset(x: fill ? (geo.size.width - layout.picture.width) / 2 : layout.picture.minX,
-                                y: fill ? (geo.size.height - layout.picture.height) / 2 : layout.picture.minY)
+                    if tv.playsOnTV {
+                        // TV mode: the game is on the TV (TVScreen), and this screen is where
+                        // you touch it: the same gestures, the battle tray and the sheet
+                        VStack(spacing: 10) {
+                            Image(systemName: "tv")
+                                .font(.system(size: 44, weight: .light))
+                            Text("Playing on the TV")
+                                .font(.title3.weight(.semibold))
+                            Text("Touch here as you would the game: drag to walk, tap for OK, two fingers for Back, swipe up for the status panel.")
+                                .font(.callout)
+                                .multilineTextAlignment(.center)
+                                .frame(maxWidth: 420)
+                        }
+                        .foregroundStyle(.white.opacity(0.28))
+                        .frame(width: geo.size.width, height: geo.size.height)
+                        .allowsHitTesting(false)
+                    } else {
+                        MetalSurfaceView(reflection: reflect, glowScale: glow)
+                            .frame(width: layout.picture.width, height: layout.picture.height)
+                            .scaleEffect(x: fill ? geo.size.width / max(layout.picture.width, 1) : 1,
+                                         y: fill ? geo.size.height / max(layout.picture.height, 1) : 1)
+                            .offset(x: fill ? (geo.size.width - layout.picture.width) / 2 : layout.picture.minX,
+                                    y: fill ? (geo.size.height - layout.picture.height) / 2 : layout.picture.minY)
+                    }
 
                     // Screen glow: FF7MetalView draws a small, blurred and dimmed copy of the picture
                     // behind it, enlarged over the bars (nothing is laid over the game's layer, so it
@@ -410,8 +428,13 @@ struct GameHostView: View {
             EventLog.write("silence hint \(EventLog.audioState())")
         }
         .onChange(of: tv.connected) { _, on in EventLog.write(on ? "TV mode: the game on the TV" : "TV mode off: the game back here") }
+        .onChange(of: companion.mode) { _, mode in
+            // the sheet's Run away holds L1 and R1 until the battle is over
+            if mode != "battle" { PadInput.shared.setHeld(CompanionDeck.runAway, false) }
+        }
         .onDisappear {
             PadInput.shared.setTouchButtons(0)
+            PadInput.shared.setHeld(CompanionDeck.runAway, false)
             tv.gameOpen = false
             PadInput.shared.stopControllers()
             ff7_platform_set_paused(0)
