@@ -210,8 +210,9 @@ struct PanelEnemyDetails: View {
     }
 }
 
-/// Materia: each party member's equipped materia, level stars and AP toward the next level.
-struct PanelMateria: View {
+/// The Materia tab's plain list, for a game built by an engine that doesn't send the slots
+/// (PanelMateria): each party member's equipped materia, level stars and AP toward the next level.
+struct PanelMateriaList: View {
     let party: [CompanionSnapshot.Member]
 
     var body: some View {

@@ -10,11 +10,8 @@ struct CompanionSnapshot: Decodable, Equatable {
         /// Equipped weapon, armor and accessory names, and the materia in them.
         var wpn = "", arm = "", acc = ""
         var mat: [Materia] = []
-    }
-    /// One equipped materia: AP, AP for the next level (-1 mastered, -2 no levels), level and
-    /// levels, and whether it sits in the armor.
-    struct Materia: Decodable, Equatable, Hashable {
-        var n = "", ap = 0, nx = -2, lv = 1, lvs = 1, arm = 0
+        /// The weapon's eight slots, then the armor's (MateriaTab.swift); empty from an older engine.
+        var slots: [Int] = []
     }
     /// An enemy on the battle screen, with what Sense would tell (the core's enemy_details).
     struct Enemy: Decodable, Equatable {
@@ -156,7 +153,7 @@ struct CompanionSnapshot: Decodable, Equatable {
 }
 
 extension CompanionSnapshot.Member {
-    private enum CodingKeys: String, CodingKey { case name, id, lv, hp, mhp, mp, mmp, limit, limlv, atb, queued, wpn, arm, acc, mat }
+    private enum CodingKeys: String, CodingKey { case name, id, lv, hp, mhp, mp, mmp, limit, limlv, atb, queued, wpn, arm, acc, mat, ws, `as` }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
@@ -174,6 +171,8 @@ extension CompanionSnapshot.Member {
         arm = try c.decodeIfPresent(String.self, forKey: .arm) ?? ""
         acc = try c.decodeIfPresent(String.self, forKey: .acc) ?? ""
         mat = (try? c.decodeIfPresent([CompanionSnapshot.Materia].self, forKey: .mat)) ?? []
+        if let w = try? c.decodeIfPresent([Int].self, forKey: .ws), let a = try? c.decodeIfPresent([Int].self, forKey: .`as`),
+           w.count == 8, a.count == 8 { slots = w + a }
     }
 }
 
@@ -406,15 +405,40 @@ struct CompanionPanel: View {
         let others = (0..<min(3, state.party.count)).filter { $0 != who }
         let next = others.filter { !state.party[$0].queued }
             .max { (Self.ready(state.party[$0]) ? 70000 : state.party[$0].atb) < (Self.ready(state.party[$1]) ? 70000 : state.party[$1].atb) }
-        return Looks { HStack(spacing: 8) {
+        return Looks { GeometryReader { g in
+            classicTurn(me, lim, others, next, width: g.size.width)
+        }
+        .frame(height: 60) } new: { RefinedTurnCard(state: state, others: others, next: next) }
+    }
+
+    /// Classic's turn strip. On a panel narrower than its pieces need (Side by side, small
+    /// iPhones) HP and MP go under the name, and the others' boxes give way, so nothing is cut off.
+    private func classicTurn(_ me: CompanionSnapshot.Member, _ lim: Double, _ others: [Int], _ next: Int?, width: CGFloat) -> some View {
+        let narrow = width < 380 && !others.isEmpty
+        let name = Text("\(me.name)'s turn")
+            .font(.system(size: 13, weight: .bold))
+            .lineLimit(1).minimumScaleFactor(0.6)
+        let hp = Text("HP \(me.hp)/\(me.mhp)").foregroundStyle(Self.levelColor(me.hp, me.mhp, .white))
+        let mp = Text("MP \(me.mp)/\(me.mmp)").foregroundStyle(Self.levelColor(me.mp, me.mmp, Self.soft))
+        return HStack(spacing: 8) {
             PortraitView(member: me, limitReady: lim >= 1)
             // the name over the Limit bar, and beside them HP over MP, both in full, as the
             // battle tray has them
-            HStack(alignment: .center, spacing: 8) {
+            if narrow {
+                VStack(alignment: .leading, spacing: 1) {
+                    HStack(spacing: 6) {
+                        name.layoutPriority(1)
+                        LimitBar(fraction: lim).frame(minWidth: 14)
+                            .accessibilityLabel(lim >= 1 ? "Limit ready" : "Limit \(Int(lim * 100)) percent")
+                    }
+                    VStack(alignment: .leading, spacing: 1) { hp; mp }
+                        .font(.system(size: 11, weight: .semibold).monospacedDigit())
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            } else { HStack(alignment: .center, spacing: 8) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("\(me.name)'s turn")
-                        .font(.system(size: 13, weight: .bold))
-                        .lineLimit(1).minimumScaleFactor(0.6)
+                    name
                     HStack(spacing: 6) {
                         Text(lim >= 1 ? "LIMIT!" : "Limit")
                             .font(.system(size: 10, weight: .bold))
@@ -425,14 +449,14 @@ struct CompanionPanel: View {
                 }
                 .frame(maxWidth: .infinity)
                 VStack(alignment: .trailing, spacing: 1) {
-                    Text("HP \(me.hp)/\(me.mhp)").foregroundStyle(Self.levelColor(me.hp, me.mhp, .white))
-                    Text("MP \(me.mp)/\(me.mmp)").foregroundStyle(Self.levelColor(me.mp, me.mmp, Self.soft))
+                    hp
+                    mp
                 }
                 .font(.system(size: 11, weight: .semibold).monospacedDigit())
                 .lineLimit(1).minimumScaleFactor(0.7)
                 .fixedSize()
             }
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity) }
 
             // the others, inside the same window (as Android's): face, name and HP, the ATB around them
             if !others.isEmpty { VStack(spacing: 2) {
@@ -441,13 +465,14 @@ struct CompanionPanel: View {
                     let canSwitch = Self.ready(m)
                     HStack(spacing: 4) {
                         PortraitView(member: m, limitReady: state.bm.limit(i) >= 1)
+                            .frame(maxHeight: narrow ? 22 : .infinity)      // a lone other's box is twice as high
                         // name and HP, then NEXT and MP: HP over MP, in full, as the tray has them
                         VStack(alignment: .leading, spacing: 0) {
                             HStack(alignment: .firstTextBaseline, spacing: 3) {
                                 Text(m.name).font(.system(size: 10, weight: .bold)).foregroundStyle(Self.soft)
                                     .lineLimit(1).minimumScaleFactor(0.6)
                                 Spacer(minLength: 1)
-                                Text("HP \(m.hp)/\(m.mhp)")
+                                (narrow ? Text("\(m.hp)/\(m.mhp)") : Text("HP \(m.hp)/\(m.mhp)"))
                                     .font(.system(size: 9, weight: .semibold).monospacedDigit())
                                     .foregroundStyle(Self.levelColor(m.hp, m.mhp, .white))
                                     .lineLimit(1).minimumScaleFactor(0.7)
@@ -478,13 +503,12 @@ struct CompanionPanel: View {
                     .accessibilityHint(m.queued ? "Command chosen, waiting to act" : canSwitch ? "Switches the battle menu to this character" : i == next ? "Next to act" : "")
                 }
             }
-            .frame(width: 156) }
+            .frame(width: narrow ? min(156, max(118, (width - 75) * 0.42)) : 156) }
         }
         .padding(.leading, 6).padding(.trailing, others.isEmpty ? 10 : 4).padding(.vertical, 5)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .ff7Window(highlight: nil)
         .overlay { ActiveTurnGlow() }
-        .frame(height: 60) } new: { RefinedTurnCard(state: state, others: others, next: next) }
     }
 
     private var partyStrips: some View {

@@ -731,10 +731,31 @@ A line is left out when there's nothing to say. Outside battle the tab only expl
 
 ### Materia tab
 
-Each party member's equipped materia, with its level as stars (★★☆☆☆ is level 2 of 5) and its AP
-toward the next level.
+One party member at a time, with the materia in their weapon's and armor's slots, drawn as in the
+game's menu. Slots that are linked are joined by a bar.
 
-<p align="center"><img src="media/panel-materia-tab.png" alt="The Materia tab: each member's materia with stars and AP" width="300"></p>
+<p align="center"><img src="media/panel-materia-slots.png" alt="The Materia tab in Side by side: Cloud's Hardedge with All linked to Restore, his Mythril Armlet, and the details of All" width="600"></p>
+
+- **Tap a face** at the top to see another member.
+- **Tap a materia** to see what it is. The one you chose has a gold ring, and its link turns gold when
+  there's a materia at the other end.
+
+| In the details | What it tells you |
+| --- | --- |
+| **Stars** | Its level: two stars out of four is level 2 of 4 |
+| **Linked with** | The materia in the slot joined to this one's |
+| **To next level** | The AP it still needs, with a bar for how far it has come. **MASTER** when it's at its last level. |
+| **Spells** | What a Magic materia teaches. Those not learned yet are grey. |
+| **Description** | The game's own words, for the other kinds |
+
+The orbs have the game's colours: **green** Magic, **red** Summon, **yellow** Command, **blue** Support,
+**purple** Independent.
+
+Below is a list of everything that member has equipped. Tap a line to see its details. It's for looking
+only: move materia in the game's menu.
+
+The slots need a game built by this version of the app or a newer one. With an older build, the tab is
+a plain list with stars and AP until you [rebuild the game](#build-again-after-an-update).
 
 ### Items tab
 
