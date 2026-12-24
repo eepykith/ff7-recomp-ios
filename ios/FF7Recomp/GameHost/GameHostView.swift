@@ -76,6 +76,8 @@ struct GameHostView: View {
     /// The story is in a stretch with things that can be missed: the side tray's handle glows.
     @State private var missablesHere = false
     @AppStorage(Missables.enabledKey) private var missablesOn = true
+    /// Settings › Status panel › Panel style (RefinedLook.swift).
+    @AppStorage(PanelLook.key) private var panelStyle = PanelLook.classic
     /// TV mode: a TV is connected; the game plays there and this screen keeps the panel and pad.
     @ObservedObject private var tv = TVScreen.shared
 
@@ -344,6 +346,7 @@ struct GameHostView: View {
                             .zIndex(3)
                     }
                 }
+                .environment(\.refined, panelStyle == .refined)
                 .onChange(of: minimal && !trayHidden, initial: true) { _, hide in
                     ff7_ios_hide_battle_windows(hide ? 1 : 0)
                 }

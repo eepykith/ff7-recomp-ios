@@ -36,6 +36,9 @@ struct SettingsView: View {
     @AppStorage(EnemySkills.alertsKey) private var eskillAlerts = true
     @AppStorage(WorldPlaces.storyKey) private var storyMarkers = true
     @AppStorage(BattleMenuView.handKey) private var battleHand = true
+    @AppStorage(PanelLook.key) private var panelStyle = PanelLook.classic
+    @AppStorage(PanelLook.rollingKey) private var panelRolling = true
+    @AppStorage(PanelLook.tapsKey) private var panelTaps = true
     @AppStorage(GameOptions.Key.alwaysRun) private var alwaysRun = false
     @AppStorage(GameOptions.Key.autofire) private var autofire = false
     @AppStorage(GameOptions.Key.rumble) private var rumble = 0
@@ -152,6 +155,24 @@ struct SettingsView: View {
             }
 
             Section {
+                Picker(selection: $panelStyle) {
+                    ForEach(PanelLook.allCases) { Text($0.label).tag($0) }
+                } label: {
+                    info("Panel style", "How the status panel, the battle tray and the side tray look. Classic: the game's own blue windows. Refined: flat dark surfaces, larger numbers, symbols on the buttons and portraits on the party's cards. Everything is in the same place in both.")
+                }
+                if panelStyle == .refined {
+                    // under Panel style, set in to show they belong to it
+                    Toggle(isOn: $panelRolling) {
+                        info("Rolling numbers", "HP and MP roll to their new figure when they change. Off when Reduce Motion is on in iOS Settings.")
+                    }
+                    .padding(.leading, 20)
+                    if Device.name != "iPad" {
+                        Toggle(isOn: $panelTaps) {
+                            info("Feel the buttons", "A light tap you can feel when you press a button on the panel or the trays.")
+                        }
+                        .padding(.leading, 20)
+                    }
+                }
                 Toggle(isOn: $missables) {
                     info("Missable warnings", "When the story reaches a place with things you can't get later, a gold strip on the status panel says how many; tap it for the list. It opens by itself the first time. No spoilers: it only names places you're already in.")
                 }

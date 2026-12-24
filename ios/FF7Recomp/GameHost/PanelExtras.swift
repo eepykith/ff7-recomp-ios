@@ -81,13 +81,11 @@ struct PanelExtras: View {
             .minimumScaleFactor(0.7)
             .padding(.horizontal, 6)
             .frame(maxWidth: .infinity, minHeight: 38)
-            .ff7Window()
-            .overlay {
-                if on { RoundedRectangle(cornerRadius: 7).strokeBorder(Self.gold, lineWidth: 2) }
-            }
+            .ff7Window(.cell)
+            .switchedOn(on)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PanelKeyStyle())
     }
 
     private static func slowText(_ percent: Int) -> String {
@@ -127,7 +125,7 @@ struct PanelExtras: View {
                 .padding(.vertical, 6)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PanelKeyStyle())
             .accessibilityHint(skillsOpen ? "Hides the list" : "Lists all 24 and where to learn them")
             if skillsOpen { PanelEnemySkills(esk: state.esk) }
         }

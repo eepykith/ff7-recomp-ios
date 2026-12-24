@@ -38,12 +38,13 @@ struct PortraitView: View {
     let member: CompanionSnapshot.Member
     var limitReady = false
     @ObservedObject private var portraits = Portraits.shared
+    @Environment(\.refined) private var refined
     private static let tiles: [Color] = [0x7A6430, 0x5A4636, 0x7A3446, 0x8A3A6A, 0x8A4020, 0x6A5A30, 0x4A5A7A, 0x5A2A3A, 0x6A6A40].map {
         Color(red: Double(($0 >> 16) & 0xFF) / 255, green: Double(($0 >> 8) & 0xFF) / 255, blue: Double($0 & 0xFF) / 255)
     }
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 5)
+        let shape = RoundedRectangle(cornerRadius: refined ? 8 : 5)
         ZStack {
             if let img = portraits.face(member.id) {
                 Color(red: 0.06, green: 0.09, blue: 0.19)
@@ -62,7 +63,7 @@ struct PortraitView: View {
                     let t = ctx.date.timeIntervalSinceReferenceDate
                     shape.strokeBorder(Color(hue: (t * 0.8).truncatingRemainder(dividingBy: 1), saturation: 0.6, brightness: 1), lineWidth: 2.5)
                 }
-            } else {
+            } else if !refined {
                 shape.strokeBorder(Color(red: 0.86, green: 0.86, blue: 0.94), lineWidth: 1.5)
             }
         }

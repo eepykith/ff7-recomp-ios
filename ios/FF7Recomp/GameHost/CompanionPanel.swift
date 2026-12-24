@@ -248,7 +248,32 @@ struct FF7Window: ViewModifier {
     static let red = [Color(red: 0.66, green: 0.15, blue: 0.15), Color(red: 0.31, green: 0.04, blue: 0.06)]
     /// the game's Limit colours: its gauge's pink and magenta
     static let limitColors = [Color(red: 0.78, green: 0.22, blue: 0.62), Color(red: 0.33, green: 0.05, blue: 0.30)]
+    /// What it is, which Refined tells apart: a window, the ground behind a group of buttons, or
+    /// a button or row on one. Classic draws all three alike.
+    enum Kind { case window, group, cell }
+    var kind = Kind.window
+    @Environment(\.refined) private var refined
+
+    @ViewBuilder
     func body(content: Content) -> some View {
+        if refined { flat(content) } else { classic(content) }
+    }
+
+    private func flat(_ content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: kind == .cell ? Refined.cellCorner : Refined.corner)
+        let fill: Color
+        switch kind {
+        case .window: fill = limit ? Refined.limitGround : enemy ? Refined.foeSurface : Refined.surface
+        case .group: fill = limit ? Refined.limitGround : Refined.ground
+        case .cell: fill = limit ? Refined.limitCell : enemy ? Refined.foe : Refined.raised
+        }
+        return content.background {
+            shape.fill(fill)
+            if let highlight { shape.fill(kind == .cell ? Refined.gold.opacity(0.12) : highlight) }
+        }
+    }
+
+    private func classic(_ content: Content) -> some View {
         content
             .background {
                 RoundedRectangle(cornerRadius: 7)
@@ -266,8 +291,8 @@ struct FF7Window: ViewModifier {
 }
 
 extension View {
-    func ff7Window(highlight: Color? = nil, enemy: Bool = false, limit: Bool = false) -> some View {
-        modifier(FF7Window(highlight: highlight, enemy: enemy, limit: limit))
+    func ff7Window(highlight: Color? = nil, enemy: Bool = false, limit: Bool = false, _ kind: FF7Window.Kind = .window) -> some View {
+        modifier(FF7Window(highlight: highlight, enemy: enemy, limit: limit, kind: kind))
     }
 }
 
@@ -381,7 +406,7 @@ struct CompanionPanel: View {
         let others = (0..<min(3, state.party.count)).filter { $0 != who }
         let next = others.filter { !state.party[$0].queued }
             .max { (Self.ready(state.party[$0]) ? 70000 : state.party[$0].atb) < (Self.ready(state.party[$1]) ? 70000 : state.party[$1].atb) }
-        return HStack(spacing: 8) {
+        return Looks { HStack(spacing: 8) {
             PortraitView(member: me, limitReady: lim >= 1)
             // the name over the Limit bar, and beside them HP over MP, both in full, as the
             // battle tray has them
@@ -459,7 +484,7 @@ struct CompanionPanel: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .ff7Window(highlight: nil)
         .overlay { ActiveTurnGlow() }
-        .frame(height: 60)
+        .frame(height: 60) } new: { RefinedTurnCard(state: state, others: others, next: next) }
     }
 
     private var partyStrips: some View {
@@ -469,7 +494,7 @@ struct CompanionPanel: View {
                 let canSwitch = state.bm.choosing && i != state.bm.who && Self.ready(m)
                 Self.strip(m, active: state.bm.choosing && i == state.bm.who, ready: canSwitch)
                     .contentShape(Rectangle())
-                    .onTapGesture { if canSwitch { BattleTap.switchTo(slot: i) } }
+                    .onTapGesture { if canSwitch { PanelTaps.tap(); BattleTap.switchTo(slot: i) } }
             }
         }
         .frame(height: 50)
@@ -506,11 +531,15 @@ struct CompanionPanel: View {
             .foregroundStyle(Self.gold)
             .padding(.horizontal, 12)
             .frame(maxWidth: .infinity, minHeight: 30)
-            .background(RoundedRectangle(cornerRadius: 7).fill(Color(red: 0.35, green: 0.27, blue: 0.06)))
-            .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(Self.gold, lineWidth: 1.5))
+            .background { Looks {
+                RoundedRectangle(cornerRadius: 7).fill(Color(red: 0.35, green: 0.27, blue: 0.06))
+                    .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(Self.gold, lineWidth: 1.5))
+            } new: {
+                RoundedRectangle(cornerRadius: Refined.cellCorner).fill(Refined.rgb(0x3A3218))
+            } }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PanelKeyStyle())
         .accessibilityHint(missOpen ? "Shows the party again" : "Lists what can be missed here")
     }
 
@@ -553,7 +582,7 @@ struct CompanionPanel: View {
         .padding(.vertical, 5)                 // text kept off the window's top and bottom edges
         .padding(.trailing, reserveOutside ? 0 : reserveTrailing)
         .frame(maxWidth: .infinity, minHeight: 34)
-        .ff7Window()
+        .ff7Window(.group)
         .padding(.trailing, reserveOutside ? reserveTrailing : 0)
     }
 
@@ -580,7 +609,7 @@ struct CompanionPanel: View {
         .padding(.vertical, 6)
         .padding(.trailing, reserveOutside ? 0 : reserveTrailing)
         .frame(maxWidth: .infinity, minHeight: 34)
-        .ff7Window()
+        .ff7Window(.group)
         .padding(.trailing, reserveOutside ? reserveTrailing : 0)
     }
 
@@ -606,8 +635,11 @@ struct CompanionPanel: View {
         }
     }
 
-    @ViewBuilder
     private func member(_ m: CompanionSnapshot.Member?) -> some View {
+        Looks { classicMember(m) } new: { RefinedMember(member: m) }
+    }
+
+    private func classicMember(_ m: CompanionSnapshot.Member?) -> some View {
         Group {
             if let m {
                 let hf = Double(m.hp) / Double(m.mhp)
@@ -653,10 +685,16 @@ struct CompanionPanel: View {
         }
     }
 
-    @ViewBuilder
     /// A party member in battle: name, HP and MP, the ATB around the window (also the battle tray's, BattleTray.swift).
     /// With `limit` (the tray's), a small Limit bar under the name.
     static func strip(_ m: CompanionSnapshot.Member?, active: Bool, ready: Bool = false, limit: Double? = nil) -> some View {
+        Looks { classicStrip(m, active: active, ready: ready, limit: limit) } new: {
+            RefinedStrip(member: m, active: active, ready: ready, limit: limit)
+        }
+        .accessibilityHint(active ? "Choosing this character's action" : m?.queued == true ? "Command chosen, waiting to act" : ready ? "Switches the battle menu to this character" : "")
+    }
+
+    private static func classicStrip(_ m: CompanionSnapshot.Member?, active: Bool, ready: Bool, limit: Double?) -> some View {
         Group {
             if let m {
                 let name = Text(m.name).font(.system(size: 12, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
@@ -705,7 +743,6 @@ struct CompanionPanel: View {
                 AtbOutline(fraction: ready ? 1 : atbFraction(m), cornerRadius: 7, lineWidth: 2)
             }
         }
-        .accessibilityHint(active ? "Choosing this character's action" : m?.queued == true ? "Command chosen, waiting to act" : ready ? "Switches the battle menu to this character" : "")
     }
 
     private func stat(_ label: String, _ fraction: Double, _ color: Color, text: Color = .white) -> some View {
@@ -737,9 +774,18 @@ struct CompanionPanel: View {
 
     static func bar(_ fraction: Double, _ color: Color, height: CGFloat) -> some View {
         GeometryReader { g in
-            ZStack(alignment: .leading) {
-                Rectangle().fill(Color(white: 0.06))
-                Rectangle().fill(color).frame(width: g.size.width * min(1, max(0, fraction)))
+            let full = g.size.width * min(1, max(0, fraction))
+            Looks {
+                ZStack(alignment: .leading) {
+                    Rectangle().fill(Color(white: 0.06))
+                    Rectangle().fill(color).frame(width: full)
+                }
+            } new: {
+                ZStack(alignment: .leading) {
+                    Rectangle().fill(Color.white.opacity(0.13))
+                    Capsule().fill(color).frame(width: full)
+                }
+                .clipShape(Capsule())
             }
         }
         .frame(height: height)
@@ -762,32 +808,40 @@ struct CompanionDeck: View {
     let state: CompanionSnapshot
     let columns: Int
     let onNote: (String) -> Void
+    @Environment(\.refined) private var refined
 
     private enum Command: Int { case speed = 1, save = 2, load = 3, battles = 4, battlePlus = 5, slow = 6 }
 
     var body: some View {
         let speed = max(1, state.speed)
-        let items: [(icon: String, name: String, on: Bool, action: () -> Void)] = [
+        let items: [(icon: String, symbol: String, name: String, on: Bool, action: () -> Void)] = [
             // in battle the same button (Triangle) switches to the next ready party member
-            ("☰", state.mode == "battle" ? "Switch" : "Menu", false, { PadInput.shared.tap(UInt16(FF7_PAD_Y)) }),
-            ("💾", "Save", false, { send(.save); onNote("Saving state…") }),
-            ("📂", "Load", false, { send(.load); onNote("Loading state…") }),
-            ("⏩", speed > 1 ? "Speed \(state.speedx.isEmpty ? "\(speed)" : state.speedx)×" : "Speed", speed > 1, { send(.speed) }),
-            ("🐢", state.slow > 0 ? (state.slow == 50 ? "Slow ½×" : state.slow == 25 ? "Slow ¼×" : "Slow") : "Slow", state.slow > 0, { send(.slow) }),
-            ("🛡️", "No battles", state.noenc == 1, { send(.battles) }),
-            ("✚", "Battle+", state.bplus == 1, { send(.battlePlus) }),
+            ("☰", state.mode == "battle" ? "arrow.left.arrow.right" : "line.3.horizontal", state.mode == "battle" ? "Switch" : "Menu", false, { PadInput.shared.tap(UInt16(FF7_PAD_Y)) }),
+            ("💾", "square.and.arrow.down", "Save", false, { send(.save); onNote("Saving state…") }),
+            ("📂", "folder", "Load", false, { send(.load); onNote("Loading state…") }),
+            ("⏩", "forward.fill", speed > 1 ? "Speed \(state.speedx.isEmpty ? "\(speed)" : state.speedx)×" : "Speed", speed > 1, { send(.speed) }),
+            ("🐢", "tortoise.fill", state.slow > 0 ? (state.slow == 50 ? "Slow ½×" : state.slow == 25 ? "Slow ¼×" : "Slow") : "Slow", state.slow > 0, { send(.slow) }),
+            ("🛡️", "shield.slash.fill", "No battles", state.noenc == 1, { send(.battles) }),
+            ("✚", "cross.fill", "Battle+", state.bplus == 1, { send(.battlePlus) }),
         ]
         GeometryReader { g in
             // as on Android: icon and name the same size, 30 units on a 160-unit-wide button
-            let width = (g.size.width - Self.spacing * CGFloat(items.count - 1)) / CGFloat(items.count)
+            let spacing = refined ? 0 : Self.spacing
+            let width = (g.size.width - spacing * CGFloat(items.count - 1)) / CGFloat(items.count)
             let size = min(13, max(8, width * 30 / 160))
-            HStack(spacing: Self.spacing) {
+            HStack(spacing: spacing) {
                 ForEach(items.indices, id: \.self) { i in
                     let item = items[i]
-                    Button(action: item.action) { label(item.icon, item.name, on: item.on, size: size) }
-                        .buttonStyle(DeckButtonStyle())
+                    Button(action: item.action) {
+                        Looks { label(item.icon, item.name, on: item.on, size: size) } new: {
+                            symbolLabel(item.symbol, item.name, on: item.on, width: width)
+                        }
+                    }
+                    .buttonStyle(DeckButtonStyle())
+                    .accessibilityAddTraits(refined && item.on ? .isSelected : [])
                 }
             }
+            .background { if refined { RoundedRectangle(cornerRadius: Refined.corner).fill(Refined.surface) } }
         }
         .frame(height: Self.rowHeight)
         .disabled(state.ready != 1)
@@ -813,6 +867,21 @@ struct CompanionDeck: View {
         }
     }
 
+    /// Refined: the symbol over the name, on the row's one bar; what is on is gold on a gold tint.
+    private func symbolLabel(_ symbol: String, _ text: String, on: Bool, width: CGFloat) -> some View {
+        VStack(spacing: 3) {
+            Image(systemName: symbol).font(.system(size: min(18, max(14, width * 0.3)), weight: .medium)).accessibilityHidden(true)
+                .frame(height: 18)
+            Text(text).font(.system(size: min(12, max(9.5, width * 0.19)), weight: .medium))
+                .lineLimit(1).minimumScaleFactor(0.75)
+        }
+        .foregroundStyle(on ? Refined.gold : Refined.rgb(0xD3DAF5))
+        .padding(.horizontal, 2)
+        .frame(maxWidth: .infinity, minHeight: Self.rowHeight)
+        .background { if on { RoundedRectangle(cornerRadius: Refined.cellCorner).fill(Refined.gold.opacity(0.14)).padding(2) } }
+        .contentShape(Rectangle())
+    }
+
     private func send(_ command: Command) {
         ff7_ios_companion_command(Int32(command.rawValue))
     }
@@ -820,11 +889,7 @@ struct CompanionDeck: View {
 
 private struct DeckButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .overlay {
-                RoundedRectangle(cornerRadius: 7)
-                    .fill(Color.white.opacity(configuration.isPressed ? 0.3 : 0))
-            }
+        PanelPress(configuration: configuration)
     }
 }
 

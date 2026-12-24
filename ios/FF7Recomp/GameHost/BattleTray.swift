@@ -24,6 +24,8 @@ struct BattleTray: View {
     /// At the targets: the side the action isn't meant for is listed.
     @State private var otherSide = false
 
+    @Environment(\.refined) private var refined
+
     private var aiming: Bool { state.bm.choosing && state.bm.st == 0 }
 
     /// The next party member after the one choosing whose ATB is full, as Triangle would pass to.
@@ -52,7 +54,7 @@ struct BattleTray: View {
                         CompanionPanel.strip(m, active: state.bm.choosing && i == state.bm.who, ready: canSwitch,
                                              limit: m == nil ? nil : state.bm.limit(i))
                             .contentShape(Rectangle())
-                            .onTapGesture { if canSwitch { BattleTap.switchTo(slot: i) } }
+                            .onTapGesture { if canSwitch { PanelTaps.tap(); BattleTap.switchTo(slot: i) } }
                     }
                 }
                 // the party a third; less on an iPhone Duo's outer screen, for the enemies' names
@@ -101,7 +103,8 @@ struct BattleTray: View {
                     .gesture(DragGesture(minimumDistance: 8).onEnded { if $0.translation.height > 20 { onHide() } })
             }
         }
-        .background(Color(white: 0.04), in: UnevenRoundedRectangle(topLeadingRadius: 16, topTrailingRadius: 16))
+        .background(refined ? Refined.ground : Color(white: 0.04),
+                    in: UnevenRoundedRectangle(topLeadingRadius: refined ? 20 : 16, topTrailingRadius: refined ? 20 : 16))
         .environment(\.colorScheme, .dark)
     }
 
@@ -113,9 +116,13 @@ struct BattleTray: View {
             }
             .foregroundStyle(.white.opacity(on ? 1 : 0.35))
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color.white.opacity(on ? 0.12 : 0.05), in: RoundedRectangle(cornerRadius: 10))
+            .background { Looks {
+                RoundedRectangle(cornerRadius: 10).fill(Color.white.opacity(on ? 0.12 : 0.05))
+            } new: {
+                RoundedRectangle(cornerRadius: Refined.corner).fill(on ? Refined.raised : Refined.surface)
+            } }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PanelKeyStyle())
         .disabled(!on)
     }
 }
@@ -137,6 +144,7 @@ struct SideTray: View {
     @AppStorage("ff7.drawerTab") private var tab = PanelTab.auto
     @AppStorage(Missables.enabledKey) private var missablesOn = true
     @State private var missOpen = false
+    @Environment(\.refined) private var refined
 
     private var stretch: Missables.Stretch? {
         missablesOn && state.mode != "battle" ? Missables.at(state.gm) : nil
@@ -181,7 +189,7 @@ struct SideTray: View {
         .foregroundStyle(.white)
         .padding(.leading, right ? 10 : 10 + inset).padding(.trailing, right ? 10 + inset : 10).padding(.vertical, 10)
         .frame(maxHeight: .infinity, alignment: .top)
-        .background(Color(white: 0.04), in: UnevenRoundedRectangle(
+        .background(refined ? Refined.ground : Color(white: 0.04), in: UnevenRoundedRectangle(
             topLeadingRadius: right ? 16 : 0, bottomLeadingRadius: right ? 16 : 0,
             bottomTrailingRadius: right ? 0 : 16, topTrailingRadius: right ? 0 : 16))
         .environment(\.colorScheme, .dark)
@@ -202,14 +210,13 @@ struct SideTray: View {
                 .lineLimit(1)
                 .padding(.horizontal, 8)
                 .frame(minHeight: 28)
-                .ff7Window()
-                .overlay {
-                    if on { RoundedRectangle(cornerRadius: 7).strokeBorder(CompanionDeck.gold, lineWidth: 2) }
-                }
+                .ff7Window(.cell)
+                .switchedOn(on)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PanelKeyStyle())
         .disabled(state.ready != 1)
+        .opacity(refined && state.ready != 1 ? 0.4 : 1)     // Classic's `.plain` dims by itself
     }
 
     private var close: some View {
@@ -218,7 +225,7 @@ struct SideTray: View {
                 .frame(width: 36, height: 28)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PanelKeyStyle())
         .foregroundStyle(CompanionPanel.soft)
         .accessibilityLabel("Close the side tray")
     }

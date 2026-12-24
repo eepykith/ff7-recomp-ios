@@ -57,6 +57,7 @@ everyday words for things, such as "fast forward" and "cheats".
     - [Rumble](#rumble)
 7. **[Status panel](#status-panel)**
     - [The header](#the-header)
+    - [Panel style](#panel-style)
     - [Auto tab](#auto-tab)
     - [Enemy Info tab](#enemy-info-tab)
     - [Materia tab](#materia-tab)
@@ -665,6 +666,32 @@ and speed. Everything on it is live.
 | **In battle** | Each enemy's name, HP and HP bar. With more than two enemies the row scrolls by itself. |
 
 The panel dims during cutscenes, so it doesn't distract from them.
+
+### Panel style
+
+How the status panel, the [battle tray](#battle-tray) and the [side tray](#side-tray) look. Everything
+is in the same place and works the same way in both styles.
+
+- **Where:** Settings › Status panel › **Panel style**
+- **Starts as:** Classic
+
+| Style | What it looks like |
+| --- | --- |
+| **Classic** | The game's own blue windows with a light border |
+| **Refined** | Flat dark surfaces, larger numbers, symbols on the buttons, a coloured dot for each spell's element, and portraits on the party's cards |
+
+The rest of this guide describes Classic. Where Refined shows it differently:
+
+- **Switched on:** gold on a gold tint, in place of a gold outline.
+- **Whose turn it is:** a solid green card, which doesn't pulse.
+- **Buttons:** drawn symbols in place of the emoji and arrows.
+
+With Refined there are two more switches under it, both on at first:
+
+| Switch | What it does |
+| --- | --- |
+| **Rolling numbers** | HP and MP roll to their new figure when they change. They change at once with Reduce Motion on in iOS Settings. |
+| **Feel the buttons** | A light tap you can feel when you press a button on the panel or the trays. Not on an iPad, which can't do it. |
 
 ### Auto tab
 
@@ -1926,7 +1953,10 @@ In the order of the Settings page. The middle column links to the details.
 | | [Screen glow](#screen-glow) | Off |
 | | [Screen reflection](#screen-reflection) | On |
 | | [Reflection strength](#screen-reflection), under Screen reflection | 150% |
-| **Status panel** | [Missable warnings](#missable-warnings) | On |
+| **Status panel** | [Panel style](#panel-style) | Classic |
+| | [Rolling numbers](#panel-style), under Panel style with Refined | On |
+| | [Feel the buttons](#panel-style), under Panel style with Refined | On |
+| | [Missable warnings](#missable-warnings) | On |
 | | [Story markers](#map-tab) | On |
 | | [Hand cursor in battle commands](#hand-cursor) | On |
 | | [Side by side](#side-by-side) | Off |

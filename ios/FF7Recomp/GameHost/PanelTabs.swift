@@ -32,6 +32,11 @@ struct PanelTabBar: View {
     private static let gold = Color(red: 1, green: 0.82, blue: 0.29)
 
     var body: some View {
+        Looks { classic } new: { RefinedTabs(tab: $tab, alert: alert, tabs: tabs, pulse: pulse) }
+            .onAppear { withAnimation(.easeInOut(duration: 0.6).repeatForever()) { pulse = true } }
+    }
+
+    private var classic: some View {
         HStack(spacing: 4) {
             ForEach(tabs) { t in
                 let selected = t == tab
@@ -65,7 +70,6 @@ struct PanelTabBar: View {
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }
         }
-        .onAppear { withAnimation(.easeInOut(duration: 0.6).repeatForever()) { pulse = true } }
     }
 }
 
