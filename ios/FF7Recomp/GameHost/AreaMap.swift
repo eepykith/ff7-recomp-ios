@@ -8,7 +8,8 @@ import SwiftUI
 /// kinds 0 floor polygon (x,z pairs), 4 exit box (x,z,w,d), 5 item (sub 0 item, 1 materia, 2 gil),
 /// 6 chest, 7 save point (x,z), 8 exit line (x1,z1,x2,z2, label = where it leads), 9 wall,
 /// 10 a hidden find (no model: a spot the player presses OK at), 11 something else to look at,
-/// 12 a ladder's end (sub 1 it goes up from here, 2 down).
+/// 12 a ladder's end (sub 1 it goes up from here, 2 down), 13 a scene of the story waits here (x,z;
+/// "off" while it wouldn't play).
 /// "lv" gives each shape's level and "levels" the levels' heights [[low, high], ...]: the walkmesh in
 /// pieces that meet only by ladders or jumps. Levels at about the same height make a group; the
 /// panel draws the player's group as before and the others faint (one group: a flat map).
@@ -101,9 +102,12 @@ final class AreaMapModel: @unchecked Sendable {
             n = ff7_ios_areamap_geometry(&buf, Int32(buf.count))
         }
         guard n > 0 else { problem("map \(want): no geometry (\(n))"); return }
+        read(Data(bytes: buf, count: Int(n)), map: want)
+    }
+
+    func read(_ raw: Data, map want: Int) {
         // read as UTF-8 leniently: a name in the game's own text encoding would otherwise make
         // the whole map unreadable (the panel then shows the world map)
-        let raw = Data(bytes: buf, count: Int(n))
         let text = String(decoding: raw, as: UTF8.self)
         let g: [String: Any]
         do {
@@ -112,7 +116,7 @@ final class AreaMapModel: @unchecked Sendable {
             }
             g = o
         } catch {
-            problem("map \(want): geometry didn't parse (\(n) bytes, \(String(data: raw, encoding: .utf8) == nil ? "not UTF-8" : "UTF-8")): \(error.localizedDescription) \(text.prefix(300))")
+            problem("map \(want): geometry didn't parse (\(raw.count) bytes, \(String(data: raw, encoding: .utf8) == nil ? "not UTF-8" : "UTF-8")): \(error.localizedDescription) \(text.prefix(300))")
             return
         }
         guard let r = g["rev"] as? Int, r > 0 else { problem("map \(want): geometry without a revision"); return }
@@ -190,6 +194,7 @@ final class AreaMapModel: @unchecked Sendable {
 struct PanelAreaMap: View {
     let state: CompanionSnapshot
     private let model = AreaMapModel.shared
+    @AppStorage(WorldPlaces.storyKey) private var storyOn = true
 
     private static let gold = Color(red: 0.96, green: 0.78, blue: 0.29)
     private static let ink = Color(red: 0.06, green: 0.09, blue: 0.19)
@@ -206,7 +211,7 @@ struct PanelAreaMap: View {
     }
 
     private var key: some View {
-        HStack(spacing: 10) {
+        ChipFlow(spacing: 8) {   // onto a second line where the panel is too narrow for them all
             HStack(spacing: 4) { Circle().fill(Color(red: 0.88, green: 0.16, blue: 0.16)).frame(width: 9, height: 9); Text("You") }
             HStack(spacing: 4) { RoundedRectangle(cornerRadius: 2).fill(Self.gold).frame(width: 10, height: 6); Text("Exit") }
             HStack(spacing: 4) { Text("▣").foregroundStyle(Color(red: 0.75, green: 0.47, blue: 0.2)); Text("Item") }
@@ -218,11 +223,13 @@ struct PanelAreaMap: View {
             if model.marks.contains(where: { $0.kind == 10 && !model.off.contains($0.index) }) {
                 HStack(spacing: 4) { Circle().fill(Self.gold).frame(width: 8, height: 8).shadow(color: Self.gold, radius: 3); Text("Hidden") }
             }
-            Spacer(minLength: 0)
+            if storyOn && model.marks.contains(where: { $0.kind == 13 && !model.off.contains($0.index) }) {
+                HStack(spacing: 4) { StoryMarkerShape().fill(StoryMarkerShape.yellow).frame(width: 10, height: 8); Text("Story") }
+            }
         }
         .font(.system(size: 11, weight: .semibold))
         .lineLimit(1)
-        .minimumScaleFactor(0.75)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .foregroundStyle(.white.opacity(0.85))
         .padding(.horizontal, 4)
     }
@@ -387,6 +394,12 @@ struct PanelAreaMap: View {
             else if open.contains(e.index) { drawOpened(&c, q, u, fa) }
             else { drawItem(&c, q, u, e.kind == 6 ? 0 : e.sub, fa) }
         }
+        // where the story goes on: a yellow marker that bobs over the spot; faint on another level
+        if storyOn {
+            for e in m.marks where e.kind == 13 && !off.contains(e.index) {
+                drawStory(&c, pt(e.x, e.z), u, T, elsewhere(e) ? fade * 0.4 : fade)
+            }
+        }
         // the player: facing cone, pulsing ring, arrow
         if m.playerSeen {
             let q = pt(m.player.x, m.player.y)
@@ -449,6 +462,14 @@ struct PanelAreaMap: View {
         for k in -1...2 { gold.addRect(CGRect(x: q.x - 5 * u, y: q.y + CGFloat(k * 7 - 4) * u, width: 10 * u, height: 2 * u)) }
         c.fill(gold, with: .color(Self.gold.opacity(alpha)))
         if way != 0 { drawStep(&c, CGPoint(x: q.x, y: way == 1 ? q.y - 24 * u : q.y + 24 * u), u, way == 1) }
+    }
+
+    /// A scene of the story waits here: the marker the game puts over whoever acts in battle.
+    private func drawStory(_ c: inout GraphicsContext, _ q: CGPoint, _ u: CGFloat, _ T: CGFloat, _ alpha: CGFloat) {
+        let tip = q.y - (12 + 5 * sin(T * 5)) * u
+        let p = StoryMarkerShape().path(in: CGRect(x: q.x - 17 * u, y: tip - 24 * u, width: 34 * u, height: 24 * u))
+        c.fill(p, with: .color(StoryMarkerShape.yellow.opacity(alpha)))
+        c.stroke(p, with: .color(StoryMarkerShape.edge.opacity(alpha)), style: StrokeStyle(lineWidth: 3 * u, lineJoin: .round))
     }
 
     /// An item on the map: a chest (item), a green orb (materia), a coin (gil).

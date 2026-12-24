@@ -5,7 +5,7 @@ import SwiftUI
 /// panel's buttons do, and for the side tray. The game no longer gets a button used here
 /// (PadInput leaves it out).
 enum Hotkey: String, CaseIterable, Identifiable {
-    case speed, slow, battles, battlePlus, save, load, sideTray
+    case speed, slow, battles, battlePlus, autoBattle, save, load, sideTray
 
     var id: String { rawValue }
 
@@ -15,6 +15,7 @@ enum Hotkey: String, CaseIterable, Identifiable {
         case .slow: return "Slow motion"
         case .battles: return "Random battles on/off"
         case .battlePlus: return "Battle+ on/off"
+        case .autoBattle: return "Auto battle on/off"
         case .save: return "Save state"
         case .load: return "Load state"
         case .sideTray: return "Open or close the side tray"
@@ -30,6 +31,7 @@ enum Hotkey: String, CaseIterable, Identifiable {
         case .battles: return 4
         case .battlePlus: return 5
         case .slow: return 6
+        case .autoBattle: return 7
         case .sideTray: return nil
         }
     }

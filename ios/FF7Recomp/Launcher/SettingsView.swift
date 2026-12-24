@@ -33,6 +33,7 @@ struct SettingsView: View {
     @AppStorage(GameOptions.Key.catchUp) private var catchUp = true
     @AppStorage(Missables.enabledKey) private var missables = true
     @AppStorage(EnemySkills.alertsKey) private var eskillAlerts = true
+    @AppStorage(WorldPlaces.storyKey) private var storyMarkers = true
     @AppStorage(BattleMenuView.handKey) private var battleHand = true
     @AppStorage(GameOptions.Key.alwaysRun) private var alwaysRun = false
     @AppStorage(GameOptions.Key.autofire) private var autofire = false
@@ -156,6 +157,9 @@ struct SettingsView: View {
                 Toggle(isOn: $eskillAlerts) {
                     info("Enemy Skill alerts", "In battle, with E.Skill materia equipped in the party, an enemy with a skill it hasn't learned gets a green mark on the status panel and the skill in its details, and a note shows over the game when the battle starts. The Extras tab lists all 24 and where to learn each.")
                 }
+                Toggle(isOn: $storyMarkers) {
+                    info("Story markers", "A yellow marker on the world map and the area map hints at where the story goes next. Turn it off to find your own way.")
+                }
                 Toggle(isOn: $battleHand) {
                     info("Hand cursor in battle commands", "In battle, the Auto tab shows the commands on each turn, and the game's cursor is a gold outline there. With this on, the hand points at it too.")
                 }
@@ -228,7 +232,7 @@ struct SettingsView: View {
                         let count = HotkeyMap(json: hotkeys).buttons.count
                         Text(count == 0 ? "None" : "\(count) set")
                     } label: {
-                        info("Controller hotkeys", "One button of a game controller each for speed, slow motion, random battles, Battle+, saving and loading a state, and the side tray. The game no longer gets a button used here.")
+                        info("Controller hotkeys", "One button of a game controller each for speed, slow motion, random battles, Battle+, auto battle, saving and loading a state, and the side tray. The game no longer gets a button used here.")
                     }
                 }
                 Toggle(isOn: $alwaysRun) {

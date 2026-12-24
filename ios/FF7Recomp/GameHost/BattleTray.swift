@@ -122,7 +122,7 @@ struct BattleTray: View {
 /// The side tray: in landscape with no status panel on screen, a swipe in from the left edge (or
 /// the right, as set) slides this out over that side of the game. In battle each enemy's full name (A/B for twins)
 /// and HP, then what Sense would tell for each kind (PanelEnemyDetails); outside battle the
-/// Extras tab. Below either, the status panel's buttons (CompanionDeck). A swipe back, or a
+/// Extras tab, whose auto battle switch is beside the title in battle. Below either, the status panel's buttons (CompanionDeck). A swipe back, or a
 /// tap on the game beside it, puts it away.
 struct SideTray: View {
     let state: CompanionSnapshot
@@ -148,6 +148,7 @@ struct SideTray: View {
                 if right { close }     // on the inner side, the way it goes
                 if battle {
                     Text("Enemies").font(.system(size: 17, weight: .bold))
+                    autoBattle
                 } else {
                     PanelTabBar(tab: $tab, tabs: [.auto, .extras])
                         .frame(maxWidth: 180)
@@ -188,6 +189,26 @@ struct SideTray: View {
         })
         .onAppear { missOpen = stretch != nil }
         .onChange(of: stretch) { _, ms in missOpen = ms != nil }
+    }
+
+    /// Auto battle on or off, here because the Extras tab is not in the tray during a battle.
+    private var autoBattle: some View {
+        let on = state.auto == 1
+        return Button { ff7_ios_companion_command(7) } label: {
+            Text(on ? "Auto battle ON" : "Auto battle OFF")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(on ? CompanionDeck.gold : .white)
+                .lineLimit(1)
+                .padding(.horizontal, 8)
+                .frame(minHeight: 28)
+                .ff7Window()
+                .overlay {
+                    if on { RoundedRectangle(cornerRadius: 7).strokeBorder(CompanionDeck.gold, lineWidth: 2) }
+                }
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(state.ready != 1)
     }
 
     private var close: some View {

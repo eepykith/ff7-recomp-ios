@@ -46,7 +46,7 @@ struct GameBoostersView: View {
             } header: {
                 Text("When the game starts")
             } footer: {
-                Text("Battle+ keeps the party's HP and MP full in battle, revives anyone who falls, and fills the Limit gauge. Both can be switched on the status panel while you play.")
+                Text("Battle+ keeps the party's HP and MP full in battle, revives anyone who falls, and fills the Limit gauge. Both can be switched on the status panel while you play. So can auto battle, on its Extras tab: the party attacks by itself.")
             }
 
             Section {

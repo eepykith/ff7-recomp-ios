@@ -98,6 +98,7 @@ everyday words for things, such as "fast forward" and "cheats".
     - [Speed](#speed)
     - [No random battles](#no-random-battles)
     - [Battle+](#battle)
+    - [Auto battle](#auto-battle)
     - [EXP, AP and Gil](#exp-ap-and-gil)
 12. **[Picture and screen effects](#picture-and-screen-effects)**
     - [Picture: widescreen or 4:3](#picture-widescreen-or-43)
@@ -219,7 +220,8 @@ To change something later:
 4. Tap **Play** and load your save.
 
 Some things can be changed in the middle of a game, without Settings: speed, slow motion, random
-battles and Battle+. See [The seven buttons](#the-seven-buttons).
+battles and Battle+. See [The seven buttons](#the-seven-buttons). [Auto battle](#auto-battle) is on the
+status panel's Extras tab.
 
 ### Language
 
@@ -585,12 +587,13 @@ One button of your controller for each of these, without reaching for the screen
 | **Slow motion** | Half speed, then quarter speed, then off |
 | **Random battles on/off** | Turns random battles off, and on again |
 | **Battle+ on/off** | Turns [Battle+](#battle) on, and off again |
+| **Auto battle on/off** | Turns [auto battle](#auto-battle) on, and off again |
 | **Save state** | Makes a [save state](#save-states) in the slot you're on |
 | **Load state** | Loads the save state in that slot |
 | **Open or close the side tray** | Brings out the [side tray](#side-tray), and puts it away again |
 
 - **Where:** Settings › Controls › **Controller hotkeys**
-- **Starts as:** None, for all seven
+- **Starts as:** None, for all eight
 - **Works on:** any device with a game controller. The side tray's hotkey does something only where
   there is a side tray: the device held sideways, with the game on the whole screen and Side tray on.
 
@@ -600,7 +603,7 @@ To set one:
 2. Go to Controller hotkeys and tap an action.
 3. Press the button to use for it. Its name now shows beside the action.
 
-To take one away, tap the action, then **Remove**. **Remove all** clears all seven.
+To take one away, tap the action, then **Remove**. **Remove all** clears all eight.
 
 Good to know:
 
@@ -728,6 +731,27 @@ key under the map says which is which.
 party. A gold cone shows the way you last moved. Tap the map to see the whole world, and tap again
 for the close-up. FF7Recomp remembers which one you chose.
 
+**Towns and other places:** every place you can visit has a mark. It gets its name once you have been
+there: from how far the story is, from what your save remembers, and from the places you walk into while
+FF7Recomp is running. On a small panel a name shows only where there is room for it.
+
+| Mark | What it is |
+| --- | --- |
+| **Orange dot** | A town |
+| **Cream dot** | Another place, such as a mine, a mountain or a temple |
+| **Light blue dot** | A cave or a house off the road |
+| **Turquoise dot** | A wreck on the sea floor |
+| **Yellow ▼** | Where the story goes next. In the close-up, when that place is further away, a yellow arrow at the edge points to it. |
+
+**Story markers.** The yellow markers here and on the [area map](#area-map) hint at where the story goes.
+To find your own way, turn them off.
+
+- **Where:** Settings › Status panel › **Story markers**
+- **Starts as:** On
+
+**Under water:** in the submarine the map shows the sea floor, lighter where it is shallow, with the land
+around it dark. The first dive takes a moment while it's drawn.
+
 Away from the world map, your marker reads **You (last visit)**: the place you last stood on it.
 
 #### Area map
@@ -743,14 +767,15 @@ A map of the place you're in, drawn when you enter it from the game's own data f
 | **Chest, green orb, gold coin** | An item, a materia or gil you can pick up here |
 | **Crystal** | A save point |
 | **Gold ladder with an arrow** | A ladder, and whether it goes up or down from here |
-| **Yellow ▲ or ▼ on an exit** | The exit is a level above or below you |
+| **Small yellow ▲ or ▼ on an exit** | The exit is a level above or below you |
+| **Large yellow ▼** | A scene of the story waits here. It goes away once the scene has played. You can [turn these off](#map-tab). |
 
 The place's name shows big as you arrive, then moves to the corner. Moving to a new place eases
 the map over to it.
 
 **Levels.** Some places have floors on top of each other, such as a walkway with a ring one
 ladder up. Seen from above they would lie side by side, so the map draws the floor you're on as
-usual and the floors above and below it faint, with their items and save points faint too.
+usual and the floors above and below it faint, with their items, save points and story markers faint too.
 When you climb a ladder, the map follows you to the new level. Places with one level look the
 same as before.
 
@@ -759,8 +784,9 @@ same as before.
 ### Extras tab
 
 - **Countdown:** the time left, while the game runs a timer.
-- **Four switches:** Speed, Slow, No battles and Battle+, the same as
-  [the buttons](#the-seven-buttons) but larger and with their state written out.
+- **Five switches:** Speed, Slow, No battles and Battle+, the same as
+  [the buttons](#the-seven-buttons) but larger and with their state written out, and
+  [Auto battle](#auto-battle), which has no button in the row.
 - **Counters:** battles fought, escapes, enemies defeated, chocobo races won and key items.
 - **[Date points](#date-points).**
 - **[Enemy Skills](#enemy-skills):** how many you've learned; tap for all 24 and where to learn them.
@@ -924,7 +950,7 @@ What's in it:
 
 | When | What you see |
 | --- | --- |
-| **In battle** | The [enemies' details](#enemy-info-tab): weaknesses, what to steal, drops, morph and immunities |
+| **In battle** | The [enemies' details](#enemy-info-tab): weaknesses, what to steal, drops, morph and immunities. The [Auto battle](#auto-battle) switch is at the top. |
 | **Outside battle, Auto** | [What can be missed here](#missable-warnings), and the map: the [area map](#area-map) in the field, the world map on the world map |
 | **Outside battle, Extras** | The same as the panel's [Extras tab](#extras-tab) |
 | **Always, at the bottom** | [The seven buttons](#the-seven-buttons). This is where Save, Load and Speed are in Single Screen Mode. |
@@ -1157,8 +1183,8 @@ All are off until you choose them.
 
 | | Where | What you can do |
 | --- | --- | --- |
-| **While you play** | [The seven buttons](#the-seven-buttons), or the Extras tab | Speed, Slow, No battles, Battle+ |
-| **Every time the game starts** | Settings › **Game boosters** | The same except Slow, plus EXP, AP, Gil and Save anywhere |
+| **While you play** | [The seven buttons](#the-seven-buttons), or the Extras tab | Speed, Slow, No battles, Battle+, and Auto battle on the Extras tab |
+| **Every time the game starts** | Settings › **Game boosters** | The same except Slow and Auto battle, plus EXP, AP, Gil and Save anywhere |
 
 What you set in Settings is how each game **starts**. You can still switch it while you play. With a
 controller, [a button of your choice](#controller-hotkeys) can do it too.
@@ -1193,6 +1219,27 @@ In battle, keeps the whole party's HP and MP full, revives anyone who falls and 
 
 - **Where:** Settings › Game boosters › **Battle+**, or the **Battle+** button while you play
 - **Starts as:** Off
+
+### Auto battle
+
+The party fights by itself. On each turn the character attacks an enemy, and when their Limit gauge is
+full they use their Limit instead.
+
+- **Where:** the **Auto battle** switch on the [Extras tab](#extras-tab) while you play. In Single Screen
+  Mode, open the [side tray](#side-tray): it's on Extras outside battle, and at the top during one. You can
+  also give it [a controller button](#controller-hotkeys).
+- **Starts as:** Off, every time the game starts
+
+Good to know:
+
+- **You always come first.** Press a game button, move the left stick or tap a battle command, and auto
+  battle waits until you've done nothing for 3 seconds. The panel's tabs and switches don't make it wait.
+  It leaves a list you opened alone, and a manipulated enemy's turn is yours.
+- It uses **Attack** (or the command a materia put in its place, such as Slash-All) or a ready **Limit**,
+  the last one learned at that Limit level. It doesn't heal, cast magic or use items, so keep an eye on HP,
+  or turn on [Battle+](#battle) too.
+- With **Cait Sith** at Limit level 2, it plays his Slots too, and one rare result (Death Joker) knocks out
+  the whole party. Set his Limit level to 1 before you leave auto battle running.
 
 ### EXP, AP and Gil
 
@@ -1869,6 +1916,7 @@ In the order of the Settings page. The middle column links to the details.
 | | [Screen reflection](#screen-reflection) | On |
 | | [Reflection strength](#screen-reflection), under Screen reflection | 150% |
 | **Status panel** | [Missable warnings](#missable-warnings) | On |
+| | [Story markers](#map-tab) | On |
 | | [Hand cursor in battle commands](#hand-cursor) | On |
 | | [Side by side](#side-by-side) | Off |
 | | [Swap sides](#side-by-side), under Side by side | Off |
@@ -1906,25 +1954,25 @@ In the order of the Settings page. The middle column links to the details.
 
 | | Look under |
 | --- | --- |
-| **A** | Absorb: [Enemy Info tab](#enemy-info-tab)<br>Accounts: [Achievements](#achievements)<br>Airship: [Map tab](#map-tab)<br>Area map: [Area map](#area-map)<br>Always run: [Always run](#always-run)<br>Android: [Steam Cloud saves](#steam-cloud-saves)<br>AP multiplier: [EXP, AP and Gil](#exp-ap-and-gil)<br>ATB gauge: [What the colours mean](#what-the-colours-mean)<br>Auto-repeat: [Hold OK to repeat](#hold-ok-to-repeat-in-battles) |
+| **A** | Absorb: [Enemy Info tab](#enemy-info-tab)<br>Accounts: [Achievements](#achievements)<br>Airship: [Map tab](#map-tab)<br>Area map: [Area map](#area-map)<br>Always run: [Always run](#always-run)<br>Android: [Steam Cloud saves](#steam-cloud-saves)<br>AP multiplier: [EXP, AP and Gil](#exp-ap-and-gil)<br>ATB gauge: [What the colours mean](#what-the-colours-mean)<br>Auto battle: [Auto battle](#auto-battle)<br>Auto-repeat: [Hold OK to repeat](#hold-ok-to-repeat-in-battles) |
 | **B** | Backup: [Back up or move](#back-up-or-move-to-another-device)<br>Battery: [Save battery and heat](#save-battery-and-heat)<br>Black bars: [Stretch to fill](#stretch-to-fill), [Screen glow](#screen-glow)<br>Bluetooth: [Game controllers](#game-controllers)<br>Boosters: [Game boosters](#game-boosters)<br>Brightness: [HDR highlights](#hdr-highlights)<br>Build on the device: [Build the game on your device](#build-the-game-on-your-device)<br>Button layout: [Move and resize the buttons](#move-and-resize-the-buttons) |
 | **C** | Calls: [Pause, calls and other apps](#pause-calls-and-other-apps)<br>Certificate: [Add your signing certificate](#2-add-your-signing-certificate)<br>Cheats: [Game boosters](#game-boosters)<br>Cloud: [Steam Cloud saves](#steam-cloud-saves)<br>Conflicts: [Warnings between mods](#warnings-between-mods)<br>Controller: [Game controllers](#game-controllers)<br>Countdown: [Extras tab](#extras-tab)<br>Crash: [Report a problem](#report-a-problem)<br>Cross: [D-pad style](#d-pad-style)<br>CRT: [Screen filter](#screen-filter), [RetroArch shaders](#retroarch-shaders) |
 | **D** | Dark mode: [Light or dark app](#light-or-dark-app)<br>Dating: [Date points](#date-points)<br>D-pad: [D-pad style](#d-pad-style)<br>Drawer: [Side tray](#side-tray)<br>Drops: [Enemy Info tab](#enemy-info-tab) |
 | **E** | Elements: [Weakness badges](#weakness-badges)<br>Enemy health: [Enemy HP](#enemy-hp)<br>Encounters: [No random battles](#no-random-battles)<br>Escape: [Button combinations](#button-combinations)<br>EXP multiplier: [EXP, AP and Gil](#exp-ap-and-gil) |
 | **F** | Fast forward: [Speed](#speed)<br>Files app: [Your files](#your-files)<br>FlareStore: [From your app store](#from-your-app-store)<br>Fold: [What each device shows](#what-each-device-shows)<br>FPS: [Frame rate](#frame-rate)<br>French: [Language](#language)<br>Full screen: [Single Screen Mode](#single-screen-mode) |
-| **G** | GameFAQs: [Add a guide](#add-a-guide)<br>Gamepad: [Game controllers](#game-controllers)<br>German: [Language](#language)<br>Gil multiplier: [EXP, AP and Gil](#exp-ap-and-gil)<br>God mode: [Battle+](#battle)<br>Graphics: [Picture and screen effects](#picture-and-screen-effects) |
+| **G** | GameFAQs: [Add a guide](#add-a-guide)<br>Gelnika: [Map tab](#map-tab)<br>Gamepad: [Game controllers](#game-controllers)<br>German: [Language](#language)<br>Gil multiplier: [EXP, AP and Gil](#exp-ap-and-gil)<br>God mode: [Battle+](#battle)<br>Graphics: [Picture and screen effects](#picture-and-screen-effects) |
 | **H** | Haptics: [Rumble](#rumble)<br>HDR: [HDR highlights](#hdr-highlights)<br>Heat: [Save battery and heat](#save-battery-and-heat)<br>Hide buttons: [Choose which buttons show](#choose-which-buttons-show)<br>Hotkeys: [Controller hotkeys](#controller-hotkeys)<br>HP bars: [Enemy HP](#enemy-hp) |
 | **I** | Immunities: [Enemy Info tab](#enemy-info-tab)<br>Import: [Add your own mods](#add-your-own-mods)<br>Inventory: [Items tab](#items-tab)<br>IRO files: [Add your own mods](#add-your-own-mods) |
 | **K** | Key items: [Key Items tab](#key-items-tab) |
 | **L** | L3 and R3: [Controller hotkeys](#controller-hotkeys)<br>Landscape: [What each device shows](#what-each-device-shows)<br>LCD: [Screen filter](#screen-filter)<br>Lighting: [Advanced lighting](#advanced-lighting)<br>Limit Breaks: [What the colours mean](#what-the-colours-mean)<br>Load order: [Switch on and put in order](#switch-on-and-put-in-order)<br>Logs: [Report a problem](#report-a-problem) |
 | **M** | Map: [Map tab](#map-tab), [Area map](#area-map)<br>Minigames: [The seven buttons](#the-seven-buttons)<br>Missables: [Missable warnings](#missable-warnings)<br>Morph: [Enemy Info tab](#enemy-info-tab)<br>Music: [Music and sound effect volume](#music-and-sound-effect-volume)<br>Mute: [Silent mode](#silent-mode) |
-| **N** | New version: [Updates](#updates)<br>No sound: [Silent mode](#silent-mode) |
+| **N** | Next place to go: [Map tab](#map-tab)<br>New version: [Updates](#updates)<br>No sound: [Silent mode](#silent-mode) |
 | **O** | Offline: [Achievements](#achievements), [Guide reader](#guide-reader)<br>Options: [A mod's options](#a-mods-options) |
 | **P** | P12 file: [Add your signing certificate](#2-add-your-signing-certificate)<br>Paddles: [Controller hotkeys](#controller-hotkeys)<br>Pause: [Pause, calls and other apps](#pause-calls-and-other-apps)<br>PC saves: [Steam Cloud saves](#steam-cloud-saves)<br>PlayStation controller: [Game controllers](#game-controllers)<br>Portrait: [What each device shows](#what-each-device-shows)<br>Profiles: [Profiles](#profiles) |
 | **Q** | Quick save: [Save states](#save-states)<br>Quit: [Quit the game](#quit-the-game) |
 | **R** | Random battles: [No random battles](#no-random-battles)<br>Rebuild: [Build again after an update](#build-again-after-an-update)<br>Reflection: [Screen reflection](#screen-reflection)<br>Remaster: [Ready-made setups](#ready-made-setups)<br>Repo: [From your app store](#from-your-app-store)<br>Rotate: [What each device shows](#what-each-device-shows)<br>Row: [Choose an action](#choose-an-action)<br>Run: [Always run](#always-run) |
-| **S** | Scanlines: [Screen filter](#screen-filter)<br>Second screen: [Status panel](#status-panel)<br>Sense: [Enemy Info tab](#enemy-info-tab)<br>Shaders: [RetroArch shaders](#retroarch-shaders)<br>Shadows: [Advanced lighting](#advanced-lighting)<br>Shortcuts: [Controller hotkeys](#controller-hotkeys)<br>Sharpen: [Sharpen](#sharpen)<br>SideStore: [From your app store](#from-your-app-store)<br>Slot reels: [What still needs the buttons](#what-still-needs-the-buttons)<br>Slots: [Ten slots](#ten-slots)<br>Slow motion: [The seven buttons](#the-seven-buttons)<br>Spanish: [Language](#language)<br>Steal: [Enemy Info tab](#enemy-info-tab)<br>Steam download: [Download your game from Steam](#1-download-your-game-from-steam)<br>Storage: [Storage, trim and delete](#storage-trim-and-delete), [Free up space](#free-up-space)<br>Sync: [Steam Cloud saves](#steam-cloud-saves) |
-| **T** | Targets: [Pick a target](#pick-a-target)<br>Textures: [Mods](#mods)<br>Timer: [Extras tab](#extras-tab)<br>Touch controls: [The touch buttons](#the-touch-buttons)<br>Trophies: [Achievements](#achievements) |
+| **S** | Scanlines: [Screen filter](#screen-filter)<br>Second screen: [Status panel](#status-panel)<br>Sense: [Enemy Info tab](#enemy-info-tab)<br>Shaders: [RetroArch shaders](#retroarch-shaders)<br>Shadows: [Advanced lighting](#advanced-lighting)<br>Shortcuts: [Controller hotkeys](#controller-hotkeys)<br>Sharpen: [Sharpen](#sharpen)<br>SideStore: [From your app store](#from-your-app-store)<br>Slot reels: [What still needs the buttons](#what-still-needs-the-buttons)<br>Slots: [Ten slots](#ten-slots)<br>Slow motion: [The seven buttons](#the-seven-buttons)<br>Spanish: [Language](#language)<br>Steal: [Enemy Info tab](#enemy-info-tab)<br>Story markers: [Map tab](#map-tab), [Area map](#area-map)<br>Submarine: [Map tab](#map-tab)<br>Steam download: [Download your game from Steam](#1-download-your-game-from-steam)<br>Storage: [Storage, trim and delete](#storage-trim-and-delete), [Free up space](#free-up-space)<br>Sync: [Steam Cloud saves](#steam-cloud-saves) |
+| **T** | Targets: [Pick a target](#pick-a-target)<br>Textures: [Mods](#mods)<br>Timer: [Extras tab](#extras-tab)<br>Towns: [Map tab](#map-tab)<br>Touch controls: [The touch buttons](#the-touch-buttons)<br>Trophies: [Achievements](#achievements) |
 | **U** | Update: [Updates](#updates) |
 | **V** | Vehicles: [Map tab](#map-tab)<br>Vibration: [Rumble](#rumble)<br>Voice acting: [Ready-made setups](#ready-made-setups)<br>Volume: [Music and sound effect volume](#music-and-sound-effect-volume) |
 | **W** | Walkthrough: [Guide reader](#guide-reader)<br>Weakness: [Weakness badges](#weakness-badges), [Enemy Info tab](#enemy-info-tab)<br>Widescreen: [Picture](#picture-widescreen-or-43)<br>World map: [Map tab](#map-tab) |

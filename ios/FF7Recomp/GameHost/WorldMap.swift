@@ -10,6 +10,8 @@ import UIKit
 /// mountain...). Seen from above and coloured by that type, they make the map; the drawing is
 /// kept in Caches.
 ///
+/// Under water, the sea's floor is drawn the same way from data/wm/wm2.map, at the first dive.
+///
 /// World coordinates: x 0..worldW east, z 0..worldH south (a mesh is 8192 units, a block 4).
 @MainActor
 final class WorldMap: ObservableObject {
@@ -22,6 +24,11 @@ final class WorldMap: ObservableObject {
     @Published private(set) var sharp: UIImage?
     @Published private(set) var missing = false
     private var asked = false
+    /// The world with the sea's floor lit up in it and the rest dark, for when the party is under
+    /// water; drawn at the first dive.
+    @Published private(set) var sea: UIImage?
+    @Published private(set) var seaMissing = false
+    private var seaAsked = false
 
     /// Loads the picture once, off the main thread.
     func load() {
@@ -36,6 +43,21 @@ final class WorldMap: ObservableObject {
                 self.image = img
                 self.sharp = drawn
                 self.missing = img == nil
+            }
+        }
+    }
+
+    /// Loads the sea's floor once, off the main thread.
+    func loadSea() {
+        guard !seaAsked else { return }
+        seaAsked = true
+        let game = AppPaths.standard.game
+        let cache = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        Task.detached(priority: .utility) {
+            let img = WorldMap.seaDrawn(game: game, cache: cache)
+            await MainActor.run {
+                self.sea = img
+                self.seaMissing = img == nil
             }
         }
     }
@@ -103,24 +125,14 @@ final class WorldMap: ObservableObject {
     nonisolated private static let block = 0xB800
     nonisolated private static let version = 2                // bump to redraw cached maps
 
-    nonisolated private static func drawn(game: URL, cache: URL) -> UIImage? {
+    nonisolated static func drawn(game: URL, cache: URL) -> UIImage? {
         let png = cache.appendingPathComponent("worldmap-\(version).png")
         if let d = try? Data(contentsOf: png), let img = UIImage(data: d) { return img }
         guard let map = try? Data(contentsOf: game.appendingPathComponent("data/wm/wm0.map")),
               map.count >= 63 * block else { return nil }
         var pix = [UInt32](repeating: colour(3), count: W * H)
         map.withUnsafeBytes { (all: UnsafeRawBufferPointer) in
-            for b in 0..<63 {
-                let blk = UnsafeRawBufferPointer(rebasing: all[b * block ..< (b + 1) * block])
-                let bx = b % 9, bz = b / 9
-                for m in 0..<16 {
-                    let off = Int(blk.le32(4 * m))
-                    guard off >= 0, off + 4 <= block else { continue }
-                    let size = Int(blk.le32(off))
-                    let mesh = lzs(blk, start: off + 4, count: min(size, block - off - 4))
-                    drawMesh(&pix, mesh, ox: (bx * 4 + m % 4) * px, oz: (bz * 4 + m / 4) * px)
-                }
-            }
+            eachMesh(all, across: 9, down: 7) { mesh, x, z in drawMesh(&pix, mesh, ox: x * px, oz: z * px) }
         }
         var rgba = [UInt8](repeating: 255, count: W * H * 4)
         for (i, c) in pix.enumerated() {
@@ -129,6 +141,100 @@ final class WorldMap: ObservableObject {
         guard let img = image(rgba, W, H) else { return nil }
         try? img.pngData()?.write(to: png, options: .atomic)
         return img
+    }
+
+    /// Every mesh of a map of `across` x `down` blocks, unpacked, with its place in meshes.
+    nonisolated private static func eachMesh(_ all: UnsafeRawBufferPointer, across: Int, down: Int, _ body: ([UInt8], Int, Int) -> Void) {
+        for b in 0 ..< across * down {
+            let blk = UnsafeRawBufferPointer(rebasing: all[b * block ..< (b + 1) * block])
+            for m in 0..<16 {
+                let off = Int(blk.le32(4 * m))
+                guard off >= 0, off + 4 <= block else { continue }
+                let size = Int(blk.le32(off))
+                body(lzs(blk, start: off + 4, count: min(size, block - off - 4)), b % across * 4 + m % 4, b / across * 4 + m / 4)
+            }
+        }
+    }
+
+    // ---- the sea's floor -----------------------------------------------------------------------
+
+    /// data/wm/wm2.map, 3 x 4 blocks, stands at mesh 12, 8 of the world's.
+    nonisolated private static let seaAcross = 3, seaDown = 4, seaX = 12, seaZ = 8
+    nonisolated private static let seaVersion = 1             // bump to redraw the cached picture
+
+    /// The world darkened, with the sea's floor in its place: the deeper the darker, light from the
+    /// north-west. Kept in Caches as the world is.
+    nonisolated static func seaDrawn(game: URL, cache: URL) -> UIImage? {
+        let png = cache.appendingPathComponent("seafloor-\(seaVersion).png")
+        if let d = try? Data(contentsOf: png), let img = UIImage(data: d) { return img }
+        guard let land = drawn(game: game, cache: cache),
+              let map = try? Data(contentsOf: game.appendingPathComponent("data/wm/wm2.map")),
+              map.count >= seaAcross * seaDown * block else { return nil }
+        let w = seaAcross * 4 * px, h = seaDown * 4 * px
+        var pix = [UInt32](repeating: 0, count: w * h)        // 0: no floor there, the dark world shows
+        map.withUnsafeBytes { all in
+            eachMesh(all, across: seaAcross, down: seaDown) { mesh, x, z in drawFloor(&pix, w, h, mesh, ox: x * px, oz: z * px) }
+        }
+        var rgba = [UInt8](repeating: 0, count: w * h * 4)
+        for (i, c) in pix.enumerated() where c != 0 {
+            rgba[i * 4] = UInt8(c >> 16 & 0xFF); rgba[i * 4 + 1] = UInt8(c >> 8 & 0xFF); rgba[i * 4 + 2] = UInt8(c & 0xFF); rgba[i * 4 + 3] = 255
+        }
+        guard let floor = image(rgba, w, h, clear: true) else { return nil }
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1; format.opaque = true
+        let full = CGRect(x: 0, y: 0, width: W, height: H)
+        let img = UIGraphicsImageRenderer(size: full.size, format: format).image { c in
+            land.draw(in: full)
+            UIColor(red: 8 / 255, green: 16 / 255, blue: 32 / 255, alpha: 0.75).setFill()
+            c.fill(full, blendMode: .normal)
+            floor.draw(in: CGRect(x: seaX * px, y: seaZ * px, width: w, height: h))
+        }
+        try? img.pngData()?.write(to: png, options: .atomic)
+        return img
+    }
+
+    nonisolated private static func drawFloor(_ pix: inout [UInt32], _ w: Int, _ h: Int, _ m: [UInt8], ox: Int, oz: Int) {
+        guard m.count >= 4 else { return }
+        func le16(_ o: Int) -> Int { Int(m[o]) | Int(m[o + 1]) << 8 }
+        func s16(_ o: Int) -> Float { Float(Int16(bitPattern: UInt16(le16(o)))) }
+        let nt = le16(0), nv = le16(2), vo = 4 + nt * 12
+        guard vo + nv * 8 <= m.count else { return }
+        // a mesh with no floor in it is filler, out of reach
+        guard (0..<nv).contains(where: { s16(vo + 8 * $0 + 2) <= -1000 }) else { return }
+        let s = Float(px) / 8192
+        for t in 0..<nt {
+            let p = 4 + 12 * t
+            let v = [Int(m[p]), Int(m[p + 1]), Int(m[p + 2])]
+            guard v.allSatisfy({ $0 < nv }) else { continue }
+            let X = v.map { Float(ox) + s16(vo + 8 * $0) * s }, Z = v.map { Float(oz) + s16(vo + 8 * $0 + 4) * s }
+            let Y = v.map { s16(vo + 8 * $0 + 2) }
+            guard Y.min()! <= -60 else { continue }           // the rock around, level with the water
+            let den = (Z[1] - Z[2]) * (X[0] - X[2]) + (X[2] - X[1]) * (Z[0] - Z[2])
+            guard den != 0 else { continue }
+            let light = slope(X, Y.map { $0 * s }, Z)
+            let x0 = max(0, Int(X.min()!)), x1 = min(w - 1, Int(X.max()!)), y0 = max(0, Int(Z.min()!)), y1 = min(h - 1, Int(Z.max()!))
+            guard x0 <= x1, y0 <= y1 else { continue }
+            for y in y0...y1 {
+                for x in x0...x1 {
+                    let qx = Float(x) + 0.5, qy = Float(y) + 0.5
+                    let a = ((Z[1] - Z[2]) * (qx - X[2]) + (X[2] - X[1]) * (qy - Z[2])) / den
+                    let b = ((Z[2] - Z[0]) * (qx - X[2]) + (X[0] - X[2]) * (qy - Z[2])) / den
+                    guard a >= -0.01, b >= -0.01, 1 - a - b >= -0.01 else { continue }
+                    let up = max(0, min(1, (a * Y[0] + b * Y[1] + (1 - a - b) * Y[2] + 8000) / 8000))   // 0 the deepest, 1 the surface
+                    let k = (0.35 + 1.15 * up) * light
+                    pix[y * w + x] = UInt32(min(255, 40 * k)) << 16 | UInt32(min(255, 128 * k)) << 8 | UInt32(min(255, 176 * k))
+                }
+            }
+        }
+    }
+
+    /// How a slope catches light from the north-west: 1 when flat.
+    nonisolated private static func slope(_ X: [Float], _ Y: [Float], _ Z: [Float]) -> Float {
+        let ax = X[1] - X[0], ay = Y[1] - Y[0], az = Z[1] - Z[0], bx = X[2] - X[0], by = Y[2] - Y[0], bz = Z[2] - Z[0]
+        let nx = az * by - ay * bz, ny = ax * bz - az * bx, nz = ay * bx - ax * by
+        let len = (nx * nx + ny * ny + nz * nz).squareRoot()
+        guard len > 0 else { return 1 }
+        return max(0.6, min(1.25, (nx * -0.45 + nz * -0.45 + ny * 0.77) * (ny < 0 ? -1 : 1) / len / 0.77))
     }
 
     /// Walkmap type to colour (0xRRGGBB).
@@ -226,11 +332,11 @@ final class WorldMap: ObservableObject {
         return out
     }
 
-    nonisolated private static func image(_ rgba: [UInt8], _ w: Int, _ h: Int) -> UIImage? {
+    nonisolated private static func image(_ rgba: [UInt8], _ w: Int, _ h: Int, clear: Bool = false) -> UIImage? {
         guard let provider = CGDataProvider(data: Data(rgba) as CFData),
               let cg = CGImage(width: w, height: h, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: w * 4,
                                space: CGColorSpaceCreateDeviceRGB(),
-                               bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.noneSkipLast.rawValue),
+                               bitmapInfo: CGBitmapInfo(rawValue: (clear ? CGImageAlphaInfo.premultipliedLast : .noneSkipLast).rawValue),
                                provider: provider, decode: nil, shouldInterpolate: true, intent: .defaultIntent)
         else { return nil }
         return UIImage(cgImage: cg)
@@ -253,11 +359,14 @@ private extension UnsafeRawBufferPointer {
 /// The world map with where the party and its vehicles are (from the savemap when the party is
 /// not on the world map now), as Android's bottom screen draws it. A close-up about 7 meshes wide
 /// follows the party, with a cone the way it last moved; a tap switches to the whole world and
-/// back, remembered (Android 2.0.44).
+/// back, remembered (Android 2.0.44). Marks for the towns and other places, named once visited, and a
+/// yellow marker where the story goes next, an arrow at the edge when that is off the close-up
+/// (WorldPlaces.swift). Under water the sea's floor takes the ground's place.
 struct PanelWorldMap: View {
     let state: CompanionSnapshot
     @ObservedObject private var map = WorldMap.shared
     @AppStorage("ff7.worldClose") private var closeUp = true
+    @AppStorage(WorldPlaces.storyKey) private var storyOn = true
     /// The close-up's centre (world units), easing after the party.
     @State private var centre: CGPoint?
     /// The way the party faces: the way it last moved (radians, x east, z south).
@@ -276,7 +385,17 @@ struct PanelWorldMap: View {
                     let view = viewRect(geo.size, close: close)
                     let fit = close ? CGRect(origin: .zero, size: geo.size) : fitRect(in: geo.size)
                     let kx = fit.width / view.width, kz = fit.height / view.height
-                    let pic = close ? (map.sharp ?? img) : img
+                    let sea = state.wt == 2
+                    let pic = sea ? (map.sea ?? map.sharp ?? img) : close ? (map.sharp ?? img) : img
+                    let been = WorldVisits.shared.been(state)
+                    let next = storyOn ? WorldPlaces.next(state, been: been).compactMap(WorldPlaces.of) : []
+                    let veh = sea ? [] : state.veh                // the others are up there
+                    let covered = covered(fit.size, story: !next.isEmpty, veh: veh)
+                    let marks = next.map { WorldPlaces.storyMark(point($0.x, $0.z, view, kx, kz), in: fit.size, covered: close ? covered : []) }
+                    // on the whole world the names keep off the party and the vehicles too; on the
+                    // close-up they would jump about as the party walks
+                    let others = close ? [] : (veh.map { point($0.x, $0.z, view, kx, kz) } + (state.you.map { [point($0.x, $0.z, view, kx, kz)] } ?? []))
+                        .map { CGRect(x: $0.x - 11, y: $0.y - 11, width: 22, height: 22) }
                     ZStack(alignment: .topLeading) {
                         Image(uiImage: pic)
                             .resizable()
@@ -285,7 +404,11 @@ struct PanelWorldMap: View {
                             .offset(x: -view.minX * kx, y: -view.minY * kz)
                             .frame(width: fit.width, height: fit.height, alignment: .topLeading)
                             .clipped()
+                            .overlay(Color(red: 0.03, green: 0.06, blue: 0.13).opacity(sea && map.sea == nil ? 0.75 : 0))
                             .overlay(Rectangle().stroke(Color.white.opacity(0.5), lineWidth: 1))
+                        WorldPlacesLayer(view: view, size: fit.size, close: close, sea: sea, gelnika: state.gm >= 1299,
+                                         been: been, busy: covered + others + marks.map(\.box))
+                            .equatable()
                         if close, let you = state.you, let h = heading {
                             Cone(heading: h)
                                 .fill(RadialGradient(colors: [Color(red: 0.96, green: 0.78, blue: 0.29).opacity(0.44), .clear],
@@ -293,7 +416,7 @@ struct PanelWorldMap: View {
                                 .frame(width: 80, height: 80)
                                 .position(point(you.x, you.z, view, kx, kz))
                         }
-                        ForEach(Array(state.veh.enumerated()), id: \.offset) { _, v in
+                        ForEach(Array(veh.enumerated()), id: \.offset) { _, v in
                             let p = point(v.x, v.z, view, kx, kz)
                             if CGRect(origin: .zero, size: fit.size).contains(p) {
                                 Text(Self.emoji(v.kind))
@@ -303,14 +426,17 @@ struct PanelWorldMap: View {
                                     .position(p)
                             }
                         }
+                        ForEach(marks.indices, id: \.self) { i in
+                            WorldStoryMarker(mark: marks[i]).id("\(next[i].key) \(marks[i].here)")
+                        }
                         if let you = state.you {
                             YouMarker(live: state.wx != nil)
                                 .position(point(you.x, you.z, view, kx, kz))
                         }
-                        legend.padding(6).frame(width: fit.width, height: fit.height, alignment: .bottomLeading)
+                        legend(story: !next.isEmpty, veh: veh).padding(6).frame(width: fit.width, height: fit.height, alignment: .bottomLeading)
                         if state.you != nil {
-                            Text(close ? "Tap: whole world" : "Tap: close-up")
-                                .font(.system(size: 11, weight: .semibold))
+                            Text(sea && map.sea == nil && !map.seaMissing ? "Drawing the sea floor…" : close ? Self.hintClose : Self.hintWhole)
+                                .font(.system(size: Self.small, weight: .semibold))
                                 .padding(.horizontal, 8).padding(.vertical, 4)
                                 .background(Capsule().fill(Color(red: 0.06, green: 0.09, blue: 0.19).opacity(0.7)))
                                 .padding(6)
@@ -333,7 +459,11 @@ struct PanelWorldMap: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .onAppear { map.load(); follow() }
+        .onAppear { map.load(); if state.wt == 2 { map.loadSea() }; follow() }
+        .onChange(of: state.wt) {
+            if state.wt == 2 { map.loadSea() }
+            follow()
+        }
         .onChange(of: state.wx) { follow() }
         .onChange(of: state.wz) { follow() }
     }
@@ -360,7 +490,7 @@ struct PanelWorldMap: View {
     private func follow() {
         guard let you = state.you else { return }
         let p = CGPoint(x: you.x, y: you.z)
-        if state.wx != nil {
+        if state.wx != nil, state.wt != 3 {      // the snowstorm: no moving on this map
             if let l = lastAt, hypot(p.x - l.x, p.y - l.y) > 300 {
                 heading = atan2(p.y - l.y, p.x - l.x)
                 lastAt = p
@@ -388,23 +518,55 @@ struct PanelWorldMap: View {
         CGPoint(x: (CGFloat(x) - view.minX) * kx, y: (CGFloat(z) - view.minY) * kz)
     }
 
-    private var legend: some View {
-        let kinds = state.veh.map(\.kind).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
-        return HStack(spacing: 8) {
+    private static let small: CGFloat = 11
+    private static let hintClose = "Tap: whole world", hintWhole = "Tap: close-up"
+
+    /// What lies over the map: the hint in the top right corner and the legend in the bottom left.
+    private func covered(_ size: CGSize, story: Bool, veh: [CompanionSnapshot.Vehicle]) -> [CGRect] {
+        func w(_ t: String) -> CGFloat { WorldPlaces.width(t, Self.small) }
+        var legend = Self.kinds(veh).map { 25 + w(Self.name($0)) }
+        if state.you != nil { legend.append(21 + w(state.wx != nil ? "You" : "You (last visit)")) }
+        if story { legend.append(22 + w("Story")) }
+        let hint = w(Self.hintClose) + 28, width = min(size.width, legend.reduce(20, +))
+        return (state.you == nil ? [] : [CGRect(x: size.width - hint, y: 0, width: hint, height: 34)])
+            + (legend.isEmpty ? [] : [CGRect(x: 0, y: size.height - 34, width: width, height: 34)])
+    }
+
+    private static func kinds(_ veh: [CompanionSnapshot.Vehicle]) -> [String] {
+        veh.map(\.kind).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
+    }
+
+    private func legend(story: Bool, veh: [CompanionSnapshot.Vehicle]) -> some View {
+        let kinds = Self.kinds(veh)
+        return ViewThatFits(in: .horizontal) {
+            legendRow(story: story, kinds: kinds, names: true)
+            legendRow(story: story, kinds: kinds, names: false)      // a small panel: the vehicles' pictures alone
+        }
+        .font(.system(size: Self.small, weight: .semibold))
+        .lineLimit(1)
+        .padding(.horizontal, 7).padding(.vertical, 4)
+        .background(RoundedRectangle(cornerRadius: 7).fill(Color(red: 0.06, green: 0.09, blue: 0.19).opacity(0.7)))
+        .opacity(state.you == nil && kinds.isEmpty && !story ? 0 : 1)
+    }
+
+    private func legendRow(story: Bool, kinds: [String], names: Bool) -> some View {
+        HStack(spacing: 8) {
             if state.you != nil {
                 HStack(spacing: 4) {
                     Circle().fill(Color(red: 0.88, green: 0.16, blue: 0.16)).frame(width: 9, height: 9)
                     Text(state.wx != nil ? "You" : "You (last visit)")
                 }
             }
+            if story {
+                HStack(spacing: 4) {
+                    StoryMarkerShape().fill(StoryMarkerShape.yellow).frame(width: 10, height: 8)
+                    Text("Story")
+                }
+            }
             ForEach(kinds, id: \.self) { k in
-                HStack(spacing: 3) { Text(Self.emoji(k)); Text(Self.name(k)) }
+                HStack(spacing: 3) { Text(Self.emoji(k)).accessibilityLabel(names ? "" : Self.name(k)); if names { Text(Self.name(k)) } }
             }
         }
-        .font(.system(size: 11, weight: .semibold))
-        .padding(.horizontal, 7).padding(.vertical, 4)
-        .background(RoundedRectangle(cornerRadius: 7).fill(Color(red: 0.06, green: 0.09, blue: 0.19).opacity(0.7)))
-        .opacity(state.you == nil && kinds.isEmpty ? 0 : 1)
     }
 
     private static func emoji(_ kind: String) -> String {

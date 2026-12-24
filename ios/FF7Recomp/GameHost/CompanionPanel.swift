@@ -44,6 +44,8 @@ struct CompanionSnapshot: Decodable, Equatable {
     var speed = 1
     var noenc = 0
     var bplus = 0
+    /// Auto battle: the party attacks by itself.
+    var auto = 0
     var cine = 0
     /// The Game Moment, the story's progress (savemap +0xBA4), for the missable warnings;
     /// -1 before a game is loaded.
@@ -66,6 +68,12 @@ struct CompanionSnapshot: Decodable, Equatable {
     /// The world map: the party's place there now (only while on it), where it was last (from
     /// the savemap), and the vehicles, each ["buggy", x, z].
     var wx: Int?, wz: Int?
+    /// Which map that is: 0 the surface, 2 under water, 3 the snowstorm on the Great Glacier.
+    var wt = 0
+    /// The world map's places this game has been to, from the save's own flags (WorldPlaces.swift).
+    var been: [String] = []
+    /// The party holds the Key to the Ancients (nil: the engine doesn't say).
+    var akey: Int?
     var wlead: [Int] = []
     var veh: [Vehicle] = []
     /// The live area map in a field (AreaMap.swift; the core's areamap.cpp): its revision, the
@@ -73,6 +81,8 @@ struct CompanionSnapshot: Decodable, Equatable {
     var map: AreaLive?
     struct AreaLive: Decodable, Equatable {
         var rev = 0
+        /// the field's name in the game's files
+        var id: String?
         var p: [Int]?
         /// the level (walkmesh piece) the player stands on, when the core knows it
         var lv: Int?
@@ -122,6 +132,8 @@ struct CompanionSnapshot: Decodable, Equatable {
     }
     /// Where to put the party on the map: now, or on its last visit.
     var you: (x: Int, z: Int)? {
+        // the snowstorm's map counts from its own corner: on the world map that is the Great Glacier
+        if wx != nil, wt == 3, let g = WorldPlaces.of("glacier") { return (g.x, g.z) }
         if let x = wx, let z = wz { return (x, z) }
         return wlead.count == 2 ? (wlead[0], wlead[1]) : nil
     }
@@ -138,6 +150,7 @@ struct CompanionSnapshot: Decodable, Equatable {
         let data = Data(bytes: buffer, count: Int(n))
         let s = (try? JSONDecoder().decode(CompanionSnapshot.self, from: data)) ?? .empty
         AreaMapModel.shared.note(s)
+        WorldVisits.shared.visit(s)
         return s
     }
 }
@@ -186,8 +199,8 @@ extension CompanionSnapshot.Enemy {
 
 extension CompanionSnapshot {
     private enum CodingKeys: String, CodingKey {
-        case ready, mode, loc, gil, time, speed, noenc, bplus, cine, gm, party, enemies, inv, keys, achseq, ach, achpts, bm
-        case wx, wz, wlead, veh, slow, speedx, stats, love, map, esk
+        case ready, mode, loc, gil, time, speed, noenc, bplus, auto, cine, gm, party, enemies, inv, keys, achseq, ach, achpts, bm
+        case wx, wz, wt, been, akey, wlead, veh, slow, speedx, stats, love, map, esk
     }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -199,6 +212,7 @@ extension CompanionSnapshot {
         speed = try c.decodeIfPresent(Int.self, forKey: .speed) ?? 1
         noenc = try c.decodeIfPresent(Int.self, forKey: .noenc) ?? 0
         bplus = try c.decodeIfPresent(Int.self, forKey: .bplus) ?? 0
+        auto = (try? c.decodeIfPresent(Int.self, forKey: .auto)) ?? 0
         cine = try c.decodeIfPresent(Int.self, forKey: .cine) ?? 0
         gm = try c.decodeIfPresent(Int.self, forKey: .gm) ?? -1
         party = try c.decodeIfPresent([Member].self, forKey: .party) ?? []
@@ -212,6 +226,9 @@ extension CompanionSnapshot {
         bm = (try? c.decodeIfPresent(BattleMenuState.self, forKey: .bm)) ?? BattleMenuState()
         wx = try c.decodeIfPresent(Int.self, forKey: .wx)
         wz = try c.decodeIfPresent(Int.self, forKey: .wz)
+        wt = (try? c.decodeIfPresent(Int.self, forKey: .wt)) ?? 0
+        been = (try? c.decodeIfPresent([String].self, forKey: .been)) ?? []
+        akey = try? c.decodeIfPresent(Int.self, forKey: .akey)
         wlead = (try? c.decodeIfPresent([Int].self, forKey: .wlead)) ?? []
         veh = (try? c.decodeIfPresent([Vehicle].self, forKey: .veh)) ?? []
         slow = try c.decodeIfPresent(Int.self, forKey: .slow) ?? 0
