@@ -60,6 +60,10 @@ struct GameHostView: View {
     @State private var trayUp = false
     /// Its handle put it away for this turn; back on the next one.
     @State private var trayHidden = false
+    /// Settings › Single Screen Mode › Battle tray › Minimal between turns.
+    @AppStorage(GameOptions.Key.battleMinimal) private var battleMinimal = false
+    /// With it, nobody is choosing and the tray is down: the bare battle and the party's small status.
+    @State private var trayQuiet = false
     /// Settings › Single Screen Mode › Side tray, and which edge it opens from.
     @AppStorage(GameOptions.Key.sideTray) private var sideTrayOn = true
     @AppStorage(GameOptions.Key.sideTrayRight) private var sideTrayRight = false
@@ -94,6 +98,11 @@ struct GameHostView: View {
                 // the battle tray: landscape with no status panel on screen, and no controller
                 let trayAllowed = battleTray && layout.panel == nil && !controller && geo.size.width > geo.size.height
                 let trayShown = trayAllowed && trayUp && !trayHidden
+                // Minimal between turns: the game's own battle windows are left off the picture, and
+                // while nobody is choosing the party's small status is all there is. Put away with
+                // the bar, the tray gives back the pad and the game's windows, as without it
+                let minimal = trayAllowed && battleMinimal
+                let quietShown = minimal && trayQuiet && !trayHidden && !trayShown
                 // Enemy HP all battle long (Always show): landscape, no status panel on screen;
                 // a controller or the battle tray off doesn't hide it
                 let hudAlways = battleHud && battleHudAlways && layout.panel == nil && geo.size.width > geo.size.height
@@ -245,12 +254,32 @@ struct GameHostView: View {
                     // is open, which is opened for a look and comes first
                     TouchPadView(layout: layout, guideOpen: guideInPanel && layout.panel != nil, onGuide: {
                         if layout.panel != nil { guideInPanel.toggle() } else { guideFull = true }
-                    }, padHidden: trayShown || (sideTrayAllowed && sideTray)) { confirmQuit = true }
+                    }, padHidden: trayShown || quietShown || (sideTrayAllowed && sideTray)) { confirmQuit = true }
 
-                    // Enemy HP: with the battle tray up, or the whole battle with Always show
-                    if (trayShown || hudAlways) && battleHud && companion.mode == "battle" {
+                    // Enemy HP: with the battle tray up, between turns with Minimal, or the whole battle with Always show
+                    if (trayShown || quietShown || hudAlways) && battleHud && companion.mode == "battle" {
                         BattleHud(state: companion, picture: fill ? CGRect(origin: .zero, size: geo.size) : layout.picture)
                             .transition(.opacity)
+                    }
+                    if quietShown {
+                        let drawn = fill ? CGRect(origin: .zero, size: geo.size) : layout.picture
+                        // clear of the camera, the round corners and the home indicator
+                        let right = min(drawn.maxX, geo.size.width - safe.trailing)
+                        let bottom = min(drawn.maxY, geo.size.height - safe.bottom * 0.5)
+                        PartyHud(state: companion, picture: CGRect(x: drawn.minX, y: drawn.minY, width: right - drawn.minX,
+                                                                   height: bottom - drawn.minY))
+                            .transition(.opacity)
+                        // the tray's bar, where it went down: a tap brings the pad until the next turn
+                        Capsule().fill(.white.opacity(0.3)).frame(width: 44, height: 4)
+                            .frame(width: 160, height: 32)
+                            .contentShape(Rectangle())
+                            .onTapGesture { withAnimation(.easeOut(duration: 0.2)) { trayHidden = true } }
+                            .accessibilityElement()
+                            .accessibilityAddTraits(.isButton)
+                            .accessibilityLabel("Show the on-screen pad until the next turn")
+                            .offset(x: (geo.size.width - 160) / 2, y: geo.size.height - safe.bottom - 32)
+                            .transition(.opacity)
+                            .zIndex(1)
                     }
                     if trayShown {
                         // the whole width, from the top of the game's own battle windows (y 342
@@ -315,22 +344,31 @@ struct GameHostView: View {
                             .zIndex(3)
                     }
                 }
-                .task(id: trayAllowed) {
+                .onChange(of: minimal && !trayHidden, initial: true) { _, hide in
+                    ff7_ios_hide_battle_windows(hide ? 1 : 0)
+                }
+                .task(id: [trayAllowed, battleMinimal]) {
                     // the battle tray: up the whole battle, so it doesn't keep rising and dropping
                     // between turns (the party's outlines show whose turn it is, whose ATB fills
                     // and who has a command waiting). It makes way for the pad only while someone
                     // is in a window it doesn't draw (slot reels, ...), and drops when the battle
                     // ends. The panel's state twenty times a second in battle, four times outside
                     // it (to see one start).
+                    // With Minimal between turns it is up only while someone is choosing (TrayTurns).
                     guard trayAllowed else {
                         trayUp = false
+                        trayQuiet = false
                         return
                     }
                     var padSince: Date?
                     var lastWho = -1
+                    var turns = TrayTurns()
                     while !Task.isCancelled {
                         let s = CompanionSnapshot.read()
                         let battle = s.mode == "battle"
+                        let up = !battleMinimal || turns.up(choosing: s.bm.choosing && !s.bm.needsPad, auto: s.auto == 1, now: Date().timeIntervalSinceReferenceDate)
+                        let quiet = battle && !up && !s.bm.needsPad
+                        if quiet != trayQuiet { withAnimation(.easeInOut(duration: 0.25)) { trayQuiet = quiet } }
                         if !(battle && s.bm.needsPad) { padSince = nil }
                         if battle && s.bm.needsPad {
                             // slot reels and the like: the tray would lie over them and hide the
@@ -342,14 +380,16 @@ struct GameHostView: View {
                             }
                         } else if battle {
                             // put away with its handle: for this turn only, back on the next one
-                            if s.bm.choosing {
+                            if s.bm.choosing && up {      // not on auto battle's own turns
                                 if s.bm.who != lastWho { lastWho = s.bm.who; trayHidden = false }
                             } else {
                                 lastWho = -1
                             }
                             if s != companion { companion = s }
-                            if !trayUp { withAnimation(.spring(duration: 0.3)) { trayUp = true } }
-                        } else if trayUp {
+                            if up != trayUp {
+                                withAnimation(up ? .spring(duration: 0.3) : .easeIn(duration: 0.25)) { trayUp = up }
+                            }
+                        } else if trayUp || trayHidden {
                             withAnimation(.easeIn(duration: 0.25)) { trayUp = false }
                             trayHidden = false
                             lastWho = -1
@@ -511,7 +551,7 @@ struct GameHostView: View {
             NotificationCenter.default.post(name: AVAudioSession.interruptionNotification, object: AVAudioSession.sharedInstance(),
                                             userInfo: [AVAudioSessionInterruptionTypeKey: AVAudioSession.InterruptionType.began.rawValue])
         }
-        // FF7_TEST_SAVESTATE=s20,l30,l40,s50: save (s) or load (l) a state that many seconds after
+        // FF7_TEST_SAVESTATE=s20,l30,l40,a50: save (s) or load (l) a state, or switch auto battle (a), that many seconds after
         // the play view opens (simulator tests of save states without the status panel's buttons)
         .task {
             let steps = (ProcessInfo.processInfo.environment["FF7_TEST_SAVESTATE"] ?? "").split(separator: ",")
@@ -520,7 +560,7 @@ struct GameHostView: View {
                 guard let kind = step.first, let at = Double(step.dropFirst()) else { continue }
                 try? await Task.sleep(for: .seconds(max(0, at - last)))
                 last = at
-                ff7_ios_companion_command(kind == "l" ? 3 : 2)
+                ff7_ios_companion_command(kind == "l" ? 3 : kind == "a" ? 7 : 2)
             }
         }
         // FF7_TEST_BANNER=25: the unlock banner 25 s in, held up (screenshots of the banner)

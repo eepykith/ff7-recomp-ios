@@ -20,6 +20,11 @@ void ff7_ios_companion_command(int cmd);
  * 0-2 party, 4-9 enemies), 6 Back. */
 void ff7_ios_battle_tap(int kind, int a, int b);
 
+/* 1: the app draws the battle menu and the party's status itself, so the game's own battle
+ * windows are left off the picture (from the next frame; slot reels and the like still show).
+ * 0: they are drawn as usual. */
+void ff7_ios_hide_battle_windows(int on);
+
 /* Settings > Display > Screen filter, applied at once while the game runs (FFNx.toml's
  * screen_filter is what it starts with): 0 off, 1 CRT, 2 scanlines, 3 LCD grid. */
 void ff7_ios_set_screen_filter(int filter);

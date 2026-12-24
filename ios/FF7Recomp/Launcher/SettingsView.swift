@@ -19,6 +19,7 @@ struct SettingsView: View {
     @AppStorage(GameOptions.Key.sideBySide) private var sideBySide = false
     @AppStorage(GameOptions.Key.swapSides) private var swapSides = false
     @AppStorage(GameOptions.Key.battleTray) private var battleTray = true
+    @AppStorage(GameOptions.Key.battleMinimal) private var battleMinimal = false
     @AppStorage(GameOptions.Key.sideTray) private var sideTray = true
     @AppStorage(GameOptions.Key.sideTrayRight) private var sideTrayRight = false
     @AppStorage(GameOptions.Key.battleHud) private var battleHud = true
@@ -181,6 +182,13 @@ struct SettingsView: View {
                 Section {
                     Toggle(isOn: $battleTray) {
                         info("Battle tray", "The battle menu rises from the bottom on each turn: the party, Back and Switch, and the commands, spells and targets to tap, with enemies listed by name. It drops once the action is chosen, and the on-screen pad steps aside while it's up. Not shown with a controller.")
+                    }
+                    if battleTray {
+                        // under Battle tray, set in to show it belongs to it
+                        Toggle(isOn: $battleMinimal) {
+                            info("Minimal between turns", "The battle tray drops once an action is chosen and rises on the next turn. In between, the game's own windows are hidden too, so you see the whole battle, with only the party's names, HP and ATB small in the bottom-right corner. For the on-screen pad, to run away for example, tap the small bar at the bottom.")
+                        }
+                        .padding(.leading, 20)
                     }
                     Toggle(isOn: $battleHud) {
                         info("Enemy HP", "With the battle tray up, each enemy's name and HP bar over the battle in the top-left corner (\"Grunt A\", \"Grunt B\" for twins). The one you're targeting turns gold.")

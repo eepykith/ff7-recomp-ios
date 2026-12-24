@@ -3,7 +3,8 @@ import SwiftUI
 /// The battle tray: in landscape with Side by side off (no status panel on screen), a low panel
 /// rises by itself over the game's own bottom windows, up to just below the fighters, when a
 /// battle starts and stays up until it ends (it makes way for windows it doesn't draw, such as
-/// slot reels). Between turns the right side shows the enemies' details.
+/// slot reels). Between turns the right side shows the enemies' details; with Minimal between
+/// turns it is down then instead (TrayTurns, PartyHud).
 /// On the left the party (name, HP, ATB; a gold one is ready, a tap gives them the menu), then
 /// Back and Switch, then the battle commands (BattleMenuView: commands, lists, targets, through
 /// the core's battle steering). While a target is chosen Switch is Party / Enemies, changing
@@ -250,6 +251,21 @@ struct SideTray: View {
 /// tray is up (Android's BattleHud, 2.0.20): "Grunt A", "Grunt B" for twins, two columns past
 /// three, gold where the game's hand is while a target is chosen. Not touchable.
 struct BattleHud: View {
+    static func hpColor(_ f: Double) -> Color {
+        f > 0.5 ? Color(red: 0.48, green: 0.82, blue: 0.48) : f > 0.25 ? Color(red: 0.88, green: 0.69, blue: 0.25) : Color(red: 0.88, green: 0.31, blue: 0.31)
+    }
+
+    /// A bar on a faint dark track, so the missing part shows over any scene.
+    static func bar(_ fraction: Double, _ color: Color, width: CGFloat, height: CGFloat) -> some View {
+        ZStack(alignment: .leading) {
+            Capsule().fill(Color.black.opacity(0.55)).frame(height: height + 2)
+            Capsule().fill(color)
+                .frame(width: max(0, width - 3) * max(0, min(1, fraction)), height: height)
+                .padding(.leading, 1.5)
+        }
+        .frame(width: width, alignment: .leading)
+    }
+
     let state: CompanionSnapshot
     /// The game's picture on screen.
     let picture: CGRect
@@ -275,18 +291,74 @@ struct BattleHud: View {
                         .lineLimit(1).minimumScaleFactor(0.7)
                         .shadow(color: .black, radius: 0, x: 1, y: 1)
                         .shadow(color: .black, radius: 1.5)
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(Color.black.opacity(0.55)).frame(height: max(5, 10 * s))
-                        Capsule().fill(f > 0.5 ? Color(red: 0.48, green: 0.82, blue: 0.48) : f > 0.25 ? Color(red: 0.88, green: 0.69, blue: 0.25) : Color(red: 0.88, green: 0.31, blue: 0.31))
-                            .frame(width: colW * max(0, min(1, f)), height: max(3, 7 * s))
-                            .padding(.leading, 1.5)
-                    }
-                    .frame(width: colW, alignment: .leading)
+                    Self.bar(f, Self.hpColor(f), width: colW, height: max(3, 7 * s))
                 }
             }
         }
         .padding(.leading, max(10, 28 * s)).padding(.top, max(14, 58 * s))
         .frame(width: picture.width, height: picture.height, alignment: .topLeading)
+        .offset(x: picture.minX, y: picture.minY)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Minimal between turns: when the battle tray is up. It rises as soon as someone is choosing, and
+/// drops a moment after nobody is, as the game's windows close for a few frames between two of them
+/// and the next member's turn often follows at once. Auto battle's own choices take well under a
+/// second and don't raise it; one it leaves to the player does.
+struct TrayTurns {
+    static let dropAfter = 0.35, autoWait = 1.2
+    private var isUp = false
+    /// When what is asked for now (up or down) was first asked for.
+    private var since: TimeInterval?
+
+    mutating func up(choosing: Bool, auto: Bool, now: TimeInterval) -> Bool {
+        guard choosing != isUp else { since = nil; return isUp }
+        let start = since ?? now
+        since = start
+        if now - start >= (choosing ? (auto ? Self.autoWait : 0) : Self.dropAfter) {
+            isUp = choosing
+            since = nil
+        }
+        return isUp
+    }
+}
+
+/// The party's names, HP and ATB drawn straight over the battle, bottom right, between turns with
+/// Minimal between turns (Android's BattleHud): no window, an HP bar and a thin ATB line under
+/// each name. Not touchable.
+struct PartyHud: View {
+    let state: CompanionSnapshot
+    /// The part of the game's picture that is clear of the screen's corners and camera.
+    let picture: CGRect
+
+    var body: some View {
+        let s = picture.height / 1080
+        let size = max(12, 32 * s), width = max(130, 340 * s)
+        VStack(spacing: max(6, 18 * s)) {
+            ForEach(state.party.indices, id: \.self) { i in
+                let m = state.party[i]
+                let f = Double(m.hp) / Double(max(m.mhp, 1))
+                VStack(spacing: max(2, 5 * s)) {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text(m.name).lineLimit(1).minimumScaleFactor(0.7)
+                        Spacer(minLength: 4)
+                        Text("\(m.hp)").monospacedDigit().lineLimit(1)
+                            .foregroundStyle(CompanionPanel.levelColor(m.hp, m.mhp, .white))
+                    }
+                    .font(.system(size: size, weight: .bold))
+                    .foregroundStyle(.white)
+                    .shadow(color: .black, radius: 0, x: 1, y: 1)
+                    .shadow(color: .black, radius: 1.5)
+                    BattleHud.bar(f, BattleHud.hpColor(f), width: width, height: max(3, 7 * s))
+                    BattleHud.bar(CompanionPanel.atbFraction(m), Color(red: 0.94, green: 0.88, blue: 0.44), width: width, height: max(1.5, 3.5 * s))
+                }
+            }
+        }
+        .frame(width: width)
+        .padding(.trailing, max(10, 28 * s)).padding(.bottom, max(8, 22 * s))
+        .frame(width: picture.width, height: picture.height, alignment: .bottomTrailing)
         .offset(x: picture.minX, y: picture.minY)
         .allowsHitTesting(false)
         .accessibilityHidden(true)

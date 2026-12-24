@@ -913,6 +913,17 @@ How it behaves:
   turn.
 - It doesn't come up while a controller is connected.
 
+**Minimal between turns**, set in under it, shows the tray only on a turn. It starts as Off. With it on:
+
+- The tray drops once an action is chosen and nobody else is ready, and rises on the next turn.
+- In between you see the whole battle: the game's own windows are hidden, and each party member's name,
+  HP and ATB are drawn small in the bottom right corner. [Enemy HP](#enemy-hp) stays in the top left if
+  it's on.
+- **For the touch pad between turns,** to run away for example, tap the small bar at the bottom of the
+  screen. The game's windows come back with it, until the next turn.
+- With [auto battle](#auto-battle) on, the tray stays down and only rises when a choice is left to you.
+- The enemies' details aren't shown between turns. The [side tray](#side-tray) has them.
+
 <p align="center"><img src="media/0.11/battle-tray.gif" alt="Animation on an iPhone Duo held sideways: the battle tray rises on Aerith's turn, Magic and Fire are tapped, and both Kalm Fangs show Weak ×2" width="520"></p>
 
 ### Enemy HP
@@ -1921,6 +1932,7 @@ In the order of the Settings page. The middle column links to the details.
 | | [Side by side](#side-by-side) | Off |
 | | [Swap sides](#side-by-side), under Side by side | Off |
 | **Single Screen Mode** | [Battle tray](#battle-tray) | On |
+| | [Minimal between turns](#battle-tray), under Battle tray | Off |
 | | [Enemy HP](#enemy-hp) | On |
 | | [Always show](#enemy-hp), under Enemy HP | Off |
 | | [Side tray](#side-tray) | On |
@@ -1965,7 +1977,7 @@ In the order of the Settings page. The middle column links to the details.
 | **I** | Immunities: [Enemy Info tab](#enemy-info-tab)<br>Import: [Add your own mods](#add-your-own-mods)<br>Inventory: [Items tab](#items-tab)<br>IRO files: [Add your own mods](#add-your-own-mods) |
 | **K** | Key items: [Key Items tab](#key-items-tab) |
 | **L** | L3 and R3: [Controller hotkeys](#controller-hotkeys)<br>Landscape: [What each device shows](#what-each-device-shows)<br>LCD: [Screen filter](#screen-filter)<br>Lighting: [Advanced lighting](#advanced-lighting)<br>Limit Breaks: [What the colours mean](#what-the-colours-mean)<br>Load order: [Switch on and put in order](#switch-on-and-put-in-order)<br>Logs: [Report a problem](#report-a-problem) |
-| **M** | Map: [Map tab](#map-tab), [Area map](#area-map)<br>Minigames: [The seven buttons](#the-seven-buttons)<br>Missables: [Missable warnings](#missable-warnings)<br>Morph: [Enemy Info tab](#enemy-info-tab)<br>Music: [Music and sound effect volume](#music-and-sound-effect-volume)<br>Mute: [Silent mode](#silent-mode) |
+| **M** | Map: [Map tab](#map-tab), [Area map](#area-map)<br>Minimal between turns: [Battle tray](#battle-tray)<br>Minigames: [The seven buttons](#the-seven-buttons)<br>Missables: [Missable warnings](#missable-warnings)<br>Morph: [Enemy Info tab](#enemy-info-tab)<br>Music: [Music and sound effect volume](#music-and-sound-effect-volume)<br>Mute: [Silent mode](#silent-mode) |
 | **N** | Next place to go: [Map tab](#map-tab)<br>New version: [Updates](#updates)<br>No sound: [Silent mode](#silent-mode) |
 | **O** | Offline: [Achievements](#achievements), [Guide reader](#guide-reader)<br>Options: [A mod's options](#a-mods-options) |
 | **P** | P12 file: [Add your signing certificate](#2-add-your-signing-certificate)<br>Paddles: [Controller hotkeys](#controller-hotkeys)<br>Pause: [Pause, calls and other apps](#pause-calls-and-other-apps)<br>PC saves: [Steam Cloud saves](#steam-cloud-saves)<br>PlayStation controller: [Game controllers](#game-controllers)<br>Portrait: [What each device shows](#what-each-device-shows)<br>Profiles: [Profiles](#profiles) |
