@@ -34,7 +34,7 @@
 
 <p align="center">
   <a href="#key-features">Key features</a> ·
-  <a href="#whats-new-in-12">What's new</a> ·
+  <a href="#whats-new-in-13">What's new</a> ·
   <a href="#get-started">Get started</a> ·
   <a href="#install-on-iphone-or-ipad">Install</a> ·
   <a href="docs/GUIDE.md">User guide</a> ·
@@ -201,55 +201,73 @@ GameFAQs, beside the game · Save anywhere · a Builder for Mac and Windows that
 
 ---
 
-## What's new in 1.2
+## What's new in 1.3
 
 **This release requires a game rebuild:** about 6 minutes in Game setup, no new download.
 
-### Enemy Skill alerts and tracker
+### Auto battle
 
-When a battle starts, a note says **Enemy Skill to learn** if an enemy has a skill your materia
-doesn't know yet. A green sparkle and an **E.Skill** line mark that enemy on the status panel, and
-**Extras › Enemy Skills** shows all 24 and where to learn them. [More →](docs/GUIDE.md#enemy-skills)
+The party fights by itself: each turn is an attack, or a Limit when the gauge is full. Press a button
+or tap a battle command and you're in charge again. Switch it on in the **Extras** tab, the side tray,
+or with a controller button. [More →](docs/GUIDE.md#auto-battle)
 
-<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.2/enemy-skill-alert.gif" alt="Walking into the marsh, the Midgar Zolom attacks, and a note at the top says Enemy Skill to learn: Beta (Midgar Zolom)" width="640"></p>
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/auto-battle.gif" alt="Side by side on an iPhone: on the Extras tab the Auto battle switch turns to ON, and Aerith, Cloud and Tifa attack the two Custom Sweepers by themselves" width="640"></p>
 
-### A cleaner way back in
+### Where to go next, on the maps
 
-After **Continue where you left off**, a screen says **Picking up where you left off**, with the
-place and your play time, and clears once you're back.
+Every place on the world map has a mark, and gets its name once you've been there. A yellow marker shows
+where the story goes next, there and on the area map; you can turn it off. In the submarine, the map
+shows the sea floor. [More →](docs/GUIDE.md#map-tab)
 
-<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.2/resume-cover.gif" alt="The Picking up where you left off screen, Shinra Bldg. 67F, 4:35 played, fading into the game where it was left" width="640"></p>
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/world-map.png" alt="The whole world on the Map tab: a mark on every place, Midgar with its name, you as a red dot and a yellow marker where the story goes next" width="420"> <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/world-map-close-up.png" alt="The close-up on the Map tab: Midgar with its name, you in red, and the yellow story marker over a town just ahead" width="420"></p>
 
-### More on the area map
+### Minimal between turns
 
-Where floors lie on top of each other, the map draws yours as before and the others faint, marks
-ladders with the way they go, and follows you when you climb. Hidden finds show as gold dots and
-things to look at as pale ones. What you've taken leaves the map, and opened chests become outlines.
-[More →](docs/GUIDE.md#area-map)
+In Single Screen Mode the battle tray can drop while nobody is choosing, and take the game's own
+battle windows with it. You see the whole battle, with the party's HP, MP and ATB small in the corner.
+Turn it on in Settings › Single Screen Mode. [More →](docs/GUIDE.md#battle-tray)
 
-<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.2/area-map-levels.png" alt="On an iPhone Duo held upright: Mako Reactor 1, with your level of the map drawn bright, the floors below faint, a ladder marked with an arrow down, and an exit on another level marked ▼" width="320"></p>
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/minimal-between-turns.gif" alt="Three commands are picked in the battle tray; then the tray drops and the whole battle shows, with the enemies' HP at the top left and the party's HP, MP and ATB small at the bottom right" width="640"></p>
 
-### Controller hotkeys
+### Minimal battle windows
 
-Give a controller button to speed, slow motion, random battles, Battle+, save or load state, or the
-side tray, in Settings › Controls › **Controller hotkeys**. [More →](docs/GUIDE.md#controller-hotkeys)
+The same with the status panel on screen: the panel has the commands, so the game's own battle windows
+can stay off the picture. Turn it on in Settings › Status panel.
+[More →](docs/GUIDE.md#minimal-battle-windows)
 
-<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.2/controller-hotkeys.png" alt="The Controller hotkeys page in Settings: L3 for Speed up, Y for Random battles, R3 for Save state" width="320"></p>
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/minimal-battle-windows.png" alt="Side by side on an iPhone: the battle without the game's own windows, the enemies' HP at the top left, the party's HP, MP and ATB in a row under the picture, and the commands on the status panel" width="640"></p>
 
-### D-pad styles
+### A Refined look
 
-The on-screen D-pad can be a ring (as before), a cross or four buttons. [More →](docs/GUIDE.md#d-pad-style)
+A second style for the status panel, the battle tray and the side tray: flat dark surfaces, larger
+numbers, and symbols on the buttons. Everything stays in the same place, and **Classic** is still the
+default. Settings › Status panel › **Panel style**. [More →](docs/GUIDE.md#panel-style)
 
-<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.2/dpad-styles.png" alt="The three D-pad styles side by side: a ring, a cross and four buttons" width="560"></p>
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/refined-magic.png" alt="The Refined status panel on Aerith's turn: flat dark surfaces, larger numbers, and a coloured dot for each spell's element" width="420"> <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/refined-tray.png" alt="The Refined battle tray: Attack, Magic and Item with symbols, and the party's HP in larger numbers" width="420"></p>
+
+### Your materia, slot by slot
+
+The Materia tab shows each member's weapon and armor slots as the game's menu does, with linked slots
+joined. Tap a materia for its level, the AP to the next one, its spells and what it's linked with.
+[More →](docs/GUIDE.md#materia-tab)
+
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/materia-slots.png" alt="The Materia tab: Cloud's Hardedge with All linked to Restore, his Mythril Armlet, and All's level and AP to the next" width="640"></p>
+
+### Settings, tidied up
+
+Settings is now a short menu with a page for each group, instead of one long list.
+[More →](docs/GUIDE.md#every-setting)
+
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/settings-pages.png" alt="The new Settings: a short menu with Display, Status panel, Single Screen Mode, Controls, Sound and more, and the Status panel page" width="480"></p>
 
 ### Also new
 
-Achievement and Enemy Skill banners on the TV · **3× on or off** for the Speed button · **soundtrack mods now play** · fixes for gift-givers drawn as chests on the area
-map, music after loading a battle save state, frozen battle gauges, New Threat 1.5 at
-the Yuffie fight, Neo Bahamut's ground, enemies with more than 65,535 HP, and field and model
-fixes from FFNx 1.26.
+Enemy names and HP bars start below the box with a move's name · the status panel's text fits narrow
+panels, such as the closed iPhone Duo's · Barrier and MBarrier in the battle tray · fixes for the
+D-pad staying pressed after a battle tap, the camera after loading a battle save state, a crash at a
+movie, the Great Glacier's ice floes with the stick, and five battle effects and faces.
 
-[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v1.2)
+[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v1.3)
 
 Earlier versions are under [Previous releases](#previous-releases).
 
@@ -692,6 +710,8 @@ Tried another mod? [Tell us how it went](https://github.com/eepykith/ff7-recomp-
 
 | Area | Status |
 | --- | --- |
+| Settings pages (1.3) | Not seen on an iPad yet |
+| Minimal battle windows (1.3) | Not tried on a real TV yet, nor confirmed with mods that move the game's battle windows |
 | Controller hotkeys (1.2) | Not tried with a physical controller yet |
 | Distribution certificates (1.2) | Can't build on the device; use the Mac or Windows Builder. An IPA from the Builder hasn't been confirmed with one yet |
 | TV mode (1.1) | Tried on an iPhone Duo only |
@@ -716,6 +736,57 @@ Tried another mod? [Tell us how it went](https://github.com/eepykith/ff7-recomp-
 ## Previous releases
 
 Tap a version to see what it brought.
+
+<details>
+<summary><b>1.2</b>: Enemy Skill alerts and tracker, a cleaner way back in, levels and hidden finds on the area map, controller hotkeys, D-pad styles</summary>
+
+**Enemy Skill alerts and tracker.**
+
+When a battle starts, a note says **Enemy Skill to learn** if an enemy has a skill your materia
+doesn't know yet. A green sparkle and an **E.Skill** line mark that enemy on the status panel, and
+**Extras › Enemy Skills** shows all 24 and where to learn them. [More →](docs/GUIDE.md#enemy-skills)
+
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.2/enemy-skill-alert.gif" alt="Walking into the marsh, the Midgar Zolom attacks, and a note at the top says Enemy Skill to learn: Beta (Midgar Zolom)" width="640"></p>
+
+**A cleaner way back in.**
+
+After **Continue where you left off**, a screen says **Picking up where you left off**, with the
+place and your play time, and clears once you're back.
+
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.2/resume-cover.gif" alt="The Picking up where you left off screen, Shinra Bldg. 67F, 4:35 played, fading into the game where it was left" width="640"></p>
+
+**More on the area map.**
+
+Where floors lie on top of each other, the map draws yours as before and the others faint, marks
+ladders with the way they go, and follows you when you climb. Hidden finds show as gold dots and
+things to look at as pale ones. What you've taken leaves the map, and opened chests become outlines.
+[More →](docs/GUIDE.md#area-map)
+
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.2/area-map-levels.png" alt="On an iPhone Duo held upright: Mako Reactor 1, with your level of the map drawn bright, the floors below faint, a ladder marked with an arrow down, and an exit on another level marked ▼" width="320"></p>
+
+**Controller hotkeys.**
+
+Give a controller button to speed, slow motion, random battles, Battle+, save or load state, or the
+side tray, in Settings › Controls › **Controller hotkeys**. [More →](docs/GUIDE.md#controller-hotkeys)
+
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.2/controller-hotkeys.png" alt="The Controller hotkeys page in Settings: L3 for Speed up, Y for Random battles, R3 for Save state" width="320"></p>
+
+**D-pad styles.**
+
+The on-screen D-pad can be a ring (as before), a cross or four buttons. [More →](docs/GUIDE.md#d-pad-style)
+
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.2/dpad-styles.png" alt="The three D-pad styles side by side: a ring, a cross and four buttons" width="560"></p>
+
+**Also new.**
+
+Achievement and Enemy Skill banners on the TV · **3× on or off** for the Speed button · **soundtrack mods now play** · fixes for gift-givers drawn as chests on the area
+map, music after loading a battle save state, frozen battle gauges, New Threat 1.5 at
+the Yuffie fight, Neo Bahamut's ground, enemies with more than 65,535 HP, and field and model
+fixes from FFNx 1.26.
+
+[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v1.2)
+
+</details>
 
 <details>
 <summary><b>1.1</b>: Play on your TV, pick up where you left off, a map of where you are, report a problem in two taps; 1.1.1 fixes a black TV and missing battle music</summary>
