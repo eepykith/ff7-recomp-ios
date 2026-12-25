@@ -205,6 +205,33 @@ GameFAQs, beside the game · Save anywhere · a Builder for Mac and Windows that
 
 **This release requires a game rebuild:** about 6 minutes in Game setup, no new download.
 
+### Remastered, a new look for the panel and trays
+
+The status panel, the battle tray and the side tray now look like part of the game: its own windows, in
+the colours you set in its Config menu, with lit portraits, slanted gauges, and a colour and symbol for
+each command.
+
+It's the default now, and everything is in the same place. To go back, choose **Classic** in
+Settings › Status panel › **Panel style**. [More →](docs/GUIDE.md#panel-style)
+
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/remastered-battle.gif" alt="On an iPhone Duo: Aerith's turn on the Remastered panel. Magic and Fire2 are tapped, then the first Custom Sweeper, and the whole spell plays above with the party's HP, MP and ATB small in the corner" width="420"> <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/remastered-tray.png" alt="The Remastered battle tray: the party with lit portraits in gold and green frames, and Attack, Magic, Item and Defend each in its own colour, with the glove on Attack" width="420"></p>
+
+### A new main page
+
+The first screen shows where you are in your game: the party, the place, your play time and your gil.
+**Continue** takes you straight back there, and Mods, Achievements, Saves, the User guide, Settings and
+Game files are one tap away. [More →](docs/GUIDE.md#the-main-page)
+
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/main-page.jpg" alt="The main page on an iPhone Duo: the FINAL FANTASY VII logo over Midgar, a window with Cloud, Aerith and Tifa where the game was left on the world map, a green Continue button, and tiles for Mods, Achievements, Saves, User guide, Settings and Game files" width="360"></p>
+
+### A Refined look
+
+A quieter style for the status panel, the battle tray and the side tray: flat dark surfaces, larger
+numbers, and symbols on the buttons. Settings › Status panel › **Panel style**.
+[More →](docs/GUIDE.md#panel-style)
+
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/refined-magic.png" alt="The Refined status panel on Aerith's turn: flat dark surfaces, larger numbers, and a coloured dot for each spell's element" width="420"> <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/refined-tray.png" alt="The Refined battle tray: Attack, Magic and Item with symbols, and the party's HP in larger numbers" width="420"></p>
+
 ### Auto battle
 
 The party fights by itself: each turn is an attack, or a Limit when the gauge is full. Press a button
@@ -227,7 +254,7 @@ In Single Screen Mode the battle tray can drop while nobody is choosing, and tak
 battle windows with it. You see the whole battle, with the party's HP, MP and ATB small in the corner.
 Turn it on in Settings › Single Screen Mode. [More →](docs/GUIDE.md#battle-tray)
 
-<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/minimal-between-turns.gif" alt="Three commands are picked in the battle tray; then the tray drops and the whole battle shows, with the enemies' HP at the top left and the party's HP, MP and ATB small at the bottom right" width="640"></p>
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/minimal-between-turns.gif" alt="Tifa's Attack is picked in the battle tray; then the tray drops and the whole battle shows, with the enemy's HP at the top left and the party's HP, MP and ATB small at the bottom right, until the Custom Sweeper falls" width="640"></p>
 
 ### Minimal battle windows
 
@@ -235,15 +262,7 @@ The same with the status panel on screen: the panel has the commands, so the gam
 can stay off the picture. Turn it on in Settings › Status panel.
 [More →](docs/GUIDE.md#minimal-battle-windows)
 
-<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/minimal-battle-windows.png" alt="Side by side on an iPhone: the battle without the game's own windows, the enemies' HP at the top left, the party's HP, MP and ATB in a row under the picture, and the commands on the status panel" width="640"></p>
-
-### A Refined look
-
-A second style for the status panel, the battle tray and the side tray: flat dark surfaces, larger
-numbers, and symbols on the buttons. Everything stays in the same place, and **Classic** is still the
-default. Settings › Status panel › **Panel style**. [More →](docs/GUIDE.md#panel-style)
-
-<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/refined-magic.png" alt="The Refined status panel on Aerith's turn: flat dark surfaces, larger numbers, and a coloured dot for each spell's element" width="420"> <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/refined-tray.png" alt="The Refined battle tray: Attack, Magic and Item with symbols, and the party's HP in larger numbers" width="420"></p>
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/minimal-battle-windows.png" alt="On an iPhone Duo: the battle without the game's own windows, the enemies' HP at the top left, the party's HP, MP and ATB at the bottom right, and the commands on the status panel below" width="480"></p>
 
 ### Your materia, slot by slot
 
@@ -277,10 +296,10 @@ Earlier versions are under [Previous releases](#previous-releases).
 
 ### Launcher and Steam
 
-| Welcome | Home screen | Steam achievements |
+| Welcome | Main page | Steam achievements |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/welcome.jpg" alt="Welcome: the FINAL FANTASY VII logo over Midgar, Your FINAL FANTASY VII is ready, five points, Play" width="260"> | <img src="docs/screenshots/home.jpg" alt="Home screen: the FINAL FANTASY VII logo over Midgar from the opening movie, with Play; Game files, Mods, Settings" width="260"> | <img src="docs/screenshots/steam-settings.jpg" alt="Settings, Steam achievements: Scan the Code from the Builder, Sign In with Another Phone" width="260"> |
-| The first launch of a fresh install.<br><sub>Taken in 0.5.2</sub> | Art from your own opening movie, with **Play**.<br><sub>Taken in 0.5.2</sub> | Settings › Steam achievements: opt-in.<br><sub>Taken in 0.4</sub> |
+| <img src="docs/media/1.3/welcome.jpg" alt="The Welcome screen: the FINAL FANTASY VII logo over Midgar, Your FINAL FANTASY VII is ready, five points, and Play" width="260"> | <img src="docs/media/1.3/main-page.jpg" alt="The main page on an iPhone Duo: the FINAL FANTASY VII logo over Midgar, a window with Cloud, Aerith and Tifa where the game was left on the world map, a green Continue button, and tiles for Mods, Achievements, Saves, User guide, Settings and Game files" width="260"> | <img src="docs/screenshots/steam-settings.jpg" alt="Settings, Steam achievements: Scan the Code from the Builder, Sign In with Another Phone" width="260"> |
+| The first launch of a fresh install.<br><sub>Taken in 1.3</sub> | Where you are in your game, with **Continue**.<br><sub>Taken in 1.3</sub> | Settings › Steam achievements: opt-in.<br><sub>Taken in 0.4</sub> |
 
 ![Achievement unlocked: First Blood, 5, over the top of the game](docs/screenshots/achievement-banner.jpg)
 <p align="center"><sub>Taken in 0.4</sub></p>
@@ -710,6 +729,8 @@ Tried another mod? [Tell us how it went](https://github.com/eepykith/ff7-recomp-
 
 | Area | Status |
 | --- | --- |
+| Remastered (1.3) | Tried in the simulator only, not on a device or a real TV yet; battery use not measured |
+| Main page (1.3) | Tried in the simulator only, not on a device yet |
 | Settings pages (1.3) | Not seen on an iPad yet |
 | Minimal battle windows (1.3) | Not tried on a real TV yet, nor confirmed with mods that move the game's battle windows |
 | Controller hotkeys (1.2) | Not tried with a physical controller yet |

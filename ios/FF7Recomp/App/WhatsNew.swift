@@ -16,6 +16,10 @@ enum WhatsNew {
 
     static let notes: [String: [Point]] = [
         "1.3": [
+            Point(symbol: "paintpalette.fill", tint: .purple, title: "A Remastered look",
+                  detail: "The status panel and the trays look like the game's own windows now, in your window colours. For Classic, or the new Refined, go to Settings › Status panel › Panel style."),
+            Point(symbol: "house.fill", tint: .cyan, title: "A new main page",
+                  detail: "See your party, the place and your play time, and go straight back with Continue. Mods, Saves, Achievements and the guide are one tap away."),
             Point(symbol: "play.circle.fill", tint: .green, title: "Auto battle",
                   detail: "The party attacks and uses its Limits by itself. Switch it on in the Extras tab or the side tray; your own presses always come first."),
             Point(symbol: "mappin.and.ellipse", tint: .orange, title: "Where to go next",
@@ -24,8 +28,6 @@ enum WhatsNew {
                   detail: "Settings › Single Screen Mode: the battle tray and the game's battle windows go away while nobody is choosing, so you see the whole battle."),
             Point(symbol: "rectangle.split.2x1.fill", tint: .teal, title: "Minimal battle windows",
                   detail: "Settings › Status panel: while the panel has the commands, the game's own battle windows stay off the picture."),
-            Point(symbol: "paintpalette.fill", tint: .purple, title: "A Refined look",
-                  detail: "Settings › Status panel › Panel style gives the panel and the trays flat dark surfaces and larger numbers. Classic is still there."),
             Point(symbol: "link", tint: .pink, title: "Your materia, slot by slot",
                   detail: "The Materia tab shows weapon and armor slots with their links. Tap a materia for its level, spells and partner."),
             Point(symbol: "gearshape.fill", tint: .indigo, title: "Settings in pages",
