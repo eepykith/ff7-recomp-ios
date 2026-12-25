@@ -7,14 +7,13 @@ struct CompanionSnapshot: Decodable, Equatable {
         var name = "", id = -1, lv = 0, hp = 0, mhp = 1, mp = 0, mmp = 1, limit = 0, limlv = 1, atb = -1
         /// In battle: a command is chosen and waits its turn (ATB full, out of the game's ready line).
         var queued = false
+        /// In battle: what is left of Barrier and MBarrier, 0...1 (0 without one).
+        var barrier = 0.0, mbarrier = 0.0
         /// Equipped weapon, armor and accessory names, and the materia in them.
         var wpn = "", arm = "", acc = ""
         var mat: [Materia] = []
-    }
-    /// One equipped materia: AP, AP for the next level (-1 mastered, -2 no levels), level and
-    /// levels, and whether it sits in the armor.
-    struct Materia: Decodable, Equatable, Hashable {
-        var n = "", ap = 0, nx = -2, lv = 1, lvs = 1, arm = 0
+        /// The weapon's eight slots, then the armor's (MateriaTab.swift); empty from an older engine.
+        var slots: [Int] = []
     }
     /// An enemy on the battle screen, with what Sense would tell (the core's enemy_details).
     struct Enemy: Decodable, Equatable {
@@ -44,6 +43,8 @@ struct CompanionSnapshot: Decodable, Equatable {
     var speed = 1
     var noenc = 0
     var bplus = 0
+    /// Auto battle: the party attacks by itself.
+    var auto = 0
     var cine = 0
     /// The Game Moment, the story's progress (savemap +0xBA4), for the missable warnings;
     /// -1 before a game is loaded.
@@ -66,6 +67,12 @@ struct CompanionSnapshot: Decodable, Equatable {
     /// The world map: the party's place there now (only while on it), where it was last (from
     /// the savemap), and the vehicles, each ["buggy", x, z].
     var wx: Int?, wz: Int?
+    /// Which map that is: 0 the surface, 2 under water, 3 the snowstorm on the Great Glacier.
+    var wt = 0
+    /// The world map's places this game has been to, from the save's own flags (WorldPlaces.swift).
+    var been: [String] = []
+    /// The party holds the Key to the Ancients (nil: the engine doesn't say).
+    var akey: Int?
     var wlead: [Int] = []
     var veh: [Vehicle] = []
     /// The live area map in a field (AreaMap.swift; the core's areamap.cpp): its revision, the
@@ -73,6 +80,8 @@ struct CompanionSnapshot: Decodable, Equatable {
     var map: AreaLive?
     struct AreaLive: Decodable, Equatable {
         var rev = 0
+        /// the field's name in the game's files
+        var id: String?
         var p: [Int]?
         /// the level (walkmesh piece) the player stands on, when the core knows it
         var lv: Int?
@@ -122,6 +131,8 @@ struct CompanionSnapshot: Decodable, Equatable {
     }
     /// Where to put the party on the map: now, or on its last visit.
     var you: (x: Int, z: Int)? {
+        // the snowstorm's map counts from its own corner: on the world map that is the Great Glacier
+        if wx != nil, wt == 3, let g = WorldPlaces.of("glacier") { return (g.x, g.z) }
         if let x = wx, let z = wz { return (x, z) }
         return wlead.count == 2 ? (wlead[0], wlead[1]) : nil
     }
@@ -138,12 +149,13 @@ struct CompanionSnapshot: Decodable, Equatable {
         let data = Data(bytes: buffer, count: Int(n))
         let s = (try? JSONDecoder().decode(CompanionSnapshot.self, from: data)) ?? .empty
         AreaMapModel.shared.note(s)
+        WorldVisits.shared.visit(s)
         return s
     }
 }
 
 extension CompanionSnapshot.Member {
-    private enum CodingKeys: String, CodingKey { case name, id, lv, hp, mhp, mp, mmp, limit, limlv, atb, queued, wpn, arm, acc, mat }
+    private enum CodingKeys: String, CodingKey { case name, id, lv, hp, mhp, mp, mmp, limit, limlv, atb, queued, bar, mbar, wpn, arm, acc, mat, ws, `as` }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
@@ -157,10 +169,14 @@ extension CompanionSnapshot.Member {
         limlv = try c.decodeIfPresent(Int.self, forKey: .limlv) ?? 1
         atb = try c.decodeIfPresent(Int.self, forKey: .atb) ?? -1
         queued = (try c.decodeIfPresent(Int.self, forKey: .queued) ?? 0) != 0
+        barrier = min(1, Double(try c.decodeIfPresent(Int.self, forKey: .bar) ?? 0) / 254)
+        mbarrier = min(1, Double(try c.decodeIfPresent(Int.self, forKey: .mbar) ?? 0) / 254)
         wpn = try c.decodeIfPresent(String.self, forKey: .wpn) ?? ""
         arm = try c.decodeIfPresent(String.self, forKey: .arm) ?? ""
         acc = try c.decodeIfPresent(String.self, forKey: .acc) ?? ""
         mat = (try? c.decodeIfPresent([CompanionSnapshot.Materia].self, forKey: .mat)) ?? []
+        if let w = try? c.decodeIfPresent([Int].self, forKey: .ws), let a = try? c.decodeIfPresent([Int].self, forKey: .`as`),
+           w.count == 8, a.count == 8 { slots = w + a }
     }
 }
 
@@ -186,8 +202,8 @@ extension CompanionSnapshot.Enemy {
 
 extension CompanionSnapshot {
     private enum CodingKeys: String, CodingKey {
-        case ready, mode, loc, gil, time, speed, noenc, bplus, cine, gm, party, enemies, inv, keys, achseq, ach, achpts, bm
-        case wx, wz, wlead, veh, slow, speedx, stats, love, map, esk
+        case ready, mode, loc, gil, time, speed, noenc, bplus, auto, cine, gm, party, enemies, inv, keys, achseq, ach, achpts, bm
+        case wx, wz, wt, been, akey, wlead, veh, slow, speedx, stats, love, map, esk
     }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -199,6 +215,7 @@ extension CompanionSnapshot {
         speed = try c.decodeIfPresent(Int.self, forKey: .speed) ?? 1
         noenc = try c.decodeIfPresent(Int.self, forKey: .noenc) ?? 0
         bplus = try c.decodeIfPresent(Int.self, forKey: .bplus) ?? 0
+        auto = (try? c.decodeIfPresent(Int.self, forKey: .auto)) ?? 0
         cine = try c.decodeIfPresent(Int.self, forKey: .cine) ?? 0
         gm = try c.decodeIfPresent(Int.self, forKey: .gm) ?? -1
         party = try c.decodeIfPresent([Member].self, forKey: .party) ?? []
@@ -212,6 +229,9 @@ extension CompanionSnapshot {
         bm = (try? c.decodeIfPresent(BattleMenuState.self, forKey: .bm)) ?? BattleMenuState()
         wx = try c.decodeIfPresent(Int.self, forKey: .wx)
         wz = try c.decodeIfPresent(Int.self, forKey: .wz)
+        wt = (try? c.decodeIfPresent(Int.self, forKey: .wt)) ?? 0
+        been = (try? c.decodeIfPresent([String].self, forKey: .been)) ?? []
+        akey = try? c.decodeIfPresent(Int.self, forKey: .akey)
         wlead = (try? c.decodeIfPresent([Int].self, forKey: .wlead)) ?? []
         veh = (try? c.decodeIfPresent([Vehicle].self, forKey: .veh)) ?? []
         slow = try c.decodeIfPresent(Int.self, forKey: .slow) ?? 0
@@ -231,7 +251,32 @@ struct FF7Window: ViewModifier {
     static let red = [Color(red: 0.66, green: 0.15, blue: 0.15), Color(red: 0.31, green: 0.04, blue: 0.06)]
     /// the game's Limit colours: its gauge's pink and magenta
     static let limitColors = [Color(red: 0.78, green: 0.22, blue: 0.62), Color(red: 0.33, green: 0.05, blue: 0.30)]
+    /// What it is, which Refined tells apart: a window, the ground behind a group of buttons, or
+    /// a button or row on one. Classic draws all three alike.
+    enum Kind { case window, group, cell }
+    var kind = Kind.window
+    @Environment(\.refined) private var refined
+
+    @ViewBuilder
     func body(content: Content) -> some View {
+        if refined { flat(content) } else { classic(content) }
+    }
+
+    private func flat(_ content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: kind == .cell ? Refined.cellCorner : Refined.corner)
+        let fill: Color
+        switch kind {
+        case .window: fill = limit ? Refined.limitGround : enemy ? Refined.foeSurface : Refined.surface
+        case .group: fill = limit ? Refined.limitGround : Refined.ground
+        case .cell: fill = limit ? Refined.limitCell : enemy ? Refined.foe : Refined.raised
+        }
+        return content.background {
+            shape.fill(fill)
+            if let highlight { shape.fill(kind == .cell ? Refined.gold.opacity(0.12) : highlight) }
+        }
+    }
+
+    private func classic(_ content: Content) -> some View {
         content
             .background {
                 RoundedRectangle(cornerRadius: 7)
@@ -249,8 +294,8 @@ struct FF7Window: ViewModifier {
 }
 
 extension View {
-    func ff7Window(highlight: Color? = nil, enemy: Bool = false, limit: Bool = false) -> some View {
-        modifier(FF7Window(highlight: highlight, enemy: enemy, limit: limit))
+    func ff7Window(highlight: Color? = nil, enemy: Bool = false, limit: Bool = false, _ kind: FF7Window.Kind = .window) -> some View {
+        modifier(FF7Window(highlight: highlight, enemy: enemy, limit: limit, kind: kind))
     }
 }
 
@@ -314,14 +359,20 @@ struct CompanionPanel: View {
     @ViewBuilder
     private var auto: some View {
         if battle {
-            if state.bm.choosing && state.bm.who < state.party.count {
-                turnStrip
+            if state.bm.choosing {
+                GeometryReader { g in
+                    VStack(spacing: 6) {
+                        if state.bm.who < state.party.count {
+                            // two rows only where the four commands still fit under them (not an iPhone SE)
+                            turnStrip(slim: g.size.width < 280 && g.size.height >= 292)
+                        } else {
+                            partyStrips
+                        }
+                        BattleMenuView(menu: state.bm, party: state.party, enemies: state.enemies)
+                    }
+                }
             } else {
                 partyStrips
-            }
-            if state.bm.choosing {
-                BattleMenuView(menu: state.bm, party: state.party, enemies: state.enemies)
-            } else {
                 PanelEnemyDetails(enemies: state.enemies, esk: state.esk)
             }
         } else {
@@ -356,7 +407,7 @@ struct CompanionPanel: View {
     /// Whose turn it is, as Android's bottom screen has it: "Cloud's turn" with their HP and MP
     /// and this battle's Limit gauge, and the other two beside it (HP over MP; their ATB in gold around them, full when ready,
     /// a tap gives them the menu; red when their command waits its turn).
-    private var turnStrip: some View {
+    private func turnStrip(slim: Bool) -> some View {
         let who = state.bm.who
         let me = state.party[who]
         let lim = state.bm.limit(who)
@@ -364,15 +415,44 @@ struct CompanionPanel: View {
         let others = (0..<min(3, state.party.count)).filter { $0 != who }
         let next = others.filter { !state.party[$0].queued }
             .max { (Self.ready(state.party[$0]) ? 70000 : state.party[$0].atb) < (Self.ready(state.party[$1]) ? 70000 : state.party[$1].atb) }
+        return Looks { if slim {
+            slimTurn(me, lim, others, next)
+        } else {
+            GeometryReader { g in
+                classicTurn(me, lim, others, next, width: g.size.width)
+            }
+            .frame(height: 60)
+        } } new: { RefinedTurnCard(state: state, others: others, next: next, slim: slim) }
+    }
+
+    /// Classic's turn strip. On a panel narrower than its pieces need (Side by side, small
+    /// iPhones) HP and MP go under the name, and the others' boxes give way, so nothing is cut off.
+    private func classicTurn(_ me: CompanionSnapshot.Member, _ lim: Double, _ others: [Int], _ next: Int?, width: CGFloat) -> some View {
+        let narrow = width < 380 && !others.isEmpty
+        let name = Text("\(me.name)'s turn")
+            .font(.system(size: 13, weight: .bold))
+            .lineLimit(1).minimumScaleFactor(0.6)
+        let hp = Text("HP \(me.hp)/\(me.mhp)").foregroundStyle(Self.levelColor(me.hp, me.mhp, .white))
+        let mp = Text("MP \(me.mp)/\(me.mmp)").foregroundStyle(Self.levelColor(me.mp, me.mmp, Self.soft))
         return HStack(spacing: 8) {
             PortraitView(member: me, limitReady: lim >= 1)
             // the name over the Limit bar, and beside them HP over MP, both in full, as the
             // battle tray has them
-            HStack(alignment: .center, spacing: 8) {
+            if narrow {
+                VStack(alignment: .leading, spacing: 1) {
+                    HStack(spacing: 6) {
+                        name.layoutPriority(1)
+                        LimitBar(fraction: lim).frame(minWidth: 14)
+                            .accessibilityLabel(lim >= 1 ? "Limit ready" : "Limit \(Int(lim * 100)) percent")
+                    }
+                    VStack(alignment: .leading, spacing: 1) { hp; mp }
+                        .font(.system(size: 11, weight: .semibold).monospacedDigit())
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            } else { HStack(alignment: .center, spacing: 8) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("\(me.name)'s turn")
-                        .font(.system(size: 13, weight: .bold))
-                        .lineLimit(1).minimumScaleFactor(0.6)
+                    name
                     HStack(spacing: 6) {
                         Text(lim >= 1 ? "LIMIT!" : "Limit")
                             .font(.system(size: 10, weight: .bold))
@@ -383,29 +463,29 @@ struct CompanionPanel: View {
                 }
                 .frame(maxWidth: .infinity)
                 VStack(alignment: .trailing, spacing: 1) {
-                    Text("HP \(me.hp)/\(me.mhp)").foregroundStyle(Self.levelColor(me.hp, me.mhp, .white))
-                    Text("MP \(me.mp)/\(me.mmp)").foregroundStyle(Self.levelColor(me.mp, me.mmp, Self.soft))
+                    hp
+                    mp
                 }
                 .font(.system(size: 11, weight: .semibold).monospacedDigit())
                 .lineLimit(1).minimumScaleFactor(0.7)
                 .fixedSize()
             }
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity) }
 
             // the others, inside the same window (as Android's): face, name and HP, the ATB around them
             if !others.isEmpty { VStack(spacing: 2) {
                 ForEach(others, id: \.self) { i in
                     let m = state.party[i]
-                    let canSwitch = Self.ready(m)
                     HStack(spacing: 4) {
                         PortraitView(member: m, limitReady: state.bm.limit(i) >= 1)
+                            .frame(maxHeight: narrow ? 22 : .infinity)      // a lone other's box is twice as high
                         // name and HP, then NEXT and MP: HP over MP, in full, as the tray has them
                         VStack(alignment: .leading, spacing: 0) {
                             HStack(alignment: .firstTextBaseline, spacing: 3) {
                                 Text(m.name).font(.system(size: 10, weight: .bold)).foregroundStyle(Self.soft)
                                     .lineLimit(1).minimumScaleFactor(0.6)
                                 Spacer(minLength: 1)
-                                Text("HP \(m.hp)/\(m.mhp)")
+                                (narrow ? Text("\(m.hp)/\(m.mhp)") : Text("HP \(m.hp)/\(m.mhp)"))
                                     .font(.system(size: 9, weight: .semibold).monospacedDigit())
                                     .foregroundStyle(Self.levelColor(m.hp, m.mhp, .white))
                                     .lineLimit(1).minimumScaleFactor(0.7)
@@ -424,25 +504,75 @@ struct CompanionPanel: View {
                     }
                     .padding(.horizontal, 3).padding(.vertical, 1)
                     .frame(maxHeight: .infinity)
-                    .overlay {   // the ATB, gold around the box (full: ready, a tap gives them the menu); red: their command waits its turn
-                        if m.queued {
-                            RoundedRectangle(cornerRadius: 5).strokeBorder(Color(red: 0.92, green: 0.26, blue: 0.24), lineWidth: 1.5)
-                        } else {
-                            AtbOutline(fraction: canSwitch ? 1 : Self.atbFraction(m), cornerRadius: 5, lineWidth: 1.5)
-                        }
-                    }
-                    .contentShape(Rectangle())
-                    .onTapGesture { if canSwitch { BattleTap.switchTo(slot: i) } }
-                    .accessibilityHint(m.queued ? "Command chosen, waiting to act" : canSwitch ? "Switches the battle menu to this character" : i == next ? "Next to act" : "")
+                    .modifier(TurnSwitch(member: m, slot: i, next: i == next))
                 }
             }
-            .frame(width: 156) }
+            .frame(width: narrow ? min(156, max(118, (width - 75) * 0.42)) : 156) }
         }
         .padding(.leading, 6).padding(.trailing, others.isEmpty ? 10 : 4).padding(.vertical, 5)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .ff7Window(highlight: nil)
         .overlay { ActiveTurnGlow() }
-        .frame(height: 60)
+    }
+
+    /// Classic's turn strip on a narrow, tall enough panel (Side by side on the closed Duo): the member
+    /// whose turn it is has the whole width, and the other two are in a row under them.
+    private func slimTurn(_ me: CompanionSnapshot.Member, _ lim: Double, _ others: [Int], _ next: Int?) -> some View {
+        VStack(spacing: 4) {
+            HStack(spacing: 8) {
+                PortraitView(member: me, limitReady: lim >= 1)
+                VStack(alignment: .leading, spacing: 1) {
+                    HStack(spacing: 6) {
+                        Text("\(me.name)'s turn").font(.system(size: 13, weight: .bold))
+                            .lineLimit(1).minimumScaleFactor(0.6).layoutPriority(1)
+                        LimitBar(fraction: lim).frame(minWidth: 24)
+                            .accessibilityLabel(lim >= 1 ? "Limit ready" : "Limit \(Int(lim * 100)) percent")
+                    }
+                    Group {
+                        Text("HP \(me.hp)/\(me.mhp)").foregroundStyle(Self.levelColor(me.hp, me.mhp, .white))
+                        Text("MP \(me.mp)/\(me.mmp)").foregroundStyle(Self.levelColor(me.mp, me.mmp, Self.soft))
+                    }
+                    .font(.system(size: 11, weight: .semibold).monospacedDigit())
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.leading, 2).padding(.trailing, 6)
+            .frame(height: 48)
+            if !others.isEmpty {
+                HStack(spacing: 4) { ForEach(others, id: \.self) { slimOther($0, next: $0 == next) } }
+                    .frame(height: 38)
+            }
+        }
+        .padding(.horizontal, 4).padding(.vertical, 5)
+        .frame(maxWidth: .infinity)
+        .ff7Window(highlight: nil)
+        .overlay { ActiveTurnGlow() }
+    }
+
+    private func slimOther(_ i: Int, next: Bool) -> some View {
+        let m = state.party[i]
+        return HStack(spacing: 4) {
+            PortraitView(member: m, limitReady: state.bm.limit(i) >= 1)
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .firstTextBaseline, spacing: 3) {
+                    Text(m.name).font(.system(size: 10, weight: .bold)).foregroundStyle(Self.soft)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                    Spacer(minLength: 0)
+                    if next { Text("NEXT").font(.system(size: 8, weight: .heavy)).foregroundStyle(Self.gold).fixedSize() }
+                }
+                Group {
+                    Text("\(m.hp)/\(m.mhp)").foregroundStyle(Self.levelColor(m.hp, m.mhp, .white))
+                        .accessibilityLabel("HP \(m.hp)/\(m.mhp)")
+                    Text("MP \(m.mp)/\(m.mmp)").foregroundStyle(Self.levelColor(m.mp, m.mmp, Self.soft))
+                }
+                .font(.system(size: 9, weight: .semibold).monospacedDigit())
+                .lineLimit(1).minimumScaleFactor(0.7)
+            }
+        }
+        .padding(.horizontal, 3).padding(.vertical, 2)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .modifier(TurnSwitch(member: m, slot: i, next: next))
     }
 
     private var partyStrips: some View {
@@ -452,7 +582,7 @@ struct CompanionPanel: View {
                 let canSwitch = state.bm.choosing && i != state.bm.who && Self.ready(m)
                 Self.strip(m, active: state.bm.choosing && i == state.bm.who, ready: canSwitch)
                     .contentShape(Rectangle())
-                    .onTapGesture { if canSwitch { BattleTap.switchTo(slot: i) } }
+                    .onTapGesture { if canSwitch { PanelTaps.tap(); BattleTap.switchTo(slot: i) } }
             }
         }
         .frame(height: 50)
@@ -489,11 +619,15 @@ struct CompanionPanel: View {
             .foregroundStyle(Self.gold)
             .padding(.horizontal, 12)
             .frame(maxWidth: .infinity, minHeight: 30)
-            .background(RoundedRectangle(cornerRadius: 7).fill(Color(red: 0.35, green: 0.27, blue: 0.06)))
-            .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(Self.gold, lineWidth: 1.5))
+            .background { Looks {
+                RoundedRectangle(cornerRadius: 7).fill(Color(red: 0.35, green: 0.27, blue: 0.06))
+                    .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(Self.gold, lineWidth: 1.5))
+            } new: {
+                RoundedRectangle(cornerRadius: Refined.cellCorner).fill(Refined.rgb(0x3A3218))
+            } }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PanelKeyStyle())
         .accessibilityHint(missOpen ? "Shows the party again" : "Lists what can be missed here")
     }
 
@@ -536,7 +670,7 @@ struct CompanionPanel: View {
         .padding(.vertical, 5)                 // text kept off the window's top and bottom edges
         .padding(.trailing, reserveOutside ? 0 : reserveTrailing)
         .frame(maxWidth: .infinity, minHeight: 34)
-        .ff7Window()
+        .ff7Window(.group)
         .padding(.trailing, reserveOutside ? reserveTrailing : 0)
     }
 
@@ -563,7 +697,7 @@ struct CompanionPanel: View {
         .padding(.vertical, 6)
         .padding(.trailing, reserveOutside ? 0 : reserveTrailing)
         .frame(maxWidth: .infinity, minHeight: 34)
-        .ff7Window()
+        .ff7Window(.group)
         .padding(.trailing, reserveOutside ? reserveTrailing : 0)
     }
 
@@ -589,8 +723,11 @@ struct CompanionPanel: View {
         }
     }
 
-    @ViewBuilder
     private func member(_ m: CompanionSnapshot.Member?) -> some View {
+        Looks { classicMember(m) } new: { RefinedMember(member: m) }
+    }
+
+    private func classicMember(_ m: CompanionSnapshot.Member?) -> some View {
         Group {
             if let m {
                 let hf = Double(m.hp) / Double(m.mhp)
@@ -636,10 +773,16 @@ struct CompanionPanel: View {
         }
     }
 
-    @ViewBuilder
     /// A party member in battle: name, HP and MP, the ATB around the window (also the battle tray's, BattleTray.swift).
     /// With `limit` (the tray's), a small Limit bar under the name.
     static func strip(_ m: CompanionSnapshot.Member?, active: Bool, ready: Bool = false, limit: Double? = nil) -> some View {
+        Looks { classicStrip(m, active: active, ready: ready, limit: limit) } new: {
+            RefinedStrip(member: m, active: active, ready: ready, limit: limit)
+        }
+        .accessibilityHint(active ? "Choosing this character's action" : m?.queued == true ? "Command chosen, waiting to act" : ready ? "Switches the battle menu to this character" : "")
+    }
+
+    private static func classicStrip(_ m: CompanionSnapshot.Member?, active: Bool, ready: Bool, limit: Double?) -> some View {
         Group {
             if let m {
                 let name = Text(m.name).font(.system(size: 12, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
@@ -688,7 +831,6 @@ struct CompanionPanel: View {
                 AtbOutline(fraction: ready ? 1 : atbFraction(m), cornerRadius: 7, lineWidth: 2)
             }
         }
-        .accessibilityHint(active ? "Choosing this character's action" : m?.queued == true ? "Command chosen, waiting to act" : ready ? "Switches the battle menu to this character" : "")
     }
 
     private func stat(_ label: String, _ fraction: Double, _ color: Color, text: Color = .white) -> some View {
@@ -720,9 +862,18 @@ struct CompanionPanel: View {
 
     static func bar(_ fraction: Double, _ color: Color, height: CGFloat) -> some View {
         GeometryReader { g in
-            ZStack(alignment: .leading) {
-                Rectangle().fill(Color(white: 0.06))
-                Rectangle().fill(color).frame(width: g.size.width * min(1, max(0, fraction)))
+            let full = g.size.width * min(1, max(0, fraction))
+            Looks {
+                ZStack(alignment: .leading) {
+                    Rectangle().fill(Color(white: 0.06))
+                    Rectangle().fill(color).frame(width: full)
+                }
+            } new: {
+                ZStack(alignment: .leading) {
+                    Rectangle().fill(Color.white.opacity(0.13))
+                    Capsule().fill(color).frame(width: full)
+                }
+                .clipShape(Capsule())
             }
         }
         .frame(height: height)
@@ -730,6 +881,29 @@ struct CompanionPanel: View {
 
     static func clock(_ s: Int) -> String {
         String(format: "%d:%02d:%02d", s / 3600, (s / 60) % 60, s % 60)
+    }
+}
+
+/// Another member's box in Classic's turn strip: the ATB around it, gold (full: ready, a tap gives
+/// them the menu), or red while their command waits its turn.
+private struct TurnSwitch: ViewModifier {
+    let member: CompanionSnapshot.Member
+    let slot: Int
+    let next: Bool
+
+    func body(content: Content) -> some View {
+        let canSwitch = CompanionPanel.ready(member)
+        content
+            .overlay {
+                if member.queued {
+                    RoundedRectangle(cornerRadius: 5).strokeBorder(Color(red: 0.92, green: 0.26, blue: 0.24), lineWidth: 1.5)
+                } else {
+                    AtbOutline(fraction: canSwitch ? 1 : CompanionPanel.atbFraction(member), cornerRadius: 5, lineWidth: 1.5)
+                }
+            }
+            .contentShape(Rectangle())
+            .onTapGesture { if canSwitch { BattleTap.switchTo(slot: slot) } }
+            .accessibilityHint(member.queued ? "Command chosen, waiting to act" : canSwitch ? "Switches the battle menu to this character" : next ? "Next to act" : "")
     }
 }
 
@@ -745,32 +919,40 @@ struct CompanionDeck: View {
     let state: CompanionSnapshot
     let columns: Int
     let onNote: (String) -> Void
+    @Environment(\.refined) private var refined
 
     private enum Command: Int { case speed = 1, save = 2, load = 3, battles = 4, battlePlus = 5, slow = 6 }
 
     var body: some View {
         let speed = max(1, state.speed)
-        let items: [(icon: String, name: String, on: Bool, action: () -> Void)] = [
+        let items: [(icon: String, symbol: String, name: String, on: Bool, action: () -> Void)] = [
             // in battle the same button (Triangle) switches to the next ready party member
-            ("☰", state.mode == "battle" ? "Switch" : "Menu", false, { PadInput.shared.tap(UInt16(FF7_PAD_Y)) }),
-            ("💾", "Save", false, { send(.save); onNote("Saving state…") }),
-            ("📂", "Load", false, { send(.load); onNote("Loading state…") }),
-            ("⏩", speed > 1 ? "Speed \(state.speedx.isEmpty ? "\(speed)" : state.speedx)×" : "Speed", speed > 1, { send(.speed) }),
-            ("🐢", state.slow > 0 ? (state.slow == 50 ? "Slow ½×" : state.slow == 25 ? "Slow ¼×" : "Slow") : "Slow", state.slow > 0, { send(.slow) }),
-            ("🛡️", "No battles", state.noenc == 1, { send(.battles) }),
-            ("✚", "Battle+", state.bplus == 1, { send(.battlePlus) }),
+            ("☰", state.mode == "battle" ? "arrow.left.arrow.right" : "line.3.horizontal", state.mode == "battle" ? "Switch" : "Menu", false, { PadInput.shared.tap(UInt16(FF7_PAD_Y)) }),
+            ("💾", "square.and.arrow.down", "Save", false, { send(.save); onNote("Saving state…") }),
+            ("📂", "folder", "Load", false, { send(.load); onNote("Loading state…") }),
+            ("⏩", "forward.fill", speed > 1 ? "Speed \(state.speedx.isEmpty ? "\(speed)" : state.speedx)×" : "Speed", speed > 1, { send(.speed) }),
+            ("🐢", "tortoise.fill", state.slow > 0 ? (state.slow == 50 ? "Slow ½×" : state.slow == 25 ? "Slow ¼×" : "Slow") : "Slow", state.slow > 0, { send(.slow) }),
+            ("🛡️", "shield.slash.fill", "No battles", state.noenc == 1, { send(.battles) }),
+            ("✚", "cross.fill", "Battle+", state.bplus == 1, { send(.battlePlus) }),
         ]
         GeometryReader { g in
             // as on Android: icon and name the same size, 30 units on a 160-unit-wide button
-            let width = (g.size.width - Self.spacing * CGFloat(items.count - 1)) / CGFloat(items.count)
+            let spacing = refined ? 0 : Self.spacing
+            let width = (g.size.width - spacing * CGFloat(items.count - 1)) / CGFloat(items.count)
             let size = min(13, max(8, width * 30 / 160))
-            HStack(spacing: Self.spacing) {
+            HStack(spacing: spacing) {
                 ForEach(items.indices, id: \.self) { i in
                     let item = items[i]
-                    Button(action: item.action) { label(item.icon, item.name, on: item.on, size: size) }
-                        .buttonStyle(DeckButtonStyle())
+                    Button(action: item.action) {
+                        Looks { label(item.icon, item.name, on: item.on, size: size) } new: {
+                            symbolLabel(item.symbol, item.name, on: item.on, width: width)
+                        }
+                    }
+                    .buttonStyle(DeckButtonStyle())
+                    .accessibilityAddTraits(refined && item.on ? .isSelected : [])
                 }
             }
+            .background { if refined { RoundedRectangle(cornerRadius: Refined.corner).fill(Refined.surface) } }
         }
         .frame(height: Self.rowHeight)
         .disabled(state.ready != 1)
@@ -796,6 +978,21 @@ struct CompanionDeck: View {
         }
     }
 
+    /// Refined: the symbol over the name, on the row's one bar; what is on is gold on a gold tint.
+    private func symbolLabel(_ symbol: String, _ text: String, on: Bool, width: CGFloat) -> some View {
+        VStack(spacing: 3) {
+            Image(systemName: symbol).font(.system(size: min(18, max(14, width * 0.3)), weight: .medium)).accessibilityHidden(true)
+                .frame(height: 18)
+            Text(text).font(.system(size: min(12, max(9.5, width * 0.19)), weight: .medium))
+                .lineLimit(1).minimumScaleFactor(0.75)
+        }
+        .foregroundStyle(on ? Refined.gold : Refined.rgb(0xD3DAF5))
+        .padding(.horizontal, 2)
+        .frame(maxWidth: .infinity, minHeight: Self.rowHeight)
+        .background { if on { RoundedRectangle(cornerRadius: Refined.cellCorner).fill(Refined.gold.opacity(0.14)).padding(2) } }
+        .contentShape(Rectangle())
+    }
+
     private func send(_ command: Command) {
         ff7_ios_companion_command(Int32(command.rawValue))
     }
@@ -803,11 +1000,7 @@ struct CompanionDeck: View {
 
 private struct DeckButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .overlay {
-                RoundedRectangle(cornerRadius: 7)
-                    .fill(Color.white.opacity(configuration.isPressed ? 0.3 : 0))
-            }
+        PanelPress(configuration: configuration)
     }
 }
 

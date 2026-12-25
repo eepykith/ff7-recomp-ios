@@ -10,7 +10,8 @@ extern "C" {
 int ff7_ios_companion_json(char *out, int cap);
 
 /* Panel commands, run on the game thread: 1 speed 1x/2x/3x, 2 save state, 3 load state,
- * 4 random battles on/off, 5 battle enhancement on/off. */
+ * 4 random battles on/off, 5 battle enhancement on/off, 6 slow motion off/0.5x/0.25x,
+ * 7 auto battle on/off. */
 void ff7_ios_companion_command(int cmd);
 
 /* The touch battle menu (the core's src/ffnx_port/battle_menu.cpp, the snapshot's "bm"): a tap
@@ -18,6 +19,11 @@ void ff7_ios_companion_command(int cmd);
  * 3 Defend, 4 list entry (a index, b the window it was tapped in), 5 target (a actor:
  * 0-2 party, 4-9 enemies), 6 Back. */
 void ff7_ios_battle_tap(int kind, int a, int b);
+
+/* 1: the app draws the battle menu and the party's status itself, so the game's own battle
+ * windows are left off the picture (from the next frame; slot reels and the like still show).
+ * 0: they are drawn as usual. */
+void ff7_ios_hide_battle_windows(int on);
 
 /* Settings > Display > Screen filter, applied at once while the game runs (FFNx.toml's
  * screen_filter is what it starts with): 0 off, 1 CRT, 2 scanlines, 3 LCD grid. */

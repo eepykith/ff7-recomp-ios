@@ -727,7 +727,7 @@ Tap a version to see what it brought.
 Connect a TV with **Screen Mirroring** (Control Center) or a cable, and the game plays on the TV
 while your device shows the status panel full screen, with the touch pad at its sides. Connect or
 disconnect any time: the game moves over and keeps going. TV mode has its own button layout in
-Settings › Size and layout › **With a TV**.
+Settings › Controls › Size and layout › **With a TV**.
 
 <p align="center"><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.1/tv-mode-tv.jpg" alt="On the TV: a battle on the grasslands, Cloud, Aerith and Tifa against a Kalm Fang, with the Attack, Magic, Item window" width="440"> <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.1/tv-mode-device.png" alt="On the device at the same time: the status panel on Cloud's turn, with large Attack, Magic, E.Skill and Item buttons and the touch pad at its sides" width="300"></p>
 
@@ -735,7 +735,7 @@ Settings › Size and layout › **With a TV**.
 
 If iOS closes FF7Recomp while it's in the background, **Play** asks **Continue where you left
 off?** and takes you straight back, with no progress lost since your last save point. Turn it off in
-Settings › **Pick up where you left off**.
+Settings › Saves › **Pick up where you left off**.
 
 <p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.1/resume-prompt.png" alt="After tapping Play: Continue where you left off? Mythril Mine, 6:27 played, with Continue, Start Normally and Cancel" width="420"></p>
 

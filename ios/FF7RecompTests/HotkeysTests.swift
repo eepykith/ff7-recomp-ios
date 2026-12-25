@@ -8,7 +8,7 @@ final class HotkeysTests: XCTestCase {
 
     /// The commands of companion.cpp, as the status panel's buttons send them.
     func testCommands() {
-        let expected: [Hotkey: Int32] = [.speed: 1, .save: 2, .load: 3, .battles: 4, .battlePlus: 5, .slow: 6]
+        let expected: [Hotkey: Int32] = [.speed: 1, .save: 2, .load: 3, .battles: 4, .battlePlus: 5, .slow: 6, .autoBattle: 7]
         for action in Hotkey.allCases { XCTAssertEqual(action.command, expected[action], action.rawValue) }
     }
 

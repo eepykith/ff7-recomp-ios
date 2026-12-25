@@ -16,7 +16,9 @@ static void *g_window;
 static int g_width;
 static int g_height;
 static ff7_pad_state g_pad;
-static unsigned short g_inject;
+static unsigned short g_inject;        /* buttons the core presses (ff7_platform_pad_inject) */
+static int g_inject_read;              /* the game has read them, first at g_inject_since */
+static struct timespec g_inject_since;
 static int g_engine_drawing;
 
 void ff7_platform_set_window(void *metal_layer, int width, int height) {
@@ -327,6 +329,38 @@ void ff7_platform_pad_frame(void) {
   pthread_mutex_unlock(&g_pad_mu);
 }
 
+/* The core's own presses last some 0.1 s: one held this long was forgotten, and would run the
+ * hand through every menu. Counted from the game's first read of it, so a press made just before
+ * a pause or a long load still reaches the game. */
+enum { INJECT_MAX_MS = 1500 };
+
+static void drop_forgotten_press(void) {
+  struct timespec now;
+  if (!g_inject) return;
+  clock_gettime(CLOCK_MONOTONIC, &now);
+  if (!g_inject_read) {
+    g_inject_read = 1;
+    g_inject_since = now;
+    return;
+  }
+  const long ms = (long)(now.tv_sec - g_inject_since.tv_sec) * 1000 + (now.tv_nsec - g_inject_since.tv_nsec) / 1000000;
+  if (ms > INJECT_MAX_MS) {
+    fprintf(stderr, "[pad] press %04X held too long: let go\n", g_inject);
+    g_inject = 0;
+  }
+}
+
+/* Auto battle (the core's battle_menu.cpp) waits while the player presses something: the buttons,
+ * the triggers or the left stick, from a controller or the screen. The right stick only turns the
+ * camera. The definition here is for a build without the core. */
+__attribute__((weak)) void ff7_bm_player_input(void) {}
+enum { STICK_USED = 12000, TRIGGER_USED = 64 };
+
+static int player_presses(const ff7_pad_state *p) {
+  return p->buttons || p->left_trigger > TRIGGER_USED || p->right_trigger > TRIGGER_USED ||
+         p->lx > STICK_USED || p->lx < -STICK_USED || p->ly > STICK_USED || p->ly < -STICK_USED;
+}
+
 /* Battle boosters > hold confirm to repeat (the core's boosters.cpp, autofire=on): while it is
  * on (in battle) and OK is held, the game sees OK pressed for 100 ms, released for 100 ms, and
  * so on, about five presses a second. OK is Circle here (0x2000): a Config > Customize that
@@ -344,6 +378,7 @@ int ff7_platform_pad_state(unsigned index, ff7_pad_state *out) {
   }
   pthread_mutex_lock(&g_pad_mu);
   *out = g_pad;
+  if (player_presses(out)) ff7_bm_player_input();
   if (g_autofire && (out->buttons & FIRE_BIT)) {
     struct timespec now;
     clock_gettime(CLOCK_MONOTONIC, &now);
@@ -353,6 +388,7 @@ int ff7_platform_pad_state(unsigned index, ff7_pad_state *out) {
   } else {
     g_fire_held = 0;
   }
+  drop_forgotten_press();
   out->buttons |= g_inject;
   pthread_mutex_unlock(&g_pad_mu);
   return 1;
@@ -374,6 +410,7 @@ void ff7_platform_rumble(int amplitude, int ms) {
  * keeps reporting the player's own buttons. */
 void ff7_platform_pad_inject(unsigned short buttons) {
   pthread_mutex_lock(&g_pad_mu);
+  if (buttons != g_inject) g_inject_read = 0;
   g_inject = buttons;
   pthread_mutex_unlock(&g_pad_mu);
 }

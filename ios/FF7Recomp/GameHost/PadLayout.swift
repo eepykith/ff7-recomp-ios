@@ -164,6 +164,27 @@ extension PlayLayout {
         }
     }
 
+    static let partyRowHeight: CGFloat = 40
+
+    /// Side by side on a small screen (an iPhone, the Duo's outer one): the black strip right under
+    /// the picture, where Minimal battle windows puts the party's status, as over a picture this
+    /// small it hides the fighters. The widest part the pad's buttons leave free; nil on a larger
+    /// picture, in any other layout, and where there is no room for three.
+    func partyRow(safe: EdgeInsets, pad: @autoclosure () -> [PadItem]) -> CGRect? {
+        guard panelSide != nil, !tv, picture.height < 280 else { return nil }
+        let y = picture.maxY + 2
+        guard y + Self.partyRowHeight <= screen.height - safe.bottom else { return nil }
+        let strip = CGRect(x: picture.minX, y: y, width: picture.width, height: Self.partyRowHeight)
+        var best: (CGFloat, CGFloat) = (0, 0), x = strip.minX
+        let taken = pad().map(\.frame).filter { $0.intersects(strip) }.sorted { $0.minX < $1.minX }
+        for (from, to) in taken.map({ ($0.minX - 6, $0.maxX + 6) }) + [(strip.maxX, strip.maxX)] {
+            if min(from, strip.maxX) - x > best.1 - best.0 { best = (x, min(from, strip.maxX)) }
+            x = max(x, to)
+        }
+        guard best.1 - best.0 >= 195 else { return nil }
+        return CGRect(x: best.0, y: y, width: best.1 - best.0, height: Self.partyRowHeight)
+    }
+
     func clamped(_ item: PadItem) -> PadItem {
         var it = item
         let hw = it.size.width / 2, hh = it.size.height / 2

@@ -38,6 +38,10 @@ enum GameOptions {
         static let swapSides = "ff7.swapSides"
         /// Landscape without Side by side: the battle menu rises from the bottom on each turn.
         static let battleTray = "ff7.battleTray"
+        /// The battle tray only on turns; between them the bare battle with a small party status.
+        static let battleMinimal = "ff7.battleMinimal"
+        /// With the status panel on screen: the game's own battle windows left off the picture.
+        static let panelMinimal = "ff7.panelMinimal"
         /// Landscape without Side by side: the side tray, swiped in from the left edge, or the right one.
         static let sideTray = "ff7.sideDrawer"      // its name up to 0.12
         static let sideTrayRight = "ff7.sideTrayRight"

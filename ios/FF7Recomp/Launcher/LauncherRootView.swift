@@ -29,7 +29,7 @@ struct LauncherRootView: View {
     }
 }
 
-/// Settings > Appearance: the launcher light, dark, or as the system is (the game is drawn
+/// Settings › Display › Appearance: the launcher light, dark, or as the system is (the game is drawn
 /// on black either way).
 enum LauncherAppearance: String, CaseIterable, Identifiable {
     case system, light, dark

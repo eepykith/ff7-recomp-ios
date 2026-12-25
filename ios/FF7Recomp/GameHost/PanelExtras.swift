@@ -9,8 +9,8 @@ struct PanelExtras: View {
     private static let pink = Color(red: 1, green: 0.56, blue: 0.69)
     private static let label = Color(red: 0.78, green: 0.8, blue: 0.9)
 
-    // the core's companion commands (companion.cpp): 1 speed, 4 random battles, 5 Battle+, 6 slow
-    private enum Command: Int32 { case speed = 1, battles = 4, battlePlus = 5, slow = 6 }
+    // the core's companion commands (companion.cpp): 1 speed, 4 random battles, 5 Battle+, 6 slow, 7 auto battle
+    private enum Command: Int32 { case speed = 1, battles = 4, battlePlus = 5, slow = 6, autoBattle = 7 }
 
     @State private var skillsOpen = false
 
@@ -59,28 +59,33 @@ struct PanelExtras: View {
             ("No battles", state.noenc == 1 ? "ON" : "OFF", state.noenc == 1, .battles),
             ("Battle+", state.bplus == 1 ? "ON" : "OFF", state.bplus == 1, .battlePlus),
         ]
-        return LazyVGrid(columns: [GridItem(.flexible(), spacing: 6), GridItem(.flexible(), spacing: 6)], spacing: 6) {
-            ForEach(items.indices, id: \.self) { i in
-                let (name, value, on, cmd) = items[i]
-                Button { ff7_ios_companion_command(cmd.rawValue) } label: {
-                    HStack(spacing: 6) {
-                        Text(name).font(.system(size: 13, weight: .semibold))
-                        Text(value).font(.system(size: 12, weight: .semibold)).foregroundStyle(on ? Self.gold : Self.label)
-                    }
-                    .foregroundStyle(on ? Self.gold : .white)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .padding(.horizontal, 6)
-                    .frame(maxWidth: .infinity, minHeight: 38)
-                    .ff7Window()
-                    .overlay {
-                        if on { RoundedRectangle(cornerRadius: 7).strokeBorder(Self.gold, lineWidth: 2) }
-                    }
-                    .contentShape(Rectangle())
+        return VStack(spacing: 6) {
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 6), GridItem(.flexible(), spacing: 6)], spacing: 6) {
+                ForEach(items.indices, id: \.self) { i in
+                    let (name, value, on, cmd) = items[i]
+                    booster(name, value, on, cmd)
                 }
-                .buttonStyle(.plain)
             }
+            booster("Auto battle", state.auto == 1 ? "ON" : "OFF", state.auto == 1, .autoBattle)
         }
+    }
+
+    private func booster(_ name: String, _ value: String, _ on: Bool, _ cmd: Command) -> some View {
+        Button { ff7_ios_companion_command(cmd.rawValue) } label: {
+            HStack(spacing: 6) {
+                Text(name).font(.system(size: 13, weight: .semibold))
+                Text(value).font(.system(size: 12, weight: .semibold)).foregroundStyle(on ? Self.gold : Self.label)
+            }
+            .foregroundStyle(on ? Self.gold : .white)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, 6)
+            .frame(maxWidth: .infinity, minHeight: 38)
+            .ff7Window(.cell)
+            .switchedOn(on)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PanelKeyStyle())
     }
 
     private static func slowText(_ percent: Int) -> String {
@@ -120,7 +125,7 @@ struct PanelExtras: View {
                 .padding(.vertical, 6)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PanelKeyStyle())
             .accessibilityHint(skillsOpen ? "Hides the list" : "Lists all 24 and where to learn them")
             if skillsOpen { PanelEnemySkills(esk: state.esk) }
         }

@@ -45,7 +45,7 @@
   "level": 3,
   "chapter": "First start",
   "words": [],
-  "text": "Mods and Settings are on the main page, so you can't reach them while the game is running. Change what you like first, then tap Play: everything you chose is in place when the game starts. To change something later: Save your game. Tap ✕ at the top right, then Quit. Open FF7Recomp again and go to Settings or Mods. Tap Play and load your save. Some things can be changed in the middle of a game, without Settings: speed, slow motion, random battles and Battle+. See The seven buttons."
+  "text": "Mods and Settings are on the main page, so you can't reach them while the game is running. Change what you like first, then tap Play: everything you chose is in place when the game starts. To change something later: Save your game. Tap ✕ at the top right, then Quit. Open FF7Recomp again and go to Settings or Mods. Tap Play and load your save. Some things can be changed in the middle of a game, without Settings: speed, slow motion, random battles and Battle+. See The seven buttons. Auto battle is on the status panel's Extras tab."
  },
  {
   "id": "language",
@@ -290,7 +290,7 @@
    "Paddles",
    "Shortcuts"
   ],
-  "text": "One button of your controller for each of these, without reaching for the screen: Speed up: The next speed, as the Speed button does. You can choose the steps. Slow motion: Half speed, then quarter speed, then off. Random battles on/off: Turns random battles off, and on again. Battle+ on/off: Turns Battle+ on, and off again. Save state: Makes a save state in the slot you're on. Load state: Loads the save state in that slot. Open or close the side tray: Brings out the side tray, and puts it away again. Where: Settings › Controls › Controller hotkeys. Starts as: None, for all seven. Works on: any device with a game controller. The side tray's hotkey does something only where there is a side tray: the device held sideways, with the game on the whole screen and Side tray on. To set one: Connect the controller. Go to Controller hotkeys and tap an action. Press the button to use for it. Its name now shows beside the action. To take one away, tap the action, then Remove. Remove all clears all seven. Good to know: The game no longer gets a button you use here. If L1 is a hotkey, it doesn't page through menus any more, and combinations that need it (such as Select + L1, or L1 and R1 to run away) don't work on the controller. The touch pad's L1 still does what it always did. L3 and R3 (pressing a stick in) do nothing else in the game, so they're the best ones to start with. Extra buttons that iOS passes on to apps, such as paddles on the back or a Share button, are good choices too. A Share button used as a hotkey doesn't take a screenshot while you play. Each button does one thing. Give it to another action and the first one is left without a button. Some buttons can't be hotkeys: the D-pad, OK, Back, Start, Select and the Home button. The game or iOS needs them. One press, one action. Holding the button doesn't repeat it. Hotkeys wait while the game is paused, such as with the full-screen guide open, and until the game has started. The small text at the bottom left of the game shows the new speed, whether battles are on, or that the state was saved."
+  "text": "One button of your controller for each of these, without reaching for the screen: Speed up: The next speed, as the Speed button does. You can choose the steps. Slow motion: Half speed, then quarter speed, then off. Random battles on/off: Turns random battles off, and on again. Battle+ on/off: Turns Battle+ on, and off again. Auto battle on/off: Turns auto battle on, and off again. Save state: Makes a save state in the slot you're on. Load state: Loads the save state in that slot. Open or close the side tray: Brings out the side tray, and puts it away again. Where: Settings › Controls › Controller hotkeys. Starts as: None, for all eight. Works on: any device with a game controller. The side tray's hotkey does something only where there is a side tray: the device held sideways, with the game on the whole screen and Side tray on. To set one: Connect the controller. Go to Controller hotkeys and tap an action. Press the button to use for it. Its name now shows beside the action. To take one away, tap the action, then Remove. Remove all clears all eight. Good to know: The game no longer gets a button you use here. If L1 is a hotkey, it doesn't page through menus any more, and combinations that need it (such as Select + L1, or L1 and R1 to run away) don't work on the controller. The touch pad's L1 still does what it always did. L3 and R3 (pressing a stick in) do nothing else in the game, so they're the best ones to start with. Extra buttons that iOS passes on to apps, such as paddles on the back or a Share button, are good choices too. A Share button used as a hotkey doesn't take a screenshot while you play. Each button does one thing. Give it to another action and the first one is left without a button. Some buttons can't be hotkeys: the D-pad, OK, Back, Start, Select and the Home button. The game or iOS needs them. One press, one action. Holding the button doesn't repeat it. Hotkeys wait while the game is paused, such as with the full-screen guide open, and until the game has started. The small text at the bottom left of the game shows the new speed, whether battles are on, or that the state was saved."
  },
  {
   "id": "always-run",
@@ -343,6 +343,14 @@
   "text": "Outside battle: The name of the place you're in, your play time and your gil. In battle: Each enemy's name, HP and HP bar. With more than two enemies the row scrolls by itself. The panel dims during cutscenes, so it doesn't distract from them."
  },
  {
+  "id": "panel-style",
+  "title": "Panel style",
+  "level": 3,
+  "chapter": "Status panel",
+  "words": [],
+  "text": "How the status panel, the battle tray and the side tray look. Everything is in the same place and works the same way in both styles. Where: Settings › Status panel › Panel style. Starts as: Classic. Classic: The game's own blue windows with a light border. Refined: Flat dark surfaces, larger numbers, symbols on the buttons, a coloured dot for each spell's element, and portraits on the party's cards. The rest of this guide describes Classic. Where Refined shows it differently: Switched on: gold on a gold tint, in place of a gold outline. Whose turn it is: a solid green card, which doesn't pulse. Buttons: drawn symbols in place of the emoji and arrows. With Refined there are two more switches under it, both on at first: Rolling numbers: HP and MP roll to their new figure when they change. They change at once with Reduce Motion on in iOS Settings. Feel the buttons: A light tap you can feel when you press a button on the panel or the trays. Not on an iPad, which can't do it."
+ },
+ {
   "id": "auto-tab",
   "title": "Auto tab",
   "level": 3,
@@ -372,7 +380,7 @@
   "level": 3,
   "chapter": "Status panel",
   "words": [],
-  "text": "Each party member's equipped materia, with its level as stars (★★☆☆☆ is level 2 of 5) and its AP toward the next level."
+  "text": "One party member at a time, with the materia in their weapon's and armor's slots, drawn as in the game's menu. Slots that are linked are joined by a bar. Tap a face at the top to see another member. Tap a materia to see what it is. The one you chose has a gold ring, and its link turns gold when there's a materia at the other end. Stars: Its level: two stars out of four is level 2 of 4. Linked with: The materia in the slot joined to this one's. To next level: The AP it still needs, with a bar for how far it has come. MASTER when it's at its last level. Spells: What a Magic materia teaches. Those not learned yet are grey. Description: The game's own words, for the other kinds. The orbs have the game's colours: green Magic, red Summon, yellow Command, blue Support, purple Independent. Below is a list of everything that member has equipped. Tap a line to see its details. It's for looking only: move materia in the game's menu. The slots need a game built by this version of the app or a newer one. With an older build, the tab is a plain list with stars and AP until you rebuild the game."
  },
  {
   "id": "items-tab",
@@ -401,11 +409,16 @@
   "chapter": "Status panel",
   "words": [
    "Airship",
+   "Gelnika",
    "Map",
+   "Next place to go",
+   "Story markers",
+   "Submarine",
+   "Towns",
    "Vehicles",
    "World map"
   ],
-  "text": "In a town, building or dungeon, and in the menu you open there, the tab shows the area map. Everywhere else it shows the world map. The world map has a marker for the party and one for each vehicle the game has put on it: Buggy, Tiny Bronco, Highwind, Submarine and a chocobo. Ultimate Weapon is marked too while it's out there. A key under the map says which is which. Close-up: the world map starts as a close-up about seven map squares wide that follows the party. A gold cone shows the way you last moved. Tap the map to see the whole world, and tap again for the close-up. FF7Recomp remembers which one you chose. Away from the world map, your marker reads You (last visit): the place you last stood on it."
+  "text": "In a town, building or dungeon, and in the menu you open there, the tab shows the area map. Everywhere else it shows the world map. The world map has a marker for the party and one for each vehicle the game has put on it: Buggy, Tiny Bronco, Highwind, Submarine and a chocobo. Ultimate Weapon is marked too while it's out there. A key under the map says which is which. Close-up: the world map starts as a close-up about seven map squares wide that follows the party. A gold cone shows the way you last moved. Tap the map to see the whole world, and tap again for the close-up. FF7Recomp remembers which one you chose. Towns and other places: every place you can visit has a mark. It gets its name once you have been there: from how far the story is, from what your save remembers, and from the places you walk into while FF7Recomp is running. On a small panel a name shows only where there is room for it. Orange dot: A town. Cream dot: Another place, such as a mine, a mountain or a temple. Light blue dot: A cave or a house off the road. Turquoise dot: A wreck on the sea floor. Yellow ▼: Where the story goes next. In the close-up, when that place is further away, a yellow arrow at the edge points to it. Story markers. The yellow markers here and on the area map hint at where the story goes. To find your own way, turn them off. Where: Settings › Status panel › Story markers. Starts as: On. Under water: in the submarine the map shows the sea floor, lighter where it is shallow, with the land around it dark. The first dive takes a moment while it's drawn. Away from the world map, your marker reads You (last visit): the place you last stood on it."
  },
  {
   "id": "area-map",
@@ -414,9 +427,10 @@
   "chapter": "Status panel",
   "words": [
    "Area map",
-   "Map"
+   "Map",
+   "Story markers"
   ],
-  "text": "A map of the place you're in, drawn when you enter it from the game's own data for that place. Blue floor, white lines: Where you can walk, and the walls. Red dot with a white arrow: You. The gold cone is the way you face, and gold dots show the path you just walked. Grey dots: The other people here. Gold bars: Exits, each labelled with where it leads. Chest, green orb, gold coin: An item, a materia or gil you can pick up here. Crystal: A save point. Gold ladder with an arrow: A ladder, and whether it goes up or down from here. Yellow ▲ or ▼ on an exit: The exit is a level above or below you. The place's name shows big as you arrive, then moves to the corner. Moving to a new place eases the map over to it. Levels. Some places have floors on top of each other, such as a walkway with a ring one ladder up. Seen from above they would lie side by side, so the map draws the floor you're on as usual and the floors above and below it faint, with their items and save points faint too. When you climb a ladder, the map follows you to the new level. Places with one level look the same as before."
+  "text": "A map of the place you're in, drawn when you enter it from the game's own data for that place. Blue floor, white lines: Where you can walk, and the walls. Red dot with a white arrow: You. The gold cone is the way you face, and gold dots show the path you just walked. Grey dots: The other people here. Gold bars: Exits, each labelled with where it leads. Chest, green orb, gold coin: An item, a materia or gil you can pick up here. Crystal: A save point. Gold ladder with an arrow: A ladder, and whether it goes up or down from here. Small yellow ▲ or ▼ on an exit: The exit is a level above or below you. Large yellow ▼: A scene of the story waits here. It goes away once the scene has played. You can turn these off. The place's name shows big as you arrive, then moves to the corner. Moving to a new place eases the map over to it. Levels. Some places have floors on top of each other, such as a walkway with a ring one ladder up. Seen from above they would lie side by side, so the map draws the floor you're on as usual and the floors above and below it faint, with their items, save points and story markers faint too. When you climb a ladder, the map follows you to the new level. Places with one level look the same as before."
  },
  {
   "id": "extras-tab",
@@ -427,7 +441,7 @@
    "Countdown",
    "Timer"
   ],
-  "text": "Countdown: the time left, while the game runs a timer. Four switches: Speed, Slow, No battles and Battle+, the same as the buttons but larger and with their state written out. Counters: battles fought, escapes, enemies defeated, chocobo races won and key items. Date points. Enemy Skills: how many you've learned; tap for all 24 and where to learn them."
+  "text": "Countdown: the time left, while the game runs a timer. Five switches: Speed, Slow, No battles and Battle+, the same as the buttons but larger and with their state written out, and Auto battle, which has no button in the row. Counters: battles fought, escapes, enemies defeated, chocobo races won and key items. Date points. Enemy Skills: how many you've learned; tap for all 24 and where to learn them."
  },
  {
   "id": "the-seven-buttons",
@@ -469,6 +483,16 @@
   "text": "The Enemy Skill materia learns a skill when an enemy uses it on whoever holds the materia. The panel tells you when an enemy in the battle has one your materia doesn't know yet, and keeps a list of all 24. Where: Settings › Status panel › Enemy Skill alerts. Starts as: On. In battle: A green sparkle shows next to the enemy's name at the top of the panel. Its details (Auto tab between turns, and the Enemy Info tab) have an E.Skill line with the skill's name. (Manipulate) after it means the enemy only uses it while you control it with Manipulate. When the battle starts, a note over the game says Enemy Skill to learn, with the skill and the enemy. It shows once per skill per battle. If no one in the party has an Enemy Skill materia, the details say so. The sparkle and the note only show while someone in the party has an Enemy Skill materia equipped. The panel reads what the enemy *can* use. Some enemies only use a skill now and then, or only in certain conditions, and it has to hit the materia's holder to be learned. With more than one Enemy Skill materia, a skill counts as new while any of the party's still lacks it. On the Extras tab, Enemy Skills shows how many you have (out of 24). Tap it for the full list: A tick for each skill learned, and on which materia when you have more than one. For the rest: which enemies use it and where, whether it needs Manipulate, and a gold note for the two you can lose for good (Trine and Pandora's Box). The skill names come from the game, so a mod that renames them shows its names."
  },
  {
+  "id": "minimal-battle-windows",
+  "title": "Minimal battle windows",
+  "level": 3,
+  "chapter": "Status panel",
+  "words": [
+   "Minimal battle windows"
+  ],
+  "text": "Leaves the game's own battle windows off the picture while the status panel is on screen. The panel has the commands, so you see the whole battle, with a small status over it. Where: Settings › Status panel › Minimal battle windows. Starts as: Off. Works on: any way of holding the device that shows the status panel, and on a TV. Over the picture: Top left, under the box with a move's name: Each enemy's name and HP bar. The one you're aiming at turns gold. Bottom right: Each party member's name, HP, MP and ATB. Under a member's ATB: What's left of Barrier (a full shield, red) and MBarrier (a half shield, orange), only while they last. Side by side on a small screen, such as an iPhone's or the closed iPhone Duo's, the picture is too small for that: the party's status sits under the picture instead, in a row, so it doesn't cover your party. If you've moved the pad's buttons there and leave no room, it stays over the picture. The game's windows come back when the panel isn't showing the same things, in place of the party's small status: Auto tab: Hidden for the whole battle. Enemy Info tab: Hidden between turns, back while someone is choosing. Any other tab, or the guide open in the panel: Shown. Slot reels and other windows the panel can't show: Shown until they close. For the game on the whole screen, the battle tray has a setting of its own: Minimal between turns."
+ },
+ {
   "id": "when-the-panel-is-empty",
   "title": "When the panel is empty",
   "level": 3,
@@ -484,15 +508,17 @@
   "words": [
    "Full screen"
   ],
-  "text": "The game on the whole screen: the device held sideways with Side by side off. Three tools lie over the game in place of the status panel: the battle tray, Enemy HP and the side tray. Where: Settings › Single Screen Mode. This section is hidden while Side by side is on. Works on: every iPhone and iPad, held sideways."
+  "text": "The game on the whole screen: the device held sideways with Side by side off. Three tools lie over the game in place of the status panel: the battle tray, Enemy HP and the side tray. Where: Settings › Single Screen Mode. This page is hidden while Side by side is on. Works on: every iPhone and iPad, held sideways."
  },
  {
   "id": "battle-tray",
   "title": "Battle tray",
   "level": 3,
   "chapter": "Single Screen Mode",
-  "words": [],
-  "text": "A low panel along the bottom that stays up for the whole battle, with everything you need to fight by tapping. Where: Settings › Single Screen Mode › Battle tray. Starts as: On. The party, on the left: Name, HP, MP, Limit and ATB of each member. The outline shows where each one is: a pulsing green glow for whose turn it is, gold filling up as the ATB charges, red once a command is chosen and waiting. Tap one with a full gold outline to give them the turn. Back: Goes back one step. Switch: Passes the turn to the next party member who's ready. Party / Enemies, in Switch's place while you pick a target: Changes which side is listed. Commands, lists and targets, on the right: Tap to choose. See Battles by touch. How it behaves: It comes up when the battle starts and stays up until it ends, so it doesn't rise and drop between turns. While nobody is choosing, the right side shows what you know about the enemies. It covers the game's own battle windows, never the fighters. The touch pad steps aside while it's up. 📖 and ✕ stay. It makes way by itself for slot reels and any other window it can't show, and the touch pad comes back. It returns once that window closes. To put it away for this turn, tap or swipe down the small bar at its top. It's back on the next turn. It doesn't come up while a controller is connected."
+  "words": [
+   "Minimal between turns"
+  ],
+  "text": "A low panel along the bottom that stays up for the whole battle, with everything you need to fight by tapping. Where: Settings › Single Screen Mode › Battle tray. Starts as: On. The party, on the left: Name, HP, MP, Limit and ATB of each member. The outline shows where each one is: a pulsing green glow for whose turn it is, gold filling up as the ATB charges, red once a command is chosen and waiting. Barrier (red) and MBarrier (orange) show as thin bars at the bottom while they last. Tap one with a full gold outline to give them the turn. Back: Goes back one step. Switch: Passes the turn to the next party member who's ready. Party / Enemies, in Switch's place while you pick a target: Changes which side is listed. Commands, lists and targets, on the right: Tap to choose. See Battles by touch. How it behaves: It comes up when the battle starts and stays up until it ends, so it doesn't rise and drop between turns. While nobody is choosing, the right side shows what you know about the enemies. It covers the game's own battle windows, never the fighters. The touch pad steps aside while it's up. 📖 and ✕ stay. It makes way by itself for slot reels and any other window it can't show, and the touch pad comes back. It returns once that window closes. To put it away for this turn, tap or swipe down the small bar at its top. It's back on the next turn. It doesn't come up while a controller is connected. Minimal between turns, set in under it, shows the tray only on a turn. It starts as Off. With it on: The tray drops once an action is chosen and nobody else is ready, and rises on the next turn. In between you see the whole battle: the game's own windows are hidden, and each party member's name, HP, MP and ATB are drawn small in the bottom right corner, with Barrier and MBarrier while they last. Enemy HP stays in the top left if it's on. For the touch pad between turns, to run away for example, tap the small bar at the bottom of the screen. The game's windows come back with it, until the next turn. With auto battle on, the tray stays down and only rises when a choice is left to you. The enemies' details aren't shown between turns. The side tray has them."
  },
  {
   "id": "enemy-hp",
@@ -503,7 +529,7 @@
    "Enemy health",
    "HP bars"
   ],
-  "text": "Each enemy's name and HP bar, in the top left corner of the battle. Enemies of the same kind get letters, such as Grunt A and Grunt B, and the one you're aiming at turns gold. Where: Settings › Single Screen Mode › Enemy HP. Starts as: On. It shows while the battle tray is up. Always show, set in under it, keeps it up for the whole battle: between turns, with the tray put away, with a controller and with the battle tray switched off. It starts as Off."
+  "text": "Each enemy's name and HP bar, at the top left of the battle, under the box with a move's name. Enemies of the same kind get letters, such as Grunt A and Grunt B, and the one you're aiming at turns gold. Where: Settings › Single Screen Mode › Enemy HP. Starts as: On. It shows while the battle tray is up. Always show, set in under it, keeps it up for the whole battle: between turns, with the tray put away, with a controller and with the battle tray switched off. It starts as Off."
  },
  {
   "id": "side-tray",
@@ -513,7 +539,7 @@
   "words": [
    "Drawer"
   ],
-  "text": "A tray over one side of the game, with what the status panel would show. Up to version 0.12 it was called the side drawer. Where: Settings › Single Screen Mode › Side tray. Starts as: On. On the right side, set in under it, moves the tray and its handle from the left edge to the right one. It starts as Off. Open it: Swipe in from the screen's edge, or tap or pull the small handle halfway down it. Close it: Swipe it back, tap or push its handle, tap its arrow (‹ or ›), or tap the game beside it. A controller button can do both: see Controller hotkeys. What's in it: In battle: The enemies' details: weaknesses, what to steal, drops, morph and immunities. Outside battle, Auto: What can be missed here, and the map: the area map in the field, the world map on the world map. Outside battle, Extras: The same as the panel's Extras tab. Always, at the bottom: The seven buttons. This is where Save, Load and Speed are in Single Screen Mode. While the tray is open it comes first: the on-screen pad hides until you close it, and a tap on the game beside it closes it rather than pressing anything. The game itself goes on. The handle glows light yellow while something can be missed where you are:"
+  "text": "A tray over one side of the game, with what the status panel would show. Up to version 0.12 it was called the side drawer. Where: Settings › Single Screen Mode › Side tray. Starts as: On. On the right side, set in under it, moves the tray and its handle from the left edge to the right one. It starts as Off. Open it: Swipe in from the screen's edge, or tap or pull the small handle halfway down it. Close it: Swipe it back, tap or push its handle, tap its arrow (‹ or ›), or tap the game beside it. A controller button can do both: see Controller hotkeys. What's in it: In battle: The enemies' details: weaknesses, what to steal, drops, morph and immunities. The Auto battle switch is at the top. Outside battle, Auto: What can be missed here, and the map: the area map in the field, the world map on the world map. Outside battle, Extras: The same as the panel's Extras tab. Always, at the bottom: The seven buttons. This is where Save, Load and Speed are in Single Screen Mode. While the tray is open it comes first: the on-screen pad hides until you close it, and a tap on the game beside it closes it rather than pressing anything. The game itself goes on. The handle glows light yellow while something can be missed where you are:"
  },
  {
   "id": "battles-by-touch",
@@ -633,7 +659,7 @@
   "level": 4,
   "chapter": "Saving",
   "words": [],
-  "text": "iOS can close FF7Recomp while it's in the background, for example when another app needs the memory. Without this, everything since your last save point would be lost. Where: Settings › Pick up where you left off (on unless you turn it off). When it saves: each time FF7Recomp leaves the screen: going Home, opening the app switcher, locking the device, or pulling down Control Center. It saves in its own slot, not one of the ten, and shows no message. It doesn't save on the title screen or while a movie is playing. Next time you tap Play: if that save is there, you're asked Continue where you left off?, with the place, the play time and when it was saved. Continue: The game starts and goes straight back to where you were. Start Normally: The game starts as usual, and that save is deleted. Quitting with ✕ › Quit deletes it too, because you chose to stop. If the app closes unexpectedly, the save from the last time it left the screen is still offered."
+  "text": "iOS can close FF7Recomp while it's in the background, for example when another app needs the memory. Without this, everything since your last save point would be lost. Where: Settings › Saves › Pick up where you left off (on unless you turn it off). When it saves: each time FF7Recomp leaves the screen: going Home, opening the app switcher, locking the device, or pulling down Control Center. It saves in its own slot, not one of the ten, and shows no message. It doesn't save on the title screen or while a movie is playing. Next time you tap Play: if that save is there, you're asked Continue where you left off?, with the place, the play time and when it was saved. Continue: The game starts and goes straight back to where you were. Start Normally: The game starts as usual, and that save is deleted. Quitting with ✕ › Quit deletes it too, because you chose to stop. If the app closes unexpectedly, the save from the last time it left the screen is still offered."
  },
  {
   "id": "when-a-state-cant-be-saved-or-loaded",
@@ -705,7 +731,7 @@
   "level": 3,
   "chapter": "Game boosters",
   "words": [],
-  "text": "While you play: The seven buttons, or the Extras tab, Speed, Slow, No battles, Battle+. Every time the game starts: Settings › Game boosters, The same except Slow, plus EXP, AP, Gil and Save anywhere. What you set in Settings is how each game starts. You can still switch it while you play. With a controller, a button of your choice can do it too."
+  "text": "While you play: The seven buttons, or the Extras tab, Speed, Slow, No battles, Battle+, and Auto battle on the Extras tab. Every time the game starts: Settings › Game boosters, The same except Slow and Auto battle, plus EXP, AP, Gil and Save anywhere. What you set in Settings is how each game starts. You can still switch it while you play. With a controller, a button of your choice can do it too."
  },
  {
   "id": "speed",
@@ -737,6 +763,16 @@
    "God mode"
   ],
   "text": "In battle, keeps the whole party's HP and MP full, revives anyone who falls and fills the Limit gauge. Where: Settings › Game boosters › Battle+, or the Battle+ button while you play. Starts as: Off."
+ },
+ {
+  "id": "auto-battle",
+  "title": "Auto battle",
+  "level": 3,
+  "chapter": "Game boosters",
+  "words": [
+   "Auto battle"
+  ],
+  "text": "The party fights by itself. On each turn the character attacks an enemy, and when their Limit gauge is full they use their Limit instead. Where: the Auto battle switch on the Extras tab while you play. In Single Screen Mode, open the side tray: it's on Extras outside battle, and at the top during one. You can also give it a controller button. Starts as: Off, every time the game starts. Good to know: You always come first. Press a game button, move the left stick or tap a battle command, and auto battle waits until you've done nothing for 3 seconds. The panel's tabs and switches don't make it wait. It leaves a list you opened alone, and a manipulated enemy's turn is yours. It uses Attack (or the command a materia put in its place, such as Slash-All) or a ready Limit, the last one learned at that Limit level. It doesn't heal, cast magic or use items, so keep an eye on HP, or turn on Battle+ too. With Cait Sith at Limit level 2, it plays his Slots too, and one rare result (Death Joker) knocks out the whole party. Set his Limit level to 1 before you leave auto battle running."
  },
  {
   "id": "exp-ap-and-gil",
@@ -881,7 +917,7 @@
   "words": [
    "Dark mode"
   ],
-  "text": "Where: Settings › Appearance: System, Light or Dark. Starts as: System, which follows the device. It changes FF7Recomp's own pages, not the game."
+  "text": "Where: Settings › Display › Appearance: System, Light or Dark. Starts as: System, which follows the device. It changes FF7Recomp's own pages, not the game."
  },
  {
   "id": "save-battery-and-heat",
@@ -1245,7 +1281,7 @@
   "level": 2,
   "chapter": "Every setting",
   "words": [],
-  "text": "In the order of the Settings page. The middle column links to the details. User guide: This guide. Appearance: System, Light or Dark, System. Display: Picture, 16:9 widescreen. Frame rate: Original, fixed. Keep normal speed: On. Stretch to fill: Off; On on iPad. Advanced lighting: Off. Off in battles, under Advanced lighting: Off. Shadow detail, under Advanced lighting: High. Screen filter: Off. RetroArch shader: Off. HDR highlights: Off. Screen glow: Off. Screen reflection: On. Reflection strength, under Screen reflection: 150%. Status panel: Missable warnings, On. Hand cursor in battle commands: On. Side by side: Off. Swap sides, under Side by side: Off. Single Screen Mode: Battle tray, On. Enemy HP: On. Always show, under Enemy HP: Off. Side tray: On. On the right side, under Side tray: Off. Controls: On-screen pad, Hide with a controller. Buttons shown…: All. Size and layout…. D-pad style: Ring. Controller hotkeys: None. Always run: Off. Hold OK to repeat in battles: Off. Rumble: Off. Sound: Set the volumes here, Off. Music and Sound effects, under it: 100%. Game boosters: Speed button, Start at, Draw fewer frames, 1×, 2×, 3×; 1×; On. No random battles: Off. Battle+: Off. EXP, AP and Gil: 1×. Save anywhere: Off. Achievements: Steam achievements, Signed out. RetroAchievements: Signed out. Saves: Steam Cloud saves, Off. Game files: Game files… and Remove game files. Help: Share logs and Report a problem. Performance stats: Off. About: The version you have."
+  "text": "Settings has a page for each group in the first column. They are here in the same order, and the middle column links to the details. User guide: This guide. Display: Picture, 16:9 widescreen. Stretch to fill: Off; On on iPad. Frame rate: Original, fixed. Keep normal speed: On. Advanced lighting: Off. Off in battles, under Advanced lighting: Off. Shadow detail, under Advanced lighting: High. Screen filter: Off. Sharpen: Off. RetroArch shader: Off. HDR highlights: Off. Screen glow: Off. Screen reflection: On. Reflection strength, under Screen reflection: 150%. Appearance: System, Light or Dark: System. Status panel: Side by side, Off. Swap sides, under Side by side: Off. Panel style: Classic. Rolling numbers, under Panel style with Refined: On. Feel the buttons, under Panel style with Refined: On. Minimal battle windows: Off. Hand cursor in battle commands: On. Missable warnings: On. Enemy Skill alerts: On. Story markers: On. Single Screen Mode: Battle tray, On. Minimal between turns, under Battle tray: Off. Enemy HP: On. Always show, under Enemy HP: Off. Side tray: On. On the right side, under Side tray: Off. Controls: On-screen pad, Hide with a controller. Buttons shown…: All. Size and layout…. D-pad style: Ring. Controller hotkeys: None. Always run: Off. Hold OK to repeat in battles: Off. Rumble: Off. Sound: Set the volumes here, Off. Music and Sound effects, under it: 100%. Game boosters: Speed button, Start at, Draw fewer frames, 1×, 2×, 3×; 1×; On. No random battles: Off. Battle+: Off. EXP, AP and Gil: 1×. Save anywhere: Off. Saves: Pick up where you left off, On. Steam Cloud saves: Off. Achievements: Steam achievements, Signed out. RetroAchievements: Signed out. Game files: Game files… and Remove game files. Get Updates in Your App Store: Add FF7Recomp's repo, in the app that builds on the device. Help: Report a problem and Share logs. Performance stats: Off. About: The version you have."
  },
  {
   "id": "a-z-index",

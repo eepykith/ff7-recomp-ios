@@ -3,7 +3,8 @@ import SwiftUI
 /// The battle tray: in landscape with Side by side off (no status panel on screen), a low panel
 /// rises by itself over the game's own bottom windows, up to just below the fighters, when a
 /// battle starts and stays up until it ends (it makes way for windows it doesn't draw, such as
-/// slot reels). Between turns the right side shows the enemies' details.
+/// slot reels). Between turns the right side shows the enemies' details; with Minimal between
+/// turns it is down then instead (TrayTurns, PartyHud).
 /// On the left the party (name, HP, ATB; a gold one is ready, a tap gives them the menu), then
 /// Back and Switch, then the battle commands (BattleMenuView: commands, lists, targets, through
 /// the core's battle steering). While a target is chosen Switch is Party / Enemies, changing
@@ -22,6 +23,8 @@ struct BattleTray: View {
 
     /// At the targets: the side the action isn't meant for is listed.
     @State private var otherSide = false
+
+    @Environment(\.refined) private var refined
 
     private var aiming: Bool { state.bm.choosing && state.bm.st == 0 }
 
@@ -50,8 +53,13 @@ struct BattleTray: View {
                         let canSwitch = state.bm.choosing && i != state.bm.who && CompanionPanel.ready(m)
                         CompanionPanel.strip(m, active: state.bm.choosing && i == state.bm.who, ready: canSwitch,
                                              limit: m == nil ? nil : state.bm.limit(i))
+                            .overlay(alignment: .bottomLeading) {   // the game's windows, which have them, are under the tray
+                                if let m, BarrierBars.up(m) {       // under the Limit bar, clear of the MP
+                                    BarrierBars(member: m, height: 2).frame(width: 84).padding(.leading, 8).padding(.bottom, 2)
+                                }
+                            }
                             .contentShape(Rectangle())
-                            .onTapGesture { if canSwitch { BattleTap.switchTo(slot: i) } }
+                            .onTapGesture { if canSwitch { PanelTaps.tap(); BattleTap.switchTo(slot: i) } }
                     }
                 }
                 // the party a third; less on an iPhone Duo's outer screen, for the enemies' names
@@ -100,7 +108,8 @@ struct BattleTray: View {
                     .gesture(DragGesture(minimumDistance: 8).onEnded { if $0.translation.height > 20 { onHide() } })
             }
         }
-        .background(Color(white: 0.04), in: UnevenRoundedRectangle(topLeadingRadius: 16, topTrailingRadius: 16))
+        .background(refined ? Refined.ground : Color(white: 0.04),
+                    in: UnevenRoundedRectangle(topLeadingRadius: refined ? 20 : 16, topTrailingRadius: refined ? 20 : 16))
         .environment(\.colorScheme, .dark)
     }
 
@@ -112,9 +121,13 @@ struct BattleTray: View {
             }
             .foregroundStyle(.white.opacity(on ? 1 : 0.35))
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color.white.opacity(on ? 0.12 : 0.05), in: RoundedRectangle(cornerRadius: 10))
+            .background { Looks {
+                RoundedRectangle(cornerRadius: 10).fill(Color.white.opacity(on ? 0.12 : 0.05))
+            } new: {
+                RoundedRectangle(cornerRadius: Refined.corner).fill(on ? Refined.raised : Refined.surface)
+            } }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PanelKeyStyle())
         .disabled(!on)
     }
 }
@@ -122,7 +135,7 @@ struct BattleTray: View {
 /// The side tray: in landscape with no status panel on screen, a swipe in from the left edge (or
 /// the right, as set) slides this out over that side of the game. In battle each enemy's full name (A/B for twins)
 /// and HP, then what Sense would tell for each kind (PanelEnemyDetails); outside battle the
-/// Extras tab. Below either, the status panel's buttons (CompanionDeck). A swipe back, or a
+/// Extras tab, whose auto battle switch is beside the title in battle. Below either, the status panel's buttons (CompanionDeck). A swipe back, or a
 /// tap on the game beside it, puts it away.
 struct SideTray: View {
     let state: CompanionSnapshot
@@ -136,6 +149,7 @@ struct SideTray: View {
     @AppStorage("ff7.drawerTab") private var tab = PanelTab.auto
     @AppStorage(Missables.enabledKey) private var missablesOn = true
     @State private var missOpen = false
+    @Environment(\.refined) private var refined
 
     private var stretch: Missables.Stretch? {
         missablesOn && state.mode != "battle" ? Missables.at(state.gm) : nil
@@ -148,6 +162,7 @@ struct SideTray: View {
                 if right { close }     // on the inner side, the way it goes
                 if battle {
                     Text("Enemies").font(.system(size: 17, weight: .bold))
+                    autoBattle
                 } else {
                     PanelTabBar(tab: $tab, tabs: [.auto, .extras])
                         .frame(maxWidth: 180)
@@ -179,7 +194,7 @@ struct SideTray: View {
         .foregroundStyle(.white)
         .padding(.leading, right ? 10 : 10 + inset).padding(.trailing, right ? 10 + inset : 10).padding(.vertical, 10)
         .frame(maxHeight: .infinity, alignment: .top)
-        .background(Color(white: 0.04), in: UnevenRoundedRectangle(
+        .background(refined ? Refined.ground : Color(white: 0.04), in: UnevenRoundedRectangle(
             topLeadingRadius: right ? 16 : 0, bottomLeadingRadius: right ? 16 : 0,
             bottomTrailingRadius: right ? 0 : 16, topTrailingRadius: right ? 0 : 16))
         .environment(\.colorScheme, .dark)
@@ -190,13 +205,32 @@ struct SideTray: View {
         .onChange(of: stretch) { _, ms in missOpen = ms != nil }
     }
 
+    /// Auto battle on or off, here because the Extras tab is not in the tray during a battle.
+    private var autoBattle: some View {
+        let on = state.auto == 1
+        return Button { ff7_ios_companion_command(7) } label: {
+            Text(on ? "Auto battle ON" : "Auto battle OFF")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(on ? CompanionDeck.gold : .white)
+                .lineLimit(1)
+                .padding(.horizontal, 8)
+                .frame(minHeight: 28)
+                .ff7Window(.cell)
+                .switchedOn(on)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(PanelKeyStyle())
+        .disabled(state.ready != 1)
+        .opacity(refined && state.ready != 1 ? 0.4 : 1)     // Classic's `.plain` dims by itself
+    }
+
     private var close: some View {
         Button(action: onClose) {
             Image(systemName: right ? "chevron.right" : "chevron.left").font(.system(size: 15, weight: .semibold))
                 .frame(width: 36, height: 28)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PanelKeyStyle())
         .foregroundStyle(CompanionPanel.soft)
         .accessibilityLabel("Close the side tray")
     }
@@ -225,13 +259,51 @@ struct SideTray: View {
     }
 }
 
-/// The enemies' names and HP bars drawn straight over the battle, top left, while the battle
-/// tray is up (Android's BattleHud, 2.0.20): "Grunt A", "Grunt B" for twins, two columns past
-/// three, gold where the game's hand is while a target is chosen. Not touchable.
+/// The enemies' names and HP bars drawn straight over the battle, top left under the game's box with
+/// a move's name, while the battle tray is up or with Minimal battle windows (Android's BattleHud,
+/// 2.0.20): "Grunt A", "Grunt B" for twins, two columns past three, gold where the game's hand is
+/// while a target is chosen. Not touchable.
 struct BattleHud: View {
+    static func hpColor(_ f: Double) -> Color {
+        f > 0.5 ? Color(red: 0.48, green: 0.82, blue: 0.48) : f > 0.25 ? Color(red: 0.88, green: 0.69, blue: 0.25) : Color(red: 0.88, green: 0.31, blue: 0.31)
+    }
+
+    /// A picture that shares the screen with the panel (Side by side on a phone): smaller letters.
+    static func small(_ picture: CGRect) -> Bool { picture.height < 300 }
+
+    /// A bar on a faint dark track, so the missing part shows over any scene (`track`: on black).
+    static func bar(_ fraction: Double, _ color: Color, width: CGFloat, height: CGFloat,
+                    track: Color = .black.opacity(0.55)) -> some View {
+        ZStack(alignment: .leading) {
+            Capsule().fill(track).frame(height: height + 2)
+            Capsule().fill(color)
+                .frame(width: max(0, width - 3) * max(0, min(1, fraction)), height: height)
+                .padding(.leading, 1.5)
+        }
+        .frame(width: width, alignment: .leading)
+    }
+
+    /// The game's box with a move's name ends 11.3 % down a 4:3 picture, 13.2 % down a 16:9 one.
+    static let boxEnd: CGFloat = 0.14
+
+    /// How far down the screen the list starts: under the box of the whole picture, and under any
+    /// of the pad's buttons that would be over it there (L1 and Select on a phone). `list` is where
+    /// it would go otherwise. Buttons moved so that it would end up low in the picture are left be.
+    static func top(list: CGRect, whole: CGRect, pad: [CGRect] = []) -> CGFloat {
+        var r = list
+        r.origin.y = max(list.minY, whole.minY + whole.height * boxEnd + 2)
+        let y = r.minY
+        for f in pad.sorted(by: { $0.minY < $1.minY }) where f.intersects(r) { r.origin.y = f.maxY + 6 }
+        return r.maxY <= whole.minY + whole.height * 0.75 ? r.minY : y
+    }
+
     let state: CompanionSnapshot
-    /// The game's picture on screen.
+    /// The game's picture on screen, or the part of it that is clear of the corners and camera.
     let picture: CGRect
+    /// All of the picture, where `picture` is a part.
+    var whole: CGRect?
+    /// The pad's buttons that can be on screen with the list.
+    var pad: [CGRect] = []
 
     var body: some View {
         let foes = state.enemies.filter { $0.hp > 0 }
@@ -239,34 +311,214 @@ struct BattleHud: View {
         let t = state.bm.st == 0 ? state.bm.tgt : nil
         let allFoes = t?.allEnemies ?? false
         let s = picture.height / 1080
-        let size = max(12, 32 * s), colW = max(120, 330 * s)
+        let small = Self.small(picture)
         let cols = foes.count > 3 ? 2 : 1
+        // on a small picture two columns end before the party's status (PartyHud)
+        let size = max(small ? 10 : 12, 32 * s)
+        let colW = small ? min(96, (picture.width - PartyHud.smallWidth - 40) / CGFloat(cols)) : max(120, 330 * s)
+        let left = max(10, 28 * s), line = max(2, 5 * s), bar = max(3, 7 * s), gap = max(4, 14 * s)
+        // the room three rows take, however many are left, so the list stays put as they fall
+        let top = Self.top(list: CGRect(x: picture.minX + left, y: picture.minY + max(14, 58 * s), width: colW,
+                                        height: 3 * (size * 1.2 + line + bar + 2) + 2 * gap),
+                           whole: whole ?? picture, pad: pad)
         LazyVGrid(columns: Array(repeating: GridItem(.fixed(colW), spacing: max(12, 34 * s), alignment: .leading), count: cols),
-                  alignment: .leading, spacing: max(4, 14 * s)) {
+                  alignment: .leading, spacing: gap) {
             ForEach(foes.indices, id: \.self) { i in
                 let e = foes[i]
                 let lit = t != nil && (allFoes || t?.cur == e.slot + 3)
                 let f = Double(e.hp) / Double(max(e.mhp, 1))
-                VStack(alignment: .leading, spacing: max(2, 5 * s)) {
+                VStack(alignment: .leading, spacing: line) {
                     Text((lit ? "\u{25B8} " : "") + names[i])
                         .font(.system(size: size, weight: .bold))
                         .foregroundStyle(lit ? Color(red: 1, green: 0.82, blue: 0.29) : .white)
                         .lineLimit(1).minimumScaleFactor(0.7)
                         .shadow(color: .black, radius: 0, x: 1, y: 1)
                         .shadow(color: .black, radius: 1.5)
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(Color.black.opacity(0.55)).frame(height: max(5, 10 * s))
-                        Capsule().fill(f > 0.5 ? Color(red: 0.48, green: 0.82, blue: 0.48) : f > 0.25 ? Color(red: 0.88, green: 0.69, blue: 0.25) : Color(red: 0.88, green: 0.31, blue: 0.31))
-                            .frame(width: colW * max(0, min(1, f)), height: max(3, 7 * s))
-                            .padding(.leading, 1.5)
-                    }
-                    .frame(width: colW, alignment: .leading)
+                    Self.bar(f, Self.hpColor(f), width: colW, height: bar)
                 }
             }
         }
-        .padding(.leading, max(10, 28 * s)).padding(.top, max(14, 58 * s))
+        .padding(.leading, left).padding(.top, top - picture.minY)
         .frame(width: picture.width, height: picture.height, alignment: .topLeading)
         .offset(x: picture.minX, y: picture.minY)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Minimal between turns: when the battle tray is up. It rises as soon as someone is choosing, and
+/// drops a moment after nobody is, as the game's windows close for a few frames between two of them
+/// and the next member's turn often follows at once. Auto battle's own choices take well under a
+/// second and don't raise it; one it leaves to the player does.
+struct TrayTurns {
+    static let dropAfter = 0.35, autoWait = 1.2
+    private var isUp = false
+    /// When what is asked for now (up or down) was first asked for.
+    private var since: TimeInterval?
+
+    mutating func up(choosing: Bool, auto: Bool, now: TimeInterval) -> Bool {
+        guard choosing != isUp else { since = nil; return isUp }
+        let start = since ?? now
+        since = start
+        if now - start >= (choosing ? (auto ? Self.autoWait : 0) : Self.dropAfter) {
+            isUp = choosing
+            since = nil
+        }
+        return isUp
+    }
+}
+
+/// Minimal battle windows: when the game's own are left off the picture because the status panel
+/// shows the same. It has to be showing it: the Auto tab has the party and the commands, Enemy
+/// Info the party only (so the windows are back while someone chooses there), the other tabs
+/// neither. Windows no page of ours draws (slot reels, ...) the engine keeps by itself.
+enum PanelWindows {
+    static func hidden(tab: PanelTab, guideOpen: Bool, choosing: Bool) -> Bool {
+        switch tab {
+        case _ where guideOpen: false
+        case .auto: true
+        case .enemies: !choosing
+        default: false
+        }
+    }
+}
+
+/// What Minimal battle windows draws over the picture: the enemies all battle long, the party
+/// while the game's own windows are off.
+struct BattleHuds: Equatable {
+    var state: CompanionSnapshot
+    var party: Bool
+}
+
+/// What is left of a member's Barrier and MBarrier, in the game's own colours, while either is up.
+struct BarrierBars: View {
+    let member: CompanionSnapshot.Member
+    var height: CGFloat = 3
+    /// The shields before the bars, which tell them from HP and ATB; left out where there is no room.
+    var icon: CGFloat = 0
+    var track = Color.black.opacity(0.55)
+
+    static func up(_ m: CompanionSnapshot.Member) -> Bool { m.barrier > 0 || m.mbarrier > 0 }
+
+    var body: some View {
+        HStack(spacing: 6) {
+            half(member.barrier, Color(red: 1, green: 0.38, blue: 0.38), "shield.fill")
+            half(member.mbarrier, Color(red: 1, green: 0.62, blue: 0.25), "shield.lefthalf.filled")
+        }
+    }
+
+    private func half(_ f: Double, _ color: Color, _ symbol: String) -> some View {
+        HStack(spacing: 3) {
+            if icon > 0 {
+                Image(systemName: symbol).font(.system(size: icon, weight: .bold)).foregroundStyle(color)
+                    .shadow(color: .black, radius: 1.5)
+            }
+            GeometryReader { g in BattleHud.bar(f, color, width: g.size.width, height: height, track: track) }
+                .frame(height: height + 2)
+        }
+        .opacity(f > 0 ? 1 : 0)
+    }
+}
+
+/// The party's names, HP, MP and ATB drawn straight over the battle, bottom right, where the
+/// game's own windows are left off: between turns with Minimal between turns, and with Minimal
+/// battle windows (Android's BattleHud, with more in it). No window; a bar under HP and MP, a
+/// thin ATB line below, and Barrier and MBarrier while they last. Not touchable.
+struct PartyHud: View {
+    let state: CompanionSnapshot
+    /// The part of the game's picture that is clear of the screen's corners and camera.
+    let picture: CGRect
+
+    var body: some View {
+        let s = picture.height / 1080
+        let small = BattleHud.small(picture)
+        let size = max(small ? 10 : 12, 32 * s), width = max(small ? Self.smallWidth : 170, 430 * s)
+        let gap = max(6, 16 * s), mpW = width * 0.28, hpW = width - mpW - gap
+        let bar = max(3, 7 * s), line = max(2, 5 * s)
+        VStack(spacing: max(small ? 4 : 6, 18 * s)) {
+            ForEach(state.party.indices, id: \.self) { i in
+                let m = state.party[i]
+                let f = Double(m.hp) / Double(max(m.mhp, 1)), g = Double(m.mp) / Double(max(m.mmp, 1))
+                VStack(spacing: line) {
+                    HStack(alignment: .firstTextBaseline, spacing: gap) {
+                        HStack(alignment: .firstTextBaseline, spacing: 5) {
+                            Text(m.name).lineLimit(1).minimumScaleFactor(0.6)
+                            Spacer(minLength: 2)
+                            Text("\(m.hp)").monospacedDigit().lineLimit(1).fixedSize()
+                                .foregroundStyle(CompanionPanel.levelColor(m.hp, m.mhp, .white))
+                        }
+                        .frame(width: hpW)
+                        Text("\(m.mp)").monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+                            .foregroundStyle(CompanionPanel.levelColor(m.mp, m.mmp, Self.mpText))
+                            .frame(width: mpW, alignment: .trailing)
+                    }
+                    .font(.system(size: size, weight: .bold))
+                    .foregroundStyle(.white)
+                    .shadow(color: .black, radius: 0, x: 1, y: 1)
+                    .shadow(color: .black, radius: 1.5)
+                    HStack(spacing: gap) {
+                        BattleHud.bar(f, BattleHud.hpColor(f), width: hpW, height: bar)
+                        BattleHud.bar(g, Self.mpBar, width: mpW, height: bar)
+                    }
+                    BattleHud.bar(CompanionPanel.atbFraction(m), Self.atb, width: width, height: max(1.5, 3.5 * s))
+                    if BarrierBars.up(m) {
+                        BarrierBars(member: m, height: max(2, 5 * s), icon: size * 0.75)
+                    }
+                }
+            }
+        }
+        .frame(width: width)
+        .padding(.trailing, max(10, 28 * s)).padding(.bottom, max(8, 22 * s))
+        .frame(width: picture.width, height: picture.height, alignment: .bottomTrailing)
+        .offset(x: picture.minX, y: picture.minY)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    static let smallWidth: CGFloat = 136
+    static let mpText = Color(red: 0.72, green: 0.86, blue: 1), mpBar = Color(red: 0.36, green: 0.64, blue: 0.98)
+    static let atb = Color(red: 0.94, green: 0.88, blue: 0.44)
+}
+
+/// The same status side by side in the strip under a small picture (PlayLayout.partyRow), so the
+/// fighters stay in view: name and HP, the HP bar with MP and its bar beside it, ATB, barriers.
+struct PartyRow: View {
+    let state: CompanionSnapshot
+    let row: CGRect
+
+    var body: some View {
+        let gap: CGFloat = row.width < 240 ? 7 : 10, w = (row.width - 2 * gap) / 3      // three places, as in the game
+        let track = Color.white.opacity(0.22)       // on black
+        let hpW = w * 0.46, mpText: CGFloat = 20, mpW = w - hpW - mpText - 6
+        HStack(alignment: .top, spacing: gap) {
+            ForEach(state.party.prefix(3).indices, id: \.self) { i in
+                let m = state.party[i]
+                let f = Double(m.hp) / Double(max(m.mhp, 1)), g = Double(m.mp) / Double(max(m.mmp, 1))
+                VStack(spacing: 1.5) {
+                    HStack(alignment: .firstTextBaseline, spacing: 3) {
+                        Text(m.name).lineLimit(1).minimumScaleFactor(0.6).layoutPriority(1)
+                        Spacer(minLength: 0)
+                        Text("\(m.hp)").monospacedDigit().lineLimit(1).fixedSize()
+                            .foregroundStyle(CompanionPanel.levelColor(m.hp, m.mhp, .white))
+                    }
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(.white)
+                    HStack(spacing: 3) {
+                        BattleHud.bar(f, BattleHud.hpColor(f), width: hpW, height: 3, track: track)
+                        Text("\(m.mp)").font(.system(size: 9, weight: .bold)).monospacedDigit()
+                            .lineLimit(1).minimumScaleFactor(0.7)
+                            .foregroundStyle(CompanionPanel.levelColor(m.mp, m.mmp, PartyHud.mpText))
+                            .frame(width: mpText, height: 10, alignment: .trailing)
+                        BattleHud.bar(g, PartyHud.mpBar, width: mpW, height: 3, track: track)
+                    }
+                    BattleHud.bar(CompanionPanel.atbFraction(m), PartyHud.atb, width: w, height: 1.5, track: track)
+                    if BarrierBars.up(m) { BarrierBars(member: m, height: 2, icon: 7, track: track).frame(height: 8) }
+                }
+                .frame(width: w)
+            }
+        }
+        .frame(width: row.width, height: row.height, alignment: .topLeading)
+        .offset(x: row.minX, y: row.minY)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
