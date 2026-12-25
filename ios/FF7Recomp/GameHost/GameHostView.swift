@@ -384,7 +384,7 @@ struct GameHostView: View {
                             .zIndex(3)
                     }
                 }
-                .environment(\.refined, panelStyle == .refined)
+                .panelLook(panelStyle, windowColors: companion.wc)
                 .onChange(of: (minimal && !trayHidden) || panelHides, initial: true) { _, hide in
                     ff7_ios_hide_battle_windows(hide ? 1 : 0)
                 }
@@ -873,8 +873,7 @@ struct AchievementBanner: View {
             }
         }
         .padding(.horizontal, onTV ? 28 : 14).padding(.vertical, onTV ? 18 : 9)
-        .background(.black.opacity(0.75), in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.white.opacity(0.15)))
+        .bannerGround()
         .accessibilityElement(children: .combine)
     }
 }

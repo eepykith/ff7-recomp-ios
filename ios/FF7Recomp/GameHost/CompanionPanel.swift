@@ -64,6 +64,9 @@ struct CompanionSnapshot: Decodable, Equatable {
     var achpts = 0
     /// The battle menu (battle only; `st` -1 while nobody is choosing).
     var bm = BattleMenuState()
+    /// The colours of the game's windows, as set in its Config menu: 0xRRGGBB for the upper left, upper
+    /// right, lower left and lower right corners (empty from an older engine).
+    var wc: [UInt32] = []
     /// The world map: the party's place there now (only while on it), where it was last (from
     /// the savemap), and the vehicles, each ["buggy", x, z].
     var wx: Int?, wz: Int?
@@ -203,7 +206,7 @@ extension CompanionSnapshot.Enemy {
 extension CompanionSnapshot {
     private enum CodingKeys: String, CodingKey {
         case ready, mode, loc, gil, time, speed, noenc, bplus, auto, cine, gm, party, enemies, inv, keys, achseq, ach, achpts, bm
-        case wx, wz, wt, been, akey, wlead, veh, slow, speedx, stats, love, map, esk
+        case wx, wz, wt, been, akey, wlead, veh, slow, speedx, stats, love, map, esk, wc
     }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -239,6 +242,7 @@ extension CompanionSnapshot {
         stats = (try? c.decodeIfPresent(Stats.self, forKey: .stats)) ?? Stats()
         love = (try? c.decodeIfPresent([DatePoints].self, forKey: .love)) ?? []
         map = try? c.decodeIfPresent(AreaLive.self, forKey: .map)
+        wc = (try? c.decodeIfPresent([UInt32].self, forKey: .wc)) ?? []
     }
 }
 
@@ -256,10 +260,21 @@ struct FF7Window: ViewModifier {
     enum Kind { case window, group, cell }
     var kind = Kind.window
     @Environment(\.refined) private var refined
+    @Environment(\.remastered) private var remastered
 
     @ViewBuilder
     func body(content: Content) -> some View {
-        if refined { flat(content) } else { classic(content) }
+        if remastered { remaster(content) } else if refined { flat(content) } else { classic(content) }
+    }
+
+    @ViewBuilder
+    private func remaster(_ content: Content) -> some View {
+        let colors = limit ? Remaster.limitColors : enemy ? Remaster.foeColors : nil
+        if kind == .cell {
+            content.background { RemasterGround(kind: .cell, colors: colors, highlight: highlight.map { _ in Remaster.gold.opacity(0.2) }) }
+        } else {
+            content.modifier(RemasterWindow(kind: kind, colors: colors, highlight: highlight))
+        }
     }
 
     private func flat(_ content: Content) -> some View {
@@ -320,6 +335,8 @@ struct CompanionPanel: View {
     }
 
     @AppStorage(PanelTab.key) private var tab = PanelTab.auto
+    /// Remastered: there is height for symbols on the tabs and a larger turn card.
+    @State private var tall = false
 
     private var battle: Bool { state.mode == "battle" }
 
@@ -330,8 +347,8 @@ struct CompanionPanel: View {
             } else {
                 header
             }
-            PanelTabBar(tab: $tab, alert: tab != .auto && battle && state.bm.choosing)
-            switch tab {
+            PanelTabBar(tab: $tab, alert: tab != .auto && battle && state.bm.choosing, tall: tall)
+            Group { switch tab {
             case .auto: auto
             case .enemies: enemyInfo
             case .materia: PanelMateria(party: state.party)
@@ -340,8 +357,10 @@ struct CompanionPanel: View {
             case .map:
                 if AreaMapModel.shared.shows(state) { PanelAreaMap(state: state) } else { PanelWorldMap(state: state) }
             case .extras: PanelExtras(state: state)
-            }
+            } }
+            .windowOpens(tab)
         }
+        .onGeometryChange(for: Bool.self) { $0.size.height >= 350 } action: { tall = $0 }
         .foregroundStyle(.white)
         .clipped()   // never drawn outside its place (over the picture or the buttons)
         .onAppear { noteStretch(stretch); Portraits.shared.load() }
@@ -422,7 +441,9 @@ struct CompanionPanel: View {
                 classicTurn(me, lim, others, next, width: g.size.width)
             }
             .frame(height: 60)
-        } } new: { RefinedTurnCard(state: state, others: others, next: next, slim: slim) }
+        } } new: { RefinedTurnCard(state: state, others: others, next: next, slim: slim) } top: {
+            RemasterTurnCard(state: state, others: others, next: next, slim: slim, height: tall ? 74 : 60)
+        }
     }
 
     /// Classic's turn strip. On a panel narrower than its pieces need (Side by side, small
@@ -606,25 +627,29 @@ struct CompanionPanel: View {
     /// and the side tray's).
     static func missStrip(_ ms: Missables.Stretch, open: Binding<Bool>) -> some View {
         let missOpen = open.wrappedValue
+        let label = HStack {
+            Text("Can be missed here: \(ms.things.count)")
+                .font(.system(size: 14, weight: .bold))
+            Spacer(minLength: 8)
+            Image(systemName: missOpen ? "chevron.up" : "chevron.down")
+                .font(.system(size: 12, weight: .bold))
+        }
+        .foregroundStyle(Self.gold)
+        .padding(.horizontal, 12)
+        .frame(maxWidth: .infinity, minHeight: 30)
         return Button {
             withAnimation(.easeInOut(duration: 0.2)) { open.wrappedValue.toggle() }
         } label: {
-            HStack {
-                Text("Can be missed here: \(ms.things.count)")
-                    .font(.system(size: 14, weight: .bold))
-                Spacer(minLength: 8)
-                Image(systemName: missOpen ? "chevron.up" : "chevron.down")
-                    .font(.system(size: 12, weight: .bold))
-            }
-            .foregroundStyle(Self.gold)
-            .padding(.horizontal, 12)
-            .frame(maxWidth: .infinity, minHeight: 30)
-            .background { Looks {
-                RoundedRectangle(cornerRadius: 7).fill(Color(red: 0.35, green: 0.27, blue: 0.06))
-                    .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(Self.gold, lineWidth: 1.5))
+            Looks {
+                label.background {
+                    RoundedRectangle(cornerRadius: 7).fill(Color(red: 0.35, green: 0.27, blue: 0.06))
+                        .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(Self.gold, lineWidth: 1.5))
+                }
             } new: {
-                RoundedRectangle(cornerRadius: Refined.cellCorner).fill(Refined.rgb(0x3A3218))
-            } }
+                label.background(RoundedRectangle(cornerRadius: Refined.cellCorner).fill(Refined.rgb(0x3A3218)))
+            } top: {
+                RemasterNotice(text: "Can be missed here: \(ms.things.count)", symbol: "exclamationmark.triangle.fill", open: missOpen)
+            }
             .contentShape(Rectangle())
         }
         .buttonStyle(PanelKeyStyle())
@@ -649,11 +674,12 @@ struct CompanionPanel: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .scrollFade()
         .ff7Window()
         .onTapGesture { withAnimation(.easeInOut(duration: 0.2)) { open.wrappedValue = false } }
     }
 
-    private var header: some View {
+    private var plainHeader: some View {
         HStack(alignment: .firstTextBaseline) {
             Text(state.loc.isEmpty ? "–" : state.loc)
                 .font(.system(size: 15, weight: .bold))
@@ -666,6 +692,10 @@ struct CompanionPanel: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         }
+    }
+
+    private var header: some View {
+        Looks { plainHeader } new: { plainHeader } top: { RemasterHeader(loc: state.loc, time: state.time, gil: state.gil) }
         .padding(.horizontal, 12)
         .padding(.vertical, 5)                 // text kept off the window's top and bottom edges
         .padding(.trailing, reserveOutside ? 0 : reserveTrailing)
@@ -704,9 +734,14 @@ struct CompanionPanel: View {
     private static let enemyGap: CGFloat = 14
 
     private func enemyTile(_ e: CompanionSnapshot.Enemy) -> some View {
+        let teaches = eskillOn && e.hp > 0 && !state.esk.inParty.isEmpty && !EnemySkills.teachable(e, state.esk).isEmpty
+        return Looks { plainTile(e, teaches) } new: { plainTile(e, teaches) } top: { RemasterFoe(enemy: e, teaches: teaches) }
+    }
+
+    private func plainTile(_ e: CompanionSnapshot.Enemy, _ teaches: Bool) -> some View {
         VStack(spacing: 2) {
             HStack {
-                if eskillOn && e.hp > 0 && !state.esk.inParty.isEmpty && !EnemySkills.teachable(e, state.esk).isEmpty {
+                if teaches {
                     Image(systemName: "sparkles").foregroundStyle(EnemySkills.tint)
                         .accessibilityLabel("Has an Enemy Skill to learn")
                 }
@@ -724,7 +759,7 @@ struct CompanionPanel: View {
     }
 
     private func member(_ m: CompanionSnapshot.Member?) -> some View {
-        Looks { classicMember(m) } new: { RefinedMember(member: m) }
+        Looks { classicMember(m) } new: { RefinedMember(member: m) } top: { RemasterMember(member: m) }
     }
 
     private func classicMember(_ m: CompanionSnapshot.Member?) -> some View {
@@ -778,6 +813,8 @@ struct CompanionPanel: View {
     static func strip(_ m: CompanionSnapshot.Member?, active: Bool, ready: Bool = false, limit: Double? = nil) -> some View {
         Looks { classicStrip(m, active: active, ready: ready, limit: limit) } new: {
             RefinedStrip(member: m, active: active, ready: ready, limit: limit)
+        } top: {
+            RemasterStrip(member: m, active: active, ready: ready, limit: limit)
         }
         .accessibilityHint(active ? "Choosing this character's action" : m?.queued == true ? "Command chosen, waiting to act" : ready ? "Switches the battle menu to this character" : "")
     }
@@ -874,6 +911,8 @@ struct CompanionPanel: View {
                     Capsule().fill(color).frame(width: full)
                 }
                 .clipShape(Capsule())
+            } top: {
+                RemasterGauge(fraction: fraction, colors: [color.opacity(0.6), color], height: height)
             }
         }
         .frame(height: height)
@@ -946,13 +985,15 @@ struct CompanionDeck: View {
                     Button(action: item.action) {
                         Looks { label(item.icon, item.name, on: item.on, size: size) } new: {
                             symbolLabel(item.symbol, item.name, on: item.on, width: width)
+                        } top: {
+                            RemasterDeckKey(symbol: item.symbol, name: item.name, on: item.on, width: width, last: i == items.count - 1)
                         }
                     }
                     .buttonStyle(DeckButtonStyle())
                     .accessibilityAddTraits(refined && item.on ? .isSelected : [])
                 }
             }
-            .background { if refined { RoundedRectangle(cornerRadius: Refined.corner).fill(Refined.surface) } }
+            .background { Looks { EmptyView() } new: { RoundedRectangle(cornerRadius: Refined.corner).fill(Refined.surface) } top: { RemasterGround() } }
         }
         .frame(height: Self.rowHeight)
         .disabled(state.ready != 1)

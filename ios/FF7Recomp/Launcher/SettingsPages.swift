@@ -147,6 +147,7 @@ struct StatusPanelSettingsView: View {
     @AppStorage(PanelLook.key) private var panelStyle = PanelLook.classic
     @AppStorage(PanelLook.rollingKey) private var panelRolling = true
     @AppStorage(PanelLook.tapsKey) private var panelTaps = true
+    @AppStorage(PanelLook.motionKey) private var panelMotion = true
     @AppStorage(GameOptions.Key.panelMinimal) private var panelMinimal = false
     @AppStorage(BattleMenuView.handKey) private var battleHand = true
     @AppStorage(Missables.enabledKey) private var missables = true
@@ -174,14 +175,20 @@ struct StatusPanelSettingsView: View {
                 Picker(selection: $panelStyle) {
                     ForEach(PanelLook.allCases) { Text($0.label).tag($0) }
                 } label: {
-                    info("Panel style", "How the status panel, the battle tray and the side tray look. Classic: the game's own blue windows. Refined: flat dark surfaces, larger numbers, symbols on the buttons and portraits on the party's cards. Everything is in the same place in both.")
+                    info("Panel style", "How the status panel, the battle tray and the side tray look. Classic: the game's own blue windows. Refined: flat dark surfaces, larger numbers, symbols on the buttons and portraits on the party's cards. Remastered: the game's windows as a new version of it would have them, with metal frames, lit portraits, each command in its own color, and the glove. Everything is in the same place in all three.")
                 }
-                if panelStyle == .refined {
+                if panelStyle != .classic {
                     // under Panel style, set in to show they belong to it
                     Toggle(isOn: $panelRolling) {
                         info("Rolling numbers", "HP and MP roll to their new figure when they change. Off when Reduce Motion is on in iOS Settings.")
                     }
                     .padding(.leading, 20)
+                    if panelStyle == .remastered {
+                        Toggle(isOn: $panelMotion) {
+                            info("Moving light", "Light passes over the window of whoever's turn it is, a full Limit runs through the colors, and the glove moves. Off when Reduce Motion or Low Power Mode is on.")
+                        }
+                        .padding(.leading, 20)
+                    }
                     if Device.name != "iPad" {
                         Toggle(isOn: $panelTaps) {
                             info("Feel the buttons", "A light tap you can feel when you press a button on the panel or the trays.")

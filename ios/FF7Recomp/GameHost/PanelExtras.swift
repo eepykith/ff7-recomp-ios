@@ -13,6 +13,7 @@ struct PanelExtras: View {
     private enum Command: Int32 { case speed = 1, battles = 4, battlePlus = 5, slow = 6, autoBattle = 7 }
 
     @State private var skillsOpen = false
+    @Environment(\.remastered) private var remastered
 
     var body: some View {
         ScrollView {
@@ -32,11 +33,13 @@ struct PanelExtras: View {
                 }
                 switches
                     .padding(.bottom, 8)
+                if remastered { RemasterCounters(stats: state.stats, keys: state.keys.count) } else {
                 row("Battles fought", state.stats.battles.formatted())
                 row("Escapes", state.stats.escapes.formatted())
                 row("Enemies defeated", state.stats.kills.formatted())
                 row("Chocobo races won", state.stats.races.formatted())
                 row("Key items", "\(state.keys.count)")
+                }
                 if !state.love.isEmpty {
                     dates.padding(.top, 10)
                 }
@@ -45,6 +48,7 @@ struct PanelExtras: View {
             .padding(10)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .scrollFade()
         .ff7Window()
         .disabled(state.ready != 1)
     }
@@ -72,7 +76,7 @@ struct PanelExtras: View {
 
     private func booster(_ name: String, _ value: String, _ on: Bool, _ cmd: Command) -> some View {
         Button { ff7_ios_companion_command(cmd.rawValue) } label: {
-            HStack(spacing: 6) {
+            if remastered { RemasterBooster(symbol: Self.symbol(cmd), name: name, value: value, on: on) } else { HStack(spacing: 6) {
                 Text(name).font(.system(size: 13, weight: .semibold))
                 Text(value).font(.system(size: 12, weight: .semibold)).foregroundStyle(on ? Self.gold : Self.label)
             }
@@ -83,9 +87,19 @@ struct PanelExtras: View {
             .frame(maxWidth: .infinity, minHeight: 38)
             .ff7Window(.cell)
             .switchedOn(on)
-            .contentShape(Rectangle())
+            .contentShape(Rectangle()) }
         }
         .buttonStyle(PanelKeyStyle())
+    }
+
+    private static func symbol(_ c: Command) -> String {
+        switch c {
+        case .speed: "forward.fill"
+        case .battles: "shield.slash.fill"
+        case .battlePlus: "cross.fill"
+        case .slow: "tortoise.fill"
+        case .autoBattle: "bolt.badge.automatic.fill"
+        }
     }
 
     private static func slowText(_ percent: Int) -> String {
@@ -114,16 +128,17 @@ struct PanelExtras: View {
             Button {
                 withAnimation(.easeInOut(duration: 0.2)) { skillsOpen.toggle() }
             } label: {
-                HStack {
+                let known = EnemySkills.skills(in: state.esk.learnedAnywhere).count
+                if remastered { RemasterFold(symbol: "eye.fill", title: "Enemy Skills", value: "\(known)/24", fraction: Double(known) / 24, open: skillsOpen) } else { HStack {
                     Text("Enemy Skills").font(.system(size: 13, weight: .bold)).foregroundStyle(Self.gold)
                     Spacer()
-                    Text("\(EnemySkills.skills(in: state.esk.learnedAnywhere).count)/24")
+                    Text("\(known)/24")
                         .font(.system(size: 13, weight: .semibold)).monospacedDigit()
                     Image(systemName: skillsOpen ? "chevron.up" : "chevron.down")
                         .font(.system(size: 11, weight: .bold)).foregroundStyle(Self.label)
                 }
                 .padding(.vertical, 6)
-                .contentShape(Rectangle())
+                .contentShape(Rectangle()) }
             }
             .buttonStyle(PanelKeyStyle())
             .accessibilityHint(skillsOpen ? "Hides the list" : "Lists all 24 and where to learn them")
@@ -146,7 +161,8 @@ struct PanelExtras: View {
             ForEach(state.love.indices, id: \.self) { i in
                 let d = state.love[i]
                 let lead = i == best && d.points > 0
-                VStack(spacing: 0) {
+                // the snapshot's order: Aerith, Tifa, Yuffie, Barret
+                if remastered { RemasterDate(id: i < 4 ? [3, 2, 5, 1][i] : -1, name: d.name.isEmpty && i < fallback.count ? fallback[i] : d.name, points: d.points, lead: lead) } else { VStack(spacing: 0) {
                     HStack(spacing: 6) {
                         HStack(spacing: 4) {
                             if lead { Image(systemName: "heart.fill").font(.system(size: 11)) }
@@ -163,7 +179,7 @@ struct PanelExtras: View {
                     .font(.system(size: 13, weight: .semibold))
                     .padding(.vertical, 6)
                     Rectangle().fill(Color.white.opacity(0.12)).frame(height: 1)
-                }
+                } }
             }
         }
     }

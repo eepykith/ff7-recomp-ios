@@ -367,6 +367,7 @@ struct PanelWorldMap: View {
     @ObservedObject private var map = WorldMap.shared
     @AppStorage("ff7.worldClose") private var closeUp = true
     @AppStorage(WorldPlaces.storyKey) private var storyOn = true
+    @Environment(\.remastered) private var remastered
     /// The close-up's centre (world units), easing after the party.
     @State private var centre: CGPoint?
     /// The way the party faces: the way it last moved (radians, x east, z south).
@@ -405,7 +406,8 @@ struct PanelWorldMap: View {
                             .frame(width: fit.width, height: fit.height, alignment: .topLeading)
                             .clipped()
                             .overlay(Color(red: 0.03, green: 0.06, blue: 0.13).opacity(sea && map.sea == nil ? 0.75 : 0))
-                            .overlay(Rectangle().stroke(Color.white.opacity(0.5), lineWidth: 1))
+                            .overlay(Rectangle().stroke(Color.white.opacity(remastered ? 0 : 0.5), lineWidth: 1))
+                            .overlay { if remastered { RemasterMapShade() } }
                         WorldPlacesLayer(view: view, size: fit.size, close: close, sea: sea, gelnika: state.gm >= 1299,
                                          been: been, busy: covered + others + marks.map(\.box))
                             .equatable()
@@ -419,11 +421,11 @@ struct PanelWorldMap: View {
                         ForEach(Array(veh.enumerated()), id: \.offset) { _, v in
                             let p = point(v.x, v.z, view, kx, kz)
                             if CGRect(origin: .zero, size: fit.size).contains(p) {
-                                Text(Self.emoji(v.kind))
+                                if remastered { RemasterVehicle(kind: v.kind).position(p) } else { Text(Self.emoji(v.kind))
                                     .font(.system(size: 13))
                                     .frame(width: 24, height: 24)
                                     .background(Circle().fill(Color(red: 0.06, green: 0.09, blue: 0.19).opacity(0.7)))
-                                    .position(p)
+                                    .position(p) }
                             }
                         }
                         ForEach(marks.indices, id: \.self) { i in
@@ -444,6 +446,7 @@ struct PanelWorldMap: View {
                         }
                     }
                     .frame(width: fit.width, height: fit.height)
+                    .modifier(RemasterMapFrame())
                     .contentShape(Rectangle())
                     .onTapGesture {
                         guard state.you != nil else { return }
@@ -564,7 +567,10 @@ struct PanelWorldMap: View {
                 }
             }
             ForEach(kinds, id: \.self) { k in
-                HStack(spacing: 3) { Text(Self.emoji(k)).accessibilityLabel(names ? "" : Self.name(k)); if names { Text(Self.name(k)) } }
+                HStack(spacing: 3) {
+                    Group { if remastered { RemasterVehicle(kind: k, size: 11, bare: true) } else { Text(Self.emoji(k)) } }.accessibilityLabel(names ? "" : Self.name(k))
+                    if names { Text(Self.name(k)) }
+                }
             }
         }
     }

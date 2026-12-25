@@ -71,6 +71,7 @@ final class TVSceneDelegate: NSObject, UIWindowSceneDelegate {
 /// ratio; before a game is open, FF7Recomp's name.
 struct TVRootView: View {
     @ObservedObject private var tv = TVScreen.shared
+    @AppStorage(PanelLook.key) private var panelStyle = PanelLook.classic
 
     var body: some View {
         GeometryReader { geo in
@@ -121,6 +122,7 @@ struct TVRootView: View {
                 }
             }
             .frame(width: geo.size.width, height: geo.size.height)
+            .panelLook(panelStyle, windowColors: tv.hud?.state.wc ?? [])
             .animation(.easeOut(duration: 0.35), value: tv.resumeCover == nil)
             .animation(.spring(duration: 0.4), value: tv.unlocked?.name)
             .animation(.spring(duration: 0.4), value: tv.eskillNote)

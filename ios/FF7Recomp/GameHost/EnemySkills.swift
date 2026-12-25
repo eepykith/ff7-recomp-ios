@@ -213,8 +213,7 @@ struct ESkillBanner: View {
             }
         }
         .padding(.horizontal, onTV ? 28 : 14).padding(.vertical, onTV ? 18 : 9)
-        .background(.black.opacity(0.75), in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.white.opacity(0.15)))
+        .bannerGround()
         .accessibilityElement(children: .combine)
     }
 

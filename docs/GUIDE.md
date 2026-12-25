@@ -671,7 +671,7 @@ The panel dims during cutscenes, so it doesn't distract from them.
 ### Panel style
 
 How the status panel, the [battle tray](#battle-tray) and the [side tray](#side-tray) look. Everything
-is in the same place and works the same way in both styles.
+is in the same place and works the same way in all three styles.
 
 - **Where:** Settings › Status panel › **Panel style**
 - **Starts as:** Classic
@@ -680,18 +680,35 @@ is in the same place and works the same way in both styles.
 | --- | --- |
 | **Classic** | The game's own blue windows with a light border |
 | **Refined** | Flat dark surfaces, larger numbers, symbols on the buttons, a coloured dot for each spell's element, and portraits on the party's cards |
+| **Remastered** | The game's windows as a new version of it would have them: shaded blue glass in a metal frame, portraits lit in each character's colour, slanted gauges, and each command in its own colour with a large symbol |
 
-The rest of this guide describes Classic. Where Refined shows it differently:
+The rest of this guide describes Classic. Where Refined and Remastered show it differently:
 
 - **Switched on:** gold on a gold tint, in place of a gold outline.
 - **Whose turn it is:** a solid green card, which doesn't pulse.
 - **Buttons:** drawn symbols in place of the emoji and arrows.
 
-With Refined there are two more switches under it, both on at first:
+Only Remastered has these:
+
+- **Window colours:** the windows take the four corner colours you set under **Window color** in the game's
+  Config menu. Bright colours are made darker, so the words on them stay easy to read.
+- **The glove:** the game's pointing glove marks what the cursor is on, with a gold frame around it. The
+  [Hand cursor](#hand-cursor) switch turns the glove off; the frame stays.
+- **HP lost:** the part of the gauge that was just lost stays white for a moment.
+- **Limit:** a full gauge and the Limit command run through all the colours.
+- **ATB:** a gold gauge along the lower edge of each party member's box. The whole frame turns gold when
+  they can act, and red while their command waits.
+- **Enemies' HP and the party's over the battle:** slanted gauges on a soft dark band, with the glove at
+  the enemy the cursor is on.
+- **Tabs:** a symbol over each name where the panel is tall enough. On a narrow panel two names are
+  shorter: **Enemies** for Enemy Info and **Keys** for Key Items.
+
+With Refined and Remastered there are more switches under it, all on at first:
 
 | Switch | What it does |
 | --- | --- |
 | **Rolling numbers** | HP and MP roll to their new figure when they change. They change at once with Reduce Motion on in iOS Settings. |
+| **Moving light** | Remastered only. Light passes over the window of whoever's turn it is, a full Limit runs through the colours, and the glove moves. It stops with Reduce Motion or Low Power Mode on. |
 | **Feel the buttons** | A light tap you can feel when you press a button on the panel or the trays. Not on an iPad, which can't do it. |
 
 ### Auto tab
@@ -2015,8 +2032,9 @@ middle column links to the details.
 | **Status panel** | [Side by side](#side-by-side) | Off |
 | | [Swap sides](#side-by-side), under Side by side | Off |
 | | [Panel style](#panel-style) | Classic |
-| | [Rolling numbers](#panel-style), under Panel style with Refined | On |
-| | [Feel the buttons](#panel-style), under Panel style with Refined | On |
+| | [Rolling numbers](#panel-style), under Panel style with Refined or Remastered | On |
+| | [Moving light](#panel-style), under Panel style with Remastered | On |
+| | [Feel the buttons](#panel-style), under Panel style with Refined or Remastered | On |
 | | [Minimal battle windows](#minimal-battle-windows) | Off |
 | | [Hand cursor in battle commands](#hand-cursor) | On |
 | | [Missable warnings](#missable-warnings) | On |

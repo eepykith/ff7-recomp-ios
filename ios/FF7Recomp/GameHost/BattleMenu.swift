@@ -135,13 +135,14 @@ struct BattleMenuView: View {
     /// The tray has OK outside the window.
     var okOutside = false
     @Environment(\.refined) private var refined
+    @Environment(\.remastered) private var remastered
 
     var body: some View {
         VStack(spacing: 6) {
             // the tray has no room for a title, and the commands need none (whose turn it is
             // shows above them); a list or the targets get theirs, with Back beside it
             if !wide && menu.st != 1 && menu.st != 2 && menu.st != 3 { HStack {
-                Text(title).font(.system(size: 14, weight: .bold)).lineLimit(1)
+                Looks { titleText } new: { titleText } top: { remasterTitle }
                 Spacer(minLength: 6)
                 if menu.st != 1 && menu.st != 2 && menu.st != 3 {
                     Button { BattleTap.back() } label: {
@@ -154,6 +155,7 @@ struct BattleMenuView: View {
                 }
             } }
             content
+                .windowOpens(menu.st == 2 || menu.st == 3 ? 1 : menu.st)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
         .onAppear { notePick(menu) }
@@ -162,6 +164,17 @@ struct BattleMenuView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .ff7Window(limit: menu.st == 0x18, .group)
         .opacity(menu.busy == 1 ? 0.85 : 1)
+    }
+
+    private var titleText: some View { Text(title).font(.system(size: 14, weight: .bold)).lineLimit(1) }
+
+    private var remasterTitle: some View {
+        let c = menu.st == 0 ? (accent: UInt32(0xFF8B78), symbol: "scope") : Remaster.command([4: 0xD, 5: 4, 6: 2, 7: 3, 0x18: 0x14][menu.st] ?? 0)
+        return HStack(spacing: 7) {
+            Image(systemName: c.symbol).font(.system(size: 14, weight: .bold)).foregroundStyle(Remaster.mix(c.accent, 0xFFFFFF, 0.25)).accessibilityHidden(true)
+            Text(title).font(.system(size: 16, weight: .bold)).lineLimit(1)
+        }
+        .padding(.leading, 8)
     }
 
     private var title: String {
@@ -214,7 +227,7 @@ struct BattleMenuView: View {
                 let each = (geo.size.width - 2 * side - gap * CGFloat(shown + 1)) / CGFloat(shown)
                 let tight = TightWord.needed(menu.cmds.map(\.n), width: each, height: rowH, small: shown > 2, refined: refined)
                 HStack(spacing: gap) {
-                    commandButton(refined ? "Change" : "\u{2039} Change", color: refined ? Refined.raised : Self.smallCommand, symbol: "arrow.left.arrow.right", on: menu.st == 2, small: true, sideways: sideways, tight: under) { BattleTap.change() }
+                    commandButton(refined ? "Change" : "\u{2039} Change", color: refined ? Refined.raised : Self.smallCommand, symbol: "arrow.left.arrow.right", id: 0x12, on: menu.st == 2, small: true, sideways: sideways, tight: under) { BattleTap.change() }
                         .frame(width: side, height: gridH)
                     HStack(spacing: gap) {
                         ForEach(0..<shown, id: \.self) { place in
@@ -223,7 +236,7 @@ struct BattleMenuView: View {
                                     let col = wide ? place / 2 : place
                                     let row = wide ? (place % 2) * 2 + line : line
                                     if let cmd = menu.cmds.first(where: { $0.c == col && $0.r == row }) {
-                                        commandButton(cmd.n.isEmpty ? "?" : cmd.n, color: refined ? Refined.command(cmd.id).color : Self.commandColor(cmd.id), symbol: Refined.command(cmd.id).symbol,
+                                        commandButton(cmd.n.isEmpty ? "?" : cmd.n, color: refined ? Refined.command(cmd.id).color : Self.commandColor(cmd.id), symbol: Refined.command(cmd.id).symbol, id: cmd.id,
                                                       on: on(col, row), small: shown > 2, limit: cmd.id == Self.limitCommand, tight: tight) {
                                             BattleTap.command(column: col, row: row)
                                         }
@@ -238,7 +251,7 @@ struct BattleMenuView: View {
                             }
                         }
                     }
-                    commandButton(refined ? "Defend" : under ? "\u{203A} Defend" : "Defend \u{203A}", color: refined ? Refined.rgb(0x6B2A3C) : Self.defendColor, symbol: "shield.fill", on: menu.st == 3, small: true, sideways: sideways, tight: under) { BattleTap.defend() }
+                    commandButton(refined ? "Defend" : under ? "\u{203A} Defend" : "Defend \u{203A}", color: refined ? Refined.rgb(0x6B2A3C) : Self.defendColor, symbol: "shield.fill", id: 0x13, on: menu.st == 3, small: true, sideways: sideways, tight: under) { BattleTap.defend() }
                         .frame(width: side, height: gridH)
                 }
             }
@@ -304,7 +317,7 @@ struct BattleMenuView: View {
             } } new: { ZStack {
                 RoundedRectangle(cornerRadius: Refined.corner).fill(Refined.ok)
                 Text("OK").font(.system(size: 20, weight: .bold)).foregroundStyle(Refined.rgb(0x04180D))
-            } }
+            } } top: { RemasterOK() }
         }
         .buttonStyle(BattleButtonStyle())
     }
@@ -327,7 +340,7 @@ struct BattleMenuView: View {
     /// keeping the game's cursor in view.
     private func enemyTargets(_ foes: [CompanionSnapshot.Enemy], names: [String], t: BattleMenuState.Target,
                               columns: Int, lead: CGFloat, height: CGFloat) -> some View {
-        let rowH = max(24, min(38, (height - 8 - 8) / 3))
+        let rowH = max(remastered ? 22 : 24, min(38, (height - 8 - 8) / 3))
         return ScrollViewReader { proxy in
             ScrollView {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: lead), count: columns), spacing: 4) {
@@ -365,6 +378,10 @@ struct BattleMenuView: View {
         let can = t.reach & (1 << actor) != 0
         let on = t.cur == actor
         return Button { BattleTap.target(actor: actor) } label: {
+            if remastered {
+                RemasterTarget(name: name, foe: e, badge: Self.effect(e, pickedElem), on: on, can: can, big: true, height: height)
+                    .battleCursor(on, radius: 7, hand: hand)
+            } else {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 6) {
                     Text(name).font(.system(size: height < 26 ? 13 : 15, weight: .semibold)).lineLimit(1).fixedSize()
@@ -388,6 +405,7 @@ struct BattleMenuView: View {
             .ff7Window(highlight: on ? Self.cursorTint : nil, enemy: true, .cell)
             .opacity(can ? 1 : 0.55)
             .battleCursor(on, radius: 7, hand: hand)
+            }
         }
         .buttonStyle(BattleButtonStyle())
         .disabled(!can)
@@ -433,14 +451,17 @@ struct BattleMenuView: View {
     /// The command buttons' corners stop rounding more past this, however tall they grow.
     static let maxRadius: CGFloat = 16
 
-    private func commandButton(_ label: String, color: Color, symbol: String?, on: Bool, small: Bool = false, limit: Bool = false, sideways: Bool = false, tight: Bool = false,
+    private func commandButton(_ label: String, color: Color, symbol: String?, id: Int, on: Bool, small: Bool = false, limit: Bool = false, sideways: Bool = false, tight: Bool = false,
                                action: @escaping () -> Void) -> some View {
         Button(action: action) {
             GeometryReader { g in
                 let r = min(min(g.size.width, g.size.height) * 0.22, Self.maxRadius)
                 // tall buttons (a tall panel) get a little bigger words
                 let grow = min(1.4, max(1, g.size.height / 56))
-                TimelineView(.animation(paused: !limit)) { ctx in
+                if remastered {
+                    RemasterCommand(id: id, label: label, size: g.size, small: small, on: on, sideways: sideways, tight: tight)
+                        .battleCursor(on, radius: RemasterCommand.corner(g.size), hand: hand)
+                } else { TimelineView(.animation(paused: !limit)) { ctx in
                     let t = ctx.date.timeIntervalSinceReferenceDate
                     let fill = limit ? Color(hue: (t * 0.8).truncatingRemainder(dividingBy: 1), saturation: 0.65, brightness: refined ? 0.62 : 0.85) : color
                     Looks { ZStack {
@@ -466,7 +487,7 @@ struct BattleMenuView: View {
                         RefinedCommand(label: label, color: fill, symbol: symbol, size: g.size, small: small, sideways: sideways, tight: tight)
                     }
                     .battleCursor(on, radius: refined ? min(Refined.corner, min(g.size.width, g.size.height) * 0.3) : r, hand: hand)
-                }
+                } }
             }
         }
         .buttonStyle(BattleButtonStyle())
@@ -522,7 +543,10 @@ struct BattleMenuView: View {
                                 Self.lastElem = e.e
                                 BattleTap.entry(i, window: menu.st)
                             } label: {
-                                HStack(spacing: 4) {
+                                if remastered {
+                                    RemasterEntry(entry: e, window: menu.st, on: i == cursor, height: rowH, symbol: !packed)
+                                        .battleCursor(i == cursor, radius: 7, hand: hand)
+                                } else { HStack(spacing: 4) {
                                     if refined, let dot = Refined.element(e.e) {
                                         Circle().fill(dot).frame(width: 7, height: 7).opacity(e.g == 1 ? 0.45 : 1)
                                     }
@@ -539,7 +563,7 @@ struct BattleMenuView: View {
                                 .padding(.horizontal, 8)
                                 .frame(maxWidth: .infinity, minHeight: rowH)
                                 .ff7Window(highlight: i == cursor ? Self.cursorTint : nil, limit: refined && menu.st == 0x18, .cell)
-                                .battleCursor(i == cursor, radius: 7, hand: hand)
+                                .battleCursor(i == cursor, radius: 7, hand: hand) }
                             }
                             .buttonStyle(BattleButtonStyle())
                             .disabled(e.g == 1)
@@ -550,6 +574,7 @@ struct BattleMenuView: View {
                 .padding(.leading, hand ? 14 : 4).padding(.trailing, 4)   // room for the cursor
             }
             .contentMargins(.vertical, 4, for: .scrollContent)      // and above and below, wherever it is scrolled
+            .scrollFade(5)
             .clipped()      // it would go on drawing into the screen's bottom safe area, below the window
             .onAppear { proxy.scrollTo(goal, anchor: anchor) }
             .onChange(of: cursor) { withAnimation(.easeOut(duration: 0.15)) { proxy.scrollTo(goal, anchor: anchor) } }
@@ -596,9 +621,19 @@ struct BattleMenuView: View {
         let can = t.reach & (1 << actor) != 0
         let foe = actor >= 4 ? enemies.first { $0.slot + 3 == actor } : nil
         // enemies (actors 4-9) red, the party blue, so the two sides read apart at a glance
-        return cell(name, on: t.cur == actor, small: !big, tall: big, height: height, enabled: can, enemy: actor >= 4,
-                    badge: foe.flatMap { Self.effect($0, pickedElem) }) {
-            BattleTap.target(actor: actor)
+        let badge = foe.flatMap { Self.effect($0, pickedElem) }
+        return Looks {
+            cell(name, on: t.cur == actor, small: !big, tall: big, height: height, enabled: can, enemy: actor >= 4, badge: badge) { BattleTap.target(actor: actor) }
+        } new: {
+            cell(name, on: t.cur == actor, small: !big, tall: big, height: height, enabled: can, enemy: actor >= 4, badge: badge) { BattleTap.target(actor: actor) }
+        } top: {
+            Button { BattleTap.target(actor: actor) } label: {
+                RemasterTarget(name: name, member: actor < party.count ? party[actor] : nil, foe: foe, badge: badge,
+                               on: t.cur == actor, can: can, big: big, height: height ?? (big ? 46 : 32))
+                    .battleCursor(t.cur == actor, radius: 7, hand: hand)
+            }
+            .buttonStyle(BattleButtonStyle())
+            .disabled(!can)
         }
     }
 
@@ -702,10 +737,13 @@ private struct BattleCursor: ViewModifier {
     let radius: CGFloat
     let hand: Bool
     @Environment(\.refined) private var refined
+    @Environment(\.remastered) private var remastered
 
     func body(content: Content) -> some View {
         content.overlay {
-            if on {
+            if on && remastered {
+                RemasterCursor(corner: radius == 7 ? Remaster.cell : radius, hand: hand)
+            } else if on {
                 ZStack(alignment: .leading) {
                     // 7 is a list's or a target's box, which has rounder corners in Refined
                     let r = refined && radius == 7 ? Refined.cellCorner : radius
