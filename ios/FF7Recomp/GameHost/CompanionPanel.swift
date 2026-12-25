@@ -1146,29 +1146,59 @@ private struct EnemyTicker: View {
 }
 
 /// The pulsing green fill and border on the party strip of the member whose menu is open.
-/// Holds steady when Reduce Motion is on.
+/// Holds steady when Reduce Motion is on. The system pulses it (Core Animation): as an animation
+/// of SwiftUI's, both gradients were drawn anew for each frame.
 struct ActiveTurnGlow: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var bright = false
-    private let green = Color(red: 0.3, green: 0.95, blue: 0.45)
+    var body: some View { Glow(pulses: !reduceMotion).allowsHitTesting(false).accessibilityHidden(true) }
 
-    var body: some View {
-        let level = reduceMotion ? 1 : (bright ? 1 : 0.3)
-        // full on the left, fading from the middle, gone by the right edge (where the others wait)
-        let fade = { (o: Double) in
-            LinearGradient(stops: [.init(color: green.opacity(o), location: 0),
-                                   .init(color: green.opacity(o), location: 0.5),
-                                   .init(color: green.opacity(0), location: 1)],
-                           startPoint: .leading, endPoint: .trailing)
-        }
-        RoundedRectangle(cornerRadius: 7)
-            .fill(fade(0.32 * level))
-            .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(fade(0.45 + 0.55 * level), lineWidth: 2.5))
-            .allowsHitTesting(false)
-            .onAppear {
-                guard !reduceMotion else { return }
-                withAnimation(.easeInOut(duration: 0.55).repeatForever(autoreverses: true)) { bright = true }
+    private struct Glow: UIViewRepresentable {
+        let pulses: Bool
+        func makeUIView(context: Context) -> GlowView { GlowView() }
+        func updateUIView(_ v: GlowView, context: Context) { v.pulses = pulses }
+    }
+
+    private final class GlowView: UIView {
+        private let fill = CAGradientLayer(), edge = CAGradientLayer(), line = CALayer()
+        var pulses = false { didSet { if pulses != oldValue { pulse() } } }
+
+        override init(frame: CGRect) {
+            super.init(frame: frame)
+            isUserInteractionEnabled = false
+            for (l, o) in [(fill, 0.32), (edge, 1.0)] {
+                // full on the left, fading from the middle, gone by the right edge (where the others wait)
+                l.colors = [o, o, 0].map { UIColor(red: 0.3, green: 0.95, blue: 0.45, alpha: $0).cgColor }
+                l.locations = [0, 0.5, 1]
+                l.startPoint = CGPoint(x: 0, y: 0.5); l.endPoint = CGPoint(x: 1, y: 0.5)
+                layer.addSublayer(l)
             }
+            for l in [fill, line] { l.cornerRadius = 7; l.cornerCurve = .continuous }
+            line.borderWidth = 2.5; line.borderColor = UIColor.black.cgColor
+            edge.mask = line
+        }
+        required init?(coder: NSCoder) { fatalError() }
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            CATransaction.begin(); CATransaction.setDisableActions(true)
+            for l in [fill, edge, line] { l.frame = bounds }
+            CATransaction.commit()
+        }
+        override func didMoveToWindow() { super.didMoveToWindow(); if window != nil { pulse() } }     // off screen the animations end
+
+        private func pulse() {
+            for (l, low) in [(fill, 0.3), (edge, 0.615)] {
+                l.removeAnimation(forKey: "pulse")
+                guard pulses, window != nil else { continue }
+                let a = CABasicAnimation(keyPath: "opacity")
+                a.fromValue = low; a.toValue = 1
+                a.duration = 0.55; a.autoreverses = true; a.repeatCount = .infinity
+                a.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+                a.isRemovedOnCompletion = false     // goes on after the app was away
+                a.preferredFrameRateRange = .panel
+                l.add(a, forKey: "pulse")
+            }
+        }
     }
 }
 
