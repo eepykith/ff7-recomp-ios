@@ -289,8 +289,9 @@ struct BattleHud: View {
     static func small(_ picture: CGRect) -> Bool { picture.height < 300 }
 
     /// A bar on a faint dark track, so the missing part shows over any scene (`track`: on black).
+    /// `live`: an ATB (RemasterGauge).
     static func bar(_ fraction: Double, _ color: Color, width: CGFloat, height: CGFloat,
-                    track: Color = .black.opacity(0.55)) -> some View {
+                    track: Color = .black.opacity(0.55), live: Bool = false) -> some View {
         let plain = ZStack(alignment: .leading) {
             Capsule().fill(track).frame(height: height + 2)
             Capsule().fill(color)
@@ -299,7 +300,7 @@ struct BattleHud: View {
         }
         .frame(width: width, alignment: .leading)
         return Looks { plain } new: { plain } top: {
-            RemasterGauge(fraction: fraction, colors: [color.opacity(0.75), color], height: height + 1.5, trail: height >= 3, track: track)
+            RemasterGauge(fraction: fraction, colors: [color.opacity(0.75), color], height: height + 1.5, trail: height >= 3 && !live, track: track, live: live)
                 .frame(width: width, height: height + 2)
         }
     }
@@ -496,7 +497,7 @@ struct PartyHud: View {
                         BattleHud.bar(f, BattleHud.hpColor(f), width: hpW, height: bar)
                         BattleHud.bar(g, Self.mpBar, width: mpW, height: bar)
                     }
-                    WithAtb(member: m) { BattleHud.bar($0, Self.atb, width: width, height: max(1.5, 3.5 * s)) }
+                    WithAtb(member: m) { BattleHud.bar($0, Self.atb, width: width, height: max(1.5, 3.5 * s), live: true) }
                     if BarrierBars.up(m) {
                         BarrierBars(member: m, height: max(2, 5 * s), icon: size * 0.75)
                     }
@@ -554,7 +555,7 @@ struct PartyRow: View {
                             .frame(width: mpText, height: 10, alignment: .trailing)
                         BattleHud.bar(g, PartyHud.mpBar, width: mpW, height: 3, track: track)
                     }
-                    WithAtb(member: m) { BattleHud.bar($0, PartyHud.atb, width: w, height: 1.5, track: track) }
+                    WithAtb(member: m) { BattleHud.bar($0, PartyHud.atb, width: w, height: 1.5, track: track, live: true) }
                     if BarrierBars.up(m) { BarrierBars(member: m, height: 2, icon: 7, track: track).frame(height: 8) }
                 }
                 .frame(width: w)
@@ -574,35 +575,44 @@ struct SideTrayHandle: View {
     var glow = false
     /// For the right edge: rounded on its left.
     var right = false
-    @State private var pulse = false
     @Environment(\.remastered) private var remastered
-
-    private static let yellow = Color(red: 1, green: 0.92, blue: 0.55)
 
     var body: some View {
         shape
             .fill(Color.black.opacity(0.45))
             .frame(width: 14, height: 64)
             .overlay(
-                Capsule().fill(glow ? Self.yellow : remastered ? Remaster.rgb(0xDDE5F8) : .white.opacity(0.55)).frame(width: 4, height: 40)
-                    .shadow(color: glow ? Self.yellow.opacity(pulse ? 0.9 : 0.4) : .clear, radius: pulse ? 6 : 3)
+                Capsule().fill(remastered ? Remaster.rgb(0xDDE5F8) : .white.opacity(0.55)).frame(width: 4, height: 40).opacity(glow ? 0 : 1)
             )
             .overlay {
                 if remastered && !glow {
                     shape.strokeBorder(LinearGradient(colors: WindowFrame.metal, startPoint: .topLeading, endPoint: .bottomTrailing).opacity(0.8), lineWidth: 1)
                 }
-                if glow {
-                    shape
-                        .strokeBorder(Self.yellow.opacity(pulse ? 0.7 : 0.3), lineWidth: 1)
-                }
+                if glow { Glow(shape: shape) }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: right ? .trailing : .leading)
-            .onAppear { withAnimation(.easeInOut(duration: 1.2).repeatForever()) { pulse = true } }
             .accessibilityLabel(glow ? "Side tray: something can be missed here" : "Side tray")
     }
 
     private var shape: UnevenRoundedRectangle {
         right ? UnevenRoundedRectangle(topLeadingRadius: 10, bottomLeadingRadius: 10)
               : UnevenRoundedRectangle(bottomTrailingRadius: 10, topTrailingRadius: 10)
+    }
+
+    /// A view of its own, so that nothing pulses while nothing glows: a pulse has the whole screen
+    /// gone through for each frame, and the handle is there all the time.
+    private struct Glow: View {
+        let shape: UnevenRoundedRectangle
+        @State private var pulse = false
+        private static let yellow = Color(red: 1, green: 0.92, blue: 0.55)
+
+        var body: some View {
+            ZStack {
+                Capsule().fill(Self.yellow).frame(width: 4, height: 40)
+                    .shadow(color: Self.yellow.opacity(pulse ? 0.9 : 0.4), radius: pulse ? 6 : 3)
+                shape.strokeBorder(Self.yellow.opacity(pulse ? 0.7 : 0.3), lineWidth: 1)
+            }
+            .onAppear { withAnimation(.easeInOut(duration: 1.2).repeatForever()) { pulse = true } }
+        }
     }
 }

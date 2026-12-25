@@ -298,7 +298,7 @@ struct RemasterGauge: View {
                         .animation(reduceMotion ? nil : .easeOut(duration: 0.55).delay(0.4), value: full)
                 }
                 if live {
-                    LiveFill(fraction: f, colors: colors, lean: lean, glides: !reduceMotion)
+                    LiveFill(fraction: f, colors: colors, lean: lean, gloss: height >= 4, glides: !reduceMotion)
                 } else if prism && f >= 1 {
                     PrismLight().clipShape(shape)
                 } else {
@@ -306,7 +306,7 @@ struct RemasterGauge: View {
                         .animation(reduceMotion ? nil : .linear(duration: 0.25), value: full)
                 }
                 // a gloss on its upper half
-                if height >= 4 {
+                if height >= 4 && !live {
                     shape.fill(LinearGradient(stops: [.init(color: .white.opacity(0.42), location: 0), .init(color: .white.opacity(0.05), location: 0.5), .init(color: .clear, location: 0.51)],
                                               startPoint: .top, endPoint: .bottom)).frame(width: full)
                 }
@@ -324,16 +324,19 @@ private struct LiveFill: UIViewRepresentable {
     let fraction: Double
     let colors: [Color]
     let lean: CGFloat
+    /// On its upper half.
+    let gloss: Bool
     let glides: Bool
 
     func makeUIView(context: Context) -> Bar { Bar() }
     func updateUIView(_ v: Bar, context: Context) {
         v.fill.colors = colors.map { UIColor($0).cgColor }
+        v.gloss.isHidden = !gloss
         v.lean = lean; v.glides = glides; v.fraction = fraction
     }
 
     final class Bar: UIView {
-        let fill = CAGradientLayer()
+        let fill = CAGradientLayer(), gloss = CAGradientLayer()
         var lean: CGFloat = 0, glides = true
         var fraction = 0.0 { didSet { if fraction != oldValue { place(glides && window != nil) } } }
         override init(frame: CGRect) {
@@ -342,6 +345,11 @@ private struct LiveFill: UIViewRepresentable {
             fill.startPoint = CGPoint(x: 0, y: 0.5); fill.endPoint = CGPoint(x: 1, y: 0.5)
             fill.anchorPoint = CGPoint(x: 0, y: 0.5)
             fill.allowsEdgeAntialiasing = true
+            // as long as the whole gauge, and the fill shows its part of it
+            gloss.colors = [0.42, 0.05, 0].map { UIColor(white: 1, alpha: $0).cgColor }
+            gloss.locations = [0, 0.5, 0.51]
+            fill.masksToBounds = true
+            fill.addSublayer(gloss)
             layer.addSublayer(fill)
         }
         required init?(coder: NSCoder) { fatalError() }
@@ -358,6 +366,8 @@ private struct LiveFill: UIViewRepresentable {
             fill.setAffineTransform(CGAffineTransform(a: 1, b: 0, c: -lean / h, d: 1, tx: 0, ty: 0))
             fill.position = CGPoint(x: lean / 2, y: h / 2)
             fill.bounds = CGRect(x: 0, y: 0, width: max(0, full - lean), height: h)
+            CATransaction.setDisableActions(true)
+            gloss.frame = CGRect(x: 0, y: 0, width: bounds.width, height: h)
             CATransaction.commit()
         }
     }
