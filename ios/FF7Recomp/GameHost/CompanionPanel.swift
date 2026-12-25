@@ -359,14 +359,20 @@ struct CompanionPanel: View {
     @ViewBuilder
     private var auto: some View {
         if battle {
-            if state.bm.choosing && state.bm.who < state.party.count {
-                turnStrip
+            if state.bm.choosing {
+                GeometryReader { g in
+                    VStack(spacing: 6) {
+                        if state.bm.who < state.party.count {
+                            // two rows only where the four commands still fit under them (not an iPhone SE)
+                            turnStrip(slim: g.size.width < 280 && g.size.height >= 292)
+                        } else {
+                            partyStrips
+                        }
+                        BattleMenuView(menu: state.bm, party: state.party, enemies: state.enemies)
+                    }
+                }
             } else {
                 partyStrips
-            }
-            if state.bm.choosing {
-                BattleMenuView(menu: state.bm, party: state.party, enemies: state.enemies)
-            } else {
                 PanelEnemyDetails(enemies: state.enemies, esk: state.esk)
             }
         } else {
@@ -401,7 +407,7 @@ struct CompanionPanel: View {
     /// Whose turn it is, as Android's bottom screen has it: "Cloud's turn" with their HP and MP
     /// and this battle's Limit gauge, and the other two beside it (HP over MP; their ATB in gold around them, full when ready,
     /// a tap gives them the menu; red when their command waits its turn).
-    private var turnStrip: some View {
+    private func turnStrip(slim: Bool) -> some View {
         let who = state.bm.who
         let me = state.party[who]
         let lim = state.bm.limit(who)
@@ -409,10 +415,14 @@ struct CompanionPanel: View {
         let others = (0..<min(3, state.party.count)).filter { $0 != who }
         let next = others.filter { !state.party[$0].queued }
             .max { (Self.ready(state.party[$0]) ? 70000 : state.party[$0].atb) < (Self.ready(state.party[$1]) ? 70000 : state.party[$1].atb) }
-        return Looks { GeometryReader { g in
-            classicTurn(me, lim, others, next, width: g.size.width)
-        }
-        .frame(height: 60) } new: { RefinedTurnCard(state: state, others: others, next: next) }
+        return Looks { if slim {
+            slimTurn(me, lim, others, next)
+        } else {
+            GeometryReader { g in
+                classicTurn(me, lim, others, next, width: g.size.width)
+            }
+            .frame(height: 60)
+        } } new: { RefinedTurnCard(state: state, others: others, next: next, slim: slim) }
     }
 
     /// Classic's turn strip. On a panel narrower than its pieces need (Side by side, small
@@ -466,7 +476,6 @@ struct CompanionPanel: View {
             if !others.isEmpty { VStack(spacing: 2) {
                 ForEach(others, id: \.self) { i in
                     let m = state.party[i]
-                    let canSwitch = Self.ready(m)
                     HStack(spacing: 4) {
                         PortraitView(member: m, limitReady: state.bm.limit(i) >= 1)
                             .frame(maxHeight: narrow ? 22 : .infinity)      // a lone other's box is twice as high
@@ -495,16 +504,7 @@ struct CompanionPanel: View {
                     }
                     .padding(.horizontal, 3).padding(.vertical, 1)
                     .frame(maxHeight: .infinity)
-                    .overlay {   // the ATB, gold around the box (full: ready, a tap gives them the menu); red: their command waits its turn
-                        if m.queued {
-                            RoundedRectangle(cornerRadius: 5).strokeBorder(Color(red: 0.92, green: 0.26, blue: 0.24), lineWidth: 1.5)
-                        } else {
-                            AtbOutline(fraction: canSwitch ? 1 : Self.atbFraction(m), cornerRadius: 5, lineWidth: 1.5)
-                        }
-                    }
-                    .contentShape(Rectangle())
-                    .onTapGesture { if canSwitch { BattleTap.switchTo(slot: i) } }
-                    .accessibilityHint(m.queued ? "Command chosen, waiting to act" : canSwitch ? "Switches the battle menu to this character" : i == next ? "Next to act" : "")
+                    .modifier(TurnSwitch(member: m, slot: i, next: i == next))
                 }
             }
             .frame(width: narrow ? min(156, max(118, (width - 75) * 0.42)) : 156) }
@@ -513,6 +513,66 @@ struct CompanionPanel: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .ff7Window(highlight: nil)
         .overlay { ActiveTurnGlow() }
+    }
+
+    /// Classic's turn strip on a narrow, tall enough panel (Side by side on the closed Duo): the member
+    /// whose turn it is has the whole width, and the other two are in a row under them.
+    private func slimTurn(_ me: CompanionSnapshot.Member, _ lim: Double, _ others: [Int], _ next: Int?) -> some View {
+        VStack(spacing: 4) {
+            HStack(spacing: 8) {
+                PortraitView(member: me, limitReady: lim >= 1)
+                VStack(alignment: .leading, spacing: 1) {
+                    HStack(spacing: 6) {
+                        Text("\(me.name)'s turn").font(.system(size: 13, weight: .bold))
+                            .lineLimit(1).minimumScaleFactor(0.6).layoutPriority(1)
+                        LimitBar(fraction: lim).frame(minWidth: 24)
+                            .accessibilityLabel(lim >= 1 ? "Limit ready" : "Limit \(Int(lim * 100)) percent")
+                    }
+                    Group {
+                        Text("HP \(me.hp)/\(me.mhp)").foregroundStyle(Self.levelColor(me.hp, me.mhp, .white))
+                        Text("MP \(me.mp)/\(me.mmp)").foregroundStyle(Self.levelColor(me.mp, me.mmp, Self.soft))
+                    }
+                    .font(.system(size: 11, weight: .semibold).monospacedDigit())
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.leading, 2).padding(.trailing, 6)
+            .frame(height: 48)
+            if !others.isEmpty {
+                HStack(spacing: 4) { ForEach(others, id: \.self) { slimOther($0, next: $0 == next) } }
+                    .frame(height: 38)
+            }
+        }
+        .padding(.horizontal, 4).padding(.vertical, 5)
+        .frame(maxWidth: .infinity)
+        .ff7Window(highlight: nil)
+        .overlay { ActiveTurnGlow() }
+    }
+
+    private func slimOther(_ i: Int, next: Bool) -> some View {
+        let m = state.party[i]
+        return HStack(spacing: 4) {
+            PortraitView(member: m, limitReady: state.bm.limit(i) >= 1)
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .firstTextBaseline, spacing: 3) {
+                    Text(m.name).font(.system(size: 10, weight: .bold)).foregroundStyle(Self.soft)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                    Spacer(minLength: 0)
+                    if next { Text("NEXT").font(.system(size: 8, weight: .heavy)).foregroundStyle(Self.gold).fixedSize() }
+                }
+                Group {
+                    Text("\(m.hp)/\(m.mhp)").foregroundStyle(Self.levelColor(m.hp, m.mhp, .white))
+                        .accessibilityLabel("HP \(m.hp)/\(m.mhp)")
+                    Text("MP \(m.mp)/\(m.mmp)").foregroundStyle(Self.levelColor(m.mp, m.mmp, Self.soft))
+                }
+                .font(.system(size: 9, weight: .semibold).monospacedDigit())
+                .lineLimit(1).minimumScaleFactor(0.7)
+            }
+        }
+        .padding(.horizontal, 3).padding(.vertical, 2)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .modifier(TurnSwitch(member: m, slot: i, next: next))
     }
 
     private var partyStrips: some View {
@@ -821,6 +881,29 @@ struct CompanionPanel: View {
 
     static func clock(_ s: Int) -> String {
         String(format: "%d:%02d:%02d", s / 3600, (s / 60) % 60, s % 60)
+    }
+}
+
+/// Another member's box in Classic's turn strip: the ATB around it, gold (full: ready, a tap gives
+/// them the menu), or red while their command waits its turn.
+private struct TurnSwitch: ViewModifier {
+    let member: CompanionSnapshot.Member
+    let slot: Int
+    let next: Bool
+
+    func body(content: Content) -> some View {
+        let canSwitch = CompanionPanel.ready(member)
+        content
+            .overlay {
+                if member.queued {
+                    RoundedRectangle(cornerRadius: 5).strokeBorder(Color(red: 0.92, green: 0.26, blue: 0.24), lineWidth: 1.5)
+                } else {
+                    AtbOutline(fraction: canSwitch ? 1 : CompanionPanel.atbFraction(member), cornerRadius: 5, lineWidth: 1.5)
+                }
+            }
+            .contentShape(Rectangle())
+            .onTapGesture { if canSwitch { BattleTap.switchTo(slot: slot) } }
+            .accessibilityHint(member.queued ? "Command chosen, waiting to act" : canSwitch ? "Switches the battle menu to this character" : next ? "Next to act" : "")
     }
 }
 

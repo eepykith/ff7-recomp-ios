@@ -234,16 +234,49 @@ struct RefinedTurnCard: View {
     let state: CompanionSnapshot
     let others: [Int]
     let next: Int?
+    var slim = false
 
     var body: some View {
-        GeometryReader { g in
-            // the others' boxes give way on a narrow panel (side by side), so nothing is cut off
-            card(othersWidth: min(156, max(118, (g.size.width - 75) * 0.42)))
+        if slim {
+            slimCard
+        } else {
+            GeometryReader { g in
+                // the others' boxes give way on a narrow panel (side by side), so nothing is cut off
+                card(othersWidth: min(156, max(118, (g.size.width - 75) * 0.42)))
+            }
+            .frame(height: 60)
         }
-        .frame(height: 60)
     }
 
     private func card(othersWidth: CGFloat) -> some View {
+        HStack(spacing: 8) {
+            mine
+            if !others.isEmpty {
+                VStack(spacing: 3) { ForEach(others, id: \.self) { other($0) } }
+                    .frame(width: othersWidth)
+            }
+        }
+        .padding(.leading, 6).padding(.trailing, others.isEmpty ? 10 : 5).padding(.vertical, 5)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(RoundedRectangle(cornerRadius: Refined.corner).fill(Refined.turn))
+    }
+
+    /// On a narrow panel (Side by side on the closed Duo), as Classic's (CompanionPanel.slimTurn): the
+    /// member whose turn it is across the card, the other two in a row under them.
+    private var slimCard: some View {
+        VStack(spacing: 5) {
+            mine.padding(.trailing, 5).frame(height: 50)
+            if !others.isEmpty {
+                HStack(spacing: 4) { ForEach(others, id: \.self) { slimOther($0) } }
+                    .frame(height: 42)
+            }
+        }
+        .padding(.horizontal, 5).padding(.vertical, 5)
+        .frame(maxWidth: .infinity)
+        .background(RoundedRectangle(cornerRadius: Refined.corner).fill(Refined.turn))
+    }
+
+    private var mine: some View {
         let who = state.bm.who, me = state.party[who], lim = state.bm.limit(who)
         return HStack(spacing: 8) {
             PortraitView(member: me, limitReady: lim >= 1)
@@ -263,18 +296,11 @@ struct RefinedTurnCard: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .id(who)        // the next member's figures are not a change of these: no roll
-            if !others.isEmpty {
-                VStack(spacing: 3) { ForEach(others, id: \.self) { other($0) } }
-                    .frame(width: othersWidth)
-            }
         }
-        .padding(.leading, 6).padding(.trailing, others.isEmpty ? 10 : 5).padding(.vertical, 5)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(RoundedRectangle(cornerRadius: Refined.corner).fill(Refined.turn))
     }
 
     private func other(_ i: Int) -> some View {
-        let m = state.party[i], canSwitch = CompanionPanel.ready(m)
+        let m = state.party[i]
         return HStack(spacing: 5) {
             PortraitView(member: m, limitReady: state.bm.limit(i) >= 1)
             VStack(alignment: .leading, spacing: -1) {
@@ -292,11 +318,43 @@ struct RefinedTurnCard: View {
         }
         .padding(.leading, 3).padding(.trailing, 6).padding(.vertical, 2)
         .frame(maxHeight: .infinity)
-        .background(RoundedRectangle(cornerRadius: 7).fill(Refined.ground.opacity(0.45)))
-        .overlay { RefinedRing(member: m, ready: canSwitch, corner: 7, width: 1.5) }
-        .contentShape(Rectangle())
-        .onTapGesture { if canSwitch { PanelTaps.tap(); BattleTap.switchTo(slot: i) } }
-        .accessibilityHint(m.queued ? "Command chosen, waiting to act" : canSwitch ? "Switches the battle menu to this character" : i == next ? "Next to act" : "")
+        .modifier(RefinedTurnSwitch(member: m, slot: i, next: i == next))
+    }
+
+    private func slimOther(_ i: Int) -> some View {
+        let m = state.party[i]
+        return HStack(spacing: 4) {
+            PortraitView(member: m, limitReady: state.bm.limit(i) >= 1)
+            VStack(alignment: .leading, spacing: -1) {
+                HStack(alignment: .firstTextBaseline, spacing: 3) {
+                    Text(m.name).font(.system(size: 10.5, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.6)
+                    Spacer(minLength: 0)
+                    if i == next { Text("NEXT").font(.system(size: 8, weight: .heavy)).foregroundStyle(Refined.gold).fixedSize() }
+                }
+                RefinedAmount(cur: m.hp, most: m.mhp, size: 11)
+                RefinedAmount(label: "MP", cur: m.mp, most: m.mmp, size: 9.5, color: Refined.soft, weight: .semibold)
+            }
+        }
+        .padding(.leading, 3).padding(.trailing, 4).padding(.vertical, 2)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .modifier(RefinedTurnSwitch(member: m, slot: i, next: i == next))
+    }
+}
+
+/// Another member's box on the turn card: the ATB ring, and a tap gives them the menu when ready.
+private struct RefinedTurnSwitch: ViewModifier {
+    let member: CompanionSnapshot.Member
+    let slot: Int
+    let next: Bool
+
+    func body(content: Content) -> some View {
+        let canSwitch = CompanionPanel.ready(member)
+        content
+            .background(RoundedRectangle(cornerRadius: 7).fill(Refined.ground.opacity(0.45)))
+            .overlay { RefinedRing(member: member, ready: canSwitch, corner: 7, width: 1.5) }
+            .contentShape(Rectangle())
+            .onTapGesture { if canSwitch { PanelTaps.tap(); BattleTap.switchTo(slot: slot) } }
+            .accessibilityHint(member.queued ? "Command chosen, waiting to act" : canSwitch ? "Switches the battle menu to this character" : next ? "Next to act" : "")
     }
 }
 
@@ -364,6 +422,7 @@ struct RefinedCommand: View {
     let symbol: String?
     let size: CGSize
     let small: Bool
+    var sideways = false
 
     var body: some View {
         let r = min(Refined.corner, min(size.width, size.height) * 0.3)
@@ -375,7 +434,9 @@ struct RefinedCommand: View {
                 .strokeBorder(LinearGradient(colors: [.white.opacity(0.22), .clear], startPoint: .top, endPoint: .center), lineWidth: 1)
             let word = Text(label).font(font).lineLimit(1).minimumScaleFactor(0.55)
             Group {
-                if let symbol, size.height > size.width, size.height >= 70 {
+                if sideways {
+                    SidewaysWord(label: label, symbol: symbol)
+                } else if let symbol, size.height > size.width, size.height >= 70 {
                     VStack(spacing: 6) { Image(systemName: symbol).font(.system(size: 17, weight: .medium)).accessibilityHidden(true); word }
                 } else if let symbol, size.width > size.height {
                     ViewThatFits(in: .horizontal) {

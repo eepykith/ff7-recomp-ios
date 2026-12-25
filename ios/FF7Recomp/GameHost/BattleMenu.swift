@@ -208,8 +208,9 @@ struct BattleMenuView: View {
             return AnyView(
             GeometryReader { geo in
                 let side = min(90, geo.size.width * (shown > 2 ? 0.13 : 0.17))
+                let sideways = SidewaysWord.needed(width: side, height: gridH, refined: refined)
                 HStack(spacing: gap) {
-                    commandButton(refined ? "Change" : "\u{2039} Change", color: refined ? Refined.raised : Self.smallCommand, symbol: "arrow.left.arrow.right", on: menu.st == 2, small: true) { BattleTap.change() }
+                    commandButton(refined ? "Change" : "\u{2039} Change", color: refined ? Refined.raised : Self.smallCommand, symbol: "arrow.left.arrow.right", on: menu.st == 2, small: true, sideways: sideways) { BattleTap.change() }
                         .frame(width: side, height: gridH)
                     HStack(spacing: gap) {
                         ForEach(0..<shown, id: \.self) { place in
@@ -233,7 +234,7 @@ struct BattleMenuView: View {
                             }
                         }
                     }
-                    commandButton(refined ? "Defend" : "Defend \u{203A}", color: refined ? Refined.rgb(0x6B2A3C) : Self.defendColor, symbol: "shield.fill", on: menu.st == 3, small: true) { BattleTap.defend() }
+                    commandButton(refined ? "Defend" : "Defend \u{203A}", color: refined ? Refined.rgb(0x6B2A3C) : Self.defendColor, symbol: "shield.fill", on: menu.st == 3, small: true, sideways: sideways) { BattleTap.defend() }
                         .frame(width: side, height: gridH)
                 }
             }
@@ -428,7 +429,7 @@ struct BattleMenuView: View {
     /// The command buttons' corners stop rounding more past this, however tall they grow.
     static let maxRadius: CGFloat = 16
 
-    private func commandButton(_ label: String, color: Color, symbol: String?, on: Bool, small: Bool = false, limit: Bool = false,
+    private func commandButton(_ label: String, color: Color, symbol: String?, on: Bool, small: Bool = false, limit: Bool = false, sideways: Bool = false,
                                action: @escaping () -> Void) -> some View {
         Button(action: action) {
             GeometryReader { g in
@@ -442,15 +443,21 @@ struct BattleMenuView: View {
                         RoundedRectangle(cornerRadius: r).fill(fill)
                         RoundedRectangle(cornerRadius: r)
                             .strokeBorder(limit ? Color.white : Color.white.opacity(0.56), lineWidth: limit ? 2.5 : 1.5)
-                        Text(label)
-                            .font(.system(size: (small ? 13 : 15) * grow, weight: .semibold))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-                            .foregroundStyle(.white)
-                            .shadow(color: .black.opacity(0.6), radius: 1, x: 0, y: 1)
-                            .padding(.horizontal, 6)
+                        Group {
+                            if sideways {
+                                SidewaysWord(label: label)
+                            } else {
+                                Text(label)
+                                    .font(.system(size: (small ? 13 : 15) * grow, weight: .semibold))
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.6)
+                                    .padding(.horizontal, 6)
+                            }
+                        }
+                        .foregroundStyle(.white)
+                        .shadow(color: .black.opacity(0.6), radius: 1, x: 0, y: 1)
                     } } new: {
-                        RefinedCommand(label: label, color: fill, symbol: symbol, size: g.size, small: small)
+                        RefinedCommand(label: label, color: fill, symbol: symbol, size: g.size, small: small, sideways: sideways)
                     }
                     .battleCursor(on, radius: refined ? min(Refined.corner, min(g.size.width, g.size.height) * 0.3) : r, hand: hand)
                 }
@@ -716,5 +723,48 @@ private struct BattleCursor: ViewModifier {
 private extension View {
     func battleCursor(_ on: Bool, radius: CGFloat, hand: Bool) -> some View {
         modifier(BattleCursor(on: on, radius: radius, hand: hand))
+    }
+}
+
+/// Change and Defend on a panel too narrow for their words across the button (Side by side on the
+/// closed Duo): the word up the button, under its arrow (Classic's "\u{2039} Change") or its symbol
+/// (Refined).
+struct SidewaysWord: View {
+    let label: String
+    var symbol: String?
+    private static let size: CGFloat = 15
+
+    /// Whether either word would be cut off across a button this wide, at the smallest its face
+    /// makes it (commandButton, RefinedCommand). Both turn together.
+    static func needed(width: CGFloat, height: CGFloat, refined: Bool) -> Bool {
+        guard height >= 110 else { return false }
+        let font = refined ? 13 : 13 * min(1.4, max(1, height / 56))
+        let words = refined ? ["Change", "Defend"] : ["\u{2039} Change", "Defend \u{203A}"]
+        // measured at that size: small letters are set wider apart
+        let widest = words.map { measure($0, font * (refined ? 0.55 : 0.6)).width }.max() ?? 0
+        return widest > width - (refined ? 8 : 12)
+    }
+
+    private static func measure(_ s: String, _ size: CGFloat) -> CGSize {
+        (s as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: size, weight: .semibold)])
+    }
+
+    var body: some View {
+        let arrow = label.first { "\u{2039}\u{203A}".contains($0) }
+        let word = label.filter { !"\u{2039}\u{203A}".contains($0) }.trimmingCharacters(in: .whitespaces)
+        let room = Self.measure(word, Self.size)
+        VStack(spacing: 6) {
+            Group {
+                if let symbol {
+                    Image(systemName: symbol).font(.system(size: 17, weight: .medium))
+                } else if let arrow {
+                    Text(String(arrow)).font(.system(size: 20, weight: .semibold))
+                }
+            }
+            .accessibilityHidden(true)
+            Text(word).font(.system(size: Self.size, weight: .semibold)).fixedSize()
+                .rotationEffect(.degrees(-90))
+                .frame(width: room.height, height: room.width)
+        }
     }
 }
