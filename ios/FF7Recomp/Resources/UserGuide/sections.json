@@ -508,7 +508,7 @@
   "words": [
    "Full screen"
   ],
-  "text": "The game on the whole screen: the device held sideways with Side by side off. Three tools lie over the game in place of the status panel: the battle tray, Enemy HP and the side tray. Where: Settings › Single Screen Mode. This section is hidden while Side by side is on. Works on: every iPhone and iPad, held sideways."
+  "text": "The game on the whole screen: the device held sideways with Side by side off. Three tools lie over the game in place of the status panel: the battle tray, Enemy HP and the side tray. Where: Settings › Single Screen Mode. This page is hidden while Side by side is on. Works on: every iPhone and iPad, held sideways."
  },
  {
   "id": "battle-tray",
@@ -659,7 +659,7 @@
   "level": 4,
   "chapter": "Saving",
   "words": [],
-  "text": "iOS can close FF7Recomp while it's in the background, for example when another app needs the memory. Without this, everything since your last save point would be lost. Where: Settings › Pick up where you left off (on unless you turn it off). When it saves: each time FF7Recomp leaves the screen: going Home, opening the app switcher, locking the device, or pulling down Control Center. It saves in its own slot, not one of the ten, and shows no message. It doesn't save on the title screen or while a movie is playing. Next time you tap Play: if that save is there, you're asked Continue where you left off?, with the place, the play time and when it was saved. Continue: The game starts and goes straight back to where you were. Start Normally: The game starts as usual, and that save is deleted. Quitting with ✕ › Quit deletes it too, because you chose to stop. If the app closes unexpectedly, the save from the last time it left the screen is still offered."
+  "text": "iOS can close FF7Recomp while it's in the background, for example when another app needs the memory. Without this, everything since your last save point would be lost. Where: Settings › Saves › Pick up where you left off (on unless you turn it off). When it saves: each time FF7Recomp leaves the screen: going Home, opening the app switcher, locking the device, or pulling down Control Center. It saves in its own slot, not one of the ten, and shows no message. It doesn't save on the title screen or while a movie is playing. Next time you tap Play: if that save is there, you're asked Continue where you left off?, with the place, the play time and when it was saved. Continue: The game starts and goes straight back to where you were. Start Normally: The game starts as usual, and that save is deleted. Quitting with ✕ › Quit deletes it too, because you chose to stop. If the app closes unexpectedly, the save from the last time it left the screen is still offered."
  },
  {
   "id": "when-a-state-cant-be-saved-or-loaded",
@@ -917,7 +917,7 @@
   "words": [
    "Dark mode"
   ],
-  "text": "Where: Settings › Appearance: System, Light or Dark. Starts as: System, which follows the device. It changes FF7Recomp's own pages, not the game."
+  "text": "Where: Settings › Display › Appearance: System, Light or Dark. Starts as: System, which follows the device. It changes FF7Recomp's own pages, not the game."
  },
  {
   "id": "save-battery-and-heat",
@@ -1281,7 +1281,7 @@
   "level": 2,
   "chapter": "Every setting",
   "words": [],
-  "text": "In the order of the Settings page. The middle column links to the details. User guide: This guide. Appearance: System, Light or Dark, System. Display: Picture, 16:9 widescreen. Frame rate: Original, fixed. Keep normal speed: On. Stretch to fill: Off; On on iPad. Advanced lighting: Off. Off in battles, under Advanced lighting: Off. Shadow detail, under Advanced lighting: High. Screen filter: Off. RetroArch shader: Off. HDR highlights: Off. Screen glow: Off. Screen reflection: On. Reflection strength, under Screen reflection: 150%. Status panel: Panel style, Classic. Rolling numbers, under Panel style with Refined: On. Feel the buttons, under Panel style with Refined: On. Missable warnings: On. Story markers: On. Hand cursor in battle commands: On. Minimal battle windows: Off. Side by side: Off. Swap sides, under Side by side: Off. Single Screen Mode: Battle tray, On. Minimal between turns, under Battle tray: Off. Enemy HP: On. Always show, under Enemy HP: Off. Side tray: On. On the right side, under Side tray: Off. Controls: On-screen pad, Hide with a controller. Buttons shown…: All. Size and layout…. D-pad style: Ring. Controller hotkeys: None. Always run: Off. Hold OK to repeat in battles: Off. Rumble: Off. Sound: Set the volumes here, Off. Music and Sound effects, under it: 100%. Game boosters: Speed button, Start at, Draw fewer frames, 1×, 2×, 3×; 1×; On. No random battles: Off. Battle+: Off. EXP, AP and Gil: 1×. Save anywhere: Off. Achievements: Steam achievements, Signed out. RetroAchievements: Signed out. Saves: Steam Cloud saves, Off. Game files: Game files… and Remove game files. Help: Share logs and Report a problem. Performance stats: Off. About: The version you have."
+  "text": "Settings has a page for each group in the first column. They are here in the same order, and the middle column links to the details. User guide: This guide. Display: Picture, 16:9 widescreen. Stretch to fill: Off; On on iPad. Frame rate: Original, fixed. Keep normal speed: On. Advanced lighting: Off. Off in battles, under Advanced lighting: Off. Shadow detail, under Advanced lighting: High. Screen filter: Off. Sharpen: Off. RetroArch shader: Off. HDR highlights: Off. Screen glow: Off. Screen reflection: On. Reflection strength, under Screen reflection: 150%. Appearance: System, Light or Dark: System. Status panel: Side by side, Off. Swap sides, under Side by side: Off. Panel style: Classic. Rolling numbers, under Panel style with Refined: On. Feel the buttons, under Panel style with Refined: On. Minimal battle windows: Off. Hand cursor in battle commands: On. Missable warnings: On. Enemy Skill alerts: On. Story markers: On. Single Screen Mode: Battle tray, On. Minimal between turns, under Battle tray: Off. Enemy HP: On. Always show, under Enemy HP: Off. Side tray: On. On the right side, under Side tray: Off. Controls: On-screen pad, Hide with a controller. Buttons shown…: All. Size and layout…. D-pad style: Ring. Controller hotkeys: None. Always run: Off. Hold OK to repeat in battles: Off. Rumble: Off. Sound: Set the volumes here, Off. Music and Sound effects, under it: 100%. Game boosters: Speed button, Start at, Draw fewer frames, 1×, 2×, 3×; 1×; On. No random battles: Off. Battle+: Off. EXP, AP and Gil: 1×. Save anywhere: Off. Saves: Pick up where you left off, On. Steam Cloud saves: Off. Achievements: Steam achievements, Signed out. RetroAchievements: Signed out. Game files: Game files… and Remove game files. Get Updates in Your App Store: Add FF7Recomp's repo, in the app that builds on the device. Help: Report a problem and Share logs. Performance stats: Off. About: The version you have."
  },
  {
   "id": "a-z-index",

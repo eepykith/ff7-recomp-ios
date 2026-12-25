@@ -966,7 +966,7 @@ The panel fills in once a game is running. On the title screen, the tabs say wha
 The game on the whole screen: the device held sideways with Side by side off. Three tools lie over the
 game in place of the status panel: the battle tray, Enemy HP and the side tray.
 
-- **Where:** Settings › **Single Screen Mode**. This section is hidden while Side by side is on.
+- **Where:** Settings › **Single Screen Mode**. This page is hidden while Side by side is on.
 - **Works on:** every iPhone and iPad, held sideways
 
 ### Battle tray
@@ -1199,7 +1199,7 @@ replaces what was in the slot.
 iOS can close FF7Recomp while it's in the background, for example when another app needs the memory.
 Without this, everything since your last save point would be lost.
 
-- **Where:** Settings › **Pick up where you left off** (on unless you turn it off)
+- **Where:** Settings › Saves › **Pick up where you left off** (on unless you turn it off)
 - **When it saves:** each time FF7Recomp leaves the screen: going Home, opening the app switcher,
   locking the device, or pulling down Control Center. It saves in its own slot, not one of the ten,
   and shows no message. It doesn't save on the title screen or while a movie is playing.
@@ -1496,7 +1496,7 @@ ran**, or that it was off and why.
 
 ### Light or dark app
 
-- **Where:** Settings › **Appearance**: System, Light or Dark
+- **Where:** Settings › Display › **Appearance**: System, Light or Dark
 - **Starts as:** System, which follows the device
 
 It changes FF7Recomp's own pages, not the game.
@@ -1991,34 +1991,37 @@ minutes. It adds the frame rate to the logs every 5 seconds.
 
 ## Every setting
 
-In the order of the Settings page. The middle column links to the details.
+Settings has a page for each group in the first column. They are here in the same order, and the
+middle column links to the details.
 
-| Section | Setting | Starts as |
+| Page | Setting | Starts as |
 | --- | --- | --- |
 | **User guide** | This guide | |
-| **Appearance** | [System, Light or Dark](#light-or-dark-app) | System |
 | **Display** | [Picture](#picture-widescreen-or-43) | 16:9 widescreen |
+| | [Stretch to fill](#stretch-to-fill) | Off; On on iPad |
 | | [Frame rate](#frame-rate) | Original, fixed |
 | | [Keep normal speed](#keep-normal-speed) | On |
-| | [Stretch to fill](#stretch-to-fill) | Off; On on iPad |
 | | [Advanced lighting](#advanced-lighting) | Off |
 | | [Off in battles](#advanced-lighting), under Advanced lighting | Off |
 | | [Shadow detail](#advanced-lighting), under Advanced lighting | High |
 | | [Screen filter](#screen-filter) | Off |
+| | [Sharpen](#sharpen) | Off |
 | | [RetroArch shader](#retroarch-shaders) | Off |
 | | [HDR highlights](#hdr-highlights) | Off |
 | | [Screen glow](#screen-glow) | Off |
 | | [Screen reflection](#screen-reflection) | On |
 | | [Reflection strength](#screen-reflection), under Screen reflection | 150% |
-| **Status panel** | [Panel style](#panel-style) | Classic |
+| | [Appearance](#light-or-dark-app): System, Light or Dark | System |
+| **Status panel** | [Side by side](#side-by-side) | Off |
+| | [Swap sides](#side-by-side), under Side by side | Off |
+| | [Panel style](#panel-style) | Classic |
 | | [Rolling numbers](#panel-style), under Panel style with Refined | On |
 | | [Feel the buttons](#panel-style), under Panel style with Refined | On |
-| | [Missable warnings](#missable-warnings) | On |
-| | [Story markers](#map-tab) | On |
-| | [Hand cursor in battle commands](#hand-cursor) | On |
 | | [Minimal battle windows](#minimal-battle-windows) | Off |
-| | [Side by side](#side-by-side) | Off |
-| | [Swap sides](#side-by-side), under Side by side | Off |
+| | [Hand cursor in battle commands](#hand-cursor) | On |
+| | [Missable warnings](#missable-warnings) | On |
+| | [Enemy Skill alerts](#enemy-skills) | On |
+| | [Story markers](#map-tab) | On |
 | **Single Screen Mode** | [Battle tray](#battle-tray) | On |
 | | [Minimal between turns](#battle-tray), under Battle tray | Off |
 | | [Enemy HP](#enemy-hp) | On |
@@ -2040,11 +2043,13 @@ In the order of the Settings page. The middle column links to the details.
 | | [Battle+](#battle) | Off |
 | | [EXP, AP and Gil](#exp-ap-and-gil) | 1× |
 | | [Save anywhere](#save-anywhere) | Off |
+| **Saves** | [Pick up where you left off](#pick-up-where-you-left-off) | On |
+| | [Steam Cloud saves](#steam-cloud-saves) | Off |
 | **Achievements** | [Steam achievements](#steam-achievements) | Signed out |
 | | [RetroAchievements](#retroachievements) | Signed out |
-| **Saves** | [Steam Cloud saves](#steam-cloud-saves) | Off |
 | **Game files** | [Game files…](#the-main-page) and [Remove game files](#free-up-space) | |
-| **Help** | [Share logs](#report-a-problem) and [Report a problem](#report-a-problem) | |
+| **Get Updates in Your App Store** | [Add FF7Recomp's repo](#from-your-app-store), in the app that builds on the device | |
+| **Help** | [Report a problem](#report-a-problem) and [Share logs](#report-a-problem) | |
 | | [Performance stats](#report-a-problem) | Off |
 | **About** | The version you have | |
 

@@ -10,7 +10,7 @@ import UIKit
 /// Start Normally deletes it. Quitting from the game's ✕ deletes it too: that is the player's
 /// own choice to stop. After a crash it is still there, so it is offered then as well.
 enum ResumeState {
-    /// Settings › Pick up where you left off (on unless turned off).
+    /// Settings › Saves › Pick up where you left off (on unless turned off).
     static let key = "ff7.resumeState"
     static var enabled: Bool { UserDefaults.standard.object(forKey: key) as? Bool ?? true }
 

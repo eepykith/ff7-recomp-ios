@@ -34,7 +34,7 @@ import UIKit
 /// R1 and Select / Start in two rows at its top (clear of a camera mid-height on that edge) and
 /// the d-pad level with OK. Each side keeps room past its buttons to move them. Upright, the panel takes the
 /// whole height between the pad's columns, which stay slim (at most 0.85 of a cluster) so the
-/// panel has the width. Settings › Size and layout edits the TV layout too (its own key, -tv).
+/// panel has the width. Settings › Controls › Size and layout edits the TV layout too (its own key, -tv).
 ///
 /// Where each part goes exactly, and the player's own layout: PadLayout.swift.
 struct PlayLayout {

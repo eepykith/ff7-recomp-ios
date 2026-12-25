@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Which way play may turn, shared by the game and Settings › Size and layout, so the editor
+/// Which way play may turn, shared by the game and Settings › Controls › Size and layout, so the editor
 /// shows the layout play really uses on this screen.
 enum PlayOrientation {
     /// Upright play: on the iPhone Duo, while the hinge is open or half open (closed, the outer
