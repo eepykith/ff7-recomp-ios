@@ -84,7 +84,8 @@ struct TVRootView: View {
                     if let hud = tv.hud {
                         // inside what a TV's overscan may cut
                         let clear = CGRect(x: 0, y: 0, width: width * 0.94, height: width / aspect * 0.94)
-                        BattleHud(state: hud.state, picture: clear).transition(.opacity)
+                        BattleHud(state: hud.state, picture: clear, whole: CGRect(x: 0, y: 0, width: width, height: width / aspect))
+                            .transition(.opacity)
                         if hud.party { PartyHud(state: hud.state, picture: clear).transition(.opacity) }
                     }
                     // over the game's view, not instead of it: the engine draws on underneath

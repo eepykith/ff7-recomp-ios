@@ -274,9 +274,14 @@ struct GameHostView: View {
                         if layout.panel != nil { guideInPanel.toggle() } else { guideFull = true }
                     }, padHidden: trayShown || quietShown || (sideTrayAllowed && sideTray)) { confirmQuit = true }
 
-                    // Enemy HP: with the battle tray up, between turns with Minimal, or the whole battle with Always show
+                    // the pad's buttons, whether or not they show right now
+                    let pad = layout.padItems(shown: PadSettings.shown(padHiddenList),
+                                              adjust: PadSettings.layouts(padLayoutJSON)[layout.padKey] ?? [:])
+                    // Enemy HP: with the battle tray up, between turns with Minimal, or the whole battle with Always show.
+                    // Under Always show the pad can come back at any time: the list keeps clear of it all battle
                     if (trayShown || quietShown || hudAlways) && battleHud && companion.mode == "battle" {
-                        BattleHud(state: companion, picture: fill ? CGRect(origin: .zero, size: geo.size) : layout.picture)
+                        BattleHud(state: companion, picture: fill ? CGRect(origin: .zero, size: geo.size) : layout.picture,
+                                  pad: hudAlways ? pad.map(\.frame) : [])
                             .transition(.opacity)
                     }
                     if let huds, !onTV {
@@ -285,11 +290,11 @@ struct GameHostView: View {
                         let left = max(x0, safe.leading), top = max(layout.picture.minY, safe.top)
                         let clear = CGRect(x: left, y: top, width: min(x1, geo.size.width - safe.trailing) - left,
                                            height: min(layout.picture.maxY, geo.size.height - safe.bottom * 0.5) - top)
-                        BattleHud(state: huds.state, picture: clear).transition(.opacity)
+                        BattleHud(state: huds.state, picture: clear, whole: layout.picture, pad: pad.map(\.frame))
+                            .transition(.opacity)
                         if huds.party {
                             // on a small picture under it, if the pad leaves room there
-                            if let row = layout.partyRow(safe: safe, pad: layout.padItems(
-                                shown: PadSettings.shown(padHiddenList), adjust: PadSettings.layouts(padLayoutJSON)[layout.padKey] ?? [:])) {
+                            if let row = layout.partyRow(safe: safe, pad: pad) {
                                 PartyRow(state: huds.state, row: row).transition(.opacity)
                             } else {
                                 PartyHud(state: huds.state, picture: clear).transition(.opacity)

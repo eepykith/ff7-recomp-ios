@@ -933,7 +933,7 @@ Over the picture:
 
 | Where | What it shows |
 | --- | --- |
-| **Top left** | Each enemy's name and HP bar. The one you're aiming at turns gold. |
+| **Top left**, under the box with a move's name | Each enemy's name and HP bar. The one you're aiming at turns gold. |
 | **Bottom right** | Each party member's name, HP, MP and ATB |
 | **Under a member's ATB** | What's left of **Barrier** (a full shield, red) and **MBarrier** (a half shield, orange), only while they last |
 
@@ -1012,7 +1012,7 @@ How it behaves:
 
 ### Enemy HP
 
-Each enemy's name and HP bar, in the top left corner of the battle. Enemies of the same kind get
+Each enemy's name and HP bar, at the top left of the battle, under the box with a move's name. Enemies of the same kind get
 letters, such as Grunt A and Grunt B, and the one you're aiming at turns gold.
 
 - **Where:** Settings › Single Screen Mode › **Enemy HP**

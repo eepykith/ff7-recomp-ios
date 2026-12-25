@@ -101,3 +101,42 @@ final class PartyRowTests: XCTestCase {
         XCTAssertTrue(row(678, 466, duoOuter, move: [.dpad: PadAdjust(dx: 75, dy: -60)]).2 == nil)
     }
 }
+
+final class BattleHudTests: XCTestCase {
+    private let picture = CGRect(x: 80, y: 0, width: 715, height: 402)
+    private let list = CGRect(x: 90, y: 21, width: 123, height: 78)
+
+    /// Under the game's box with a move's name, which ends 13.2 % down at most, also where the list
+    /// is laid out in a part of the picture.
+    func testUnderTheMoveBox() {
+        XCTAssertGreaterThan(BattleHud.top(list: list, whole: picture), 402 * 0.132)
+        let low = CGRect(x: 0, y: 99, width: 669, height: 376)          // the Duo upright, 16:9
+        XCTAssertGreaterThan(BattleHud.top(list: list.offsetBy(dx: 0, dy: 99), whole: low), 99 + 376 * 0.132)
+    }
+
+    /// A list that starts lower anyway (under a camera) stays there.
+    func testNeverHigher() {
+        XCTAssertEqual(BattleHud.top(list: list.offsetBy(dx: 0, dy: 100), whole: picture), 121)
+    }
+
+    /// Always show brings the pad back between turns: below L1 and Select on a phone.
+    func testClearOfThePad() {
+        for (w, h, safe) in [(874, 402, EdgeInsets(top: 0, leading: 62, bottom: 20, trailing: 62)),
+                             (678, 466, EdgeInsets(top: 0, leading: 84, bottom: 0, trailing: 0)),
+                             (667, 375, EdgeInsets())] as [(CGFloat, CGFloat, EdgeInsets)] {
+            let l = PlayLayout(size: CGSize(width: w, height: h), safe: safe, aspect: 16.0 / 9.0)
+            let pad = l.padItems(shown: Set(PadElement.allCases), adjust: [:]).map(\.frame)
+            XCTAssertFalse(pad.isEmpty)
+            var r = CGRect(x: l.picture.minX + 10, y: l.picture.minY + 20, width: 123, height: 78)
+            r.origin.y = BattleHud.top(list: r, whole: l.picture, pad: pad)
+            XCTAssertFalse(pad.contains { $0.intersects(r) }, "\(w)x\(h)")
+            XCTAssertLessThan(r.maxY, l.picture.maxY)
+        }
+    }
+
+    /// A button moved to where the list can't get under it doesn't push it down the picture.
+    func testAMovedButtonIsLeftBe() {
+        let y = BattleHud.top(list: list, whole: picture, pad: [CGRect(x: 90, y: 60, width: 150, height: 250)])
+        XCTAssertEqual(y, BattleHud.top(list: list, whole: picture))
+    }
+}

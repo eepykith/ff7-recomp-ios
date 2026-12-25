@@ -259,9 +259,10 @@ struct SideTray: View {
     }
 }
 
-/// The enemies' names and HP bars drawn straight over the battle, top left, while the battle
-/// tray is up or with Minimal battle windows (Android's BattleHud, 2.0.20): "Grunt A", "Grunt B" for twins, two columns past
-/// three, gold where the game's hand is while a target is chosen. Not touchable.
+/// The enemies' names and HP bars drawn straight over the battle, top left under the game's box with
+/// a move's name, while the battle tray is up or with Minimal battle windows (Android's BattleHud,
+/// 2.0.20): "Grunt A", "Grunt B" for twins, two columns past three, gold where the game's hand is
+/// while a target is chosen. Not touchable.
 struct BattleHud: View {
     static func hpColor(_ f: Double) -> Color {
         f > 0.5 ? Color(red: 0.48, green: 0.82, blue: 0.48) : f > 0.25 ? Color(red: 0.88, green: 0.69, blue: 0.25) : Color(red: 0.88, green: 0.31, blue: 0.31)
@@ -282,9 +283,27 @@ struct BattleHud: View {
         .frame(width: width, alignment: .leading)
     }
 
+    /// The game's box with a move's name ends 11.3 % down a 4:3 picture, 13.2 % down a 16:9 one.
+    static let boxEnd: CGFloat = 0.14
+
+    /// How far down the screen the list starts: under the box of the whole picture, and under any
+    /// of the pad's buttons that would be over it there (L1 and Select on a phone). `list` is where
+    /// it would go otherwise. Buttons moved so that it would end up low in the picture are left be.
+    static func top(list: CGRect, whole: CGRect, pad: [CGRect] = []) -> CGFloat {
+        var r = list
+        r.origin.y = max(list.minY, whole.minY + whole.height * boxEnd + 2)
+        let y = r.minY
+        for f in pad.sorted(by: { $0.minY < $1.minY }) where f.intersects(r) { r.origin.y = f.maxY + 6 }
+        return r.maxY <= whole.minY + whole.height * 0.75 ? r.minY : y
+    }
+
     let state: CompanionSnapshot
-    /// The game's picture on screen.
+    /// The game's picture on screen, or the part of it that is clear of the corners and camera.
     let picture: CGRect
+    /// All of the picture, where `picture` is a part.
+    var whole: CGRect?
+    /// The pad's buttons that can be on screen with the list.
+    var pad: [CGRect] = []
 
     var body: some View {
         let foes = state.enemies.filter { $0.hp > 0 }
@@ -297,24 +316,29 @@ struct BattleHud: View {
         // on a small picture two columns end before the party's status (PartyHud)
         let size = max(small ? 10 : 12, 32 * s)
         let colW = small ? min(96, (picture.width - PartyHud.smallWidth - 40) / CGFloat(cols)) : max(120, 330 * s)
+        let left = max(10, 28 * s), line = max(2, 5 * s), bar = max(3, 7 * s), gap = max(4, 14 * s)
+        // the room three rows take, however many are left, so the list stays put as they fall
+        let top = Self.top(list: CGRect(x: picture.minX + left, y: picture.minY + max(14, 58 * s), width: colW,
+                                        height: 3 * (size * 1.2 + line + bar + 2) + 2 * gap),
+                           whole: whole ?? picture, pad: pad)
         LazyVGrid(columns: Array(repeating: GridItem(.fixed(colW), spacing: max(12, 34 * s), alignment: .leading), count: cols),
-                  alignment: .leading, spacing: max(4, 14 * s)) {
+                  alignment: .leading, spacing: gap) {
             ForEach(foes.indices, id: \.self) { i in
                 let e = foes[i]
                 let lit = t != nil && (allFoes || t?.cur == e.slot + 3)
                 let f = Double(e.hp) / Double(max(e.mhp, 1))
-                VStack(alignment: .leading, spacing: max(2, 5 * s)) {
+                VStack(alignment: .leading, spacing: line) {
                     Text((lit ? "\u{25B8} " : "") + names[i])
                         .font(.system(size: size, weight: .bold))
                         .foregroundStyle(lit ? Color(red: 1, green: 0.82, blue: 0.29) : .white)
                         .lineLimit(1).minimumScaleFactor(0.7)
                         .shadow(color: .black, radius: 0, x: 1, y: 1)
                         .shadow(color: .black, radius: 1.5)
-                    Self.bar(f, Self.hpColor(f), width: colW, height: max(3, 7 * s))
+                    Self.bar(f, Self.hpColor(f), width: colW, height: bar)
                 }
             }
         }
-        .padding(.leading, max(10, 28 * s)).padding(.top, max(14, 58 * s))
+        .padding(.leading, left).padding(.top, top - picture.minY)
         .frame(width: picture.width, height: picture.height, alignment: .topLeading)
         .offset(x: picture.minX, y: picture.minY)
         .allowsHitTesting(false)
