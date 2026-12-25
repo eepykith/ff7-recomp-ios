@@ -721,6 +721,9 @@ Only Remastered has these:
   the enemy the cursor is on.
 - **Tabs:** a symbol over each name where the panel is tall enough. On a narrow panel two names are
   shorter: **Enemies** for Enemy Info and **Keys** for Key Items.
+- **On a narrow panel**, such as the closed iPhone Duo's with Side by side on: an enemy's name has the line
+  to itself, with only the HP it has left beside its gauge, and Speed and Slow show just the number (**2×**)
+  while they're on.
 
 With Refined and Remastered there are more switches under it, all on at first:
 

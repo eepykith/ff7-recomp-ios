@@ -632,21 +632,51 @@ struct Glow<S: Shape>: View {
     }
 }
 
-/// A member's face filling a place, without a frame.
+/// Where a portrait goes in its frame: the pictures have the face in a different place each, so each
+/// has the middle of its own, and that goes to the middle of what the frame shows.
+enum FacePlace {
+    /// The middle of the face, as parts of the picture's width and height, by savemap character id
+    /// (Portraits.files).
+    static let middles: [CGPoint] = [
+        CGPoint(x: 0.53, y: 0.64), CGPoint(x: 0.42, y: 0.50), CGPoint(x: 0.46, y: 0.55),
+        CGPoint(x: 0.49, y: 0.62), CGPoint(x: 0.45, y: 0.56), CGPoint(x: 0.55, y: 0.61),
+        CGPoint(x: 0.46, y: 0.48), CGPoint(x: 0.64, y: 0.60), CGPoint(x: 0.38, y: 0.60),
+    ]
+
+    /// The picture's rectangle in the frame. `lean`: what a slanted right edge takes away at the
+    /// bottom. `zoom`: how much wider than the frame the picture is at least, which is the room to move
+    /// it; in a tall frame it is wider already. The picture covers the frame, so a face near its edge
+    /// gets as close to the middle as it can. Only a frame more than twice as tall as wide (the turn
+    /// card on the narrowest panel) is not covered to the bottom, or it would show half a face.
+    static func rect(_ id: Int, picture: CGSize, frame: CGSize, lean: CGFloat = 0, zoom: CGFloat) -> CGRect {
+        let across = frame.width / max(picture.width, 1)
+        let fill = max(across * zoom, min(frame.height / max(picture.height, 1), across * 1.5))
+        let w = picture.width * fill, h = picture.height * fill
+        let mid = middles.indices.contains(id) ? middles[id] : CGPoint(x: 0.5, y: 0.5)
+        return CGRect(x: min(0, max(frame.width - w, (frame.width - lean / 2) / 2 - w * mid.x)),
+                      y: h < frame.height ? 0 : min(0, max(frame.height - h, frame.height / 2 - h * mid.y)), width: w, height: h)
+    }
+}
+
+/// A member's face in the middle of a place it fills, without a frame. Whoever uses it cuts it to shape.
 struct RemasterFace: View {
     let member: CompanionSnapshot.Member
-    /// In a wide frame, what part of the picture that doesn't fit is left out above (0: none, all of it below).
-    var down: CGFloat = 0
+    /// See FacePlace.rect.
+    var lean: CGFloat = 0
+    var zoom: CGFloat = 1.14
     @ObservedObject private var portraits = Portraits.shared
     var body: some View {
         ZStack {
             Remaster.ink
             if let img = portraits.face(member.id) {
                 GeometryReader { g in
-                    let over = max(0, g.size.width * img.size.height / max(img.size.width, 1) - g.size.height)
-                    Image(uiImage: LitFaces.image(member.id, img, down: member.hp <= 0)).resizable().interpolation(.high).scaledToFill()
-                        .frame(width: g.size.width, height: g.size.height, alignment: .top)
-                        .offset(y: -over * down)
+                    let r = FacePlace.rect(member.id, picture: img.size, frame: g.size, lean: lean, zoom: zoom)
+                    Image(uiImage: LitFaces.image(member.id, img, down: member.hp <= 0)).resizable().interpolation(.high)
+                        .frame(width: r.width, height: r.height)
+                        .mask {      // ends above the frame's bottom edge: it fades out
+                            LinearGradient(stops: [.init(color: .black, location: 0.72), .init(color: r.maxY < g.size.height - 0.5 ? .clear : .black, location: 1)], startPoint: .top, endPoint: .bottom)
+                        }
+                        .offset(x: r.minX, y: r.minY)
                 }
             } else {
                 LinearGradient(colors: [Remaster.light(member.id).opacity(0.75), Remaster.light(member.id).opacity(0.2)], startPoint: .topLeading, endPoint: .bottomTrailing)
@@ -671,7 +701,7 @@ struct FaceCut: View {
         GeometryReader { g in
             let lean = g.size.height * 0.2, glow = light ?? Remaster.light(member.id)
             ZStack {
-                RemasterFace(member: member)
+                RemasterFace(member: member, lean: lean)
                     .frame(width: g.size.width, height: g.size.height)
                     .clipShape(Leaning(lean: lean, straightLeft: true))
                 if limitReady {

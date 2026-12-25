@@ -332,6 +332,6 @@ private struct HomeFaces: View {
 private struct HomeFace: View {
     let member: HomeGame.Member
     var body: some View {
-        RemasterFace(member: .init(name: member.name, id: member.id, lv: member.lv, hp: member.hp), down: 0.5)
+        RemasterFace(member: .init(name: member.name, id: member.id, lv: member.lv, hp: member.hp), zoom: 1.06)
     }
 }

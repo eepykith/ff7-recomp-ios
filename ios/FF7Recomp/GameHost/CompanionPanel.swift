@@ -323,6 +323,7 @@ extension View {
 /// core's port's bottom screen does.
 struct CompanionPanel: View {
     let state: CompanionSnapshot
+    @Environment(\.remastered) private var remastered
     var reserveTrailing: CGFloat = 0      // room kept free at the top right (the quit and guide buttons)
     var reserveOutside = false            // side by side: the top window ends before the buttons, not under them
     @AppStorage(Missables.enabledKey) private var missablesOn = true
@@ -709,22 +710,24 @@ struct CompanionPanel: View {
     private var enemies: some View {
         GeometryReader { geo in
             let tileW = max(1, (geo.size.width - Self.enemyGap) / 2)
+            let stacked = remastered && RemasterFoe.stacks(state.enemies, width: tileW)
             if state.enemies.count <= 2 {
                 HStack(spacing: Self.enemyGap) {
-                    ForEach(state.enemies, id: \.slot) { e in enemyTile(e).frame(width: tileW) }
+                    ForEach(state.enemies, id: \.slot) { e in enemyTile(e, stacked).frame(width: tileW) }
                     Spacer(minLength: 0)
                 }
             } else {
                 EnemyTicker(count: state.enemies.count, step: tileW + Self.enemyGap, gap: Self.enemyGap) {
                     HStack(spacing: Self.enemyGap) {
-                        ForEach(state.enemies, id: \.slot) { e in enemyTile(e).frame(width: tileW) }
+                        ForEach(state.enemies, id: \.slot) { e in enemyTile(e, stacked).frame(width: tileW) }
                     }
                 }
             }
         }
-        .frame(height: 21)
+        // Remastered's two lines, where a narrow panel needs them, take what the margins leave
+        .frame(height: remastered ? RemasterFoe.stackedHeight : 21)
         .padding(.horizontal, 12)
-        .padding(.vertical, 6)
+        .padding(.vertical, remastered ? 4 : 6)
         .padding(.trailing, reserveOutside ? 0 : reserveTrailing)
         .frame(maxWidth: .infinity, minHeight: 34)
         .ff7Window(.group)
@@ -733,9 +736,9 @@ struct CompanionPanel: View {
 
     private static let enemyGap: CGFloat = 14
 
-    private func enemyTile(_ e: CompanionSnapshot.Enemy) -> some View {
+    private func enemyTile(_ e: CompanionSnapshot.Enemy, _ stacked: Bool) -> some View {
         let teaches = eskillOn && e.hp > 0 && !state.esk.inParty.isEmpty && !EnemySkills.teachable(e, state.esk).isEmpty
-        return Looks { plainTile(e, teaches) } new: { plainTile(e, teaches) } top: { RemasterFoe(enemy: e, teaches: teaches) }
+        return Looks { plainTile(e, teaches) } new: { plainTile(e, teaches) } top: { RemasterFoe(enemy: e, teaches: teaches, stacked: stacked) }
     }
 
     private func plainTile(_ e: CompanionSnapshot.Enemy, _ teaches: Bool) -> some View {
@@ -959,6 +962,7 @@ struct CompanionDeck: View {
     let columns: Int
     let onNote: (String) -> Void
     @Environment(\.refined) private var refined
+    @Environment(\.remastered) private var remastered
 
     private enum Command: Int { case speed = 1, save = 2, load = 3, battles = 4, battlePlus = 5, slow = 6 }
 
@@ -979,6 +983,7 @@ struct CompanionDeck: View {
             let spacing = refined ? 0 : Self.spacing
             let width = (g.size.width - spacing * CGFloat(items.count - 1)) / CGFloat(items.count)
             let size = min(13, max(8, width * 30 / 160))
+            let fit = remastered ? RemasterDeckFit(g.size.width) : nil
             HStack(spacing: spacing) {
                 ForEach(items.indices, id: \.self) { i in
                     let item = items[i]
@@ -986,10 +991,14 @@ struct CompanionDeck: View {
                         Looks { label(item.icon, item.name, on: item.on, size: size) } new: {
                             symbolLabel(item.symbol, item.name, on: item.on, width: width)
                         } top: {
-                            RemasterDeckKey(symbol: item.symbol, name: item.name, on: item.on, width: width, last: i == items.count - 1)
+                            // shared out by the words: "3×" alone, its symbol says the rest
+                            RemasterDeckKey(symbol: item.symbol, name: fit == nil || !item.name.hasSuffix("×") ? item.name : String(item.name.split(separator: " ").last ?? ""),
+                                            on: item.on, width: width, last: i == items.count - 1, size: fit?.size)
                         }
                     }
                     .buttonStyle(DeckButtonStyle())
+                    .frame(width: fit?.widths[i])
+                    .accessibilityLabel(item.name)
                     .accessibilityAddTraits(refined && item.on ? .isSelected : [])
                 }
             }

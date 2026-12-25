@@ -590,24 +590,47 @@ struct RemasterHeader: View {
     }
 }
 
-/// An enemy at the top of the panel: name and HP over its gauge.
+/// An enemy at the top of the panel: name and HP over its gauge. `stacked`, where the two don't fit
+/// side by side: the name has the line to itself, and the HP left stands at the gauge's end.
 struct RemasterFoe: View {
     let enemy: CompanionSnapshot.Enemy
     let teaches: Bool
+    var stacked = false
+    static let stackedHeight: CGFloat = 25
+
+    /// Whether these enemies need `stacked` in tiles this wide. By their full HP, so that it doesn't
+    /// change with every hit.
+    static func stacks(_ enemies: [CompanionSnapshot.Enemy], width: CGFloat) -> Bool {
+        enemies.contains { e in
+            let digits = CGFloat("\(e.mhp)".count)
+            return width - digits * 13 - 22 < WordWidth.of(e.name, 12, .bold) * 0.75
+        }
+    }
+
     var body: some View {
-        VStack(spacing: 2) {
+        VStack(spacing: stacked ? 1 : 2) {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 if teaches {
                     Image(systemName: "sparkles").font(.system(size: 10, weight: .bold)).foregroundStyle(EnemySkills.tint).accessibilityLabel("Has an Enemy Skill to learn")
                 }
-                Text(enemy.name.isEmpty ? "#\(enemy.slot)" : enemy.name).font(.system(size: 12, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
-                Spacer(minLength: 4)
-                Text("\(Text(verbatim: "\(enemy.hp)").font(.figure(13)))\(Text(verbatim: "/\(enemy.mhp)").font(.figure(10, .semibold)).foregroundStyle(Remaster.soft))").lineLimit(1).fixedSize()
+                Text(enemy.name.isEmpty ? "#\(enemy.slot)" : enemy.name).font(.system(size: 12, weight: .bold)).lineLimit(1).minimumScaleFactor(stacked ? 0.6 : 0.7)
+                Spacer(minLength: stacked ? 0 : 4)
+                if !stacked {
+                    Text("\(Text(verbatim: "\(enemy.hp)").font(.figure(13)))\(Text(verbatim: "/\(enemy.mhp)").font(.figure(10, .semibold)).foregroundStyle(Remaster.soft))").lineLimit(1).fixedSize()
+                }
             }
-            .frame(height: 15)
+            .frame(height: stacked ? 14 : 15)
             .opacity(enemy.hp > 0 ? 1 : 0.45)
-            RemasterGauge(fraction: Double(enemy.hp) / Double(max(1, enemy.mhp)), colors: Remaster.foe, height: 5, trail: true)
+            HStack(spacing: 5) {
+                RemasterGauge(fraction: Double(enemy.hp) / Double(max(1, enemy.mhp)), colors: Remaster.foe, height: 5, trail: true)
+                if stacked {
+                    Text(verbatim: "\(enemy.hp)").font(.figure(12)).lineLimit(1).fixedSize().frame(height: 10)
+                        .opacity(enemy.hp > 0 ? 1 : 0.45)
+                        .accessibilityLabel("\(enemy.hp) of \(enemy.mhp) HP")
+                }
+            }
         }
+        .frame(height: Self.stackedHeight)
     }
 }
 
@@ -690,20 +713,44 @@ extension PanelTab {
     }
 }
 
+/// How the bottom row is shared out where seven equal keys are too narrow for their words: by the words,
+/// all in one size, and none narrower than a finger needs. Worked out from the names the keys have
+/// when nothing is on, so that they stay where they are.
+@MainActor struct RemasterDeckFit {
+    static let names = ["Switch", "Save", "Load", "Speed", "Slow", "No battles", "Battle+"]
+    let size: CGFloat
+    let widths: [CGFloat]
+
+    /// nil: equal keys are wide enough.
+    init?(_ width: CGFloat) {
+        let n = CGFloat(Self.names.count), equal = width / n
+        guard equal > 0, WordWidth.of("No battles", 9.5, .semibold) * 0.85 > equal - 4 else { return nil }
+        let words = Self.names.map { WordWidth.of($0, 8.5, .semibold) / 8.5 }, least = min(28, equal)
+        // room around each word, more at the row's two ends, for the window's frame
+        func shared(_ s: CGFloat) -> [CGFloat] { words.indices.map { max(least, words[$0] * s + ($0 == 0 || $0 == words.count - 1 ? 9 : 5)) } }
+        var s: CGFloat = 9.5
+        while s > 6, shared(s).reduce(0, +) > width { s -= 0.1 }
+        let w = shared(s), rest = (width - w.reduce(0, +)) / n
+        size = s; widths = w.map { $0 + rest }
+    }
+}
+
 /// A key of the panel's bottom row (CompanionDeck): on, it is lit from below in gold.
 struct RemasterDeckKey: View {
     let symbol: String, name: String
     let on: Bool
     let width: CGFloat
     let last: Bool
+    /// The words' size where the row is shared out by them (RemasterDeckFit).
+    var size: CGFloat?
     var body: some View {
         VStack(spacing: 3) {
             Image(systemName: symbol).font(.system(size: min(18, max(14, width * 0.31)), weight: .semibold)).frame(height: 18)
                 .foregroundStyle(on ? Remaster.gold : .white).accessibilityHidden(true)
-            Text(name).font(.system(size: min(11.5, max(9.5, width * 0.18)), weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+            Text(name).font(.system(size: size ?? min(11.5, max(9.5, width * 0.18)), weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
                 .foregroundStyle(on ? Remaster.gold : Remaster.soft)
         }
-        .padding(.horizontal, 2)
+        .padding(.horizontal, size == nil ? 2 : 1)
         .frame(maxWidth: .infinity, minHeight: CompanionDeck.rowHeight)
         .background {
             if on {
