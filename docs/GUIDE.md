@@ -692,7 +692,7 @@ How the status panel, the [battle tray](#battle-tray) and the [side tray](#side-
 is in the same place and works the same way in all three styles.
 
 - **Where:** Settings › Status panel › **Panel style**
-- **Starts as:** Classic
+- **Starts as:** Remastered. If you picked a style before, yours stays.
 
 | Style | What it looks like |
 | --- | --- |
@@ -700,7 +700,8 @@ is in the same place and works the same way in all three styles.
 | **Refined** | Flat dark surfaces, larger numbers, symbols on the buttons, a coloured dot for each spell's element, and portraits on the party's cards |
 | **Remastered** | The game's windows as a new version of it would have them: shaded blue glass in a metal frame, portraits lit in each character's colour, slanted gauges, and each command in its own colour with a large symbol |
 
-The rest of this guide describes Classic. Where Refined and Remastered show it differently:
+The rest of this guide describes Classic, and most of its pictures show it. Where Refined and Remastered
+show it differently:
 
 - **Switched on:** gold on a gold tint, in place of a gold outline.
 - **Whose turn it is:** a solid green card, which doesn't pulse.
@@ -2050,7 +2051,7 @@ middle column links to the details.
 | | [Appearance](#light-or-dark-app): System, Light or Dark | System |
 | **Status panel** | [Side by side](#side-by-side) | Off |
 | | [Swap sides](#side-by-side), under Side by side | Off |
-| | [Panel style](#panel-style) | Classic |
+| | [Panel style](#panel-style) | Remastered |
 | | [Rolling numbers](#panel-style), under Panel style with Refined or Remastered | On |
 | | [Moving light](#panel-style), under Panel style with Remastered | On |
 | | [Feel the buttons](#panel-style), under Panel style with Refined or Remastered | On |

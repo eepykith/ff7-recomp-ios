@@ -85,7 +85,7 @@ struct GameHostView: View {
     @State private var missablesHere = false
     @AppStorage(Missables.enabledKey) private var missablesOn = true
     /// Settings › Status panel › Panel style (RefinedLook.swift).
-    @AppStorage(PanelLook.key) private var panelStyle = PanelLook.classic
+    @AppStorage(PanelLook.key) private var panelStyle = PanelLook.standard
     /// TV mode: a TV is connected; the game plays there and this screen keeps the panel and pad.
     @ObservedObject private var tv = TVScreen.shared
 

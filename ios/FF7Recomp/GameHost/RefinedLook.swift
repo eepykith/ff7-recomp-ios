@@ -9,6 +9,8 @@ import UIKit
 enum PanelLook: String, CaseIterable, Identifiable {
     case classic, refined, remastered
     static let key = "ff7.panelStyle"
+    /// Until the player picks one.
+    static let standard = PanelLook.remastered
     /// With Refined and Remastered: HP and MP roll to their new figure, and a light tap is felt on
     /// the buttons.
     static let rollingKey = "ff7.panelRolling"
@@ -126,7 +128,7 @@ enum PanelTaps {
     @MainActor private static let generator = UIImpactFeedbackGenerator(style: .light)
     @MainActor static func tap() {
         let d = UserDefaults.standard
-        guard d.string(forKey: PanelLook.key).flatMap(PanelLook.init) ?? .classic != .classic,
+        guard d.string(forKey: PanelLook.key).flatMap(PanelLook.init) ?? .standard != .classic,
               d.object(forKey: PanelLook.tapsKey) as? Bool ?? true else { return }
         generator.impactOccurred()
     }

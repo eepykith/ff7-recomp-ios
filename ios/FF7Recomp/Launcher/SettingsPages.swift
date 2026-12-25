@@ -144,7 +144,7 @@ struct DisplaySettingsView: View {
 struct StatusPanelSettingsView: View {
     @AppStorage(GameOptions.Key.sideBySide) private var sideBySide = false
     @AppStorage(GameOptions.Key.swapSides) private var swapSides = false
-    @AppStorage(PanelLook.key) private var panelStyle = PanelLook.classic
+    @AppStorage(PanelLook.key) private var panelStyle = PanelLook.standard
     @AppStorage(PanelLook.rollingKey) private var panelRolling = true
     @AppStorage(PanelLook.tapsKey) private var panelTaps = true
     @AppStorage(PanelLook.motionKey) private var panelMotion = true
