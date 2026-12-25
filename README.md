@@ -256,11 +256,16 @@ Turn it on in Settings › Single Screen Mode. [More →](docs/GUIDE.md#battle-t
 
 <p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/minimal-between-turns.gif" alt="Tifa's Attack is picked in the battle tray; then the tray drops and the whole battle shows, with the enemy's HP at the top left and the party's HP, MP and ATB small at the bottom right, until the Custom Sweeper falls" width="640"></p>
 
-### Minimal battle windows
+### Choose what shows over the game
 
-The same with the status panel on screen: the panel has the commands, so the game's own battle windows
-can stay off the picture. Turn it on in Settings › Status panel.
-[More →](docs/GUIDE.md#minimal-battle-windows)
+Settings › **Game screen** has a page for each way to play: upright, Side by side, Single Screen Mode and
+on a TV. Switch the game's battle windows, the enemies' names and HP, the party's information and more on
+or off, or tap them in the picture. Nothing changes until you flip a switch.
+[More →](docs/GUIDE.md#what-shows-over-the-game)
+
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/game-screen.gif" alt="The Game screen page for playing upright, on an iPhone Duo: taps on the picture of a battle switch off the game's windows, the enemies' HP and the party's information, then bring the windows back" width="420"> <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/game-screen.jpg" alt="Settings, Game screen: Upright with the status panel, Side by side, Single Screen Mode and On a TV, each with a small picture of a battle" width="420"></p>
+
+With the game's battle windows off, the panel has the commands and you see the whole battle:
 
 <p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/minimal-battle-windows.png" alt="On an iPhone Duo: the battle without the game's own windows, the enemies' HP at the top left, the party's HP, MP and ATB at the bottom right, and the commands on the status panel below" width="480"></p>
 
@@ -277,7 +282,7 @@ joined. Tap a materia for its level, the AP to the next one, its spells and what
 Settings is now a short menu with a page for each group, instead of one long list.
 [More →](docs/GUIDE.md#every-setting)
 
-<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/settings-pages.png" alt="The new Settings: a short menu with Display, Status panel, Single Screen Mode, Controls, Sound and more, and the Status panel page" width="480"></p>
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/settings-pages.png" alt="The new Settings: a short menu with Display, Game screen, Status panel, Single Screen Mode, Controls, Sound and more, and the Status panel page" width="480"></p>
 
 ### Also new
 
@@ -729,10 +734,9 @@ Tried another mod? [Tell us how it went](https://github.com/eepykith/ff7-recomp-
 
 | Area | Status |
 | --- | --- |
-| Remastered (1.3) | Tried in the simulator only, not on a device or a real TV yet; battery use not measured |
-| Main page (1.3) | Tried in the simulator only, not on a device yet |
+| Remastered (1.3) | Not seen on a real TV yet; battery use not measured |
 | Settings pages (1.3) | Not seen on an iPad yet |
-| Minimal battle windows (1.3) | Not tried on a real TV yet, nor confirmed with mods that move the game's battle windows |
+| Game screen (1.3) | Not tried on a real TV yet, nor confirmed with mods that move the game's battle windows. Enemy Skill note and achievement banner switches not tried in play |
 | Controller hotkeys (1.2) | Not tried with a physical controller yet |
 | Distribution certificates (1.2) | Can't build on the device; use the Mac or Windows Builder. An IPA from the Builder hasn't been confirmed with one yet |
 | TV mode (1.1) | Tried on an iPhone Duo only |
