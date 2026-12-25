@@ -15,6 +15,24 @@ enum WhatsNew {
     }
 
     static let notes: [String: [Point]] = [
+        "1.3": [
+            Point(symbol: "play.circle.fill", tint: .green, title: "Auto battle",
+                  detail: "The party attacks and uses its Limits by itself. Switch it on in the Extras tab or the side tray; your own presses always come first."),
+            Point(symbol: "mappin.and.ellipse", tint: .orange, title: "Where to go next",
+                  detail: "The world map marks every place and names those you've visited, and a yellow marker shows where the story goes on. Settings › Status panel › Story markers turns it off."),
+            Point(symbol: "rectangle.bottomhalf.inset.filled", tint: .blue, title: "Minimal between turns",
+                  detail: "Settings › Single Screen Mode: the battle tray and the game's battle windows go away while nobody is choosing, so you see the whole battle."),
+            Point(symbol: "rectangle.split.2x1.fill", tint: .teal, title: "Minimal battle windows",
+                  detail: "Settings › Status panel: while the panel has the commands, the game's own battle windows stay off the picture."),
+            Point(symbol: "paintpalette.fill", tint: .purple, title: "A Refined look",
+                  detail: "Settings › Status panel › Panel style gives the panel and the trays flat dark surfaces and larger numbers. Classic is still there."),
+            Point(symbol: "link", tint: .pink, title: "Your materia, slot by slot",
+                  detail: "The Materia tab shows weapon and armor slots with their links. Tap a materia for its level, spells and partner."),
+            Point(symbol: "gearshape.fill", tint: .indigo, title: "Settings in pages",
+                  detail: "A short menu, with a page for each group. Appearance is under Display now, and Pick up where you left off under Saves."),
+            Point(symbol: "wrench.and.screwdriver.fill", tint: .gray, title: "Fixes",
+                  detail: "The D-pad staying pressed after a battle tap, the camera after loading a save state taken in battle, a crash at a movie, and more."),
+        ],
         "1.2": [
             Point(symbol: "sparkles", tint: .green, title: "Enemy Skill alerts",
                   detail: "With E.Skill materia in your party, a note says when an enemy has a skill you don't know yet, and the status panel marks it. Extras › Enemy Skills lists all 24."),
