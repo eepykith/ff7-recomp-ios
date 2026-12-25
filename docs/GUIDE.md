@@ -199,15 +199,33 @@ instead, with **What's New**.
 
 ### The main page
 
+The top of the main page shows where you are in the game, in a window with the same colours as your
+game's own windows (you change those in the game's Config menu): who's in the party with their level
+and HP, the place, the play time and your gil.
+
+| What the window says | What it means |
+| --- | --- |
+| **Where you left off** | FF7Recomp [kept your place](#pick-up-where-you-left-off) when it last left the screen. **Continue** goes straight back there. |
+| **Last save** | Your newest save in the game. **Play** opens the game's title screen: pick Continue there. |
+| **Your story starts here** | You have no saves yet. **Play** opens the title screen: pick New Game. |
+
 | On the main page | What it's for |
 | --- | --- |
-| **Play** | Starts the game. With Steam Cloud saves on, it syncs your saves first. |
+| **Play** or **Continue** | Starts the game. With Steam Cloud saves on, it syncs your saves first. |
+| **Start at the title screen** | Shows with **Continue**. Starts the game as usual, and deletes the place that was kept. It asks first. |
+| **Mods** | Download mods, put them in order and switch between sets of them. It says how many are on, and in which profile. Locked until your game files are confirmed. See [Mods](#mods). |
+| **Achievements** | Sign in to Steam or RetroAchievements. See [Achievements](#achievements). |
+| **Saves** | Picking up where you left off, and Steam Cloud. See [Saving](#saving). |
+| **User guide** | This guide |
+| **Settings** | Everything else |
 | **Game files** | Shows whether your game files are here and checked, and which version of the game is built in |
-| **Mods** | Download mods, put them in order and switch between sets of them. Locked until your game files are confirmed. See [Mods](#mods). |
-| **Settings** | Everything else, this guide included |
-| **Builder Update Available** | Shows only when a newer version is out. See [Updates](#updates). |
+| **Update Available** or **Builder Update Available** | Shows only when a newer version is out. See [Updates](#updates). |
 
-<p align="center"><img src="screenshots/home.jpg" alt="The main page on an iPhone Duo: the game's picture with the Play button, then Game files, Mods and Settings" width="420"></p>
+Achievements, Saves, User guide and Game files are in Settings too.
+
+<p align="center"><img src="media/1.3/home.jpg" alt="The main page on an iPhone Duo: the FINAL FANTASY VII logo over Midgar, a window with Cloud, Aerith and Tifa where the game was left on the world map, a green Continue button, and tiles for Mods, Achievements, Saves, User guide, Settings and Game files" width="420"></p>
+
+With the device sideways, the tiles are to the right of the window.
 
 ### Set things up before you play
 
@@ -256,7 +274,7 @@ it.
 
 > [!TIP]
 > iOS can close any app that has been in the background for a while. FF7Recomp keeps your place
-> when it leaves the screen, and Play offers to [pick up where you left off](#pick-up-where-you-left-off).
+> when it leaves the screen, and the main page offers to [pick up where you left off](#pick-up-where-you-left-off).
 
 ---
 
@@ -340,7 +358,7 @@ The game loads only when FF7Recomp starts, so the screen shows two steps:
 
 <p align="center"><img src="media/1.0/built.png" alt="Built: two steps before you can play, Close FF7Recomp and open it again, with a blue Close FF7Recomp button (iPhone Duo)" width="360"></p>
 
-The main page then has **Play**, **Mods** and **Settings**, as after any install.
+[The main page](#the-main-page) then has **Play**, as after any install.
 
 ### If the build stops
 
@@ -1220,13 +1238,13 @@ Without this, everything since your last save point would be lost.
 - **When it saves:** each time FF7Recomp leaves the screen: going Home, opening the app switcher,
   locking the device, or pulling down Control Center. It saves in its own slot, not one of the ten,
   and shows no message. It doesn't save on the title screen or while a movie is playing.
-- **Next time you tap Play:** if that save is there, you're asked **Continue where you left off?**,
-  with the place, the play time and when it was saved.
+- **Next time you open FF7Recomp:** if that save is there, [the main page](#the-main-page) says
+  **Where you left off**, with your party, the place, the play time and how long ago it was.
 
 | Button | What happens |
 | --- | --- |
 | **Continue** | The game starts and goes straight back to where you were |
-| **Start Normally** | The game starts as usual, and that save is deleted |
+| **Start at the title screen** | It asks first. The game then starts as usual, and that save is deleted. Your saves in the game stay. |
 
 Quitting with **✕ › Quit** deletes it too, because you chose to stop. If the app closes
 unexpectedly, the save from the last time it left the screen is still offered.
@@ -1516,7 +1534,8 @@ ran**, or that it was off and why.
 - **Where:** Settings › Display › **Appearance**: System, Light or Dark
 - **Starts as:** System, which follows the device
 
-It changes FF7Recomp's own pages, not the game.
+It changes FF7Recomp's own pages, such as Settings and Mods. The main page is always dark, and the game
+stays as it is.
 
 ### Save battery and heat
 

@@ -70,5 +70,6 @@ enum ResumeState {
 
     static func discard(_ paths: AppPaths) {
         try? FileManager.default.removeItem(at: file(paths))
+        try? FileManager.default.removeItem(at: ResumeParty.file(paths))
     }
 }

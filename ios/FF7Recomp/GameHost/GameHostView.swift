@@ -738,11 +738,13 @@ struct GameHostView: View {
     /// while the game is already stopped (a call, the guide, a report: it could not reach its
     /// next frame), nor twice within 15 s (Control Center pulled down and up again).
     private func saveResumeState() {
+        let now = CompanionSnapshot.read()
         guard ResumeState.enabled, booted, !quitting, !resumeHold, resumeCover == nil, ff7_platform_paused() == 0,
-              ["field", "world", "battle", "menu"].contains(CompanionSnapshot.read().mode),   // a game going, not the title
+              ["field", "world", "battle", "menu"].contains(now.mode),   // a game going, not the title
               Date().timeIntervalSince(lastResumeSave) > 15 else { return }
         lastResumeSave = Date()
         ff7_ios_resume_save()
+        ResumeParty.keep(now)   // who is there, for the home screen
         guard ff7_ios_savestate_status() == 2 else { return }
         resumeHold = true
         Task {

@@ -133,7 +133,7 @@ struct DisplaySettingsView: View {
             } header: {
                 Text("Appearance")
             } footer: {
-                Text("System follows your \(Device.name)'s light or dark setting. It changes FF7Recomp's own pages, not the game.")
+                Text("System follows your \(Device.name)'s light or dark setting. It changes FF7Recomp's own pages. The main page is always dark, and the game stays as it is.")
             }
         }
         .navigationTitle("Display")
@@ -388,7 +388,7 @@ struct SavesSettingsView: View {
         Form {
             Section {
                 Toggle(isOn: $resumeState) {
-                    info("Pick up where you left off", "When FF7Recomp leaves the screen (Home, the app switcher, locking the \(Device.name)), the game makes a save state. If iOS closes the app while it's away, Play offers to continue from there. Quitting from the game's ✕ deletes it.")
+                    info("Pick up where you left off", "When FF7Recomp leaves the screen (Home, the app switcher, locking the \(Device.name)), the game makes a save state. If iOS closes the app while it's away, the main page shows where you were, with Continue. Quitting from the game's ✕ deletes it.")
                 }
             }
 

@@ -37,7 +37,7 @@
   "level": 3,
   "chapter": "First start",
   "words": [],
-  "text": "Play: Starts the game. With Steam Cloud saves on, it syncs your saves first. Game files: Shows whether your game files are here and checked, and which version of the game is built in. Mods: Download mods, put them in order and switch between sets of them. Locked until your game files are confirmed. See Mods. Settings: Everything else, this guide included. Builder Update Available: Shows only when a newer version is out. See Updates."
+  "text": "The top of the main page shows where you are in the game, in a window with the same colours as your game's own windows (you change those in the game's Config menu): who's in the party with their level and HP, the place, the play time and your gil. Where you left off: FF7Recomp kept your place when it last left the screen. Continue goes straight back there. Last save: Your newest save in the game. Play opens the game's title screen: pick Continue there. Your story starts here: You have no saves yet. Play opens the title screen: pick New Game. Play or Continue: Starts the game. With Steam Cloud saves on, it syncs your saves first. Start at the title screen: Shows with Continue. Starts the game as usual, and deletes the place that was kept. It asks first. Mods: Download mods, put them in order and switch between sets of them. It says how many are on, and in which profile. Locked until your game files are confirmed. See Mods. Achievements: Sign in to Steam or RetroAchievements. See Achievements. Saves: Picking up where you left off, and Steam Cloud. See Saving. User guide: This guide. Settings: Everything else. Game files: Shows whether your game files are here and checked, and which version of the game is built in. Update Available or Builder Update Available: Shows only when a newer version is out. See Updates. Achievements, Saves, User guide and Game files are in Settings too. With the device sideways, the tiles are to the right of the window."
  },
  {
   "id": "set-things-up-before-you-play",
@@ -78,7 +78,7 @@
    "Calls",
    "Pause"
   ],
-  "text": "There's no pause button to look for: the game pauses by itself, with its sound, whenever you leave it. You go home, switch apps, open Control Center or lock the device: Pauses, and goes on where it was when you come back. A call comes in, or Siri or an alarm takes the sound: Pauses until it's over. Another app plays sound over the game, such as a floating video: Pauses, and goes on once that sound stops. You open the guide reader full screen: Pauses until you close it. iOS can close any app that has been in the background for a while. FF7Recomp keeps your place when it leaves the screen, and Play offers to pick up where you left off."
+  "text": "There's no pause button to look for: the game pauses by itself, with its sound, whenever you leave it. You go home, switch apps, open Control Center or lock the device: Pauses, and goes on where it was when you come back. A call comes in, or Siri or an alarm takes the sound: Pauses until it's over. Another app plays sound over the game, such as a floating video: Pauses, and goes on once that sound stops. You open the guide reader full screen: Pauses until you close it. iOS can close any app that has been in the background for a while. FF7Recomp keeps your place when it leaves the screen, and the main page offers to pick up where you left off."
  },
  {
   "id": "build-the-game-on-your-device",
@@ -141,7 +141,7 @@
   "level": 3,
   "chapter": "Build the game on your device",
   "words": [],
-  "text": "The game loads only when FF7Recomp starts, so the screen shows two steps: Tap Close FF7Recomp. Open FF7Recomp again from the Home Screen, then tap Continue. The main page then has Play, Mods and Settings, as after any install."
+  "text": "The game loads only when FF7Recomp starts, so the screen shows two steps: Tap Close FF7Recomp. Open FF7Recomp again from the Home Screen, then tap Continue. The main page then has Play, as after any install."
  },
  {
   "id": "if-the-build-stops",
@@ -659,7 +659,7 @@
   "level": 4,
   "chapter": "Saving",
   "words": [],
-  "text": "iOS can close FF7Recomp while it's in the background, for example when another app needs the memory. Without this, everything since your last save point would be lost. Where: Settings › Saves › Pick up where you left off (on unless you turn it off). When it saves: each time FF7Recomp leaves the screen: going Home, opening the app switcher, locking the device, or pulling down Control Center. It saves in its own slot, not one of the ten, and shows no message. It doesn't save on the title screen or while a movie is playing. Next time you tap Play: if that save is there, you're asked Continue where you left off?, with the place, the play time and when it was saved. Continue: The game starts and goes straight back to where you were. Start Normally: The game starts as usual, and that save is deleted. Quitting with ✕ › Quit deletes it too, because you chose to stop. If the app closes unexpectedly, the save from the last time it left the screen is still offered."
+  "text": "iOS can close FF7Recomp while it's in the background, for example when another app needs the memory. Without this, everything since your last save point would be lost. Where: Settings › Saves › Pick up where you left off (on unless you turn it off). When it saves: each time FF7Recomp leaves the screen: going Home, opening the app switcher, locking the device, or pulling down Control Center. It saves in its own slot, not one of the ten, and shows no message. It doesn't save on the title screen or while a movie is playing. Next time you open FF7Recomp: if that save is there, the main page says Where you left off, with your party, the place, the play time and how long ago it was. Continue: The game starts and goes straight back to where you were. Start at the title screen: It asks first. The game then starts as usual, and that save is deleted. Your saves in the game stay. Quitting with ✕ › Quit deletes it too, because you chose to stop. If the app closes unexpectedly, the save from the last time it left the screen is still offered."
  },
  {
   "id": "when-a-state-cant-be-saved-or-loaded",
@@ -917,7 +917,7 @@
   "words": [
    "Dark mode"
   ],
-  "text": "Where: Settings › Display › Appearance: System, Light or Dark. Starts as: System, which follows the device. It changes FF7Recomp's own pages, not the game."
+  "text": "Where: Settings › Display › Appearance: System, Light or Dark. Starts as: System, which follows the device. It changes FF7Recomp's own pages, such as Settings and Mods. The main page is always dark, and the game stays as it is."
  },
  {
   "id": "save-battery-and-heat",

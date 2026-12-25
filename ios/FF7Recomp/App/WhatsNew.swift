@@ -135,6 +135,8 @@ struct FeatureRow: View {
     let tint: Color
     let title: String
     let detail: String
+    /// The detail's colour (on a coloured ground, grey is hard to read).
+    var soft: Color = .secondary
 
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
@@ -144,7 +146,7 @@ struct FeatureRow: View {
                 .frame(width: 30)
             VStack(alignment: .leading, spacing: 3) {
                 Text(title).font(.headline)
-                Text(detail).font(.subheadline).foregroundStyle(.secondary)
+                Text(detail).font(.subheadline).foregroundStyle(soft)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

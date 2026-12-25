@@ -335,7 +335,7 @@ struct RemasterGauge: View {
     }
 }
 
-private extension CAFrameRateRange {
+extension CAFrameRateRange {
     /// Enough for light and a hand, whatever the game runs at.
     static let panel = CAFrameRateRange(minimum: 20, maximum: 40, preferred: 30)
 }
@@ -635,14 +635,18 @@ struct Glow<S: Shape>: View {
 /// A member's face filling a place, without a frame.
 struct RemasterFace: View {
     let member: CompanionSnapshot.Member
+    /// In a wide frame, what part of the picture that doesn't fit is left out above (0: none, all of it below).
+    var down: CGFloat = 0
     @ObservedObject private var portraits = Portraits.shared
     var body: some View {
         ZStack {
             Remaster.ink
             if let img = portraits.face(member.id) {
                 GeometryReader { g in
+                    let over = max(0, g.size.width * img.size.height / max(img.size.width, 1) - g.size.height)
                     Image(uiImage: LitFaces.image(member.id, img, down: member.hp <= 0)).resizable().interpolation(.high).scaledToFill()
                         .frame(width: g.size.width, height: g.size.height, alignment: .top)
+                        .offset(y: -over * down)
                 }
             } else {
                 LinearGradient(colors: [Remaster.light(member.id).opacity(0.75), Remaster.light(member.id).opacity(0.2)], startPoint: .topLeading, endPoint: .bottomTrailing)
