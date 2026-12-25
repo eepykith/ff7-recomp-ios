@@ -7,6 +7,8 @@ struct CompanionSnapshot: Decodable, Equatable {
         var name = "", id = -1, lv = 0, hp = 0, mhp = 1, mp = 0, mmp = 1, limit = 0, limlv = 1, atb = -1
         /// In battle: a command is chosen and waits its turn (ATB full, out of the game's ready line).
         var queued = false
+        /// In battle: what is left of Barrier and MBarrier, 0...1 (0 without one).
+        var barrier = 0.0, mbarrier = 0.0
         /// Equipped weapon, armor and accessory names, and the materia in them.
         var wpn = "", arm = "", acc = ""
         var mat: [Materia] = []
@@ -153,7 +155,7 @@ struct CompanionSnapshot: Decodable, Equatable {
 }
 
 extension CompanionSnapshot.Member {
-    private enum CodingKeys: String, CodingKey { case name, id, lv, hp, mhp, mp, mmp, limit, limlv, atb, queued, wpn, arm, acc, mat, ws, `as` }
+    private enum CodingKeys: String, CodingKey { case name, id, lv, hp, mhp, mp, mmp, limit, limlv, atb, queued, bar, mbar, wpn, arm, acc, mat, ws, `as` }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
@@ -167,6 +169,8 @@ extension CompanionSnapshot.Member {
         limlv = try c.decodeIfPresent(Int.self, forKey: .limlv) ?? 1
         atb = try c.decodeIfPresent(Int.self, forKey: .atb) ?? -1
         queued = (try c.decodeIfPresent(Int.self, forKey: .queued) ?? 0) != 0
+        barrier = min(1, Double(try c.decodeIfPresent(Int.self, forKey: .bar) ?? 0) / 254)
+        mbarrier = min(1, Double(try c.decodeIfPresent(Int.self, forKey: .mbar) ?? 0) / 254)
         wpn = try c.decodeIfPresent(String.self, forKey: .wpn) ?? ""
         arm = try c.decodeIfPresent(String.self, forKey: .arm) ?? ""
         acc = try c.decodeIfPresent(String.self, forKey: .acc) ?? ""

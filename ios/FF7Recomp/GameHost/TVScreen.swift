@@ -30,6 +30,8 @@ final class TVScreen: ObservableObject {
     /// The play view's achievement and Enemy Skill banners, shown here with the picture.
     @Published var unlocked: (name: String, points: Int)?
     @Published var eskillNote: String?
+    /// Minimal battle windows: the enemies' HP and the party's small status go over the picture here.
+    @Published var hud: BattleHuds?
 
     /// Whether the game's picture is on the TV now.
     var playsOnTV: Bool { connected && gameOpen }
@@ -79,6 +81,12 @@ struct TVRootView: View {
                     let width = min(geo.size.width, geo.size.height * aspect)
                     MetalSurfaceView(onTV: true)
                         .frame(width: width, height: width / aspect)
+                    if let hud = tv.hud {
+                        // inside what a TV's overscan may cut
+                        let clear = CGRect(x: 0, y: 0, width: width * 0.94, height: width / aspect * 0.94)
+                        BattleHud(state: hud.state, picture: clear).transition(.opacity)
+                        if hud.party { PartyHud(state: hud.state, picture: clear).transition(.opacity) }
+                    }
                     // over the game's view, not instead of it: the engine draws on underneath
                     if let cover = tv.resumeCover {
                         ResumeCoverFace(info: cover.info, art: cover.art, onTV: true)
@@ -115,6 +123,8 @@ struct TVRootView: View {
             .animation(.easeOut(duration: 0.35), value: tv.resumeCover == nil)
             .animation(.spring(duration: 0.4), value: tv.unlocked?.name)
             .animation(.spring(duration: 0.4), value: tv.eskillNote)
+            .animation(.easeInOut(duration: 0.25), value: tv.hud == nil)
+            .animation(.easeInOut(duration: 0.25), value: tv.hud?.party)
         }
         .ignoresSafeArea()
     }

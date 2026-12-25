@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 @testable import FF7Recomp
 
@@ -31,5 +32,72 @@ final class TrayTurnsTests: XCTestCase {
         XCTAssertFalse(t.up(choosing: false, auto: true, now: 0.9))
         XCTAssertFalse(t.up(choosing: true, auto: true, now: 5))
         XCTAssertTrue(t.up(choosing: true, auto: true, now: 6.3))
+    }
+}
+
+final class PanelWindowsTests: XCTestCase {
+    /// The game's windows go only while the panel shows what they do.
+    func testHiddenOnlyWhileThePanelShowsTheSame() {
+        for choosing in [false, true] {
+            XCTAssertTrue(PanelWindows.hidden(tab: .auto, guideOpen: false, choosing: choosing))
+            XCTAssertEqual(PanelWindows.hidden(tab: .enemies, guideOpen: false, choosing: choosing), !choosing)
+            for tab in PanelTab.allCases where tab != .auto && tab != .enemies {
+                XCTAssertFalse(PanelWindows.hidden(tab: tab, guideOpen: false, choosing: choosing))
+            }
+            for tab in PanelTab.allCases {
+                XCTAssertFalse(PanelWindows.hidden(tab: tab, guideOpen: true, choosing: choosing))
+            }
+        }
+    }
+
+    /// Barrier and MBarrier: 254 is a full bar; a member without either has no such keys.
+    func testBarriers() throws {
+        func member(_ more: String) throws -> CompanionSnapshot.Member {
+            try JSONDecoder().decode(CompanionSnapshot.Member.self, from: Data("{\"name\":\"Cloud\"\(more)}".utf8))
+        }
+        let none = try member("")
+        XCTAssertFalse(BarrierBars.up(none))
+        let one = try member(",\"bar\":254,\"mbar\":0")
+        XCTAssertEqual(one.barrier, 1); XCTAssertEqual(one.mbarrier, 0)
+        XCTAssertTrue(BarrierBars.up(one))
+        let both = try member(",\"bar\":127,\"mbar\":510")
+        XCTAssertEqual(both.barrier, 0.5); XCTAssertEqual(both.mbarrier, 1)
+    }
+}
+
+final class PartyRowTests: XCTestCase {
+    private func row(_ w: CGFloat, _ h: CGFloat, _ safe: EdgeInsets, side: PlayLayout.PanelSide? = .right, padHidden: Bool = false,
+                     move: [PadElement: PadAdjust] = [:]) -> (PlayLayout, [PadItem], CGRect?) {
+        let l = PlayLayout(size: CGSize(width: w, height: h), safe: safe, padHidden: padHidden, aspect: 16.0 / 9.0, sideBySide: side)
+        let pad = l.padItems(shown: Set(PadElement.allCases), adjust: move)
+        return (l, pad, l.partyRow(safe: safe, pad: pad))
+    }
+    private let duoOuter = EdgeInsets(top: 0, leading: 84, bottom: 0, trailing: 0)
+    private let phone = EdgeInsets(top: 0, leading: 62, bottom: 20, trailing: 62)
+
+    /// Under the picture, inside its width, clear of every button and of the screen's end.
+    func testSmallPictures() {
+        for (w, h, safe, hidden) in [(678, 466, duoOuter, false), (678, 466, duoOuter, true), (874, 402, phone, false),
+                                     (844, 390, phone, false), (956, 440, phone, false), (956, 440, phone, true),
+                                     (667, 375, EdgeInsets(), false)] as [(CGFloat, CGFloat, EdgeInsets, Bool)] {
+            let (l, pad, r) = row(w, h, safe, padHidden: hidden)
+            XCTAssertTrue(r != nil, "\(w)x\(h)")
+            guard let r else { continue }
+            XCTAssertTrue(r.minY >= l.picture.maxY && r.maxY <= h - safe.bottom, "\(w)x\(h)")
+            XCTAssertTrue(r.minX >= l.picture.minX && r.maxX <= l.picture.maxX && r.width >= 195, "\(w)x\(h)")
+            XCTAssertFalse(pad.contains { $0.frame.intersects(r) }, "\(w)x\(h)")
+        }
+    }
+
+    /// The unfolded Duo's picture is large enough for the status over it; so is any other layout's.
+    func testElsewhereOverThePicture() {
+        XCTAssertTrue(row(951, 669, EdgeInsets()).2 == nil)
+        XCTAssertTrue(row(669, 951, EdgeInsets()).2 == nil)
+        XCTAssertTrue(row(874, 402, phone, side: nil).2 == nil)
+    }
+
+    /// A d-pad moved into the middle of the strip leaves no room for three.
+    func testAMovedPad() {
+        XCTAssertTrue(row(678, 466, duoOuter, move: [.dpad: PadAdjust(dx: 75, dy: -60)]).2 == nil)
     }
 }

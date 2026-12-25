@@ -20,6 +20,7 @@ struct SettingsView: View {
     @AppStorage(GameOptions.Key.swapSides) private var swapSides = false
     @AppStorage(GameOptions.Key.battleTray) private var battleTray = true
     @AppStorage(GameOptions.Key.battleMinimal) private var battleMinimal = false
+    @AppStorage(GameOptions.Key.panelMinimal) private var panelMinimal = false
     @AppStorage(GameOptions.Key.sideTray) private var sideTray = true
     @AppStorage(GameOptions.Key.sideTrayRight) private var sideTrayRight = false
     @AppStorage(GameOptions.Key.battleHud) private var battleHud = true
@@ -185,6 +186,9 @@ struct SettingsView: View {
                 Toggle(isOn: $battleHand) {
                     info("Hand cursor in battle commands", "In battle, the Auto tab shows the commands on each turn, and the game's cursor is a gold outline there. With this on, the hand points at it too.")
                 }
+                Toggle(isOn: $panelMinimal) {
+                    info("Minimal battle windows", "In battle, the game's own windows are left off the picture, since the panel shows the commands: you see the whole battle, with only the enemies' names and HP and the party's HP, MP, ATB and barriers small over it. They come back for anything the panel can't show, such as slot reels, and while another tab or the guide is open.")
+                }
                 Toggle(isOn: $sideBySide) {
                     info("Side by side", "Held sideways, the game sits on one side and the status panel with its buttons on the other, so you can play in landscape with it. The picture gets smaller to make room. The on-screen pad keeps a layout of its own for each side.")
                 }
@@ -207,7 +211,7 @@ struct SettingsView: View {
                     if battleTray {
                         // under Battle tray, set in to show it belongs to it
                         Toggle(isOn: $battleMinimal) {
-                            info("Minimal between turns", "The battle tray drops once an action is chosen and rises on the next turn. In between, the game's own windows are hidden too, so you see the whole battle, with only the party's names, HP and ATB small in the bottom-right corner. For the on-screen pad, to run away for example, tap the small bar at the bottom.")
+                            info("Minimal between turns", "The battle tray drops once an action is chosen and rises on the next turn. In between, the game's own windows are hidden too, so you see the whole battle, with only the party's names, HP, MP, ATB and barriers small in the bottom-right corner. For the on-screen pad, to run away for example, tap the small bar at the bottom.")
                         }
                         .padding(.leading, 20)
                     }

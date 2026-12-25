@@ -70,6 +70,7 @@ everyday words for things, such as "fast forward" and "cheats".
     - [Missable warnings](#missable-warnings)
     - [Date points](#date-points)
     - [Enemy Skills](#enemy-skills)
+    - [Minimal battle windows](#minimal-battle-windows)
     - [When the panel is empty](#when-the-panel-is-empty)
 8. **[Single Screen Mode](#single-screen-mode)**
     - [Battle tray](#battle-tray)
@@ -919,6 +920,41 @@ On the **Extras tab**, **Enemy Skills** shows how many you have (out of 24). Tap
   two you can lose for good (**Trine** and **Pandora's Box**).
 - The skill names come from the game, so a mod that renames them shows its names.
 
+### Minimal battle windows
+
+Leaves the game's own battle windows off the picture while the status panel is on screen. The panel has
+the commands, so you see the whole battle, with a small status over it.
+
+- **Where:** Settings › Status panel › **Minimal battle windows**
+- **Starts as:** Off
+- **Works on:** any way of holding the device that shows the status panel, and [on a TV](#play-on-a-tv)
+
+Over the picture:
+
+| Where | What it shows |
+| --- | --- |
+| **Top left** | Each enemy's name and HP bar. The one you're aiming at turns gold. |
+| **Bottom right** | Each party member's name, HP, MP and ATB |
+| **Under a member's ATB** | What's left of **Barrier** (a full shield, red) and **MBarrier** (a half shield, orange), only while they last |
+
+[Side by side](#side-by-side) on a small screen, such as an iPhone's or the closed iPhone Duo's, the
+picture is too small for that: the party's status sits **under the picture** instead, in a row, so it
+doesn't cover your party. If you've moved the pad's buttons there and leave no room, it stays over the
+picture.
+
+The game's windows come back when the panel isn't showing the same things, in place of the party's small
+status:
+
+| When | The game's windows |
+| --- | --- |
+| **Auto tab** | Hidden for the whole battle |
+| **Enemy Info tab** | Hidden between turns, back while someone is choosing |
+| **Any other tab, or the guide open in the panel** | Shown |
+| **[Slot reels](#what-still-needs-the-buttons)** and other windows the panel can't show | Shown until they close |
+
+For the game on the whole screen, the battle tray has a setting of its own:
+[Minimal between turns](#battle-tray).
+
 ### When the panel is empty
 
 The panel fills in once a game is running. On the title screen, the tabs say what they'll show.
@@ -943,7 +979,7 @@ by tapping.
 
 | In the tray | What it does |
 | --- | --- |
-| **The party**, on the left | Name, HP, MP, Limit and ATB of each member. The outline shows where each one is: a pulsing **green** glow for whose turn it is, **gold** filling up as the ATB charges, **red** once a command is chosen and waiting. Tap one with a full gold outline to give them the turn. |
+| **The party**, on the left | Name, HP, MP, Limit and ATB of each member. The outline shows where each one is: a pulsing **green** glow for whose turn it is, **gold** filling up as the ATB charges, **red** once a command is chosen and waiting. Barrier (red) and MBarrier (orange) show as thin bars at the bottom while they last. Tap one with a full gold outline to give them the turn. |
 | **Back** | Goes back one step |
 | **Switch** | Passes the turn to the next party member who's ready |
 | **Party** / **Enemies**, in Switch's place while you pick a target | Changes which side is listed |
@@ -965,8 +1001,8 @@ How it behaves:
 
 - The tray drops once an action is chosen and nobody else is ready, and rises on the next turn.
 - In between you see the whole battle: the game's own windows are hidden, and each party member's name,
-  HP and ATB are drawn small in the bottom right corner. [Enemy HP](#enemy-hp) stays in the top left if
-  it's on.
+  HP, MP and ATB are drawn small in the bottom right corner, with Barrier and MBarrier while they last.
+  [Enemy HP](#enemy-hp) stays in the top left if it's on.
 - **For the touch pad between turns,** to run away for example, tap the small bar at the bottom of the
   screen. The game's windows come back with it, until the next turn.
 - With [auto battle](#auto-battle) on, the tray stays down and only rises when a choice is left to you.
@@ -1980,6 +2016,7 @@ In the order of the Settings page. The middle column links to the details.
 | | [Missable warnings](#missable-warnings) | On |
 | | [Story markers](#map-tab) | On |
 | | [Hand cursor in battle commands](#hand-cursor) | On |
+| | [Minimal battle windows](#minimal-battle-windows) | Off |
 | | [Side by side](#side-by-side) | Off |
 | | [Swap sides](#side-by-side), under Side by side | Off |
 | **Single Screen Mode** | [Battle tray](#battle-tray) | On |
@@ -2028,7 +2065,7 @@ In the order of the Settings page. The middle column links to the details.
 | **I** | Immunities: [Enemy Info tab](#enemy-info-tab)<br>Import: [Add your own mods](#add-your-own-mods)<br>Inventory: [Items tab](#items-tab)<br>IRO files: [Add your own mods](#add-your-own-mods) |
 | **K** | Key items: [Key Items tab](#key-items-tab) |
 | **L** | L3 and R3: [Controller hotkeys](#controller-hotkeys)<br>Landscape: [What each device shows](#what-each-device-shows)<br>LCD: [Screen filter](#screen-filter)<br>Lighting: [Advanced lighting](#advanced-lighting)<br>Limit Breaks: [What the colours mean](#what-the-colours-mean)<br>Load order: [Switch on and put in order](#switch-on-and-put-in-order)<br>Logs: [Report a problem](#report-a-problem) |
-| **M** | Map: [Map tab](#map-tab), [Area map](#area-map)<br>Minimal between turns: [Battle tray](#battle-tray)<br>Minigames: [The seven buttons](#the-seven-buttons)<br>Missables: [Missable warnings](#missable-warnings)<br>Morph: [Enemy Info tab](#enemy-info-tab)<br>Music: [Music and sound effect volume](#music-and-sound-effect-volume)<br>Mute: [Silent mode](#silent-mode) |
+| **M** | Map: [Map tab](#map-tab), [Area map](#area-map)<br>Minimal battle windows: [Minimal battle windows](#minimal-battle-windows)<br>Minimal between turns: [Battle tray](#battle-tray)<br>Minigames: [The seven buttons](#the-seven-buttons)<br>Missables: [Missable warnings](#missable-warnings)<br>Morph: [Enemy Info tab](#enemy-info-tab)<br>Music: [Music and sound effect volume](#music-and-sound-effect-volume)<br>Mute: [Silent mode](#silent-mode) |
 | **N** | Next place to go: [Map tab](#map-tab)<br>New version: [Updates](#updates)<br>No sound: [Silent mode](#silent-mode) |
 | **O** | Offline: [Achievements](#achievements), [Guide reader](#guide-reader)<br>Options: [A mod's options](#a-mods-options) |
 | **P** | P12 file: [Add your signing certificate](#2-add-your-signing-certificate)<br>Paddles: [Controller hotkeys](#controller-hotkeys)<br>Pause: [Pause, calls and other apps](#pause-calls-and-other-apps)<br>PC saves: [Steam Cloud saves](#steam-cloud-saves)<br>PlayStation controller: [Game controllers](#game-controllers)<br>Portrait: [What each device shows](#what-each-device-shows)<br>Profiles: [Profiles](#profiles) |
