@@ -37,6 +37,11 @@ struct PanelTabBar: View {
     }
 
     private var classic: some View {
+        GeometryReader { g in classic(TabFit.make(tabs, width: g.size.width, spacing: 4, padding: 3, least: 0.7)) }
+            .frame(height: 28)
+    }
+
+    private func classic(_ fit: TabFit?) -> some View {
         HStack(spacing: 4) {
             ForEach(tabs) { t in
                 let selected = t == tab
@@ -46,14 +51,15 @@ struct PanelTabBar: View {
                 } label: {
                     Text(t.title)
                         // the two-word titles on two lines ("Enemy" over "Info"), a touch smaller
-                        .font(.system(size: t.title.contains("\n") ? 10.5 : 12, weight: selected ? .bold : .semibold))
-                        .lineLimit(2)
+                        .font(.system(size: fit?.size ?? (t.title.contains("\n") ? 10.5 : 12), weight: selected ? .bold : .semibold))
+                        .lineLimit(fit != nil && !t.title.contains("\n") ? 1 : 2)
                         .multilineTextAlignment(.center)
                         .lineSpacing(-2)
                         .minimumScaleFactor(0.7)
                         .foregroundStyle(selected ? .white : glow ? Self.gold : CompanionPanel.soft.opacity(0.8))
-                        .padding(.horizontal, 3)       // room inside the border before the text shrinks
+                        .padding(.horizontal, fit == nil ? 3 : 1)       // room inside the border before the text shrinks
                         .frame(maxWidth: .infinity, minHeight: 28)
+                        .frame(width: fit?.widths[t])
                         .background {
                             RoundedRectangle(cornerRadius: 6)
                                 .fill(selected ? AnyShapeStyle(LinearGradient(colors: FF7Window.blue, startPoint: .top, endPoint: .bottom))
@@ -70,6 +76,51 @@ struct PanelTabBar: View {
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }
         }
+    }
+}
+
+/// Tabs as wide as their words, all in one size, on a panel where equal tabs would break a word
+/// (Side by side on the closed Duo and small iPhones: "Mate / ria").
+struct TabFit {
+    var size: CGFloat
+    var widths: [PanelTab: CGFloat]
+
+    /// nil where equal tabs do. `padding` and `least`: the equal tabs' own, each side, and the
+    /// smallest their words are scaled to.
+    @MainActor static func make(_ tabs: [PanelTab], width: CGFloat, spacing: CGFloat, padding: CGFloat, least: CGFloat) -> TabFit? {
+        guard tabs.count > 1, width > 0 else { return nil }
+        let room = width - spacing * CGFloat(tabs.count - 1)
+        // the word's width in bold (the open tab's), so nothing moves when another tab opens
+        let word = { (t: PanelTab, size: CGFloat) in
+            t.title.split(separator: "\n").map { WordWidth.of(String($0), size, .bold) }.max() ?? 0
+        }
+        // (a hair more than the word: Text breaks it before it shrinks it the last bit)
+        let equal = room / CGFloat(tabs.count) - padding * 2
+        guard tabs.contains(where: { word($0, ($0.title.contains("\n") ? 10.5 : 12) * least) + 0.6 > equal }) else { return nil }
+        var size: CGFloat = 10.5
+        var words = tabs.map { word($0, size) }
+        // 3 on each side of the word where there is room, 2.5 at the least
+        while size > 7, words.reduce(0, +) + 5 * CGFloat(tabs.count) > room {
+            size -= 0.25
+            words = tabs.map { word($0, size) }
+        }
+        let spare = max(0, room - words.reduce(0, +)) / CGFloat(tabs.count)
+        return TabFit(size: size, widths: Dictionary(uniqueKeysWithValues: zip(tabs, words.map { $0 + spare })))
+    }
+}
+
+/// How wide a word is in the system font, remembered: the panel asks for the same few each time.
+@MainActor enum WordWidth {
+    private struct Key: Hashable { let word: String, size: CGFloat, weight: CGFloat }
+    private static var known: [Key: CGFloat] = [:]
+
+    static func of(_ word: String, _ size: CGFloat, _ weight: UIFont.Weight = .semibold) -> CGFloat {
+        let key = Key(word: word, size: size, weight: weight.rawValue)
+        if let w = known[key] { return w }
+        if known.count > 2000 { known = [:] }      // a resized window asks for many sizes
+        let w = (word as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: size, weight: weight)]).width
+        known[key] = w
+        return w
     }
 }
 

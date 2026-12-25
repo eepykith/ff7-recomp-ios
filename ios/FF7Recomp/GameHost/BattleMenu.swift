@@ -208,9 +208,13 @@ struct BattleMenuView: View {
             return AnyView(
             GeometryReader { geo in
                 let side = min(90, geo.size.width * (shown > 2 ? 0.13 : 0.17))
-                let sideways = SidewaysWord.needed(width: side, height: gridH, refined: refined)
+                // their words cut off: up the button where it is tall, else (the tray) under their arrow
+                let cut = SidewaysWord.needed(width: side, height: gridH, refined: refined)
+                let sideways = cut && gridH >= 110, under = cut && !sideways
+                let each = (geo.size.width - 2 * side - gap * CGFloat(shown + 1)) / CGFloat(shown)
+                let tight = TightWord.needed(menu.cmds.map(\.n), width: each, height: rowH, small: shown > 2, refined: refined)
                 HStack(spacing: gap) {
-                    commandButton(refined ? "Change" : "\u{2039} Change", color: refined ? Refined.raised : Self.smallCommand, symbol: "arrow.left.arrow.right", on: menu.st == 2, small: true, sideways: sideways) { BattleTap.change() }
+                    commandButton(refined ? "Change" : "\u{2039} Change", color: refined ? Refined.raised : Self.smallCommand, symbol: "arrow.left.arrow.right", on: menu.st == 2, small: true, sideways: sideways, tight: under) { BattleTap.change() }
                         .frame(width: side, height: gridH)
                     HStack(spacing: gap) {
                         ForEach(0..<shown, id: \.self) { place in
@@ -220,7 +224,7 @@ struct BattleMenuView: View {
                                     let row = wide ? (place % 2) * 2 + line : line
                                     if let cmd = menu.cmds.first(where: { $0.c == col && $0.r == row }) {
                                         commandButton(cmd.n.isEmpty ? "?" : cmd.n, color: refined ? Refined.command(cmd.id).color : Self.commandColor(cmd.id), symbol: Refined.command(cmd.id).symbol,
-                                                      on: on(col, row), small: shown > 2, limit: cmd.id == Self.limitCommand) {
+                                                      on: on(col, row), small: shown > 2, limit: cmd.id == Self.limitCommand, tight: tight) {
                                             BattleTap.command(column: col, row: row)
                                         }
                                         .frame(height: rowH)
@@ -234,7 +238,7 @@ struct BattleMenuView: View {
                             }
                         }
                     }
-                    commandButton(refined ? "Defend" : "Defend \u{203A}", color: refined ? Refined.rgb(0x6B2A3C) : Self.defendColor, symbol: "shield.fill", on: menu.st == 3, small: true, sideways: sideways) { BattleTap.defend() }
+                    commandButton(refined ? "Defend" : under ? "\u{203A} Defend" : "Defend \u{203A}", color: refined ? Refined.rgb(0x6B2A3C) : Self.defendColor, symbol: "shield.fill", on: menu.st == 3, small: true, sideways: sideways, tight: under) { BattleTap.defend() }
                         .frame(width: side, height: gridH)
                 }
             }
@@ -429,7 +433,7 @@ struct BattleMenuView: View {
     /// The command buttons' corners stop rounding more past this, however tall they grow.
     static let maxRadius: CGFloat = 16
 
-    private func commandButton(_ label: String, color: Color, symbol: String?, on: Bool, small: Bool = false, limit: Bool = false, sideways: Bool = false,
+    private func commandButton(_ label: String, color: Color, symbol: String?, on: Bool, small: Bool = false, limit: Bool = false, sideways: Bool = false, tight: Bool = false,
                                action: @escaping () -> Void) -> some View {
         Button(action: action) {
             GeometryReader { g in
@@ -446,6 +450,8 @@ struct BattleMenuView: View {
                         Group {
                             if sideways {
                                 SidewaysWord(label: label)
+                            } else if tight {
+                                TightWord(label: label, box: g.size)
                             } else {
                                 Text(label)
                                     .font(.system(size: (small ? 13 : 15) * grow, weight: .semibold))
@@ -457,7 +463,7 @@ struct BattleMenuView: View {
                         .foregroundStyle(.white)
                         .shadow(color: .black.opacity(0.6), radius: 1, x: 0, y: 1)
                     } } new: {
-                        RefinedCommand(label: label, color: fill, symbol: symbol, size: g.size, small: small, sideways: sideways)
+                        RefinedCommand(label: label, color: fill, symbol: symbol, size: g.size, small: small, sideways: sideways, tight: tight)
                     }
                     .battleCursor(on, radius: refined ? min(Refined.corner, min(g.size.width, g.size.height) * 0.3) : r, hand: hand)
                 }
@@ -736,23 +742,17 @@ struct SidewaysWord: View {
 
     /// Whether either word would be cut off across a button this wide, at the smallest its face
     /// makes it (commandButton, RefinedCommand). Both turn together.
-    static func needed(width: CGFloat, height: CGFloat, refined: Bool) -> Bool {
-        guard height >= 110 else { return false }
+    @MainActor static func needed(width: CGFloat, height: CGFloat, refined: Bool) -> Bool {
         let font = refined ? 13 : 13 * min(1.4, max(1, height / 56))
         let words = refined ? ["Change", "Defend"] : ["\u{2039} Change", "Defend \u{203A}"]
         // measured at that size: small letters are set wider apart
-        let widest = words.map { measure($0, font * (refined ? 0.55 : 0.6)).width }.max() ?? 0
+        let widest = words.map { WordWidth.of($0, font * (refined ? 0.55 : 0.6)) }.max() ?? 0
         return widest > width - (refined ? 8 : 12)
-    }
-
-    private static func measure(_ s: String, _ size: CGFloat) -> CGSize {
-        (s as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: size, weight: .semibold)])
     }
 
     var body: some View {
         let arrow = label.first { "\u{2039}\u{203A}".contains($0) }
         let word = label.filter { !"\u{2039}\u{203A}".contains($0) }.trimmingCharacters(in: .whitespaces)
-        let room = Self.measure(word, Self.size)
         VStack(spacing: 6) {
             Group {
                 if let symbol {
@@ -764,7 +764,50 @@ struct SidewaysWord: View {
             .accessibilityHidden(true)
             Text(word).font(.system(size: Self.size, weight: .semibold)).fixedSize()
                 .rotationEffect(.degrees(-90))
-                .frame(width: room.height, height: room.width)
+                .frame(width: Self.size * 1.2, height: WordWidth.of(word, Self.size))
         }
+    }
+}
+
+/// A command's name on a button too small for it (three columns on the closed Duo): as large as
+/// fits, on two lines where the name has a place to break ("W-" over "Magic").
+struct TightWord: View {
+    let label: String
+    let box: CGSize
+    /// Taller buttons get larger words, as commandButton's.
+    private static func grow(_ height: CGFloat) -> CGFloat { min(1.4, max(1, height / 56)) }
+
+    /// Whether a name would be cut off on a button this size, at the smallest its face makes it
+    /// (commandButton, RefinedCommand). All the commands change together.
+    @MainActor static func needed(_ names: [String], width: CGFloat, height: CGFloat, small: Bool, refined: Bool) -> Bool {
+        let least = refined ? (small ? 13 : 16) * (width < 76 ? 1 : grow(height)) * 0.55 : (small ? 13 : 15) * grow(height) * 0.6
+        // W-Magic too, so the turn passing to someone with short names changes nothing
+        return (names + ["W-Magic"]).contains { WordWidth.of($0, least) > width - (refined ? 8 : 12) }
+    }
+
+    /// The name on two lines, broken at the space or after the hyphen nearest its middle.
+    static func broken(_ name: String) -> [String]? {
+        let c = Array(name)
+        let places = c.indices.filter { $0 > 0 && $0 < c.count - 1 && (c[$0] == " " || c[$0] == "-") }
+        guard let at = places.min(by: { abs($0 * 2 - c.count) < abs($1 * 2 - c.count) }) else { return nil }
+        return [String(c[...at]).trimmingCharacters(in: .whitespaces), String(c[(at + 1)...])]
+    }
+
+    @MainActor private static func size(_ lines: [String], _ box: CGSize) -> CGFloat {
+        // no larger than long names can nearly match, so the buttons look alike
+        var size = min(13 * grow(box.height), box.width * 0.28, (box.height - 6) / (1.2 * CGFloat(lines.count)))
+        while size > 6, lines.contains(where: { WordWidth.of($0, size) > box.width - 7 }) { size -= 0.5 }
+        return size
+    }
+
+    var body: some View {
+        let one = Self.size([label], box)
+        let two = Self.broken(label).map { ($0, Self.size($0, box)) }
+        let split = two.map { $0.1 > one + (one < 10 ? 0 : 1) } ?? false
+        Text(split ? two!.0.joined(separator: "\n") : label)
+            .font(.system(size: split ? two!.1 : one, weight: .semibold))
+            .lineLimit(split ? 2 : 1).multilineTextAlignment(.center).lineSpacing(-1).minimumScaleFactor(0.6)
+            .padding(.horizontal, 2)
+            .accessibilityLabel(label)
     }
 }

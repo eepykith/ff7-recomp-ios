@@ -423,6 +423,7 @@ struct RefinedCommand: View {
     let size: CGSize
     let small: Bool
     var sideways = false
+    var tight = false
 
     var body: some View {
         let r = min(Refined.corner, min(size.width, size.height) * 0.3)
@@ -436,6 +437,8 @@ struct RefinedCommand: View {
             Group {
                 if sideways {
                     SidewaysWord(label: label, symbol: symbol)
+                } else if tight {
+                    TightWord(label: label, box: size)
                 } else if let symbol, size.height > size.width, size.height >= 70 {
                     VStack(spacing: 6) { Image(systemName: symbol).font(.system(size: 17, weight: .medium)).accessibilityHidden(true); word }
                 } else if let symbol, size.width > size.height {
@@ -448,7 +451,7 @@ struct RefinedCommand: View {
                 }
             }
             .foregroundStyle(.white)
-            .padding(.horizontal, 4)
+            .padding(.horizontal, tight ? 0 : 4)     // TightWord has its own
         }
     }
 }
@@ -461,16 +464,23 @@ struct RefinedTabs: View {
     let pulse: Bool
 
     var body: some View {
+        GeometryReader { g in row(TabFit.make(tabs, width: g.size.width, spacing: 0, padding: 2, least: 0.75)) }
+            .frame(height: 28)
+            .background(RoundedRectangle(cornerRadius: Refined.cellCorner).fill(Refined.surface))
+    }
+
+    private func row(_ fit: TabFit?) -> some View {
         HStack(spacing: 0) {
             ForEach(tabs) { t in
                 let selected = t == tab, glow = alert && t == .auto
                 Button { PanelTaps.tap(); tab = t } label: {
                     Text(t.title)
-                        .font(.system(size: t.title.contains("\n") ? 10.5 : 12, weight: selected ? .bold : .medium))
-                        .lineLimit(2).multilineTextAlignment(.center).lineSpacing(-2).minimumScaleFactor(0.75)
+                        .font(.system(size: fit?.size ?? (t.title.contains("\n") ? 10.5 : 12), weight: selected ? .bold : .medium))
+                        .lineLimit(fit != nil && !t.title.contains("\n") ? 1 : 2).multilineTextAlignment(.center).lineSpacing(-2).minimumScaleFactor(0.75)
                         .foregroundStyle(selected ? Refined.ground : glow ? Refined.gold : Refined.soft)
-                        .padding(.horizontal, 2)
+                        .padding(.horizontal, fit == nil ? 2 : 1)
                         .frame(maxWidth: .infinity, minHeight: 28)
+                        .frame(width: fit?.widths[t])
                         .background {
                             RoundedRectangle(cornerRadius: 9)
                                 .fill(selected ? Refined.rgb(0xF2F4FF) : glow ? Refined.gold.opacity(pulse ? 0.3 : 0.1) : .clear)
@@ -482,7 +492,6 @@ struct RefinedTabs: View {
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }
         }
-        .background(RoundedRectangle(cornerRadius: Refined.cellCorner).fill(Refined.surface))
     }
 }
 
