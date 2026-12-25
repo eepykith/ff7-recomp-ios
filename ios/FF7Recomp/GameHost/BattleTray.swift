@@ -496,7 +496,7 @@ struct PartyHud: View {
                         BattleHud.bar(f, BattleHud.hpColor(f), width: hpW, height: bar)
                         BattleHud.bar(g, Self.mpBar, width: mpW, height: bar)
                     }
-                    BattleHud.bar(CompanionPanel.atbFraction(m), Self.atb, width: width, height: max(1.5, 3.5 * s))
+                    WithAtb(member: m) { BattleHud.bar($0, Self.atb, width: width, height: max(1.5, 3.5 * s)) }
                     if BarrierBars.up(m) {
                         BarrierBars(member: m, height: max(2, 5 * s), icon: size * 0.75)
                     }
@@ -554,7 +554,7 @@ struct PartyRow: View {
                             .frame(width: mpText, height: 10, alignment: .trailing)
                         BattleHud.bar(g, PartyHud.mpBar, width: mpW, height: 3, track: track)
                     }
-                    BattleHud.bar(CompanionPanel.atbFraction(m), PartyHud.atb, width: w, height: 1.5, track: track)
+                    WithAtb(member: m) { BattleHud.bar($0, PartyHud.atb, width: w, height: 1.5, track: track) }
                     if BarrierBars.up(m) { BarrierBars(member: m, height: 2, icon: 7, track: track).frame(height: 8) }
                 }
                 .frame(width: w)

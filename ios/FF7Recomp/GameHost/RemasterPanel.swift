@@ -76,11 +76,10 @@ private struct AtbEdge: ViewModifier {
     var active = false
 
     func body(content: Content) -> some View {
-        let f = ready ? 1 : CompanionPanel.atbFraction(member)
         content
             .overlay(alignment: .bottom) {
                 if !active && !member.queued && member.atb >= 0 {
-                    RemasterGauge(fraction: f, colors: Remaster.atb, height: 3, pace: 0.1)
+                    WithAtb(member: member, ready: ready) { RemasterGauge(fraction: $0, colors: Remaster.atb, height: 3, live: true) }
                         .padding(.horizontal, corner * 0.6).padding(.bottom, 1.5)
                 }
             }
@@ -823,7 +822,7 @@ struct RemasterEnemyDetails: View {
         return VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline, spacing: 7) {
                 Image(systemName: "scope").font(.system(size: 13, weight: .bold)).foregroundStyle(Remaster.rgb(0xFF9A86)).accessibilityHidden(true)
-                Text(k.id).font(.system(size: 17, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
+                Text(k.id).font(.system(size: 17, weight: .bold)).lineLimit(1).minimumScaleFactor(0.55)
                 if k.count > 1 { Text("\u{00D7}\(k.count)").font(.figure(14, .semibold)).foregroundStyle(Remaster.soft) }
                 Spacer(minLength: 6)
                 if e.lv > 0 { Text("\(Text("LV ").font(.tag(10)).foregroundStyle(Remaster.label))\(Text("\(e.lv)").font(.figure(16)))") }

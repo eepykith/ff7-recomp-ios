@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The game's live state for the status panel (the companion screen), from the snapshot the game thread builds ten times a second
+/// The game's live state for the status panel (the companion screen), from the snapshot the game thread builds ten times a second, twenty in battle
 /// (src/ffnx_port/companion.cpp, ff7_ios_companion_json).
 struct CompanionSnapshot: Decodable, Equatable {
     struct Member: Decodable, Equatable {
@@ -613,7 +613,7 @@ struct CompanionPanel: View {
     /// A member whose ATB is full and who can act (HP left), with no command waiting yet.
     static func ready(_ m: CompanionSnapshot.Member?) -> Bool {
         guard let m else { return false }
-        return m.hp > 0 && m.atb >= 0xFF00 && !m.queued
+        return m.hp > 0 && m.atb >= CompanionSnapshot.Member.full && !m.queued
     }
 
     /// A new stretch closes the list; one seen for the first time opens it once.
@@ -712,16 +712,12 @@ struct CompanionPanel: View {
             let tileW = max(1, (geo.size.width - Self.enemyGap) / 2)
             let stacked = remastered && RemasterFoe.stacks(state.enemies, width: tileW)
             if state.enemies.count <= 2 {
-                HStack(spacing: Self.enemyGap) {
-                    ForEach(state.enemies, id: \.slot) { e in enemyTile(e, stacked).frame(width: tileW) }
+                HStack(spacing: 0) {
+                    enemyRow(tileW, stacked)
                     Spacer(minLength: 0)
                 }
             } else {
-                EnemyTicker(count: state.enemies.count, step: tileW + Self.enemyGap, gap: Self.enemyGap) {
-                    HStack(spacing: Self.enemyGap) {
-                        ForEach(state.enemies, id: \.slot) { e in enemyTile(e, stacked).frame(width: tileW) }
-                    }
-                }
+                EnemyTicker(row: enemyRow(tileW, stacked))
             }
         }
         // Remastered's two lines, where a narrow panel needs them, take what the margins leave
@@ -736,12 +732,12 @@ struct CompanionPanel: View {
 
     private static let enemyGap: CGFloat = 14
 
-    private func enemyTile(_ e: CompanionSnapshot.Enemy, _ stacked: Bool) -> some View {
-        let teaches = eskillOn && e.hp > 0 && !state.esk.inParty.isEmpty && !EnemySkills.teachable(e, state.esk).isEmpty
-        return Looks { plainTile(e, teaches) } new: { plainTile(e, teaches) } top: { RemasterFoe(enemy: e, teaches: teaches, stacked: stacked) }
+    private func enemyRow(_ tileW: CGFloat, _ stacked: Bool) -> EnemyRow {
+        let teach = !eskillOn || state.esk.inParty.isEmpty ? [] : state.enemies.filter { $0.hp > 0 && !EnemySkills.teachable($0, state.esk).isEmpty }.map(\.slot)
+        return EnemyRow(enemies: state.enemies, teach: teach, stacked: stacked, tile: tileW, gap: Self.enemyGap)
     }
 
-    private func plainTile(_ e: CompanionSnapshot.Enemy, _ teaches: Bool) -> some View {
+    fileprivate static func plainTile(_ e: CompanionSnapshot.Enemy, _ teaches: Bool) -> some View {
         VStack(spacing: 2) {
             HStack {
                 if teaches {
@@ -805,7 +801,7 @@ struct CompanionPanel: View {
                 if m.queued {
                     RoundedRectangle(cornerRadius: 7).strokeBorder(Color(red: 0.92, green: 0.26, blue: 0.24), lineWidth: 2)
                 } else {
-                    AtbOutline(fraction: Self.atbFraction(m), cornerRadius: 7, lineWidth: 2)
+                    WithAtb(member: m) { AtbOutline(fraction: $0, cornerRadius: 7, lineWidth: 2) }
                 }
             }
         }
@@ -868,7 +864,7 @@ struct CompanionPanel: View {
             } else if let m, m.queued {
                 RoundedRectangle(cornerRadius: 7).strokeBorder(Color(red: 0.92, green: 0.26, blue: 0.24), lineWidth: 2)
             } else if let m {
-                AtbOutline(fraction: ready ? 1 : atbFraction(m), cornerRadius: 7, lineWidth: 2)
+                WithAtb(member: m, ready: ready) { AtbOutline(fraction: $0, cornerRadius: 7, lineWidth: 2) }
             }
         }
     }
@@ -893,11 +889,6 @@ struct CompanionPanel: View {
         if f <= 0.2 { return Color(red: 1, green: 0.36, blue: 0.33) }
         if f <= 0.5 { return Color(red: 1, green: 0.82, blue: 0.25) }
         return normal
-    }
-
-    /// How full a member's ATB gauge is, 0 to 1 (0 when the core sends none).
-    static func atbFraction(_ m: CompanionSnapshot.Member) -> Double {
-        m.atb >= 0 ? min(1, Double(m.atb) / 65535) : 0
     }
 
     static func bar(_ fraction: Double, _ color: Color, height: CGFloat) -> some View {
@@ -940,7 +931,7 @@ private struct TurnSwitch: ViewModifier {
                 if member.queued {
                     RoundedRectangle(cornerRadius: 5).strokeBorder(Color(red: 0.92, green: 0.26, blue: 0.24), lineWidth: 1.5)
                 } else {
-                    AtbOutline(fraction: canSwitch ? 1 : CompanionPanel.atbFraction(member), cornerRadius: 5, lineWidth: 1.5)
+                    WithAtb(member: member, ready: canSwitch) { AtbOutline(fraction: $0, cornerRadius: 5, lineWidth: 1.5) }
                 }
             }
             .contentShape(Rectangle())
@@ -1054,35 +1045,103 @@ private struct DeckButtonStyle: ButtonStyle {
     }
 }
 
-/// A row that scrolls left on its own, round and round: the content twice, side by side, moved
-/// by one copy's width (`count` tiles of `step`) and started over. Faded at both ends.
-private struct EnemyTicker<Content: View>: View {
-    let count: Int
-    let step: CGFloat
-    let gap: CGFloat
-    @ViewBuilder let content: () -> Content
-
-    private static var speed: Double { 24 }      // points a second
+/// The enemies side by side: name and HP over a gauge each.
+private struct EnemyRow: View, Equatable {
+    let enemies: [CompanionSnapshot.Enemy]
+    /// The slots of those with an Enemy Skill to learn.
+    let teach: [Int]
+    let stacked: Bool
+    let tile: CGFloat, gap: CGFloat
 
     var body: some View {
-        let period = CGFloat(count) * step
-        // the space the header gives, with the wide strip laid in it from the left and cut to it
-        Color.clear.overlay(alignment: .leading) {
-            TimelineView(.periodic(from: .now, by: 1.0 / 30)) { ctx in
-                let off = CGFloat((ctx.date.timeIntervalSinceReferenceDate * Self.speed)
-                    .truncatingRemainder(dividingBy: Double(period)))
-                HStack(spacing: 0) {
-                    content().padding(.trailing, gap)   // one copy (period - gap wide), then the gap to the next
-                    content()
+        HStack(spacing: gap) {
+            ForEach(enemies, id: \.slot) { e in
+                let teaches = teach.contains(e.slot)
+                Looks { CompanionPanel.plainTile(e, teaches) } new: { CompanionPanel.plainTile(e, teaches) } top: {
+                    RemasterFoe(enemy: e, teaches: teaches, stacked: stacked)
                 }
-                .fixedSize()
-                .offset(x: -off)
+                .frame(width: tile)
             }
         }
-        .clipped()
-        .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.04),
-                                     .init(color: .black, location: 0.96), .init(color: .clear, location: 1)],
-                             startPoint: .leading, endPoint: .trailing))
+    }
+}
+
+/// More than two enemies: the row moves to the left like a ticker, one after the other without an end.
+/// The system moves it (Core Animation): moved by SwiftUI, the row was made anew for each step, thirty
+/// times a second. It is made again only when something in it changes.
+private struct EnemyTicker: View {
+    let row: EnemyRow
+
+    var body: some View {
+        // the space the header gives, with the wide strip laid in it from the left and cut to it
+        Belt(row: row)
+            .clipped()
+            .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.04),
+                                         .init(color: .black, location: 0.96), .init(color: .clear, location: 1)],
+                                 startPoint: .leading, endPoint: .trailing))
+    }
+
+    private struct Belt: UIViewRepresentable {
+        let row: EnemyRow
+        func makeUIView(context: Context) -> BeltView { BeltView() }
+        func updateUIView(_ v: BeltView, context: Context) {
+            v.show(row, refined: context.environment.refined, remastered: context.environment.remastered)
+        }
+    }
+
+    private final class BeltView: UIView {
+        /// Draws what is in it a second time, one row further on.
+        private final class Twice: UIView { override class var layerClass: AnyClass { CAReplicatorLayer.self } }
+        private let strip = Twice()
+        private let host = UIHostingController(rootView: AnyView(EmptyView()))
+        private var shown: (row: EnemyRow, refined: Bool, remastered: Bool)?
+        private var period: CGFloat = 0
+        private static let speed: CGFloat = 24      // points a second
+
+        override init(frame: CGRect) {
+            super.init(frame: frame)
+            isUserInteractionEnabled = false
+            clipsToBounds = true
+            host.view.backgroundColor = .clear
+            host.safeAreaRegions = []
+            strip.addSubview(host.view)
+            addSubview(strip)
+            (strip.layer as? CAReplicatorLayer)?.instanceCount = 2
+        }
+        required init?(coder: NSCoder) { fatalError() }
+
+        func show(_ row: EnemyRow, refined: Bool, remastered: Bool) {
+            if let s = shown, s == (row, refined, remastered) { return }
+            shown = (row, refined, remastered)
+            host.rootView = AnyView(row.foregroundStyle(.white).environment(\.refined, refined).environment(\.remastered, remastered))
+            let p = CGFloat(row.enemies.count) * (row.tile + row.gap)
+            if p != period { period = p; setNeedsLayout() }
+        }
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            // where the animation has it, it has no place of its own: bounds and centre, not frame
+            strip.bounds = CGRect(x: 0, y: 0, width: period, height: bounds.height)
+            strip.center = CGPoint(x: period / 2, y: bounds.midY)
+            host.view.frame = CGRect(x: 0, y: 0, width: max(0, period - (shown?.row.gap ?? 0)), height: bounds.height)
+            (strip.layer as? CAReplicatorLayer)?.instanceTransform = CATransform3DMakeTranslation(period, 0, 0)
+            run()
+        }
+        override func didMoveToWindow() { super.didMoveToWindow(); if window != nil { run() } }
+
+        private var running: CGFloat = 0
+        private func run() {
+            guard period > 0, window != nil else { return }
+            if running == period, strip.layer.animation(forKey: "run") != nil { return }
+            running = period
+            let a = CABasicAnimation(keyPath: "transform.translation.x")
+            a.fromValue = 0; a.toValue = -period
+            a.duration = Double(period / Self.speed); a.repeatCount = .infinity
+            a.timeOffset = CACurrentMediaTime().truncatingRemainder(dividingBy: a.duration)
+            a.isRemovedOnCompletion = false     // goes on after the app was away
+            a.preferredFrameRateRange = .panel
+            strip.layer.add(a, forKey: "run")
+        }
     }
 }
 

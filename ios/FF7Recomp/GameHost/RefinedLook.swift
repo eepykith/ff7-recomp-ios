@@ -211,7 +211,7 @@ struct RefinedRing: View {
         if member.queued {
             RoundedRectangle(cornerRadius: corner).strokeBorder(Refined.waiting, lineWidth: width)
         } else {
-            AtbOutline(fraction: ready ? 1 : CompanionPanel.atbFraction(member), cornerRadius: corner, lineWidth: width)
+            WithAtb(member: member, ready: ready) { AtbOutline(fraction: $0, cornerRadius: corner, lineWidth: width) }
         }
     }
 }

@@ -282,8 +282,8 @@ struct RemasterGauge: View {
     /// Full: light runs through all the colours (a Limit).
     var prism = false
     var track = Color.black.opacity(0.5)
-    /// How long it takes to its new length: an ATB is told ten times a second.
-    var pace = 0.25
+    /// An ATB, whose length is new twenty times a second (LiveFill).
+    var live = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -297,11 +297,13 @@ struct RemasterGauge: View {
                     shape.fill(Color.white.opacity(0.85)).frame(width: full)
                         .animation(reduceMotion ? nil : .easeOut(duration: 0.55).delay(0.4), value: full)
                 }
-                if prism && f >= 1 {
+                if live {
+                    LiveFill(fraction: f, colors: colors, lean: lean, glides: !reduceMotion)
+                } else if prism && f >= 1 {
                     PrismLight().clipShape(shape)
                 } else {
                     shape.fill(LinearGradient(colors: colors, startPoint: .leading, endPoint: .trailing)).frame(width: full)
-                        .animation(reduceMotion ? nil : .linear(duration: pace), value: full)
+                        .animation(reduceMotion ? nil : .linear(duration: 0.25), value: full)
                 }
                 // a gloss on its upper half
                 if height >= 4 {
@@ -312,6 +314,52 @@ struct RemasterGauge: View {
             }
         }
         .frame(height: height)
+    }
+}
+
+/// A gauge's colour where its length changes all the time. It glides from one length to the next, and
+/// the system moves it: as an animation of SwiftUI's, which never came to an end, the whole panel was
+/// gone through for each frame.
+private struct LiveFill: UIViewRepresentable {
+    let fraction: Double
+    let colors: [Color]
+    let lean: CGFloat
+    let glides: Bool
+
+    func makeUIView(context: Context) -> Bar { Bar() }
+    func updateUIView(_ v: Bar, context: Context) {
+        v.fill.colors = colors.map { UIColor($0).cgColor }
+        v.lean = lean; v.glides = glides; v.fraction = fraction
+    }
+
+    final class Bar: UIView {
+        let fill = CAGradientLayer()
+        var lean: CGFloat = 0, glides = true
+        var fraction = 0.0 { didSet { if fraction != oldValue { place(glides && window != nil) } } }
+        override init(frame: CGRect) {
+            super.init(frame: frame)
+            isUserInteractionEnabled = false
+            fill.startPoint = CGPoint(x: 0, y: 0.5); fill.endPoint = CGPoint(x: 1, y: 0.5)
+            fill.anchorPoint = CGPoint(x: 0, y: 0.5)
+            fill.allowsEdgeAntialiasing = true
+            layer.addSublayer(fill)
+        }
+        required init?(coder: NSCoder) { fatalError() }
+        override func layoutSubviews() { super.layoutSubviews(); place(false) }
+
+        /// The shape is Leaning's: a box, leaning.
+        private func place(_ glide: Bool) {
+            let h = bounds.height, full = fraction <= 0 ? 0 : max(lean + 1.5, bounds.width * fraction)
+            guard h > 0 else { return }
+            CATransaction.begin()
+            CATransaction.setDisableActions(!glide)
+            CATransaction.setAnimationDuration(0.1)
+            CATransaction.setAnimationTimingFunction(CAMediaTimingFunction(name: .linear))
+            fill.setAffineTransform(CGAffineTransform(a: 1, b: 0, c: -lean / h, d: 1, tx: 0, ty: 0))
+            fill.position = CGPoint(x: lean / 2, y: h / 2)
+            fill.bounds = CGRect(x: 0, y: 0, width: max(0, full - lean), height: h)
+            CATransaction.commit()
+        }
     }
 }
 
@@ -340,7 +388,8 @@ extension CAFrameRateRange {
     static let panel = CAFrameRateRange(minimum: 20, maximum: 40, preferred: 30)
 }
 
-/// A layer the system moves by itself, so that nothing of ours runs for each frame.
+/// A layer the system moves by itself, so that nothing of ours runs for each frame. The animations
+/// aren't removed "on completion", which is also when the app goes to the background.
 private final class LightView: UIView {
     let light = CAGradientLayer()
     var run: ((LightView) -> Void)?
@@ -376,7 +425,7 @@ struct PrismLight: View {
                 v.light.removeAllAnimations()
                 guard moves, v.window != nil, v.bounds.width > 0 else { return }
                 let a = CABasicAnimation(keyPath: "transform.translation.x")
-                a.fromValue = 0; a.toValue = v.bounds.width; a.duration = 1.8; a.repeatCount = .infinity
+                a.fromValue = 0; a.toValue = v.bounds.width; a.duration = 1.8; a.repeatCount = .infinity; a.isRemovedOnCompletion = false
                 a.preferredFrameRateRange = .panel
                 v.light.add(a, forKey: "run")
             }
@@ -412,7 +461,7 @@ struct SheenLight: View {
                 guard v.window != nil, v.bounds.width > 0 else { return }
                 let a = CAKeyframeAnimation(keyPath: "position.x")
                 a.values = [-out, v.bounds.width + out, v.bounds.width + out]
-                a.keyTimes = [0, 0.38, 1]; a.duration = every; a.repeatCount = .infinity
+                a.keyTimes = [0, 0.38, 1]; a.duration = every; a.repeatCount = .infinity; a.isRemovedOnCompletion = false
                 a.timingFunctions = [CAMediaTimingFunction(name: .easeInEaseOut), CAMediaTimingFunction(name: .linear)]
                 a.preferredFrameRateRange = .panel
                 v.light.add(a, forKey: "run")
@@ -500,7 +549,7 @@ struct GloveCursor: View {
                 hand.layer.removeAllAnimations()
                 guard moves, window != nil else { return }
                 let a = CABasicAnimation(keyPath: "transform.translation.x")
-                a.fromValue = -2; a.toValue = 1.5; a.duration = 0.42; a.autoreverses = true; a.repeatCount = .infinity
+                a.fromValue = -2; a.toValue = 1.5; a.duration = 0.42; a.autoreverses = true; a.repeatCount = .infinity; a.isRemovedOnCompletion = false
                 a.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
                 a.preferredFrameRateRange = .panel
                 hand.layer.add(a, forKey: "run")

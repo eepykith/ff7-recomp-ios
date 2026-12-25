@@ -428,7 +428,7 @@ struct GameHostView: View {
                             } else {
                                 lastWho = -1
                             }
-                            if s != companion { companion = s }
+                            if AtbLive.news(s, to: companion) { companion = s }
                             if up != trayUp {
                                 withAnimation(up ? .spring(duration: 0.3) : .easeIn(duration: 0.25)) { trayUp = up }
                             }
@@ -447,7 +447,7 @@ struct GameHostView: View {
                     while hudAlways && !Task.isCancelled {
                         let next = CompanionSnapshot.read()
                         if next.mode == "battle" || companion.mode == "battle" {
-                            if next != companion { companion = next }
+                            if AtbLive.news(next, to: companion) { companion = next }
                         }
                         try? await Task.sleep(nanoseconds: next.mode == "battle" ? 50_000_000 : 250_000_000)
                     }
@@ -466,7 +466,7 @@ struct GameHostView: View {
                     // the side tray's state while it is out (live HP, statuses, switches)
                     while sideTray && sideTrayAllowed && !Task.isCancelled {
                         let next = CompanionSnapshot.read()
-                        if next != companion { companion = next }
+                        if AtbLive.news(next, to: companion) { companion = next }
                         try? await Task.sleep(nanoseconds: next.mode == "battle" ? 50_000_000 : 100_000_000)
                     }
                 }
@@ -476,7 +476,7 @@ struct GameHostView: View {
                     var turns = TrayTurns()
                     while layout.panel != nil && !Task.isCancelled {
                         let next = CompanionSnapshot.read()
-                        if next != companion { companion = next }
+                        if AtbLive.news(next, to: companion) { companion = next }
                         let choosing = turns.up(choosing: next.mode == "battle" && next.bm.choosing, auto: next.auto == 1,
                                                 now: Date().timeIntervalSinceReferenceDate)
                         if choosing != panelChoosing { panelChoosing = choosing }
