@@ -404,10 +404,11 @@ struct TrayTurns {
     }
 }
 
-/// Minimal battle windows: when the game's own are left off the picture because the status panel
-/// shows the same. It has to be showing it: the Auto tab has the party and the commands, Enemy
-/// Info the party only (so the windows are back while someone chooses there), the other tabs
-/// neither. Windows no page of ours draws (slot reels, ...) the engine keeps by itself.
+/// The game's own battle windows switched off (ScreenPart.windows): when they are left off the
+/// picture, because the status panel shows the same. It has to be showing it: the Auto tab has the
+/// party and the commands, Enemy Info the party only (so the windows are back while someone chooses
+/// there), the other tabs neither. Windows no page of ours draws (slot reels, ...) the engine keeps
+/// by itself.
 enum PanelWindows {
     static func hidden(tab: PanelTab, guideOpen: Bool, choosing: Bool) -> Bool {
         switch tab {
@@ -419,10 +420,11 @@ enum PanelWindows {
     }
 }
 
-/// What Minimal battle windows draws over the picture: the enemies all battle long, the party
-/// while the game's own windows are off.
+/// What is drawn over the picture with a status panel: the enemies all battle long, the party
+/// while the game's own windows are off. Each has its switch (ScreenParts).
 struct BattleHuds: Equatable {
     var state: CompanionSnapshot
+    var enemies: Bool
     var party: Bool
 }
 

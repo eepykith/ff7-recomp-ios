@@ -43,6 +43,7 @@ everyday words for things, such as "fast forward" and "cheats".
     - [What each device shows](#what-each-device-shows)
     - [Side by side](#side-by-side)
     - [Play on a TV](#play-on-a-tv)
+    - [What shows over the game](#what-shows-over-the-game)
 6. **[Controls](#controls)**
     - [The touch buttons](#the-touch-buttons)
     - [Button combinations](#button-combinations)
@@ -70,7 +71,7 @@ everyday words for things, such as "fast forward" and "cheats".
     - [Missable warnings](#missable-warnings)
     - [Date points](#date-points)
     - [Enemy Skills](#enemy-skills)
-    - [Minimal battle windows](#minimal-battle-windows)
+    - [The game's battle windows](#the-games-battle-windows)
     - [When the panel is empty](#when-the-panel-is-empty)
 8. **[Single Screen Mode](#single-screen-mode)**
     - [Battle tray](#battle-tray)
@@ -426,7 +427,7 @@ Good to know:
   stand in a column at the screen's edge. You can change each one in
   [Size and layout](#move-and-resize-the-buttons).
 - While Side by side is on, the [Single Screen Mode](#single-screen-mode) settings are hidden. The
-  battle tray, Enemy HP and side tray aren't needed, since the panel shows the same things.
+  battle tray and side tray aren't needed, since the panel shows the same things.
 
 ### Play on a TV
 
@@ -459,6 +460,32 @@ Good to know:
   frames a second.
 - TV mode has its own touch pad layout. To move or resize its buttons, open
   [Size and layout](#move-and-resize-the-buttons) and pick **With a TV** at the top.
+
+### What shows over the game
+
+The status panel and the trays show most of what a battle needs, so you can leave the picture as bare as
+you like. Each way to play has its own switches and a small picture of how it looks with them.
+
+- **Where:** Settings › **Game screen**, then the way you play: **Upright with the status panel** (iPhone
+  Duo and iPad), **Side by side**, **Single Screen Mode** or **On a TV**
+- **Works on:** every iPhone and iPad
+
+<p align="center"><img src="media/1.3/game-screen.jpg" alt="Settings, Game screen on an iPhone Duo: the four ways to play, each with a small picture of a battle" width="340"> <img src="media/1.3/game-screen-upright.jpg" alt="The page for playing upright: a picture of a battle with the enemies' HP and the party's status over it, an outline where the game's windows would be, and the switches under it" width="340"></p>
+
+**Tap a part of the picture** to switch it on or off, or use the switches under it. An outline marks what's
+off.
+
+| Switch | What it shows | Starts as |
+| --- | --- | --- |
+| **Game's battle windows** | The game's own windows at the bottom of the picture. See [The game's battle windows](#the-games-battle-windows). Not in Single Screen Mode, where the [battle tray](#battle-tray) covers them. | On |
+| **Enemy names and HP** | Each enemy's name and HP bar, at the top left. See [Enemy HP](#enemy-hp). | On in Single Screen Mode. In the other ways it comes on when you switch the game's windows off. |
+| **All battle long**, in Single Screen Mode, under Enemy names and HP | Keeps them up for the whole battle, not only while the battle tray is up | Off |
+| **Party information** | Each member's name, HP, MP, ATB and barriers, small at the bottom right. It takes the place of the game's battle windows, so it shows when they're off. In Single Screen Mode it shows between turns, with [Minimal between turns](#battle-tray) on. | On |
+| **Side tray handle**, in Single Screen Mode | The small handle at the screen's edge. With it off, a swipe in from that edge still opens the [side tray](#side-tray). | On |
+| **Enemy Skill notes** | The note at the start of a battle when an enemy has a skill to learn. See [Enemy Skills](#enemy-skills). | On |
+| **Achievement banners** | The banner when you unlock an [achievement](#achievements). With it off you still get the achievement. | On |
+
+The box with a move's name, at the top of the picture, is the game's own and always shows.
 
 ---
 
@@ -591,7 +618,7 @@ Sticks and triggers are passed to the game as well. What changes with a controll
 
 - The touch pad hides, unless you set it to Always show.
 - The [battle tray](#battle-tray) doesn't come up. [Enemy HP](#enemy-hp) can still show, with
-  **Always show** on.
+  **All battle long** on.
 - The status panel takes the whole width when the device is upright.
 
 You can also give speed, save states and a few more a button of their own: see
@@ -959,16 +986,17 @@ On the **Extras tab**, **Enemy Skills** shows how many you have (out of 24). Tap
   two you can lose for good (**Trine** and **Pandora's Box**).
 - The skill names come from the game, so a mod that renames them shows its names.
 
-### Minimal battle windows
+### The game's battle windows
 
-Leaves the game's own battle windows off the picture while the status panel is on screen. The panel has
-the commands, so you see the whole battle, with a small status over it.
+The status panel has the commands and the party's numbers, so the game's own battle windows can stay off
+the picture. You see the whole battle then, with a small status over it.
 
-- **Where:** Settings › Status panel › **Minimal battle windows**
-- **Starts as:** Off
+- **Where:** Settings › **Game screen** › the way you play › **Game's battle windows**
+- **Starts as:** On
 - **Works on:** any way of holding the device that shows the status panel, and [on a TV](#play-on-a-tv)
 
-Over the picture:
+With the windows off, these show over the picture. Each has
+[a switch of its own](#what-shows-over-the-game):
 
 | Where | What it shows |
 | --- | --- |
@@ -981,8 +1009,8 @@ picture is too small for that: the party's status sits **under the picture** ins
 doesn't cover your party. If you've moved the pad's buttons there and leave no room, it stays over the
 picture.
 
-The game's windows come back when the panel isn't showing the same things, in place of the party's small
-status:
+Switched off, the game's windows still come back when the panel isn't showing the same things, in place of
+the party's small status:
 
 | When | The game's windows |
 | --- | --- |
@@ -1005,7 +1033,8 @@ The panel fills in once a game is running. On the title screen, the tabs say wha
 The game on the whole screen: the device held sideways with Side by side off. Three tools lie over the
 game in place of the status panel: the battle tray, Enemy HP and the side tray.
 
-- **Where:** Settings › **Single Screen Mode**. This page is hidden while Side by side is on.
+- **Where:** Settings › **Single Screen Mode**. This page is hidden while Side by side is on. **What shows
+  over the game** there opens the switches for [each thing over the picture](#what-shows-over-the-game).
 - **Works on:** every iPhone and iPad, held sideways
 
 ### Battle tray
@@ -1041,7 +1070,8 @@ How it behaves:
 - The tray drops once an action is chosen and nobody else is ready, and rises on the next turn.
 - In between you see the whole battle: the game's own windows are hidden, and each party member's name,
   HP, MP and ATB are drawn small in the bottom right corner, with Barrier and MBarrier while they last.
-  [Enemy HP](#enemy-hp) stays in the top left if it's on.
+  [Enemy HP](#enemy-hp) stays in the top left if it's on. Party information in
+  [Settings › Game screen](#what-shows-over-the-game) switches the party's part off.
 - **For the touch pad between turns,** to run away for example, tap the small bar at the bottom of the
   screen. The game's windows come back with it, until the next turn.
 - With [auto battle](#auto-battle) on, the tray stays down and only rises when a choice is left to you.
@@ -1054,11 +1084,14 @@ How it behaves:
 Each enemy's name and HP bar, at the top left of the battle, under the box with a move's name. Enemies of the same kind get
 letters, such as Grunt A and Grunt B, and the one you're aiming at turns gold.
 
-- **Where:** Settings › Single Screen Mode › **Enemy HP**
+- **Where:** Settings › **Game screen** › Single Screen Mode › **Enemy names and HP**
 - **Starts as:** On. It shows while the battle tray is up.
 
-**Always show**, set in under it, keeps it up for the whole battle: between turns, with the tray put
+**All battle long**, set in under it, keeps it up for the whole battle: between turns, with the tray put
 away, with a controller and with the battle tray switched off. It starts as Off.
+
+The status panel has the enemies at its top. To have them over the picture as well, switch on **Enemy names
+and HP** for [that way to play](#what-shows-over-the-game).
 
 <p align="center"><img src="media/0.11/enemy-hp.png" alt="Enemy HP at the top left of a battle on an iPhone Duo, with the targeted Kalm Fang in gold and the battle tray below" width="520"></p>
 
@@ -1097,7 +1130,8 @@ beside it closes it rather than pressing anything. The game itself goes on.
   <img src="media/0.12/drawer-auto.png" alt="The side tray outside battle: Can be missed here: 3, and the list (simulator)" width="330">
 </p>
 
-The handle glows light yellow while something can be missed where you are:
+The handle glows light yellow while something can be missed where you are. You can
+[switch the handle off](#what-shows-over-the-game): the swipe still opens the tray, but you won't see the glow.
 
 <p align="center"><img src="media/0.12/handle-glow.png" alt="The side tray's handle on the left edge glowing light yellow (simulator)" width="300"></p>
 
@@ -2052,21 +2086,25 @@ middle column links to the details.
 | | [Screen reflection](#screen-reflection) | On |
 | | [Reflection strength](#screen-reflection), under Screen reflection | 150% |
 | | [Appearance](#light-or-dark-app): System, Light or Dark | System |
+| **Game screen** | [Game's battle windows](#the-games-battle-windows), for each way with the status panel | On |
+| | [Enemy names and HP](#what-shows-over-the-game), for each way to play | On in Single Screen Mode; in the others, once the game's windows are off |
+| | [All battle long](#enemy-hp), under Enemy names and HP in Single Screen Mode | Off |
+| | [Party information](#what-shows-over-the-game), for each way to play | On |
+| | [Side tray handle](#side-tray), in Single Screen Mode | On |
+| | [Enemy Skill notes](#enemy-skills), for each way to play | On |
+| | [Achievement banners](#achievements), for each way to play | On |
 | **Status panel** | [Side by side](#side-by-side) | Off |
 | | [Swap sides](#side-by-side), under Side by side | Off |
 | | [Panel style](#panel-style) | Remastered |
 | | [Rolling numbers](#panel-style), under Panel style with Refined or Remastered | On |
 | | [Moving light](#panel-style), under Panel style with Remastered | On |
 | | [Feel the buttons](#panel-style), under Panel style with Refined or Remastered | On |
-| | [Minimal battle windows](#minimal-battle-windows) | Off |
 | | [Hand cursor in battle commands](#hand-cursor) | On |
 | | [Missable warnings](#missable-warnings) | On |
 | | [Enemy Skill alerts](#enemy-skills) | On |
 | | [Story markers](#map-tab) | On |
 | **Single Screen Mode** | [Battle tray](#battle-tray) | On |
 | | [Minimal between turns](#battle-tray), under Battle tray | Off |
-| | [Enemy HP](#enemy-hp) | On |
-| | [Always show](#enemy-hp), under Enemy HP | Off |
 | | [Side tray](#side-tray) | On |
 | | [On the right side](#side-tray), under Side tray | Off |
 | **Controls** | [On-screen pad](#show-or-hide-the-whole-touch-pad) | Hide with a controller |
@@ -2101,17 +2139,17 @@ middle column links to the details.
 | | Look under |
 | --- | --- |
 | **A** | Absorb: [Enemy Info tab](#enemy-info-tab)<br>Accounts: [Achievements](#achievements)<br>Airship: [Map tab](#map-tab)<br>Area map: [Area map](#area-map)<br>Always run: [Always run](#always-run)<br>Android: [Steam Cloud saves](#steam-cloud-saves)<br>AP multiplier: [EXP, AP and Gil](#exp-ap-and-gil)<br>ATB gauge: [What the colours mean](#what-the-colours-mean)<br>Auto battle: [Auto battle](#auto-battle)<br>Auto-repeat: [Hold OK to repeat](#hold-ok-to-repeat-in-battles) |
-| **B** | Backup: [Back up or move](#back-up-or-move-to-another-device)<br>Battery: [Save battery and heat](#save-battery-and-heat)<br>Black bars: [Stretch to fill](#stretch-to-fill), [Screen glow](#screen-glow)<br>Bluetooth: [Game controllers](#game-controllers)<br>Boosters: [Game boosters](#game-boosters)<br>Brightness: [HDR highlights](#hdr-highlights)<br>Build on the device: [Build the game on your device](#build-the-game-on-your-device)<br>Button layout: [Move and resize the buttons](#move-and-resize-the-buttons) |
+| **B** | Backup: [Back up or move](#back-up-or-move-to-another-device)<br>Bare picture: [What shows over the game](#what-shows-over-the-game)<br>Battery: [Save battery and heat](#save-battery-and-heat)<br>Battle windows: [The game's battle windows](#the-games-battle-windows)<br>Black bars: [Stretch to fill](#stretch-to-fill), [Screen glow](#screen-glow)<br>Bluetooth: [Game controllers](#game-controllers)<br>Boosters: [Game boosters](#game-boosters)<br>Brightness: [HDR highlights](#hdr-highlights)<br>Build on the device: [Build the game on your device](#build-the-game-on-your-device)<br>Button layout: [Move and resize the buttons](#move-and-resize-the-buttons) |
 | **C** | Calls: [Pause, calls and other apps](#pause-calls-and-other-apps)<br>Certificate: [Add your signing certificate](#2-add-your-signing-certificate)<br>Cheats: [Game boosters](#game-boosters)<br>Cloud: [Steam Cloud saves](#steam-cloud-saves)<br>Conflicts: [Warnings between mods](#warnings-between-mods)<br>Controller: [Game controllers](#game-controllers)<br>Countdown: [Extras tab](#extras-tab)<br>Crash: [Report a problem](#report-a-problem)<br>Cross: [D-pad style](#d-pad-style)<br>CRT: [Screen filter](#screen-filter), [RetroArch shaders](#retroarch-shaders) |
 | **D** | Dark mode: [Light or dark app](#light-or-dark-app)<br>Dating: [Date points](#date-points)<br>D-pad: [D-pad style](#d-pad-style)<br>Drawer: [Side tray](#side-tray)<br>Drops: [Enemy Info tab](#enemy-info-tab) |
 | **E** | Elements: [Weakness badges](#weakness-badges)<br>Enemy health: [Enemy HP](#enemy-hp)<br>Encounters: [No random battles](#no-random-battles)<br>Escape: [Button combinations](#button-combinations)<br>EXP multiplier: [EXP, AP and Gil](#exp-ap-and-gil) |
 | **F** | Fast forward: [Speed](#speed)<br>Files app: [Your files](#your-files)<br>FlareStore: [From your app store](#from-your-app-store)<br>Fold: [What each device shows](#what-each-device-shows)<br>FPS: [Frame rate](#frame-rate)<br>French: [Language](#language)<br>Full screen: [Single Screen Mode](#single-screen-mode) |
-| **G** | GameFAQs: [Add a guide](#add-a-guide)<br>Gelnika: [Map tab](#map-tab)<br>Gamepad: [Game controllers](#game-controllers)<br>German: [Language](#language)<br>Gil multiplier: [EXP, AP and Gil](#exp-ap-and-gil)<br>God mode: [Battle+](#battle)<br>Graphics: [Picture and screen effects](#picture-and-screen-effects) |
+| **G** | Game screen: [What shows over the game](#what-shows-over-the-game)<br>GameFAQs: [Add a guide](#add-a-guide)<br>Gelnika: [Map tab](#map-tab)<br>Gamepad: [Game controllers](#game-controllers)<br>German: [Language](#language)<br>Gil multiplier: [EXP, AP and Gil](#exp-ap-and-gil)<br>God mode: [Battle+](#battle)<br>Graphics: [Picture and screen effects](#picture-and-screen-effects) |
 | **H** | Haptics: [Rumble](#rumble)<br>HDR: [HDR highlights](#hdr-highlights)<br>Heat: [Save battery and heat](#save-battery-and-heat)<br>Hide buttons: [Choose which buttons show](#choose-which-buttons-show)<br>Hotkeys: [Controller hotkeys](#controller-hotkeys)<br>HP bars: [Enemy HP](#enemy-hp) |
 | **I** | Immunities: [Enemy Info tab](#enemy-info-tab)<br>Import: [Add your own mods](#add-your-own-mods)<br>Inventory: [Items tab](#items-tab)<br>IRO files: [Add your own mods](#add-your-own-mods) |
 | **K** | Key items: [Key Items tab](#key-items-tab) |
 | **L** | L3 and R3: [Controller hotkeys](#controller-hotkeys)<br>Landscape: [What each device shows](#what-each-device-shows)<br>LCD: [Screen filter](#screen-filter)<br>Lighting: [Advanced lighting](#advanced-lighting)<br>Limit Breaks: [What the colours mean](#what-the-colours-mean)<br>Load order: [Switch on and put in order](#switch-on-and-put-in-order)<br>Logs: [Report a problem](#report-a-problem) |
-| **M** | Map: [Map tab](#map-tab), [Area map](#area-map)<br>Minimal battle windows: [Minimal battle windows](#minimal-battle-windows)<br>Minimal between turns: [Battle tray](#battle-tray)<br>Minigames: [The seven buttons](#the-seven-buttons)<br>Missables: [Missable warnings](#missable-warnings)<br>Morph: [Enemy Info tab](#enemy-info-tab)<br>Music: [Music and sound effect volume](#music-and-sound-effect-volume)<br>Mute: [Silent mode](#silent-mode) |
+| **M** | Map: [Map tab](#map-tab), [Area map](#area-map)<br>Minimal between turns: [Battle tray](#battle-tray)<br>Minigames: [The seven buttons](#the-seven-buttons)<br>Missables: [Missable warnings](#missable-warnings)<br>Morph: [Enemy Info tab](#enemy-info-tab)<br>Music: [Music and sound effect volume](#music-and-sound-effect-volume)<br>Mute: [Silent mode](#silent-mode) |
 | **N** | Next place to go: [Map tab](#map-tab)<br>New version: [Updates](#updates)<br>No sound: [Silent mode](#silent-mode) |
 | **O** | Offline: [Achievements](#achievements), [Guide reader](#guide-reader)<br>Options: [A mod's options](#a-mods-options) |
 | **P** | P12 file: [Add your signing certificate](#2-add-your-signing-certificate)<br>Paddles: [Controller hotkeys](#controller-hotkeys)<br>Pause: [Pause, calls and other apps](#pause-calls-and-other-apps)<br>PC saves: [Steam Cloud saves](#steam-cloud-saves)<br>PlayStation controller: [Game controllers](#game-controllers)<br>Portrait: [What each device shows](#what-each-device-shows)<br>Profiles: [Profiles](#profiles) |

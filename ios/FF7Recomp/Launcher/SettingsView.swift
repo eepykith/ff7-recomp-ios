@@ -17,12 +17,15 @@ struct SettingsView: View {
                 NavigationLink { DisplaySettingsView(model: model) } label: {
                     SettingsRow("Display", "Picture, frame rate, filters, appearance", "sparkles.tv")
                 }
+                NavigationLink { GameScreenSettingsView() } label: {
+                    SettingsRow("Game screen", "What shows over the game, for each way to play", "slider.horizontal.below.rectangle")
+                }
                 NavigationLink { StatusPanelSettingsView() } label: {
                     SettingsRow("Status panel", "Side by side, style, alerts, markers", "rectangle.split.2x1")
                 }
                 if !sideBySide {
                     NavigationLink { SingleScreenSettingsView() } label: {
-                        SettingsRow("Single Screen Mode", "Battle tray, enemy HP, side tray", "rectangle.landscape.rotate")
+                        SettingsRow("Single Screen Mode", "Battle tray, side tray", "rectangle.landscape.rotate")
                     }
                 }
                 NavigationLink { ControlsSettingsView() } label: {
