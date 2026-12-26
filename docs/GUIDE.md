@@ -1424,7 +1424,7 @@ The party fights by itself. How it fights is its **stance**:
 
 | Stance | On each turn, the first of these that applies |
 |---|---|
-| **Attack only** | A ready Limit, or Attack. No magic and no items. |
+| **Attack only** | A ready Limit, or Attack. No items, and no magic except Aerith's. |
 | **Aggressive** | A ready Limit, then the strongest attack spell that at least one enemy doesn't resist (best of all their weakness), then Attack. No healing. |
 | **Balanced** | Revive someone, heal anyone under half their HP, then a ready Limit or Attack. |
 | **Defensive** | Revive someone, heal anyone under 70% of their HP, keep up Barrier, MBarrier and Regen, then a ready Limit or Attack. It never spends two turns in a row on Barrier or Regen, so it still attacks. |
@@ -1446,6 +1446,9 @@ Good to know:
   you leave the list open for 10 seconds.
 - **Attack** is the first command, or what a materia put in its place, such as Slash-All. A **Limit** is the
   last one learned at that Limit level.
+- **Aerith** is a caster with a weak Attack, so in every stance she casts her best attack spell where another
+  character would attack. She keeps casting while she can pay for a spell, and attacks only when she can't
+  cast: no MP, silenced, no attack spells, or enemies that take nothing from the ones she has.
 - A stance uses only the spells and Enemy Skills **the character's own materia gives them**: Restore and Revive
   to heal, Barrier for Barrier, MBarrier and Wall, and White Wind or Big Guard with Enemy Skill. Without any
   that fit, the character attacks.

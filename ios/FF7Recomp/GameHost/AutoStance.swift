@@ -20,9 +20,10 @@ enum AutoStance: Int, CaseIterable, Identifiable {
     }
 
     /// What it does, in a line under the choice.
+    /// Aerith casts wherever another would attack, in all four (the guide tells).
     var detail: String {
         switch self {
-        case .attackOnly: "Attacks, or uses a ready Limit. No magic and no items."
+        case .attackOnly: "Attacks, or uses a ready Limit. No items, and only Aerith uses magic."
         case .aggressive: "Limits and the strongest attack spells, then Attack. No healing."
         case .balanced: "Revives, and heals anyone under half HP. Otherwise attacks."
         case .defensive: "Revives, heals under 70% HP, keeps up Barrier, MBarrier and Regen, and attacks in between."
@@ -132,23 +133,38 @@ struct AutoPicks: View {
                 .foregroundStyle(.white.opacity(0.6))
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 6)
             }
-            ForEach(picks, id: \.who) { p in
-                let to = Self.target(p, state)
-                (Text(state.party[p.who].name + ": ").foregroundStyle(.white.opacity(0.7))
-                    + Text(p.n).fontWeight(.bold).foregroundStyle(remastered ? Remaster.gold : CompanionDeck.gold)
-                    + Text(to.map { " \u{2192} " + $0 } ?? "").foregroundStyle(.white))
-                    .font(.system(size: 13, weight: .semibold))
-                    .lineLimit(1).minimumScaleFactor(0.65)
-                    .padding(.horizontal, 7)
-                    .frame(maxHeight: .infinity)     // as wide as it needs: a short one leaves its room to a long one
-                    .background { RoundedRectangle(cornerRadius: 7).fill(floating ? .black.opacity(0.7) : .white.opacity(0.1)) }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(state.party[p.who].name): \(p.n)\(to.map { ", for \($0)" } ?? "")")
+            // all in one size, the largest that fits; at the smallest, a long target loses its middle, never its letter
+            if !picks.isEmpty {
+                ViewThatFits(in: .horizontal) {
+                    ForEach([13, 11.5, 10] as [CGFloat], id: \.self) { plates(picks, size: $0) }
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .frame(height: Self.height)
         .animation(.easeOut(duration: 0.15), value: picks)
+    }
+
+    private func plates(_ picks: [BattleMenuState.Pick], size: CGFloat) -> some View {
+        HStack(spacing: 5) {
+            ForEach(picks, id: \.who) { p in
+                let to = Self.target(p, state)
+                HStack(spacing: 0) {
+                    (Text(state.party[p.who].name + ": ").foregroundStyle(.white.opacity(0.7))
+                        + Text(p.n).fontWeight(.bold).foregroundStyle(remastered ? Remaster.gold : CompanionDeck.gold)
+                        + Text(to == nil ? "" : " \u{2192} ").foregroundStyle(.white))
+                        .layoutPriority(1)
+                    if let to { Text(to).foregroundStyle(.white).truncationMode(.middle) }
+                }
+                .font(.system(size: size, weight: .semibold))
+                .lineLimit(1)
+                .padding(.horizontal, 7)
+                .frame(maxHeight: .infinity)     // as wide as it needs: a short one leaves its room to a long one
+                .background { RoundedRectangle(cornerRadius: 7).fill(floating ? .black.opacity(0.7) : .white.opacity(0.1)) }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(state.party[p.who].name): \(p.n)\(to.map { ", for \($0)" } ?? "")")
+            }
+        }
     }
 }
 
