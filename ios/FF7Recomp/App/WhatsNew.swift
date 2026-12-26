@@ -15,6 +15,26 @@ enum WhatsNew {
     }
 
     static let notes: [String: [Point]] = [
+        "1.3": [
+            Point(symbol: "paintpalette.fill", tint: .purple, title: "A Remastered look",
+                  detail: "The status panel and the trays look like the game's own windows now, in your window colours. For Classic, or the new Refined, go to Settings › Status panel › Panel style."),
+            Point(symbol: "house.fill", tint: .cyan, title: "A new main page",
+                  detail: "See your party, the place and your play time, and go straight back with Continue. Mods, Saves, Achievements and the guide are one tap away."),
+            Point(symbol: "play.circle.fill", tint: .green, title: "Auto battle",
+                  detail: "The party attacks and uses its Limits by itself. Switch it on in the Extras tab or the side tray; your own presses always come first."),
+            Point(symbol: "mappin.and.ellipse", tint: .orange, title: "Where to go next",
+                  detail: "The world map marks every place and names those you've visited, and a yellow marker shows where the story goes on. Settings › Status panel › Story markers turns it off."),
+            Point(symbol: "rectangle.bottomhalf.inset.filled", tint: .blue, title: "Minimal between turns",
+                  detail: "Settings › Single Screen Mode: the battle tray and the game's battle windows go away while nobody is choosing, so you see the whole battle."),
+            Point(symbol: "slider.horizontal.below.rectangle", tint: .teal, title: "Choose what shows over the game",
+                  detail: "Settings › Game screen: switch the game's battle windows, enemy HP, party information and more on or off, for each way to play. Enemy HP moved there too."),
+            Point(symbol: "link", tint: .pink, title: "Your materia, slot by slot",
+                  detail: "The Materia tab shows weapon and armor slots with their links. Tap a materia for its level, spells and partner."),
+            Point(symbol: "gearshape.fill", tint: .indigo, title: "Settings in pages",
+                  detail: "A short menu, with a page for each group. Appearance is under Display now, and Pick up where you left off under Saves."),
+            Point(symbol: "wrench.and.screwdriver.fill", tint: .gray, title: "Fixes",
+                  detail: "The D-pad staying pressed after a battle tap, the camera after loading a save state taken in battle, a crash at a movie, and more."),
+        ],
         "1.2": [
             Point(symbol: "sparkles", tint: .green, title: "Enemy Skill alerts",
                   detail: "With E.Skill materia in your party, a note says when an enemy has a skill you don't know yet, and the status panel marks it. Extras › Enemy Skills lists all 24."),

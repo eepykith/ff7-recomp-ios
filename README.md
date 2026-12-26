@@ -34,7 +34,7 @@
 
 <p align="center">
   <a href="#key-features">Key features</a> ·
-  <a href="#whats-new-in-12">What's new</a> ·
+  <a href="#whats-new-in-13">What's new</a> ·
   <a href="#get-started">Get started</a> ·
   <a href="#install-on-iphone-or-ipad">Install</a> ·
   <a href="docs/GUIDE.md">User guide</a> ·
@@ -51,7 +51,7 @@
 > FF7Recomp Builder on a Mac or Windows PC, as before.
 
 > [!NOTE]
-> **[v1.2](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v1.2).** Played on an iPhone Duo
+> **[v1.3](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v1.3).** Played on an iPhone Duo
 > through Midgar and out onto the world map; the full game is expected to be playable. Expect rough
 > edges. Sideload only — not on the App Store.
 
@@ -63,7 +63,7 @@
 <tr>
 <td width="50%" valign="top">
 
-<p align="center"><img src="docs/screenshots/iphone18pro.png" alt="An iPhone 18 Pro held sideways, playing the start of the game: Cloud and Barret on the train platform with &quot;C'mon newcomer. Follow me.&quot; on screen; the 16:9 picture nearly edge to edge with screen glow in the narrow bars at the sides, L1 and Select top left, Start and R1 top right, the d-pad bottom left, the face buttons bottom right"></p>
+<p align="center"><img src="docs/media/guide/touch-buttons.jpg" alt="An iPhone 18 Pro held sideways on the world map, with the touch buttons at both sides"></p>
 
 **Native, not emulated**<br>
 The PC game is rebuilt for ARM64 and drawn by FFNx on Metal, in 16:9 widescreen or the original
@@ -72,7 +72,7 @@ The PC game is rebuilt for ARM64 and drawn by FFNx on Metal, in 16:9 widescreen 
 </td>
 <td width="50%" valign="top">
 
-<p align="center"><img src="docs/media/1.0/battle-tray.gif" alt="Animation on an iPhone Duo held sideways: on Tifa's turn the battle tray lists her spells in the game's own columns, Blizzard and then Devil Ride B are tapped, and Tifa casts it"></p>
+<p align="center"><img src="docs/media/guide/battle-tray.gif" alt="Animation on an iPhone Duo held sideways: in the battle tray Tifa picks Magic, then Bolt, both Custom Sweepers show Weak ×2, and OK casts it"></p>
 
 **Battles by touch**<br>
 Full screen, a tray rises on each turn with the commands, spells and named targets to tap.
@@ -86,7 +86,7 @@ Enemy HP sits over the battle, and targets say when they're weak to your spell.
 <tr>
 <td width="33%" valign="top">
 
-<p align="center"><img src="docs/media/1.0/companion-battle.gif" alt="Animation on an iPhone Duo upright: the game on top, and below it the status panel on Tifa's turn; Magic opens her spells, a target is tapped, then E.Skill and Matra Magic" width="220"></p>
+<p align="center"><img src="docs/media/guide/weakness-badges.gif" alt="Animation on an iPhone Duo upright: the game on top, and below it the status panel on Tifa's turn; Magic opens her spells, Bolt is tapped, and both Custom Sweepers show Weak ×2 in gold" width="220"></p>
 
 **Made for the iPhone Duo**<br>
 The game above the fold, a live status panel or your guide below: in battle, tap commands,
@@ -96,7 +96,7 @@ screen. iPads held upright get the panel too.
 </td>
 <td width="33%" valign="top">
 
-<p align="center"><img src="docs/media/0.10/map-tab-duo.png" alt="The Map tab on the world map on an iPhone Duo, with the party's marker" width="220"></p>
+<p align="center"><img src="docs/media/guide/map-tab.jpg" alt="The Map tab on an iPhone Duo: the close-up around Midgar, with the party's marker and the yellow story marker" width="220"></p>
 
 **A status panel with tabs**<br>
 Battle commands, enemy details as Sense tells them, materia, items, key items, and a world map
@@ -105,7 +105,7 @@ with the party and vehicles on it.
 </td>
 <td width="33%" valign="top">
 
-<p align="center"><img src="docs/media/panel-missables-list.png" alt="The gold Can be missed here: 3 strip opened on Shinra Bldg. 67F, listing what to pick up before leaving the Shinra Building" width="220"></p>
+<p align="center"><img src="docs/media/guide/missables.jpg" alt="The gold Can be missed here: 3 strip opened on Shinra Bldg. 67F, with the list under it" width="220"></p>
 
 **Missable warnings**<br>
 See what can still be picked up before you leave a place for good, without spoilers.
@@ -118,7 +118,7 @@ See what can still be picked up before you leave a place for good, without spoil
 <tr>
 <td width="50%" valign="top">
 
-<p align="center"><img src="docs/media/0.10/side-by-side.png" alt="Side by side on an iPhone 18 Pro (simulator): the game on the left, the status panel with its tabs and seven buttons on the right"></p>
+<p align="center"><img src="docs/media/guide/side-by-side.jpg" alt="Side by side on an iPhone 18 Pro: the game on the left, the status panel with the world map, its tabs and seven buttons on the right"></p>
 
 **Side by side**<br>
 Held sideways, the status panel can sit beside the game, on either side. Off, the game has
@@ -159,7 +159,7 @@ PC game through Steam Cloud. All opt-in.
 </td>
 <td width="33%" valign="top">
 
-<p align="center"><img src="docs/media/0.10/extras-tab-duo.png" alt="The Extras tab on an iPhone Duo: the four switches, the counters and the date points, Aerith in the lead" width="220"></p>
+<p align="center"><img src="docs/media/guide/extras-tab.jpg" alt="The Extras tab on an iPhone Duo: the five switches and the first counters" width="220"></p>
 
 **Boosters and extras**<br>
 Faster or slower, no random battles, Battle+, EXP, AP and gil multipliers, save states, and who
@@ -197,59 +197,101 @@ panel and the touch pad. Connect or disconnect any time; the game keeps going.
 alerts · a guide reader with
 GameFAQs, beside the game · Save anywhere · a Builder for Mac and Windows that updates itself.
 
-<sub>Taken in 0.5.3 to 1.1, on an iPhone Duo and in the simulator.</sub>
+<sub>Taken in 0.8 to 1.3, on an iPhone Duo and in the simulator.</sub>
 
 ---
 
-## What's new in 1.2
+## What's new in 1.3
 
 **This release requires a game rebuild:** about 6 minutes in Game setup, no new download.
 
-### Enemy Skill alerts and tracker
+### Remastered, a new look for the panel and trays
 
-When a battle starts, a note says **Enemy Skill to learn** if an enemy has a skill your materia
-doesn't know yet. A green sparkle and an **E.Skill** line mark that enemy on the status panel, and
-**Extras › Enemy Skills** shows all 24 and where to learn them. [More →](docs/GUIDE.md#enemy-skills)
+The status panel, the battle tray and the side tray now look like part of the game: its own windows, in
+the colours you set in its Config menu, with lit portraits, slanted gauges, and a colour and symbol for
+each command.
 
-<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.2/enemy-skill-alert.gif" alt="Walking into the marsh, the Midgar Zolom attacks, and a note at the top says Enemy Skill to learn: Beta (Midgar Zolom)" width="640"></p>
+It's the default now, and everything is in the same place. To go back, choose **Classic** in
+Settings › Status panel › **Panel style**. [More →](docs/GUIDE.md#panel-style)
 
-### A cleaner way back in
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/remastered-battle.gif" alt="On an iPhone Duo: Aerith's turn on the Remastered panel. Magic and Fire2 are tapped, then the first Custom Sweeper, and the whole spell plays above with the party's HP, MP and ATB small in the corner" width="420"> <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/remastered-tray.png" alt="The Remastered battle tray: the party with lit portraits in gold and green frames, and Attack, Magic, Item and Defend each in its own colour, with the glove on Attack" width="420"></p>
 
-After **Continue where you left off**, a screen says **Picking up where you left off**, with the
-place and your play time, and clears once you're back.
+### A new main page
 
-<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.2/resume-cover.gif" alt="The Picking up where you left off screen, Shinra Bldg. 67F, 4:35 played, fading into the game where it was left" width="640"></p>
+The first screen shows where you are in your game: the party, the place, your play time and your gil.
+**Continue** takes you straight back there, and Mods, Achievements, Saves, the User guide, Settings and
+Game files are one tap away. [More →](docs/GUIDE.md#the-main-page)
 
-### More on the area map
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/main-page.jpg" alt="The main page on an iPhone Duo: the FINAL FANTASY VII logo over Midgar, a window with Cloud, Aerith and Tifa where the game was left on the world map, a green Continue button, and tiles for Mods, Achievements, Saves, User guide, Settings and Game files" width="360"></p>
 
-Where floors lie on top of each other, the map draws yours as before and the others faint, marks
-ladders with the way they go, and follows you when you climb. Hidden finds show as gold dots and
-things to look at as pale ones. What you've taken leaves the map, and opened chests become outlines.
-[More →](docs/GUIDE.md#area-map)
+### A Refined look
 
-<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.2/area-map-levels.png" alt="On an iPhone Duo held upright: Mako Reactor 1, with your level of the map drawn bright, the floors below faint, a ladder marked with an arrow down, and an exit on another level marked ▼" width="320"></p>
+A quieter style for the status panel, the battle tray and the side tray: flat dark surfaces, larger
+numbers, and symbols on the buttons. Settings › Status panel › **Panel style**.
+[More →](docs/GUIDE.md#panel-style)
 
-### Controller hotkeys
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/refined-magic.png" alt="The Refined status panel on Aerith's turn: flat dark surfaces, larger numbers, and a coloured dot for each spell's element" width="420"> <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/refined-tray.png" alt="The Refined battle tray: Attack, Magic and Item with symbols, and the party's HP in larger numbers" width="420"></p>
 
-Give a controller button to speed, slow motion, random battles, Battle+, save or load state, or the
-side tray, in Settings › Controls › **Controller hotkeys**. [More →](docs/GUIDE.md#controller-hotkeys)
+### Auto battle
 
-<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.2/controller-hotkeys.png" alt="The Controller hotkeys page in Settings: L3 for Speed up, Y for Random battles, R3 for Save state" width="320"></p>
+The party fights by itself: each turn is an attack, or a Limit when the gauge is full. Press a button
+or tap a battle command and you're in charge again. Switch it on in the **Extras** tab, the side tray,
+or with a controller button. [More →](docs/GUIDE.md#auto-battle)
 
-### D-pad styles
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/auto-battle.gif" alt="Side by side on an iPhone: on the Extras tab the Auto battle switch turns to ON, and Aerith, Cloud and Tifa attack the two Custom Sweepers by themselves" width="640"></p>
 
-The on-screen D-pad can be a ring (as before), a cross or four buttons. [More →](docs/GUIDE.md#d-pad-style)
+### Where to go next, on the maps
 
-<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.2/dpad-styles.png" alt="The three D-pad styles side by side: a ring, a cross and four buttons" width="560"></p>
+Every place on the world map has a mark, and gets its name once you've been there. A yellow marker shows
+where the story goes next, there and on the area map; you can turn it off. In the submarine, the map
+shows the sea floor. [More →](docs/GUIDE.md#map-tab)
+
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/world-map.png" alt="The whole world on the Map tab: a mark on every place, Midgar with its name, you as a red dot and a yellow marker where the story goes next" width="420"> <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/world-map-close-up.png" alt="The close-up on the Map tab: Midgar with its name, you in red, and the yellow story marker over a town just ahead" width="420"></p>
+
+### Minimal between turns
+
+In Single Screen Mode the battle tray can drop while nobody is choosing, and take the game's own
+battle windows with it. You see the whole battle, with the party's HP, MP and ATB small in the corner.
+Turn it on in Settings › Single Screen Mode. [More →](docs/GUIDE.md#battle-tray)
+
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/minimal-between-turns.gif" alt="Tifa's Attack is picked in the battle tray; then the tray drops and the whole battle shows, with the enemy's HP at the top left and the party's HP, MP and ATB small at the bottom right, until the Custom Sweeper falls" width="640"></p>
+
+### Choose what shows over the game
+
+Settings › **Game screen** has a page for each way to play: upright, Side by side, Single Screen Mode and
+on a TV. Switch the game's battle windows, the enemies' names and HP, the party's information and more on
+or off, or tap them in the picture. Nothing changes until you flip a switch.
+[More →](docs/GUIDE.md#what-shows-over-the-game)
+
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/game-screen.gif" alt="The Game screen page for playing upright, on an iPhone Duo: taps on the picture of a battle switch off the game's windows, the enemies' HP and the party's information, then bring the windows back" width="420"> <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/game-screen.jpg" alt="Settings, Game screen: Upright with the status panel, Side by side, Single Screen Mode and On a TV, each with a small picture of a battle" width="420"></p>
+
+With the game's battle windows off, the panel has the commands and you see the whole battle:
+
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/minimal-battle-windows.png" alt="On an iPhone Duo: the battle without the game's own windows, the enemies' HP at the top left, the party's HP, MP and ATB at the bottom right, and the commands on the status panel below" width="480"></p>
+
+### Your materia, slot by slot
+
+The Materia tab shows each member's weapon and armor slots as the game's menu does, with linked slots
+joined. Tap a materia for its level, the AP to the next one, its spells and what it's linked with.
+[More →](docs/GUIDE.md#materia-tab)
+
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/materia-slots.png" alt="The Materia tab: Cloud's Hardedge with All linked to Restore, his Mythril Armlet, and All's level and AP to the next" width="640"></p>
+
+### Settings, tidied up
+
+Settings is now a short menu with a page for each group, instead of one long list.
+[More →](docs/GUIDE.md#every-setting)
+
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/settings-pages.png" alt="The new Settings: a short menu with Display, Game screen, Status panel, Single Screen Mode, Controls, Sound and more, and the Status panel page" width="480"></p>
 
 ### Also new
 
-Achievement and Enemy Skill banners on the TV · **3× on or off** for the Speed button · **soundtrack mods now play** · fixes for gift-givers drawn as chests on the area
-map, music after loading a battle save state, frozen battle gauges, New Threat 1.5 at
-the Yuffie fight, Neo Bahamut's ground, enemies with more than 65,535 HP, and field and model
-fixes from FFNx 1.26.
+Enemy names and HP bars start below the box with a move's name · the status panel's text fits narrow
+panels, such as the closed iPhone Duo's · Barrier and MBarrier in the battle tray · fixes for the
+D-pad staying pressed after a battle tap, the camera after loading a battle save state, a crash at a
+movie, the Great Glacier's ice floes with the stick, and five battle effects and faces.
 
-[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v1.2)
+[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v1.3)
 
 Earlier versions are under [Previous releases](#previous-releases).
 
@@ -259,31 +301,31 @@ Earlier versions are under [Previous releases](#previous-releases).
 
 ### Launcher and Steam
 
-| Welcome | Home screen | Steam achievements |
+| Welcome | Main page | Steam achievements |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/welcome.jpg" alt="Welcome: the FINAL FANTASY VII logo over Midgar, Your FINAL FANTASY VII is ready, five points, Play" width="260"> | <img src="docs/screenshots/home.jpg" alt="Home screen: the FINAL FANTASY VII logo over Midgar from the opening movie, with Play; Game files, Mods, Settings" width="260"> | <img src="docs/screenshots/steam-settings.jpg" alt="Settings, Steam achievements: Scan the Code from the Builder, Sign In with Another Phone" width="260"> |
-| The first launch of a fresh install.<br><sub>Taken in 0.5.2</sub> | Art from your own opening movie, with **Play**.<br><sub>Taken in 0.5.2</sub> | Settings › Steam achievements: opt-in.<br><sub>Taken in 0.4</sub> |
+| <img src="docs/media/1.3/welcome.jpg" alt="The Welcome screen: the FINAL FANTASY VII logo over Midgar, Your FINAL FANTASY VII is ready, five points, and Play" width="260"> | <img src="docs/media/1.3/main-page.jpg" alt="The main page on an iPhone Duo: the FINAL FANTASY VII logo over Midgar, a window with Cloud, Aerith and Tifa where the game was left on the world map, a green Continue button, and tiles for Mods, Achievements, Saves, User guide, Settings and Game files" width="260"> | <img src="docs/screenshots/steam-settings.jpg" alt="Settings, Steam achievements: Scan the Code from the Builder, Sign In with Another Phone" width="260"> |
+| The first launch of a fresh install.<br><sub>Taken in 1.3</sub> | Where you are in your game, with **Continue**.<br><sub>Taken in 1.3</sub> | Settings › Steam achievements: opt-in.<br><sub>Taken in 0.4</sub> |
 
 ![Achievement unlocked: First Blood, 5, over the top of the game](docs/screenshots/achievement-banner.jpg)
 <p align="center"><sub>Taken in 0.4</sub></p>
 
 <table>
 <tr>
-<td width="62%"><img src="docs/screenshots/duo-portrait.png" alt="An iPhone Duo open flat and upright in No. 5 Reactor: the 4:3 game, stretched to fill, across the top half; below the fold, the status panel with Cloud, Barret and Tifa, the quick buttons and the touch pad at the sides"></td>
+<td width="62%"><img src="docs/media/1.3/duo-upright.jpg" alt="An iPhone Duo open flat and upright on the world map: the 16:9 game across the top half; below the fold, the status panel with its tabs, the map and seven buttons, and the touch pad at the sides"></td>
 <td>
 
 ### iPhone Duo, upright
 
 Open or half-folded, the game sits in the **top half**, clear of the fold. Below it, a **status
-panel** shows the location, play time, gil, HP / MP / Limit (and ATB and enemy HP in battle), with
-quick buttons for the menu, save states, speed and battles.
+panel** shows the location, play time and gil, the map or the party's HP / MP / Limit, and in battle
+the commands, ATB and enemy HP, with quick buttons for the menu, save states, speed and battles.
 
 A soft, blurred **reflection** of the game glows behind the panel and the pad; set its strength in
 Settings › Display.
 
 The pad sits at the sides and hides when a controller connects.
 
-<sub>Taken in 0.5.3</sub>
+<sub>Taken in 1.3</sub>
 
 </td>
 </tr>
@@ -291,17 +333,17 @@ The pad sits at the sides and hides when a controller connects.
 
 | iPhone Duo open, landscape | iPhone Duo closed (outer screen) |
 | :---: | :---: |
-| ![iPhone Duo open in landscape with screen glow: the 16:9 picture across the full width, the bars above and below filled with its blurred blue, the see-through pad over its edges](docs/screenshots/duo-open-landscape.jpg) | ![iPhone Duo closed: the 16:9 game on the outer screen with the pad clear of the camera](docs/screenshots/duo-closed.jpg) |
-| **Widescreen** fills the width; **screen glow** fills the bars with the picture's colours.<br><sub>Taken in 0.3.4</sub> | The outer screen turns landscape; the pad stays clear of the camera.<br><sub>Taken in 0.3</sub> |
+| ![An iPhone Duo held sideways with screen glow: the bars above and below the picture filled with its blurred colours](docs/media/guide/screen-glow.jpg) | ![iPhone Duo closed: the 16:9 game on the outer screen with the pad clear of the camera](docs/screenshots/duo-closed.jpg) |
+| **Widescreen** fills the width; **screen glow** fills the bars with the picture's colours.<br><sub>Taken in 1.3</sub> | The outer screen turns landscape; the pad stays clear of the camera.<br><sub>Taken in 0.3</sub> |
 
 <p align="center">
-  <img src="docs/media/duo-fold.gif" alt="3D animation of an iPhone Duo playing in 4:3 with Stretch to fill: closed and held sideways, the game on the outer screen; it unfolds upright, turns sideways open flat with the game filling the height, turns back upright and half-folds, the game above the fold and the status panel and pad below; then it closes back onto the outer screen" width="480">
+  <img src="docs/media/guide/duo-turn-fold.gif" alt="Animation: an iPhone Duo turning from sideways to upright, where the status panel appears below the game, then half-folding with the panel on the lower half" width="480">
 </p>
-<p align="center">From the outer screen to open flat to <b>half-folded</b>, the game follows the Duo. Shown in 4:3 with Stretch to fill.<br><sub>Taken in 0.5.3</sub></p>
+<p align="center">Sideways, upright or <b>half-folded</b>, the game follows the Duo.<br><sub>Taken in 1.3</sub></p>
 
 <table>
 <tr>
-<td width="45%"><img src="docs/screenshots/ipad-portrait.png" alt="An iPad held upright, on the platform at the start of the game: the 16:9 game across the top of the screen; below, the status panel with location, play time and gil, Ex-SOLDIER's HP, MP and Limit, and the Menu, Save, Load, Speed, Battles and Battle+ buttons; L1 and Select, the d-pad on the left; Start and R1, X Switch, Y Menu, B OK and A Back on the right"></td>
+<td width="45%"><img src="docs/media/1.3/ipad-upright.jpg" alt="An iPad held upright on the world map: the 16:9 game across the top of the screen; below, the status panel with its tabs, a tall map and seven buttons, and the touch pad at the sides"></td>
 <td>
 
 ### iPad, upright
@@ -309,7 +351,7 @@ The pad sits at the sides and hides when a controller connects.
 The game starts at the **top of the screen**, and the status panel, its buttons and the pad use
 all the space below it. The screen reflection glows behind the panel, as on the iPhone Duo.
 
-<sub>Taken in 0.5.3</sub>
+<sub>Taken in 1.3</sub>
 
 </td>
 </tr>
@@ -321,13 +363,13 @@ all the space below it. The screen reflection glows behind the panel, as on the 
 | The whole screen, no bands; the pad over the corners.<br><sub>Taken in 0.5.3</sub> | Stretch to fill off: the picture keeps its shape, the reflection fills the band below.<br><sub>Taken in 0.5.3</sub> |
 
 <p align="center">
-  <img src="docs/media/ipad-rotate.gif" alt="Animation: an iPad playing in 4:3 is held sideways, the picture filling its height; it turns upright, and the game moves to the top while the status panel, its buttons and the pad appear below; then it turns back sideways" width="480">
+  <img src="docs/media/guide/ipad-turn.gif" alt="Animation: an iPad turning from sideways to upright; the status panel appears below the game" width="480">
 </p>
-<p align="center"><b>Turn it upright</b> and the status panel joins the game. Shown in 4:3, which fills most of an iPad's screen either way.<br><sub>Taken in 0.5.3</sub></p>
+<p align="center"><b>Turn it upright</b> and the status panel joins the game.<br><sub>Taken in 1.3</sub></p>
 
 <table>
 <tr>
-<td width="40%"><img src="docs/screenshots/duo-guide.jpg" alt="iPhone Duo upright: the game on top, a text walkthrough open in the status panel's place, the pad at the sides"></td>
+<td width="40%"><img src="docs/media/guide/guide-reader.jpg" alt="An iPhone Duo upright: the game on top, a walkthrough open in the status panel's place"></td>
 <td>
 
 ### A guide beside the game
@@ -336,7 +378,7 @@ all the space below it. The screen reflection glows behind the panel, as on the 
 **Find guides on GameFAQs** saves one for offline reading, or add your own TXT, HTML or PDF. Each
 guide keeps your place. On a single screen it opens full screen and the game pauses.
 
-<sub>Taken in 0.3</sub>
+<sub>Taken in 1.3</sub>
 
 </td>
 </tr>
@@ -344,8 +386,8 @@ guide keeps your place. On a single screen it opens full screen and the game pau
 
 | Your pad, your way | Buttons shown | Settings |
 | :---: | :---: | :---: |
-| ![Size and layout: the pad over a stand-in for the game, OK selected with a slider to resize it](docs/screenshots/pad-layout.jpg) | <img src="docs/screenshots/buttons-shown.jpg" alt="Buttons shown: D-pad, OK, Back, Menu, Switch, L1, R1, Select, Start, each with a switch" width="260"> | <img src="docs/screenshots/settings.jpg" alt="Settings: Appearance System/Light/Dark; Display: Picture 4:3, Frame rate 60 FPS, Stretch to fill, Advanced lighting, Off in battles, Screen glow, Screen reflection, Reflection strength 150%" width="260"> |
-| **Size and layout**: drag to move, tap one to resize; kept for each way you hold the device.<br><sub>Taken in 0.3</sub> | Hide any button; it still works on a controller.<br><sub>Taken in 0.3</sub> | Widescreen or 4:3, stretch to fill, frame rate, advanced lighting, glow, reflection, light or dark launcher.<br><sub>Taken in 0.5.2</sub> |
+| ![Size and layout: the touch pad over a stand-in for the game, with the A button picked and a slider to resize it](docs/media/guide/size-and-layout.jpg) | <img src="docs/screenshots/buttons-shown.jpg" alt="Buttons shown: D-pad, OK, Back, Menu, Switch, L1, R1, Select, Start, each with a switch" width="260"> | <img src="docs/media/1.3/settings-pages.png" alt="Settings: a short menu with Display, Game screen, Status panel, Single Screen Mode, Controls, Sound and more, and the Status panel page" width="260"> |
+| **Size and layout**: drag to move, tap one to resize; kept for each way you hold the device.<br><sub>Taken in 1.3</sub> | Hide any button; it still works on a controller.<br><sub>Taken in 0.3</sub> | A short menu with a page for each group: the picture, what shows over the game, the status panel, controls, sound and more.<br><sub>Taken in 1.3</sub> |
 
 | Mods | Get Mods | A catalog mod |
 | :---: | :---: | :---: |
@@ -393,7 +435,7 @@ distribution. FF7Recomp also says at the top of Game setup when it's signed with
 | | On your iPhone or iPad | With a computer |
 | --- | --- | --- |
 | **Certificate** | Development only | Development or distribution |
-| **You install** | `FF7Recomp-1.2.ipa` from Releases | FF7Recomp Builder, then the IPA it builds |
+| **You install** | `FF7Recomp-1.3.ipa` from Releases | FF7Recomp Builder, then the IPA it builds |
 | **It builds** | On the device, in about 6 minutes | On the Mac or PC, in a few minutes |
 | **Updates** | From your app store's repo; sometimes it builds again | Builder › Update and Restart, build, install |
 | **You need** | Your signing certificate (`.p12`) and its password | A Mac or a Windows PC |
@@ -402,7 +444,7 @@ distribution. FF7Recomp also says at the top of Game setup when it's signed with
 
 ### Development certificate: build on your iPhone or iPad
 
-1. **Install FF7Recomp.** Download `FF7Recomp-1.2.ipa` from
+1. **Install FF7Recomp.** Download `FF7Recomp-1.3.ipa` from
    [Releases](https://github.com/eepykith/ff7-recomp-ios/releases/latest) and install it with your
    signing tool ([see Install](#install-on-iphone-or-ipad)). Or add FF7Recomp's repo to your app
    store and install it from there: `https://github.com/eepykith/ff7-recomp-ios/releases/latest/download/FF7Recomp-source.json`
@@ -420,7 +462,7 @@ build stops.
 
 > [!NOTE]
 > **Have FF7Recomp from the Builder already?** Keep updating it with the Builder, or install
-> `FF7Recomp-1.2.ipa` over it: your saves, mods and settings stay, and it downloads your game files
+> `FF7Recomp-1.3.ipa` over it: your saves, mods and settings stay, and it downloads your game files
 > and builds the game again.
 
 <a id="with-a-computer"></a>
@@ -497,7 +539,7 @@ Building the project itself from source (contributors): see [`docs/BUILDING.md`]
 
 ## Install on iPhone or iPad
 
-FF7Recomp is **sideload only** — it isn't on the App Store. You install `FF7Recomp-1.2.ipa` from
+FF7Recomp is **sideload only** — it isn't on the App Store. You install `FF7Recomp-1.3.ipa` from
 Releases (it builds the game on the device), or the **IPA you built** with the Builder, with any
 signing tool you already trust; these are the usual ones.
 
@@ -528,7 +570,7 @@ FF7Recomp's developer.
 1. In FlareStore, add FF7Recomp's repo (in FF7Recomp: Settings › Get Updates in Your App Store ›
    **Copy Repo Link for FlareStore**):
    `https://github.com/eepykith/ff7-recomp-ios/releases/latest/download/FF7Recomp-source.json`
-   Or import `FF7Recomp-1.2.ipa` (or the IPA you built) from Files.
+   Or import `FF7Recomp-1.3.ipa` (or the IPA you built) from Files.
 2. Install FF7Recomp from the repo. Later versions show there too; install them over the one you
    have.
 3. To build on the device, it has to be a **development** certificate: iOS won't start a game built
@@ -692,6 +734,9 @@ Tried another mod? [Tell us how it went](https://github.com/eepykith/ff7-recomp-
 
 | Area | Status |
 | --- | --- |
+| Remastered (1.3) | Battery use not measured |
+| Settings pages (1.3) | Seen on an iPad in the simulator only |
+| Game screen (1.3) | The switches for a TV not tried on a real one yet, nor the page confirmed with mods that move the game's battle windows. Enemy Skill note and achievement banner switches not tried in play |
 | Controller hotkeys (1.2) | Not tried with a physical controller yet |
 | Distribution certificates (1.2) | Can't build on the device; use the Mac or Windows Builder. An IPA from the Builder hasn't been confirmed with one yet |
 | TV mode (1.1) | Tried on an iPhone Duo only |
@@ -716,6 +761,57 @@ Tried another mod? [Tell us how it went](https://github.com/eepykith/ff7-recomp-
 ## Previous releases
 
 Tap a version to see what it brought.
+
+<details>
+<summary><b>1.2</b>: Enemy Skill alerts and tracker, a cleaner way back in, levels and hidden finds on the area map, controller hotkeys, D-pad styles</summary>
+
+**Enemy Skill alerts and tracker.**
+
+When a battle starts, a note says **Enemy Skill to learn** if an enemy has a skill your materia
+doesn't know yet. A green sparkle and an **E.Skill** line mark that enemy on the status panel, and
+**Extras › Enemy Skills** shows all 24 and where to learn them. [More →](docs/GUIDE.md#enemy-skills)
+
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.2/enemy-skill-alert.gif" alt="Walking into the marsh, the Midgar Zolom attacks, and a note at the top says Enemy Skill to learn: Beta (Midgar Zolom)" width="640"></p>
+
+**A cleaner way back in.**
+
+After **Continue where you left off**, a screen says **Picking up where you left off**, with the
+place and your play time, and clears once you're back.
+
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.2/resume-cover.gif" alt="The Picking up where you left off screen, Shinra Bldg. 67F, 4:35 played, fading into the game where it was left" width="640"></p>
+
+**More on the area map.**
+
+Where floors lie on top of each other, the map draws yours as before and the others faint, marks
+ladders with the way they go, and follows you when you climb. Hidden finds show as gold dots and
+things to look at as pale ones. What you've taken leaves the map, and opened chests become outlines.
+[More →](docs/GUIDE.md#area-map)
+
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.2/area-map-levels.png" alt="On an iPhone Duo held upright: Mako Reactor 1, with your level of the map drawn bright, the floors below faint, a ladder marked with an arrow down, and an exit on another level marked ▼" width="320"></p>
+
+**Controller hotkeys.**
+
+Give a controller button to speed, slow motion, random battles, Battle+, save or load state, or the
+side tray, in Settings › Controls › **Controller hotkeys**. [More →](docs/GUIDE.md#controller-hotkeys)
+
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.2/controller-hotkeys.png" alt="The Controller hotkeys page in Settings: L3 for Speed up, Y for Random battles, R3 for Save state" width="320"></p>
+
+**D-pad styles.**
+
+The on-screen D-pad can be a ring (as before), a cross or four buttons. [More →](docs/GUIDE.md#d-pad-style)
+
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.2/dpad-styles.png" alt="The three D-pad styles side by side: a ring, a cross and four buttons" width="560"></p>
+
+**Also new.**
+
+Achievement and Enemy Skill banners on the TV · **3× on or off** for the Speed button · **soundtrack mods now play** · fixes for gift-givers drawn as chests on the area
+map, music after loading a battle save state, frozen battle gauges, New Threat 1.5 at
+the Yuffie fight, Neo Bahamut's ground, enemies with more than 65,535 HP, and field and model
+fixes from FFNx 1.26.
+
+[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v1.2)
+
+</details>
 
 <details>
 <summary><b>1.1</b>: Play on your TV, pick up where you left off, a map of where you are, report a problem in two taps; 1.1.1 fixes a black TV and missing battle music</summary>
