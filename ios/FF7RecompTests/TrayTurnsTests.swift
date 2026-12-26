@@ -201,4 +201,15 @@ final class StartAloneTests: XCTestCase {
         let c = PlayLayout(size: size, safe: EdgeInsets(), padHidden: true, aspect: 16.0 / 9.0)
         XCTAssertTrue(c.startAlone(shown: all, adjust: [:], above: 300).isEmpty)
     }
+
+    /// The enemies an attack can't get to; older cores don't send them.
+    func testOutOfReach() throws {
+        func target(_ json: String) throws -> BattleMenuState.Target { try JSONDecoder().decode(BattleMenuState.Target.self, from: Data(json.utf8)) }
+        let t = try target(#"{"cur":4,"mode":0,"mask":55,"flags":3,"far":32}"#)
+        XCTAssertFalse(t.outOfReach(4))
+        XCTAssertTrue(t.outOfReach(5))
+        XCTAssertFalse(try target(#"{"cur":4,"mode":0,"mask":55,"flags":3}"#).outOfReach(5))
+        let e = try JSONDecoder().decode(CompanionSnapshot.Enemy.self, from: Data(#"{"slot":2}"#.utf8))
+        XCTAssertEqual(BattleMenuView.badge(e, 0, t)?.0, "Can't reach")
+    }
 }

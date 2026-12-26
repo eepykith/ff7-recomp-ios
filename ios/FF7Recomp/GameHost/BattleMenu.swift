@@ -24,6 +24,10 @@ struct BattleMenuState: Decodable, Equatable {
         /// magic); without it, on the party (Cure, Potion...). Older cores do not send it.
         var flags = 0
         var forEnemies: Bool { flags & 2 != 0 }
+        /// The enemies that what is being aimed (Attack, Steal, a Limit) can't get to: it would be a
+        /// lost turn. Older cores do not send it.
+        var far = 0
+        func outOfReach(_ actor: Int) -> Bool { far & (1 << actor) != 0 }
         /// Aimed at several: 4 everyone, 5 the party, 6 the enemies. Without the 4 it is one
         /// target: 0 anyone, 1 one of the party, 2 one enemy (most Limits).
         var allEnemies: Bool { mode == 4 || mode == 6 }
@@ -34,13 +38,14 @@ struct BattleMenuState: Decodable, Equatable {
         }
 
         init() {}
-        private enum CodingKeys: String, CodingKey { case cur, mode, mask, flags }
+        private enum CodingKeys: String, CodingKey { case cur, mode, mask, flags, far }
         init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             cur = try c.decode(Int.self, forKey: .cur)
             mode = try c.decode(Int.self, forKey: .mode)
             mask = try c.decode(Int.self, forKey: .mask)
             flags = try c.decodeIfPresent(Int.self, forKey: .flags) ?? 0
+            far = try c.decodeIfPresent(Int.self, forKey: .far) ?? 0
         }
     }
 
@@ -390,13 +395,13 @@ struct BattleMenuView: View {
         let on = t.cur == actor
         return Button { BattleTap.target(actor: actor) } label: {
             if remastered {
-                RemasterTarget(name: name, foe: e, badge: Self.effect(e, pickedElem), on: on, can: can, big: true, height: height)
+                RemasterTarget(name: name, foe: e, badge: Self.badge(e, pickedElem, t), on: on, can: can, big: true, height: height)
                     .battleCursor(on, radius: 7, hand: hand)
             } else {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 6) {
                     Text(name).font(.system(size: height < 26 ? 13 : 15, weight: .semibold)).lineLimit(1).fixedSize()
-                    effectBadge(e)
+                    effectBadge(e, t)
                     Spacer(minLength: 4)
                     hpLeft(e, size: 12)
                 }
@@ -406,7 +411,7 @@ struct BattleMenuView: View {
                     HStack(spacing: 4) {
                         hpLeft(e, size: height < 26 ? 8 : height < 34 ? 9 : 10)
                         Spacer(minLength: 2)
-                        effectBadge(e, small: true, size: height < 26 ? 8 : 9)
+                        effectBadge(e, t, small: true, size: height < 26 ? 8 : 9)
                     }
                 }
             }
@@ -430,8 +435,8 @@ struct BattleMenuView: View {
     }
 
     @ViewBuilder
-    private func effectBadge(_ e: CompanionSnapshot.Enemy, small: Bool = false, size: CGFloat = 10) -> some View {
-        if let (text, color) = Self.effect(e, pickedElem) {
+    private func effectBadge(_ e: CompanionSnapshot.Enemy, _ t: BattleMenuState.Target, small: Bool = false, size: CGFloat = 10) -> some View {
+        if let (text, color) = Self.badge(e, pickedElem, t) {
             Text(text)
                 .font(.system(size: size, weight: .bold))
                 .lineLimit(1).fixedSize()
@@ -632,7 +637,7 @@ struct BattleMenuView: View {
         let can = t.reach & (1 << actor) != 0
         let foe = actor >= 4 ? enemies.first { $0.slot + 3 == actor } : nil
         // enemies (actors 4-9) red, the party blue, so the two sides read apart at a glance
-        let badge = foe.flatMap { Self.effect($0, pickedElem) }
+        let badge = foe.flatMap { Self.badge($0, pickedElem, t) }
         return Looks {
             cell(name, on: t.cur == actor, small: !big, tall: big, height: height, enabled: can, enemy: actor >= 4, badge: badge) { BattleTap.target(actor: actor) }
         } new: {
@@ -670,6 +675,11 @@ struct BattleMenuView: View {
 
     private static let elements = ["Fire", "Ice", "Lightning", "Earth", "Poison", "Gravity", "Water", "Wind",
                                    "Holy", "Restorative", "Cut", "Hit", "Punch", "Shoot", "Shout", "Hidden"]
+
+    /// The word beside an enemy to aim at: that the action can't get to it, or what its element does.
+    static func badge(_ e: CompanionSnapshot.Enemy, _ elements: Int, _ t: BattleMenuState.Target) -> (String, Color)? {
+        t.outOfReach(e.slot + 3) ? ("Can't reach", Color(red: 1, green: 0.62, blue: 0.4)) : effect(e, elements)
+    }
 
     /// What the aimed elements do to an enemy, as Sense tells it (Android's elementEffect): the
     /// strongest of Absorbs, Immune, Weak ×2 and Half; nil when nothing.

@@ -1255,6 +1255,9 @@ When you aim something that has an element, such as Fire, each enemy's button sa
 | **Half** | Half damage |
 | **Immune** | No damage |
 | **Absorbs** | Heals the enemy |
+| **Can't reach** | The enemy is too far away for this attack: the turn would be lost |
+
+**Can't reach** also shows for Attack, Steal and Limits. You can still choose that enemy.
 
 No badge means normal damage. They show without having used Sense.
 
@@ -1468,6 +1471,11 @@ Good to know:
 - **Aerith** is a caster with a weak Attack, so in every stance she casts her best attack spell where another
   character would attack. She keeps casting while she can pay for a spell, and attacks only when she can't
   cast: no MP, silenced, no attack spells, or enemies that take nothing from the ones she has.
+- **Enemies out of reach:** some enemies, such as flying ones and Bottomswell, are too far away for swords,
+  fists and other close-range weapons, and the turn would be lost. Auto battle attacks an enemy in reach
+  instead. If there's none, the character casts an attack spell, in every stance, even when low on MP.
+  With no spell they can pay for, they Defend. A Limit that can't reach is kept for later. Guns and the Long
+  Range materia reach everyone.
 - A stance uses only the spells and Enemy Skills **the character's own materia gives them**: Restore and Revive
   to heal, Barrier for Barrier, MBarrier and Wall, and White Wind or Big Guard with Enemy Skill. Without any
   that fit, the character attacks.
