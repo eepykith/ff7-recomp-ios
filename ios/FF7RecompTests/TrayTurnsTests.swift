@@ -213,6 +213,22 @@ final class StartAloneTests: XCTestCase {
         XCTAssertEqual(BattleMenuView.badge(e, 0, t)?.0, "Can't reach")
     }
 
+    /// Auto battle's reason comes with its choices only, and older cores send none.
+    func testReasons() throws {
+        let bm = try JSONDecoder().decode(BattleMenuState.self, from: Data(#"{"st":-1,"who":-1,"pick":[{"who":0,"to":-4,"n":"Defend","why":"can't reach"},{"who":1,"to":4,"n":"Attack"}]}"#.utf8))
+        XCTAssertEqual(bm.picks.map(\.why), ["can't reach", nil])
+    }
+
+    /// Ethers: boss fights until something else is chosen.
+    func testEthers() throws {
+        XCTAssertEqual(AutoEthers.allCases.map(\.command), [20, 21, 22])
+        let d = try XCTUnwrap(UserDefaults(suiteName: "auto-ethers")); d.removePersistentDomain(forName: "auto-ethers")
+        XCTAssertEqual(AutoEthers.saved(in: d), .bosses)
+        d.set(0, forKey: AutoEthers.key); XCTAssertEqual(AutoEthers.saved(in: d), .never)
+        XCTAssertEqual(try JSONDecoder().decode(CompanionSnapshot.self, from: Data(#"{"stance":2,"ethers":2}"#.utf8)).ethers, .any)
+        XCTAssertNil(try JSONDecoder().decode(CompanionSnapshot.self, from: Data(#"{"stance":2}"#.utf8)).ethers)
+    }
+
     /// A character's own stance goes before the party's.
     func testOwnStances() throws {
         let s = try JSONDecoder().decode(CompanionSnapshot.self, from: Data(#"{"stance":2,"party":[{"name":"Cloud","id":0,"own":1},{"name":"Aerith","id":3,"own":-1},{"name":"Tifa","id":2}]}"#.utf8))

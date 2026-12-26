@@ -1446,7 +1446,7 @@ The party fights by itself. How it fights is its **stance**:
 
 | Stance | On each turn, the first of these that applies |
 |---|---|
-| **Attack only** | A ready Limit, or Attack. No items, and no magic except Aerith's. |
+| **Attack only** | A ready Limit, or Attack. No items, and no magic unless an attack can't reach or hurt anyone. |
 | **Aggressive** | A ready Limit, then the strongest attack spell that at least one enemy doesn't resist (best of all their weakness), then Attack. No healing. |
 | **Balanced** | Revive someone, heal anyone under half their HP, cure bad statuses, then a ready Limit or Attack. |
 | **Defensive** | Revive someone, heal anyone under 70% of their HP, cure bad statuses, keep up Barrier, MBarrier and Regen, then a ready Limit or Attack. It never spends two turns in a row on Barrier or Regen, so it still attacks. |
@@ -1460,20 +1460,26 @@ The party fights by itself. How it fights is its **stance**:
   remembers the stance you chose last.
 - **A stance for one character:** tap their name above the keys, then a stance. **Same as party** takes it
   back. It's also in the side tray's stance key, and in Settings › Game boosters.
-- **Starts as:** Off, every time the game starts. The stance starts as Attack only, for everyone.
+- **Ethers:** when auto battle may drink them, **Never**, **Boss fights** or **Any fight**. Under the stances on the
+  Extras tab, or in Settings › Game boosters.
+- **Starts as:** Off, every time the game starts. The stance starts as Attack only, for everyone, and Ethers as
+  Boss fights.
 
 How **Auto** picks:
 
 | What is happening | Who | Stance |
 |---|---|---|
 | Someone has fallen, is badly hurt or has a dangerous status | The best healer who can act | Balanced |
-| The party is losing a lot of HP, or the fight will be long | The best healer, or whoever can cast Barrier | Defensive |
+| It's a boss, the party is losing a lot of HP, or the fight will be long | The best healer, or whoever can cast Barrier | Defensive |
 | Nobody needs help | Anyone with good attack magic and enough MP | Aggressive |
-| The fight is easy, or MP is low | Everyone else | Attack only |
+| The fight is easy, or MP is low | Everyone else | Attack only (casters stay on Aggressive) |
 
 - It goes by the materia each character has, not by who they are, and only one of them heals at a time. A
   second one helps when that isn't enough, or when the first can't.
 - A long or an easy fight is judged by the HP the party is losing and how long the enemies will last.
+- **Bosses** are recognized by the game's own battle data, so it works for a mod's bosses too, as long as the mod
+  sets them up the way the game does. Against one, barriers go up from the first turn and attack magic is used more
+  freely. In ordinary fights Auto saves MP.
 - Characters with a stance of their own keep it, and Auto works around them.
 - The status panel shows what it picked, such as "Aerith: Balanced".
 
@@ -1484,11 +1490,16 @@ Good to know:
   It leaves a list you opened alone, and a manipulated enemy's turn is yours.
   Step in while it's choosing a spell or an Ether and that turn is yours too: it only goes on by itself if
   you leave the list open for 10 seconds.
-- **Attack** is the first command, or what a materia put in its place, such as Slash-All. A **Limit** is the
-  last one learned at that Limit level.
-- **Aerith** is a caster with a weak Attack, so in every stance she casts her best attack spell where another
-  character would attack. She keeps casting while she can pay for a spell, and attacks only when she can't
-  cast: no MP, silenced, no attack spells, or enemies that take nothing from the ones she has.
+- **Attack** is the first command, or what a materia put in its place, such as Slash-All.
+- **Limits:** of the ones learned at that Limit level, auto battle uses the one that does the most right now.
+  A healing one, such as Healing Wind, is for when the party is hurt. One that kills at once isn't used on enemies
+  immune to it. A ready Limit takes Attack's place in the menu, so it's kept only when there is a spell to cast
+  instead: a healing Limit while nobody is hurt, or a strong one when the enemies are nearly down. Against a boss,
+  one that does damage never waits. In Attack only, a ready Limit is always used.
+- **Casters:** a character who is clearly better at magic than with a weapon casts their best attack spell where another
+  would attack. It goes by their Magic against their Strength, materia and accessories included, so it's Aerith, and
+  anyone you equip as a mage. They attack when they can't cast: no MP, silenced, no attack spells, or enemies that take
+  nothing from the ones they have. In Attack only they attack like everyone else.
 - **Enemies out of reach:** some enemies, such as flying ones and Bottomswell, are too far away for swords,
   fists and other close-range weapons, and the turn would be lost. Auto battle attacks an enemy in reach
   instead. If there's none, the character casts an attack spell, in every stance, even when low on MP.
@@ -1504,8 +1515,12 @@ Good to know:
   such as Petrify and Slow-numb. Silence is only cured on characters with magic. Fury and Sadness are left alone.
 - With **All** linked, a spell goes to everyone when that does more.
 - **MP:** under a quarter of their MP, a character stops casting attack spells, Barrier and Regen, and keeps
-  what is left for healing. They drink an **Ether** if you have one and the stance needs their MP. Potions,
-  Phoenix Downs, Turbo Ethers and Elixirs are never used.
+  what is left for healing. A caster is the exception: they keep casting attack spells while they can pay for one.
+  If the **Ethers** setting allows it, they drink one
+  when the stance needs their MP. Your last 3 are always kept. Potions, Phoenix Downs, Turbo Ethers and Elixirs are
+  never used.
+- **Why it chose that:** where there is something to tell, the reason is beside the choice, such as "Tifa: Defend (can't
+  reach)" or "Cure2 → Tifa (38% HP)". Your own choices have none, and it's left out when there is no room.
 - **Not used by any stance:** summons and W-Magic. They are yours to choose.
 - The party doesn't heal the same character twice at once, and doesn't cast a cure that Reflect would send to
   the enemy.

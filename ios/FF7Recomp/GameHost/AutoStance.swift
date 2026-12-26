@@ -20,11 +20,11 @@ enum AutoStance: Int, CaseIterable, Identifiable {
         }
     }
 
-    /// What it does, in a line under the choice.
-    /// Aerith casts wherever another would attack, in all four (the guide tells).
+    /// What it does, in a line under the choice. In the middle three a caster, such as Aerith, casts
+    /// wherever another would attack (the guide tells).
     var detail: String {
         switch self {
-        case .attackOnly: "Attacks, or uses a ready Limit. No items, and only Aerith uses magic."
+        case .attackOnly: "Attacks, or uses a ready Limit. No items, and magic only when an attack can't reach or hurt anyone."
         case .aggressive: "Limits and the strongest attack spells, then Attack. No healing."
         case .balanced: "Revives, heals anyone under half HP and cures bad statuses. Otherwise attacks."
         case .defensive: "Revives, heals under 70% HP, cures bad statuses, keeps up Barrier, MBarrier and Regen, and attacks in between."
@@ -68,6 +68,39 @@ enum AutoStance: Int, CaseIterable, Identifiable {
         guard characters.indices.contains(who) else { return }
         save(stance, for: who)
         ff7_ios_companion_command(command(stance, for: who))
+    }
+}
+
+/// When auto battle may drink Ethers (the core's auto_stance.h); it always leaves the last three.
+enum AutoEthers: Int, CaseIterable, Identifiable {
+    case never, bosses, any
+
+    static let key = "ff7.autoEthers"
+    var id: Int { rawValue }
+    /// The core's companion command (boosters.cpp: 20-22).
+    var command: Int32 { Int32(20 + rawValue) }
+
+    var title: String {
+        switch self {
+        case .never: "Never"
+        case .bosses: "Boss fights"
+        case .any: "Any fight"
+        }
+    }
+    var detail: String {
+        switch self {
+        case .never: "It never drinks your Ethers."
+        case .bosses: "It drinks Ethers only against bosses, when MP is low, and keeps your last 3."
+        case .any: "It drinks Ethers in any fight when MP is low, and keeps your last 3. Attack only never does."
+        }
+    }
+
+    /// The one chosen last (boss fights before the first choice).
+    static var saved: AutoEthers { saved(in: .standard) }
+    static func saved(in d: UserDefaults) -> AutoEthers { d.object(forKey: key) == nil ? .bosses : AutoEthers(rawValue: d.integer(forKey: key)) ?? .bosses }
+    func choose() {
+        UserDefaults.standard.set(rawValue, forKey: Self.key)
+        ff7_ios_companion_command(command)
     }
 }
 
@@ -182,9 +215,35 @@ struct StanceKeys: View {
     }
 }
 
+/// When auto battle drinks Ethers, in one line under the stances.
+struct EtherKeys: View {
+    let chosen: AutoEthers
+    @Environment(\.remastered) private var remastered
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Text("Ethers").font(.system(size: 12.5, weight: .semibold)).foregroundStyle(.white.opacity(0.75)).fixedSize().padding(.horizontal, 2)
+            ForEach(AutoEthers.allCases) { e in
+                Button { e.choose() } label: {
+                    Text(e.title).font(.system(size: 12, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+                        .foregroundStyle(e == chosen ? (remastered ? Remaster.gold : CompanionDeck.gold) : .white.opacity(0.6))
+                        .padding(.horizontal, 4)
+                        .frame(maxWidth: .infinity, minHeight: 30)
+                        .background { RoundedRectangle(cornerRadius: 8).fill(.white.opacity(e == chosen ? 0.2 : 0.05)) }
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(PanelKeyStyle())
+                .accessibilityLabel("Ethers in auto battle: \(e.title)")
+                .accessibilityAddTraits(e == chosen ? .isSelected : [])
+            }
+        }
+    }
+}
+
 /// What each member is going to do, chosen by the player or by auto battle, until the action starts ("Cloud: Cure2 →
 /// Tifa"), in a line over the battle tray's menus or at the top of the status panel's window with the commands or the enemies (PendingStrip). While auto battle has
-/// nothing waiting, the tray's tells the stance it fights in.
+/// nothing waiting, the tray's tells the stance it fights in. Auto battle's own choices come with the reason, where there
+/// is one to tell and room for it ("Tifa: Defend (can't reach)").
 struct AutoPicks: View {
     let state: CompanionSnapshot
     /// Tell the stance while nothing waits.
@@ -226,11 +285,13 @@ struct AutoPicks: View {
                 .foregroundStyle(.white.opacity(0.6))
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 6)
             }
-            // all in one size, the largest that fits; else in two lines, where a long target loses its middle, never its letter
+            // all in one size, the largest that fits; else in two lines, and then without the reasons, where a long
+            // target loses its middle, never its letter
             if !picks.isEmpty {
                 ViewThatFits(in: .horizontal) {
                     ForEach([13, 11.5, 10] as [CGFloat], id: \.self) { plates(picks, size: $0) }
                     plates(picks, size: 9.5, stacked: true)
+                    plates(picks, size: 9.5, stacked: true, reasons: false)
                 }
             }
         }
@@ -239,7 +300,7 @@ struct AutoPicks: View {
         .animation(.easeOut(duration: 0.15), value: picks)
     }
 
-    private func plates(_ picks: [BattleMenuState.Pick], size: CGFloat, stacked: Bool = false) -> some View {
+    private func plates(_ picks: [BattleMenuState.Pick], size: CGFloat, stacked: Bool = false, reasons: Bool = true) -> some View {
         HStack(spacing: 5) {
             ForEach(picks, id: \.who) { p in
                 let to = Self.target(p, state)
@@ -249,7 +310,12 @@ struct AutoPicks: View {
                         + Text(p.n).fontWeight(.bold).foregroundStyle(remastered ? Remaster.gold : CompanionDeck.gold)
                         + Text(to == nil || stacked ? "" : " \u{2192} ").foregroundStyle(.white))
                         .layoutPriority(1)
-                    if let to { Text(stacked ? "\u{2192} \(to)" : to).foregroundStyle(.white).truncationMode(.middle) }
+                    HStack(spacing: 0) {
+                        if let to { Text(stacked ? "\u{2192} \(to)" : to).foregroundStyle(.white).truncationMode(.middle) }
+                        if reasons, let why = p.why {
+                            Text((stacked && to == nil ? "(" : " (") + why + ")").fontWeight(.regular).foregroundStyle(.white.opacity(0.75)).layoutPriority(1)
+                        }
+                    }
                 }
                 .font(.system(size: size, weight: .semibold))
                 .lineLimit(1)
@@ -257,7 +323,7 @@ struct AutoPicks: View {
                 .frame(maxHeight: .infinity)     // as wide as it needs: a short one leaves its room to a long one
                 .background { RoundedRectangle(cornerRadius: 7).fill(floating ? .black.opacity(0.7) : .white.opacity(0.1)) }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(state.party[p.who].name): \(p.n)\(to.map { ", for \($0)" } ?? "")")
+                .accessibilityLabel("\(state.party[p.who].name): \(p.n)\(to.map { ", for \($0)" } ?? "")\(p.why.map { ", because: \($0)" } ?? "")")
             }
         }
     }

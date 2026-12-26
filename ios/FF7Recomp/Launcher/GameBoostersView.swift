@@ -14,6 +14,7 @@ struct GameBoostersView: View {
     @AppStorage(K.apMult) private var apMult = 1
     @AppStorage(K.gilMult) private var gilMult = 1
     @AppStorage(AutoStance.key) private var stance = AutoStance.attackOnly
+    @AppStorage(AutoEthers.key) private var ethers = AutoEthers.bosses
     @AppStorage(K.saveAnywhere) private var saveAnywhere = false
 
     private static let multipliers = [1, 2, 3, 5, 10]
@@ -54,13 +55,16 @@ struct GameBoostersView: View {
                 Picker("Stance", selection: $stance) {
                     ForEach(AutoStance.allCases) { Text($0.title).tag($0) }
                 }
+                Picker("Ethers", selection: $ethers) {
+                    ForEach(AutoEthers.allCases) { Text($0.title).tag($0) }
+                }
                 DisclosureGroup("A stance for each character") {
                     ForEach(AutoStance.characters.indices, id: \.self) { OwnStancePicker(who: $0) }
                 }
             } header: {
                 Text("Auto battle")
             } footer: {
-                Text("\(stance.detail) Auto battle starts off each time: switch it on, or change the stance, on the status panel's Extras tab. Every stance but Attack only drinks an Ether when MP is low.")
+                Text("\(stance.detail) Auto battle starts off each time: switch it on, or change the stance, on the status panel's Extras tab. \(ethers.detail)")
             }
 
             Section {

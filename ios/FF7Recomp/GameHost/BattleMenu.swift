@@ -17,6 +17,8 @@ struct BattleMenuState: Decodable, Equatable {
         /// The party slot, the action's name, and whom it is for: an actor (0-2 party, 4-9 enemies),
         /// -1 the party, -2 the enemies, -3 everyone, -4 not known (Tifa's reels, Cait Sith's slots).
         var who = 0, to = 0, n = ""
+        /// Why auto battle chose it, in a word or two; nil for the player's own choices.
+        var why: String?
     }
     struct Target: Decodable, Equatable {
         var cur = 0, mode = 0, mask = 0
