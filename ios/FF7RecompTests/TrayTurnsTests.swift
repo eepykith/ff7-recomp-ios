@@ -24,6 +24,37 @@ final class TrayTurnsTests: XCTestCase {
         XCTAssertFalse(t.up(choosing: false, auto: false, now: 1.8))
     }
 
+    /// Put away with its handle: back on the next turn, or with auto battle once that is off again.
+    func testPutAway() {
+        var t = TrayPutAway()
+        XCTAssertTrue(t.comesBack(who: 0, auto: false))
+        XCTAssertFalse(t.comesBack(who: 0, auto: false))      // the same turn
+        XCTAssertFalse(t.comesBack(who: nil, auto: false))
+        XCTAssertTrue(t.comesBack(who: 0, auto: false))       // the next one
+        XCTAssertTrue(t.comesBack(who: 0, auto: true))        // switched on
+        for who in [0, nil, 1, nil, 2, 0] as [Int?] { XCTAssertFalse(t.comesBack(who: who, auto: true)) }
+        XCTAssertFalse(t.comesBack(who: 0, auto: false))      // off in the middle of a turn
+        XCTAssertTrue(t.comesBack(who: 1, auto: false))
+    }
+
+    /// What auto battle chose, from the core's snapshot, and whom it is for in words.
+    func testAutoPicks() throws {
+        func state(_ picks: String, enemies: String) throws -> CompanionSnapshot {
+            try JSONDecoder().decode(CompanionSnapshot.self, from: Data("""
+            {"party":[{"name":"Cloud"},{"name":"Aerith"},{"name":"Tifa"}],"enemies":[\(enemies)],"bm":{"st":-1,"who":0\(picks)}}
+            """.utf8))
+        }
+        let two = "{\"slot\":1,\"name\":\"Grunt\",\"hp\":10,\"mhp\":10},{\"slot\":2,\"name\":\"Grunt\",\"hp\":10,\"mhp\":10}"
+        XCTAssertEqual(try state("", enemies: two).bm.picks, [])
+        let s = try state(",\"pick\":[{\"who\":0,\"to\":2,\"n\":\"Cure2\"},{\"who\":2,\"to\":5,\"n\":\"Attack\"}]", enemies: two)
+        XCTAssertEqual(s.bm.picks.map(\.n), ["Cure2", "Attack"])
+        XCTAssertEqual(s.bm.picks.map { AutoPicks.target($0, s) }, ["Tifa", "Grunt B"])
+        let to = { (who: Int, to: Int, s: CompanionSnapshot) in AutoPicks.target(.init(who: who, to: to, n: "x"), s) }
+        XCTAssertEqual(to(1, 1, s), "Self"); XCTAssertEqual(to(1, -1, s), "Party"); XCTAssertEqual(to(1, -2, s), "All enemies")
+        let none = try state("", enemies: "{\"slot\":1,\"name\":\"Grunt\",\"hp\":10,\"mhp\":10}")
+        XCTAssertEqual(to(1, -2, none), "Grunt"); XCTAssertNil(to(1, 5, none)); XCTAssertNil(to(1, -4, s))
+    }
+
     /// Auto battle's own turns are over before it would rise; one left to the player raises it.
     func testAutoBattle() {
         var t = TrayTurns()

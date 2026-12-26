@@ -410,19 +410,21 @@ struct GameHostView: View {
                     // is in a window it doesn't draw (slot reels, ...), and drops when the battle
                     // ends. The panel's state twenty times a second in battle, four times outside
                     // it (to see one start).
-                    // With Minimal between turns it is up only while someone is choosing (TrayTurns).
+                    // With Minimal between turns it is up only while someone is choosing (TrayTurns),
+                    // but all battle long while auto battle is on, to see what that chooses.
                     guard trayAllowed else {
                         trayUp = false
                         trayQuiet = false
                         return
                     }
                     var padSince: Date?
-                    var lastWho = -1
+                    var away = TrayPutAway()
                     var turns = TrayTurns()
                     while !Task.isCancelled {
                         let s = CompanionSnapshot.read()
                         let battle = s.mode == "battle"
-                        let up = !battleMinimal || turns.up(choosing: s.bm.choosing && !s.bm.needsPad, auto: s.auto == 1, now: Date().timeIntervalSinceReferenceDate)
+                        let turn = turns.up(choosing: s.bm.choosing && !s.bm.needsPad, auto: false, now: Date().timeIntervalSinceReferenceDate)
+                        let up = !battleMinimal || s.auto == 1 || turn
                         let quiet = battle && !up && !s.bm.needsPad
                         if quiet != trayQuiet { withAnimation(.easeInOut(duration: 0.25)) { trayQuiet = quiet } }
                         if !(battle && s.bm.needsPad) { padSince = nil }
@@ -435,12 +437,8 @@ struct GameHostView: View {
                                 withAnimation(.easeIn(duration: 0.2)) { trayUp = false }
                             }
                         } else if battle {
-                            // put away with its handle: for this turn only, back on the next one
-                            if s.bm.choosing && up {      // not on auto battle's own turns
-                                if s.bm.who != lastWho { lastWho = s.bm.who; trayHidden = false }
-                            } else {
-                                lastWho = -1
-                            }
+                            // put away with its handle: for this turn, or as long as auto battle is on
+                            if away.comesBack(who: s.bm.choosing && up ? s.bm.who : nil, auto: s.auto == 1), trayHidden { trayHidden = false }
                             if AtbLive.news(s, to: companion) { companion = s }
                             if up != trayUp {
                                 withAnimation(up ? .spring(duration: 0.3) : .easeIn(duration: 0.25)) { trayUp = up }
@@ -448,7 +446,7 @@ struct GameHostView: View {
                         } else if trayUp || trayHidden {
                             withAnimation(.easeIn(duration: 0.25)) { trayUp = false }
                             trayHidden = false
-                            lastWho = -1
+                            away = TrayPutAway()
                         }
                         try? await Task.sleep(nanoseconds: battle ? 50_000_000 : 250_000_000)
                     }

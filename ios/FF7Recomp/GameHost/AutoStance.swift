@@ -97,6 +97,61 @@ struct StanceKeys: View {
     }
 }
 
+/// What auto battle has just chosen, a member each ("Cloud: Cure2 → Tifa"), in a line over the battle
+/// tray's menus: those open and close in half a second. Between choices, the stance it fights in.
+struct AutoPicks: View {
+    let state: CompanionSnapshot
+    /// Over the game, just above a phone's low tray: the choices alone, on dark plates.
+    var floating = false
+    static let height: CGFloat = 24
+    @Environment(\.remastered) private var remastered
+
+    /// Whom a choice is for: nil when it can't be told any more (the enemy fell).
+    static func target(_ pick: BattleMenuState.Pick, _ state: CompanionSnapshot) -> String? {
+        let foes = state.enemies.filter { $0.hp > 0 }
+        switch pick.to {
+        case -1: return "Party"
+        case -2: return foes.count == 1 ? BattleMenuView.listNames(foes)[0] : "All enemies"
+        case -3: return "Everyone"
+        case pick.who: return "Self"
+        case 0..<3: return pick.to < state.party.count ? state.party[pick.to].name : nil
+        default:
+            guard let i = foes.firstIndex(where: { $0.slot + 3 == pick.to }) else { return nil }
+            return BattleMenuView.listNames(foes)[i]
+        }
+    }
+
+    var body: some View {
+        let picks = state.bm.picks.filter { !$0.n.isEmpty && $0.who >= 0 && $0.who < state.party.count }
+        HStack(spacing: 5) {
+            if picks.isEmpty && !floating {
+                HStack(spacing: 5) {
+                    Image(systemName: state.stance?.symbol ?? AutoStance.attackOnly.symbol).font(.system(size: 11, weight: .semibold)).accessibilityHidden(true)
+                    Text("Auto battle\(state.stance.map { ": \($0.title)" } ?? "")").font(.system(size: 12, weight: .semibold))
+                }
+                .foregroundStyle(.white.opacity(0.6))
+                .frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 6)
+            }
+            ForEach(picks, id: \.who) { p in
+                let to = Self.target(p, state)
+                (Text(state.party[p.who].name + ": ").foregroundStyle(.white.opacity(0.7))
+                    + Text(p.n).fontWeight(.bold).foregroundStyle(remastered ? Remaster.gold : CompanionDeck.gold)
+                    + Text(to.map { " \u{2192} " + $0 } ?? "").foregroundStyle(.white))
+                    .font(.system(size: 13, weight: .semibold))
+                    .lineLimit(1).minimumScaleFactor(0.65)
+                    .padding(.horizontal, 7)
+                    .frame(maxHeight: .infinity)     // as wide as it needs: a short one leaves its room to a long one
+                    .background { RoundedRectangle(cornerRadius: 7).fill(floating ? .black.opacity(0.7) : .white.opacity(0.1)) }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(state.party[p.who].name): \(p.n)\(to.map { ", for \($0)" } ?? "")")
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(height: Self.height)
+        .animation(.easeOut(duration: 0.15), value: picks)
+    }
+}
+
 /// The stance as one small key that opens the four, for the side tray's header during a battle.
 struct StanceMenu: View {
     let stance: AutoStance

@@ -1087,7 +1087,10 @@ How it behaves:
 - It makes way by itself for [slot reels](#what-still-needs-the-buttons) and any other window it can't
   show, and the touch pad comes back. It returns once that window closes.
 - **To put it away for this turn,** tap or swipe down the small bar at its top. It's back on the next
-  turn.
+  turn. With [auto battle](#auto-battle) on it stays away until the battle ends, or until the next turn
+  after you switch auto battle off.
+- **With auto battle on,** it shows what each member has just chosen and for whom, for two seconds:
+  "Cloud: Cure2 → Tifa".
 - It doesn't come up while a controller is connected.
 
 **Minimal between turns**, set in under it, shows the tray only on a turn. It starts as Off. With it on:
@@ -1099,7 +1102,8 @@ How it behaves:
   [Settings › Game screen](#what-shows-over-the-game) switches the party's part off.
 - **For the touch pad between turns,** to run away for example, tap the small bar at the bottom of the
   screen. The game's windows come back with it, until the next turn.
-- With [auto battle](#auto-battle) on, the tray stays down and only rises when a choice is left to you.
+- With [auto battle](#auto-battle) on, the tray stays up the whole battle all the same, so you can see
+  what's being chosen.
 - The enemies' details aren't shown between turns. The [side tray](#side-tray) has them.
 
 <p align="center"><img src="media/guide/battle-tray.gif" alt="Animation on an iPhone Duo held sideways: in the battle tray Tifa picks Magic, then Bolt, both Custom Sweepers show Weak ×2, and OK casts it" width="520"></p>

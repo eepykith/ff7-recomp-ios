@@ -12,6 +12,12 @@ struct BattleMenuState: Decodable, Equatable {
         /// The entry the game's cursor is on.
         var cursor: Int { (top + row) * max(1, cols) + col }
     }
+    /// What auto battle chose for a member in the last two seconds.
+    struct Pick: Decodable, Equatable {
+        /// The party slot, the action's name, and whom it is for: an actor (0-2 party, 4-9 enemies),
+        /// -1 the party, -2 the enemies, -3 everyone, -4 not known (Tifa's reels, Cait Sith's slots).
+        var who = 0, to = 0, n = ""
+    }
     struct Target: Decodable, Equatable {
         var cur = 0, mode = 0, mask = 0
         /// The game's targeting flags: 0x02 means the hand starts on the enemies (Attack, attack
@@ -54,6 +60,7 @@ struct BattleMenuState: Decodable, Equatable {
     /// (the party's own `limit` is the last battle's).
     var lim: [Int] = []
     var limReady = 0
+    var picks: [Pick] = []
 
     var choosing: Bool { st >= 0 && who >= 0 }
 
@@ -67,7 +74,7 @@ struct BattleMenuState: Decodable, Equatable {
         return slot < lim.count ? min(254, Double(lim[slot])) / 255 : 0
     }
 
-    private enum CodingKeys: String, CodingKey { case st, who, cc, cmds, list, tgt, busy, xmax, lim, limReady = "ready" }
+    private enum CodingKeys: String, CodingKey { case st, who, cc, cmds, list, tgt, busy, xmax, lim, limReady = "ready", picks = "pick" }
     init() {}
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -81,6 +88,7 @@ struct BattleMenuState: Decodable, Equatable {
         xmax = try c.decodeIfPresent(Int.self, forKey: .xmax) ?? 0
         lim = try c.decodeIfPresent([Int].self, forKey: .lim) ?? []
         limReady = try c.decodeIfPresent(Int.self, forKey: .limReady) ?? 0
+        picks = try c.decodeIfPresent([Pick].self, forKey: .picks) ?? []
     }
 }
 
