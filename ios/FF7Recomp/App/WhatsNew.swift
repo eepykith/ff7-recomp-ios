@@ -15,6 +15,10 @@ enum WhatsNew {
     }
 
     static let notes: [String: [Point]] = [
+        "1.3.1": [
+            Point(symbol: "wrench.and.screwdriver.fill", tint: .green, title: "Auto battle fix",
+                  detail: "Auto battle no longer stops and waits when a Limit gauge fills just as Attack is being chosen. It uses the Limit."),
+        ],
         "1.3": [
             Point(symbol: "paintpalette.fill", tint: .purple, title: "A Remastered look",
                   detail: "The status panel and the trays look like the game's own windows now, in your window colours. For Classic, or the new Refined, go to Settings › Status panel › Panel style."),
