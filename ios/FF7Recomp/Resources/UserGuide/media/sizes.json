@@ -3,13 +3,9 @@
   900,
   260
  ],
- "battle-tray-a79652cd.mp4": [
-  520,
-  358
- ],
- "big-targets-duo-b71d766a.jpg": [
-  700,
-  496
+ "battle-tray-f64f19be.mp4": [
+  640,
+  450
  ],
  "building-05048628.jpg": [
   720,
@@ -19,29 +15,21 @@
   720,
   594
  ],
- "drawer-auto-1255e5e4.jpg": [
-  690,
-  604
- ],
- "duo-fold-38a422d4.mp4": [
+ "duo-turn-fold-92d64f9c.mp4": [
   480,
   480
  ],
- "duo-guide-b6476942.jpg": [
-  702,
-  998
- ],
- "duo-open-landscape-4f7a0753.jpg": [
+ "enemy-hp-4a94d733.jpg": [
   900,
   632
  ],
- "enemy-hp-23c55e64.jpg": [
+ "enemy-info-e3d4291e.jpg": [
   900,
-  618
+  1124
  ],
- "extras-tab-duo-c2518118.jpg": [
-  700,
-  996
+ "extras-tab-eda4ead2.jpg": [
+  900,
+  1124
  ],
  "game-screen-5f1116b9.jpg": [
   900,
@@ -55,25 +43,29 @@
   686,
   998
  ],
- "handle-glow-f18ae86e.jpg": [
-  450,
-  350
+ "guide-reader-0582ab1e.jpg": [
+  900,
+  1124
  ],
  "home-d3ad2667.jpg": [
   900,
   1280
  ],
- "ipad-rotate-a086e5fa.mp4": [
+ "ipad-turn-7ed79351.mp4": [
   480,
   480
  ],
- "iphone18pro-7e886256.jpg": [
+ "map-tab-6dc2d7ed.jpg": [
   900,
-  448
+  1124
  ],
- "map-tab-duo-8d013bf9.jpg": [
-  700,
-  996
+ "materia-tab-35f59c97.jpg": [
+  900,
+  414
+ ],
+ "missables-6e662663.jpg": [
+  900,
+  1124
  ],
  "moddetail-98e5de86.jpg": [
   686,
@@ -83,29 +75,21 @@
   686,
   998
  ],
- "pad-layout-fd98e27b.jpg": [
+ "panel-tour-b0a59f68.mp4": [
+  800,
+  368
+ ],
+ "pick-a-target-dc20a248.jpg": [
   900,
-  632
- ],
- "panel-auto-enemy-details-afaa1d67.jpg": [
-  720,
-  1024
- ],
- "panel-materia-slots-9953063c.jpg": [
-  900,
-  414
- ],
- "panel-missables-list-5c8987f0.jpg": [
-  720,
-  1024
- ],
- "panel-tour-2e625966.mp4": [
-  720,
-  332
+  586
  ],
  "profiles-switch-bf619c89.mp4": [
   360,
   784
+ ],
+ "screen-glow-541fad2d.jpg": [
+  900,
+  632
  ],
  "setups-use-21a46d6b.mp4": [
   360,
@@ -123,20 +107,36 @@
   900,
   414
  ],
- "side-by-side-cf75020a.jpg": [
+ "side-by-side-9c63dfcb.jpg": [
   900,
   414
  ],
- "side-drawer-enemies-d091a056.jpg": [
+ "side-tray-battle-335bfd15.jpg": [
   900,
-  618
+  632
  ],
- "turn-header-a1de4718.jpg": [
+ "side-tray-handle-a78ed9be.jpg": [
+  640,
+  520
+ ],
+ "side-tray-missables-5956834b.jpg": [
   900,
-  186
+  632
  ],
- "weakness-badges-9d7e5032.mp4": [
-  400,
-  570
+ "size-and-layout-a4c0a4c3.jpg": [
+  900,
+  632
+ ],
+ "touch-buttons-27214286.jpg": [
+  900,
+  414
+ ],
+ "turn-card-7e83823a.jpg": [
+  768,
+  156
+ ],
+ "weakness-badges-5f40ba66.mp4": [
+  420,
+  524
  ]
 }
