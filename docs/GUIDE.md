@@ -1101,8 +1101,9 @@ How it behaves:
   hid Start in [Buttons shown](#choose-which-buttons-show), it stays hidden.
 - **To run from the battle,** tap the round button with the running figure, beside 📖 at the top. It turns
   yellow and the party keeps trying to get away, as if you held L1 and R1, until the battle ends. Tap it
-  again to stop. Some battles, such as bosses, can't be run from. The button shows in every battle in Single
-  Screen Mode, with the tray off too.
+  again to stop; opening the [side tray](#side-tray) stops it too. [Auto battle](#auto-battle) waits meanwhile.
+  Some battles, such as bosses, can't be run from. The button shows in every battle in Single Screen Mode, with
+  the tray off too.
 - It makes way by itself for [slot reels](#what-still-needs-the-buttons) and any other window it can't
   show, and the touch pad comes back. It returns once that window closes.
 - **To put it away for this turn,** tap or swipe down the small bar at its top. It's back on the next
@@ -1486,13 +1487,15 @@ How **Auto** picks:
   levels. Midgar Zolom, Dragon, Blue Dragon, Dark Dragon, Behemoth, Serpent, Iron Man, Sea Worm and Tonberry are
   some of them. In the Battle Square no enemy counts as a mini-boss.
 - Characters with a stance of their own keep it, and Auto works around them.
-- The status panel shows what it picked, such as "Aerith: Balanced".
+- To see what it picked for someone, tap their name above the stance keys. In Single Screen Mode the line over the
+  battle tray's menus tells it too, such as "Aerith: Balanced", while no action is waiting.
 
 Good to know:
 
 - **You always come first.** Press a game button, move the left stick or tap a battle command, and auto
   battle waits until you've done nothing for 3 seconds. The panel's tabs and switches don't make it wait.
-  It leaves a list you opened alone, and a manipulated enemy's turn is yours.
+  It leaves a list you opened alone, and a manipulated enemy's turn is yours. Switch it on with a list already open,
+  and it takes over after those 3 seconds.
   Step in while it's choosing a spell or an item and that turn is yours too: it only goes on by itself if
   you leave the list open for 10 seconds.
 - **Attack** is the first command, or what a materia put in its place, such as Slash-All.
@@ -1500,7 +1503,8 @@ Good to know:
   A healing one, such as Healing Wind, is for when the party is hurt. One that kills at once isn't used on enemies
   immune to it. A ready Limit takes Attack's place in the menu, so it's kept only when there is a spell to cast
   instead: a healing Limit while nobody is hurt, or a strong one when the enemies are nearly down. Against a boss
-  you can't run from, one that does damage never waits. In Attack only, a ready Limit is always used.
+  you can't run from, one that does damage never waits. In Attack only, a ready Limit is always
+  used, unless there is no enemy it can reach or hurt.
 - **Casters:** a character who is clearly better at magic than with a weapon casts their best attack spell where another
   would attack. It goes by their Magic against their Strength, materia and accessories included, so it's Aerith, and
   anyone you equip as a mage. They attack when they can't cast: no MP, silenced, no attack spells, or enemies that take
@@ -1520,7 +1524,7 @@ Good to know:
   | **Potion**, **Hi-Potion** | Someone is under half their HP. The smaller one, if it heals about as much. Not when one sure Attack ends the fight. |
   | **Phoenix Down** | Someone has fallen |
   | **Antidote**, **Soft**, **Echo Screen** and the like | The status they cure. A **Remedy** only for the serious ones. |
-  | **Ether** | The character's own MP is low and the stance needs it |
+  | **Ether** | The character's own MP is low and the stance needs it. Not when one sure Attack ends the fight. |
 
   Balanced and Defensive use all of these, and so does Auto when it picks one of them. Aggressive only drinks Ethers, and
   Attack only uses nothing. **X-Potions, Turbo Ethers, Elixirs and Megalixirs are never used**, whatever you set. A
@@ -1532,7 +1536,8 @@ Good to know:
   such as Petrify and Slow-numb. Silence is only cured on characters with magic. Fury and Sadness are left alone.
 - With **All** linked, a spell goes to everyone when that does more.
 - **MP:** under a quarter of their MP, a character stops casting attack spells, Barrier and Regen, and keeps
-  what is left for healing. A caster is the exception: they keep casting attack spells while they can pay for one.
+  what is left for healing. Two exceptions keep casting attack spells while they can pay for one: a caster, and a
+  character on Auto in a boss fight, down to about 15% of theirs.
   If the **Item Use** setting allows it, they drink an Ether when the stance needs their MP.
 - **Why it chose that:** where there is something to tell, the reason is beside the choice, such as "Tifa: Defend (can't
   reach)" or "Cure2 → Tifa (38% HP)". Your own choices have none, and it's left out when there is no room.

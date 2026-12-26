@@ -12,7 +12,7 @@ struct BattleMenuState: Decodable, Equatable {
         /// The entry the game's cursor is on.
         var cursor: Int { (top + row) * max(1, cols) + col }
     }
-    /// What auto battle chose for a member in the last two seconds.
+    /// A member's action, the player's choice or auto battle's, from when it is chosen until it starts.
     struct Pick: Decodable, Equatable {
         /// The party slot, the action's name, and whom it is for: an actor (0-2 party, 4-9 enemies),
         /// -1 the party, -2 the enemies, -3 everyone, -4 not known (Tifa's reels, Cait Sith's slots).
