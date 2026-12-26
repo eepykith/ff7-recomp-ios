@@ -1089,8 +1089,8 @@ How it behaves:
 - **To put it away for this turn,** tap or swipe down the small bar at its top. It's back on the next
   turn. With [auto battle](#auto-battle) on it stays away until the battle ends, or until the next turn
   after you switch auto battle off.
-- **With auto battle on,** it shows what each member has just chosen and for whom, for two seconds:
-  "Cloud: Cure2 → Tifa".
+- **With auto battle on,** it shows what each member has chosen and for whom, "Cloud: Cure2 → Tifa", until
+  the action starts.
 - It doesn't come up while a controller is connected.
 
 **Minimal between turns**, set in under it, shows the tray only on a turn. It starts as Off. With it on:

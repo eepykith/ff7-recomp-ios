@@ -97,7 +97,7 @@ struct StanceKeys: View {
     }
 }
 
-/// What auto battle has just chosen, a member each ("Cloud: Cure2 → Tifa"), in a line over the battle
+/// What auto battle chose, a member each until the action starts ("Cloud: Cure2 → Tifa"), in a line over the battle
 /// tray's menus: those open and close in half a second. Between choices, the stance it fights in.
 struct AutoPicks: View {
     let state: CompanionSnapshot
