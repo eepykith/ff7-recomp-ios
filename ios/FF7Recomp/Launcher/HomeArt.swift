@@ -171,6 +171,7 @@ private struct MakoLight: UIViewRepresentable {
             a.timeOffset = turn * 1.3
             a.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
             a.preferredFrameRateRange = .panel
+            a.isRemovedOnCompletion = false     // or it is gone after a while in the background
             g.add(a, forKey: "glow")
             return g
         }

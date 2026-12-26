@@ -32,6 +32,8 @@ final class TVScreen: ObservableObject {
     @Published var eskillNote: String?
     /// The enemies' HP and the party's small status, over the picture here (Settings › Game screen).
     @Published var hud: BattleHuds?
+    /// The game's window colours, for what is shown over the picture; empty before the game has any.
+    @Published var windowColors: [UInt32] = []
 
     /// Whether the game's picture is on the TV now.
     var playsOnTV: Bool { connected && gameOpen }
@@ -124,7 +126,7 @@ struct TVRootView: View {
                 }
             }
             .frame(width: geo.size.width, height: geo.size.height)
-            .panelLook(panelStyle, windowColors: tv.hud?.state.wc ?? [])
+            .panelLook(panelStyle, windowColors: tv.windowColors)
             .animation(.easeOut(duration: 0.35), value: tv.resumeCover == nil)
             .animation(.spring(duration: 0.4), value: tv.unlocked?.name)
             .animation(.spring(duration: 0.4), value: tv.eskillNote)
