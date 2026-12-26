@@ -46,6 +46,8 @@ struct GameHostView: View {
     @State private var unlocked: (name: String, points: Int)?
     /// The Enemy Skill note at the start of a battle (EnemySkills.swift).
     @State private var eskillNote: String?
+    /// The game's window colours, for the banners: `companion` has them only while a panel or a tray reads it.
+    @State private var windowColors: [UInt32] = []
     @AppStorage(EnemySkills.alertsKey) private var eskillAlerts = true
     @Environment(\.scenePhase) private var scenePhase
     /// A call (or another app's alarm, Siri) has taken the audio.
@@ -395,7 +397,7 @@ struct GameHostView: View {
                             .zIndex(3)
                     }
                 }
-                .panelLook(panelStyle, windowColors: companion.wc)
+                .panelLook(panelStyle, windowColors: layout.panel != nil && companion.wc.count == 4 ? companion.wc : windowColors)
                 .onChange(of: (minimal && !trayHidden) || panelHides, initial: true) { _, hide in
                     ff7_ios_hide_battle_windows(hide ? 1 : 0)
                 }
@@ -501,6 +503,10 @@ struct GameHostView: View {
                     var announced = 0          // Enemy Skills already noted in this battle
                     while !Task.isCancelled {
                         let s = CompanionSnapshot.read()
+                        if s.wc.count == 4, s.wc != windowColors {
+                            windowColors = s.wc
+                            tv.windowColors = s.wc
+                        }
                         // Enemy Skills to learn: a note when a battle starts (or a new enemy
                         // brings one in), once per skill per battle
                         if s.mode != "battle" {
@@ -686,6 +692,7 @@ struct GameHostView: View {
             tv.unlocked = nil
             tv.eskillNote = nil
             tv.hud = nil
+            tv.windowColors = []
             PadInput.shared.stopControllers()
             ff7_platform_set_paused(0)
             EngineBridge.shutdown()
