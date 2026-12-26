@@ -164,6 +164,16 @@ extension PlayLayout {
         }
     }
 
+    /// Start by itself, while the battle tray has the pad's place. Where the player has it, unless
+    /// the tray is there (it starts at `above`): then where it comes.
+    func startAlone(shown: Set<PadElement>, adjust: [PadElement: PadAdjust], above: CGFloat) -> [PadItem] {
+        func start(_ a: [PadElement: PadAdjust]) -> PadItem? {
+            padItems(shown: shown.intersection([.start]), adjust: a).first
+        }
+        guard let own = start(adjust) else { return [] }
+        return own.frame.maxY <= above ? [own] : start([:]).map { [$0] } ?? []
+    }
+
     static let partyRowHeight: CGFloat = 40
 
     /// Side by side on a small screen (an iPhone, the Duo's outer one): the black strip right under

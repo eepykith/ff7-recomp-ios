@@ -140,3 +140,34 @@ final class BattleHudTests: XCTestCase {
         XCTAssertEqual(y, BattleHud.top(list: list, whole: picture))
     }
 }
+
+final class StartAloneTests: XCTestCase {
+    private let all = Set(PadElement.allCases)
+
+    /// With the battle tray up Start stays, where the pad has it and above the tray.
+    func testAboveTheTray() {
+        for (w, h, safe) in [(874, 402, EdgeInsets(top: 0, leading: 62, bottom: 20, trailing: 62)),
+                             (678, 466, EdgeInsets(top: 0, leading: 84, bottom: 0, trailing: 0)),
+                             (951, 669, EdgeInsets()), (667, 375, EdgeInsets())] as [(CGFloat, CGFloat, EdgeInsets)] {
+            let l = PlayLayout(size: CGSize(width: w, height: h), safe: safe, aspect: 16.0 / 9.0)
+            let tray = l.picture.minY + l.picture.height * 342 / 480
+            let start = l.startAlone(shown: all, adjust: [:], above: tray)
+            XCTAssertEqual(start, l.padItems(shown: [.start], adjust: [:]), "\(w)x\(h)")
+            XCTAssertEqual(start.count, 1)
+            XCTAssertLessThan(start[0].frame.maxY, tray)
+            // the player's own place for it, but not under the tray
+            let near = [PadElement.start: PadAdjust(dx: -40)], low = [PadElement.start: PadAdjust(dy: h)]
+            XCTAssertEqual(l.startAlone(shown: all, adjust: near, above: tray), l.padItems(shown: [.start], adjust: near))
+            XCTAssertEqual(l.startAlone(shown: all, adjust: low, above: tray), start)
+        }
+    }
+
+    /// Switched off in Buttons shown, or with the pad hidden for a controller: no Start.
+    func testNotWhenHidden() {
+        let size = CGSize(width: 874, height: 402)
+        let l = PlayLayout(size: size, safe: EdgeInsets(), aspect: 16.0 / 9.0)
+        XCTAssertTrue(l.startAlone(shown: all.subtracting([.start]), adjust: [:], above: 300).isEmpty)
+        let c = PlayLayout(size: size, safe: EdgeInsets(), padHidden: true, aspect: 16.0 / 9.0)
+        XCTAssertTrue(c.startAlone(shown: all, adjust: [:], above: 300).isEmpty)
+    }
+}
