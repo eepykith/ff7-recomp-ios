@@ -84,7 +84,7 @@ enum AutoItems: Int, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .never: "Never"
-        case .bosses: "Boss fights"
+        case .bosses: "Bosses and mini-bosses"
         case .any: "Any fight"
         }
     }
@@ -93,12 +93,12 @@ enum AutoItems: Int, CaseIterable, Identifiable {
         let except = "Aggressive only drinks Ethers, and Attack only uses none."
         switch self {
         case .never: return "It never uses your items."
-        case .bosses: return "Only against bosses, it uses Potions, Phoenix Downs, status cures and Ethers when magic can't do it. \(except) \(left)"
+        case .bosses: return "Only against bosses and mini-bosses, such as Midgar Zolom and Behemoth, it uses Potions, Phoenix Downs, status cures and Ethers when magic can't do it. \(except) \(left)"
         case .any: return "In any fight, it uses Potions, Phoenix Downs, status cures and Ethers when magic can't do it. \(except) \(left)"
         }
     }
 
-    /// The one chosen last (boss fights before the first choice).
+    /// The one chosen last (bosses and mini-bosses before the first choice).
     static var saved: AutoItems { saved(in: .standard) }
     static func saved(in d: UserDefaults) -> AutoItems { d.object(forKey: key) == nil ? .bosses : AutoItems(rawValue: d.integer(forKey: key)) ?? .bosses }
     func choose() {
@@ -242,16 +242,10 @@ struct ItemKeys: View {
 
     var body: some View {
         VStack(spacing: 6) {
-            HStack(spacing: 6) {
-                name("Item Use")
-                ForEach(AutoItems.allCases) { e in
-                    Button { e.choose() } label: {
-                        plate(Text(e.title).foregroundStyle(e == chosen ? gold : .white.opacity(0.6)), lit: e == chosen)
-                    }
-                    .buttonStyle(PanelKeyStyle())
-                    .accessibilityLabel("Item Use in auto battle: \(e.title)")
-                    .accessibilityAddTraits(e == chosen ? .isSelected : [])
-                }
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 6) { name("Item Use"); choices(lines: 1) }
+                // a narrow panel, as beside the game: the long one in two lines
+                VStack(alignment: .leading, spacing: 4) { name("Item Use"); HStack(spacing: 6) { choices(lines: 2) } }
             }
             if chosen != .never {
                 HStack(spacing: 6) {
@@ -269,16 +263,29 @@ struct ItemKeys: View {
         }
     }
 
+    private func choices(lines: Int) -> some View {
+        ForEach(AutoItems.allCases) { e in
+            Button { e.choose() } label: {
+                plate(Text(e.title).foregroundStyle(e == chosen ? gold : .white.opacity(0.6)), lit: e == chosen, fits: e != .bosses, lines: lines)
+            }
+            .buttonStyle(PanelKeyStyle())
+            .accessibilityLabel("Item Use in auto battle: \(e.title)")
+            .accessibilityAddTraits(e == chosen ? .isSelected : [])
+        }
+    }
+
     private var gold: Color { remastered ? Remaster.gold : CompanionDeck.gold }
     private func change(_ by: Int) { AutoItems.choose(keep: keep + by) }
 
     private func name(_ s: String) -> some View {
         Text(s).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(.white.opacity(0.75)).fixedSize().padding(.horizontal, 2)
     }
-    private func plate(_ content: some View, lit: Bool) -> some View {
-        content.font(.system(size: 12, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
-            .padding(.horizontal, 4)
-            .frame(maxWidth: .infinity, minHeight: 30)
+    /// fits: no wider than its words, so the long one beside it has the room.
+    private func plate(_ content: some View, lit: Bool, fits: Bool = false, lines: Int = 1) -> some View {
+        content.font(.system(size: 12, weight: .semibold)).lineLimit(lines).multilineTextAlignment(.center).minimumScaleFactor(0.7)
+            .fixedSize(horizontal: fits, vertical: false)
+            .padding(.horizontal, fits ? 8 : 4)
+            .frame(maxWidth: fits ? nil : .infinity, minHeight: lines > 1 ? 38 : 30)
             .background { RoundedRectangle(cornerRadius: 8).fill(.white.opacity(lit ? 0.2 : 0.05)) }
             .contentShape(Rectangle())
     }

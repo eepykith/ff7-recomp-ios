@@ -432,7 +432,8 @@ struct TrayPutAway {
     private var lastWho = -1
     private var wasAuto = false
 
-    /// `who`: the slot choosing with the tray asked for, nil for nobody.
+    /// `who`: the character choosing with the tray asked for (their id: a place in the party can change in the
+    /// middle of a turn, when somebody before them is blown away), nil for nobody.
     mutating func comesBack(who: Int?, auto: Bool) -> Bool {
         let switchedOn = auto && !wasAuto, newTurn = who != nil && who != lastWho
         wasAuto = auto

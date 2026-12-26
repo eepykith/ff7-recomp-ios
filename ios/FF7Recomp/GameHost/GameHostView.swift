@@ -443,7 +443,7 @@ struct GameHostView: View {
                             }
                         } else if battle {
                             // put away with its handle: for this turn, or as long as auto battle is on
-                            if away.comesBack(who: s.bm.choosing && up ? s.bm.who : nil, auto: s.auto == 1), trayHidden { trayHidden = false }
+                            if away.comesBack(who: s.bm.choosing && up && s.party.indices.contains(s.bm.who) ? s.party[s.bm.who].id : nil, auto: s.auto == 1), trayHidden { trayHidden = false }
                             if AtbLive.news(s, to: companion) { companion = s }
                             if up != trayUp {
                                 withAnimation(up ? .spring(duration: 0.3) : .easeIn(duration: 0.25)) { trayUp = up }

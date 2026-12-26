@@ -1460,19 +1460,19 @@ The party fights by itself. How it fights is its **stance**:
   remembers the stance you chose last.
 - **A stance for one character:** tap their name above the keys, then a stance. **Same as party** takes it
   back. It's also in the side tray's stance key, and in Settings › Game boosters.
-- **Item Use:** when auto battle may use them, **Never**, **Boss fights** or **Any fight**. Under the stances on the
-  Extras tab, or in Settings › Game boosters.
+- **Item Use:** when auto battle may use them, **Never**, **Bosses and mini-bosses** or **Any fight**. Under the
+  stances on the Extras tab, or in Settings › Game boosters.
 - **Always keep:** how many of each item it never touches, from none to 99. With 3, it stops when 3 Potions are left,
   3 Phoenix Downs and so on. On the Extras tab, hold **−** or **+** to change it faster.
 - **Starts as:** Off, every time the game starts. The stance starts as Attack only, for everyone, Item Use as
-  Boss fights and Always keep as 3.
+  Bosses and mini-bosses and Always keep as 3.
 
 How **Auto** picks:
 
 | What is happening | Who | Stance |
 |---|---|---|
 | Someone has fallen, is badly hurt or has a dangerous status | The best healer who can act | Balanced |
-| It's a boss, the party is losing a lot of HP, or the fight will be long | The best healer, or whoever can cast Barrier | Defensive |
+| It's a boss or a mini-boss, the party is losing a lot of HP, or the fight will be long | The best healer, or whoever can cast Barrier | Defensive |
 | Nobody needs help | Anyone with good attack magic and enough MP | Aggressive |
 | The fight is easy, or MP is low | Everyone else | Attack only (casters stay on Aggressive) |
 
@@ -1482,6 +1482,9 @@ How **Auto** picks:
 - **Bosses** are recognized by the game's own battle data, so it works for a mod's bosses too, as long as the mod
   sets them up the way the game does. Against one, barriers go up from the first turn and attack magic is used more
   freely. In ordinary fights Auto saves MP.
+- **Mini-bosses** count as bosses, too: enemies immune to Death that have at least 100 HP for each of their
+  levels. Midgar Zolom, Dragon, Blue Dragon, Dark Dragon, Behemoth, Serpent, Iron Man, Sea Worm and Tonberry are
+  some of them. In the Battle Square no enemy counts as a mini-boss.
 - Characters with a stance of their own keep it, and Auto works around them.
 - The status panel shows what it picked, such as "Aerith: Balanced".
 
@@ -1496,8 +1499,8 @@ Good to know:
 - **Limits:** of the ones learned at that Limit level, auto battle uses the one that does the most right now.
   A healing one, such as Healing Wind, is for when the party is hurt. One that kills at once isn't used on enemies
   immune to it. A ready Limit takes Attack's place in the menu, so it's kept only when there is a spell to cast
-  instead: a healing Limit while nobody is hurt, or a strong one when the enemies are nearly down. Against a boss,
-  one that does damage never waits. In Attack only, a ready Limit is always used.
+  instead: a healing Limit while nobody is hurt, or a strong one when the enemies are nearly down. Against a boss
+  you can't run from, one that does damage never waits. In Attack only, a ready Limit is always used.
 - **Casters:** a character who is clearly better at magic than with a weapon casts their best attack spell where another
   would attack. It goes by their Magic against their Strength, materia and accessories included, so it's Aerith, and
   anyone you equip as a mage. They attack when they can't cast: no MP, silenced, no attack spells, or enemies that take

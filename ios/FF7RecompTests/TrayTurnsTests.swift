@@ -219,7 +219,7 @@ final class StartAloneTests: XCTestCase {
         XCTAssertEqual(bm.picks.map(\.why), ["can't reach", nil])
     }
 
-    /// Items: boss fights, and the last three kept, until something else is chosen.
+    /// Items: bosses and mini-bosses, and the last three kept, until something else is chosen.
     func testItems() throws {
         XCTAssertEqual(AutoItems.allCases.map(\.command), [20, 21, 22])
         let d = try XCTUnwrap(UserDefaults(suiteName: "auto-items")); d.removePersistentDomain(forName: "auto-items")
