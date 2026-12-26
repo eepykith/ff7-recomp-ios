@@ -14,7 +14,7 @@ final class HotkeysTests: XCTestCase {
 
     /// Auto battle's stances: companion.cpp's 10-13, and boosters.txt starts with the one chosen last.
     func testStances() {
-        XCTAssertEqual(AutoStance.allCases.map(\.command), [10, 11, 12, 13])
+        XCTAssertEqual(AutoStance.allCases.map(\.command), [10, 11, 12, 13, 14])
         let before = UserDefaults.standard.object(forKey: AutoStance.key)
         defer { UserDefaults.standard.set(before, forKey: AutoStance.key) }
         UserDefaults.standard.removeObject(forKey: AutoStance.key)

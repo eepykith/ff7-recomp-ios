@@ -237,7 +237,7 @@ struct SideTray: View {
     private var battleKeys: some View {
         HStack {
             autoBattle
-            if let stance = state.stance, state.auto == 1 { StanceMenu(stance: stance) }
+            if let stance = state.stance, state.auto == 1 { StanceMenu(stance: stance, title: state.stanceTitle, members: state.party.map { .init(id: $0.id, name: $0.name, own: $0.own) }).equatable() }
         }
     }
 

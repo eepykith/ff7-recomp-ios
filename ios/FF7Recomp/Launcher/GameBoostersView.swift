@@ -54,6 +54,9 @@ struct GameBoostersView: View {
                 Picker("Stance", selection: $stance) {
                     ForEach(AutoStance.allCases) { Text($0.title).tag($0) }
                 }
+                DisclosureGroup("A stance for each character") {
+                    ForEach(AutoStance.characters.indices, id: \.self) { OwnStancePicker(who: $0) }
+                }
             } header: {
                 Text("Auto battle")
             } footer: {
@@ -89,5 +92,24 @@ struct GameBoostersView: View {
         Picker(name, selection: value) {
             ForEach(Self.multipliers, id: \.self) { Text("\($0)×").tag($0) }
         }
+    }
+}
+
+/// One character's own auto battle stance, or the party's.
+private struct OwnStancePicker: View {
+    let who: Int
+    @State private var own: AutoStance?
+
+    init(who: Int) {
+        self.who = who
+        _own = State(initialValue: AutoStance.own(who))
+    }
+
+    var body: some View {
+        Picker(AutoStance.characters[who], selection: $own) {
+            Text("Same as party").tag(AutoStance?.none)
+            ForEach(AutoStance.allCases) { Text($0.title).tag(Optional($0)) }
+        }
+        .onChange(of: own) { _, new in AutoStance.save(new, for: who) }
     }
 }

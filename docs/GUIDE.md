@@ -937,8 +937,8 @@ same as before.
 - **Five switches:** Speed, Slow, No battles and Battle+, the same as
   [the buttons](#the-seven-buttons) but larger and with their state written out, and
   [Auto battle](#auto-battle), which has no button in the row.
-- **Stances:** Attack only, Aggressive, Balanced and Defensive, for how
-  [auto battle](#auto-battle) fights.
+- **Stances:** Attack only, Aggressive, Balanced, Defensive and Auto, for how
+  [auto battle](#auto-battle) fights: the whole party, or one character.
 - **Counters:** battles fought, escapes, enemies defeated, chocobo races won and key items.
 - **[Date points](#date-points).**
 - **[Enemy Skills](#enemy-skills):** how many you've learned; tap for all 24 and where to learn them.
@@ -1448,16 +1448,34 @@ The party fights by itself. How it fights is its **stance**:
 |---|---|
 | **Attack only** | A ready Limit, or Attack. No items, and no magic except Aerith's. |
 | **Aggressive** | A ready Limit, then the strongest attack spell that at least one enemy doesn't resist (best of all their weakness), then Attack. No healing. |
-| **Balanced** | Revive someone, heal anyone under half their HP, then a ready Limit or Attack. |
-| **Defensive** | Revive someone, heal anyone under 70% of their HP, keep up Barrier, MBarrier and Regen, then a ready Limit or Attack. It never spends two turns in a row on Barrier or Regen, so it still attacks. |
+| **Balanced** | Revive someone, heal anyone under half their HP, cure bad statuses, then a ready Limit or Attack. |
+| **Defensive** | Revive someone, heal anyone under 70% of their HP, cure bad statuses, keep up Barrier, MBarrier and Regen, then a ready Limit or Attack. It never spends two turns in a row on Barrier or Regen, so it still attacks. |
+| **Auto** | One of the four above, picked for each character at each of their turns. |
 
 - **Where:** the **Auto battle** switch on the [Extras tab](#extras-tab) while you play. In Single Screen
   Mode, open the [side tray](#side-tray): it's on Extras outside battle, and at the top during one. You can
   also give it [a controller button](#controller-hotkeys).
-- **Its stance:** the four keys under that switch. During a battle in Single Screen Mode, the key beside the
+- **Its stance:** the keys under that switch. During a battle in Single Screen Mode, the key beside the
   switch at the top of the side tray. Before you play: Settings › Game boosters › **Auto battle**. The app
   remembers the stance you chose last.
-- **Starts as:** Off, every time the game starts. The stance starts as Attack only.
+- **A stance for one character:** tap their name above the keys, then a stance. **Same as party** takes it
+  back. It's also in the side tray's stance key, and in Settings › Game boosters.
+- **Starts as:** Off, every time the game starts. The stance starts as Attack only, for everyone.
+
+How **Auto** picks:
+
+| What is happening | Who | Stance |
+|---|---|---|
+| Someone has fallen, is badly hurt or has a dangerous status | The best healer who can act | Balanced |
+| The party is losing a lot of HP, or the fight will be long | The best healer, or whoever can cast Barrier | Defensive |
+| Nobody needs help | Anyone with good attack magic and enough MP | Aggressive |
+| The fight is easy, or MP is low | Everyone else | Attack only |
+
+- It goes by the materia each character has, not by who they are, and only one of them heals at a time. A
+  second one helps when that isn't enough, or when the first can't.
+- A long or an easy fight is judged by the HP the party is losing and how long the enemies will last.
+- Characters with a stance of their own keep it, and Auto works around them.
+- The status panel shows what it picked, such as "Aerith: Balanced".
 
 Good to know:
 
@@ -1479,6 +1497,11 @@ Good to know:
 - A stance uses only the spells and Enemy Skills **the character's own materia gives them**: Restore and Revive
   to heal, Barrier for Barrier, MBarrier and Wall, and White Wind or Big Guard with Enemy Skill. Without any
   that fit, the character attacks.
+- **Whom they attack:** the enemy closest to falling. If someone's waiting action will already defeat an enemy,
+  the next character picks another. A strong spell isn't spent on an enemy that is nearly down: a cheaper one or
+  an Attack is used.
+- **Statuses:** Balanced and Defensive cure them with Poisona, Esuna or White Wind, the most dangerous first,
+  such as Petrify and Slow-numb. Silence is only cured on characters with magic. Fury and Sadness are left alone.
 - With **All** linked, a spell goes to everyone when that does more.
 - **MP:** under a quarter of their MP, a character stops casting attack spells, Barrier and Regen, and keeps
   what is left for healing. They drink an **Ether** if you have one and the stance needs their MP. Potions,

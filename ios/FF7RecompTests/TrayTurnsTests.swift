@@ -212,4 +212,20 @@ final class StartAloneTests: XCTestCase {
         let e = try JSONDecoder().decode(CompanionSnapshot.Enemy.self, from: Data(#"{"slot":2}"#.utf8))
         XCTAssertEqual(BattleMenuView.badge(e, 0, t)?.0, "Can't reach")
     }
+
+    /// A character's own stance goes before the party's.
+    func testOwnStances() throws {
+        let s = try JSONDecoder().decode(CompanionSnapshot.self, from: Data(#"{"stance":2,"party":[{"name":"Cloud","id":0,"own":1},{"name":"Aerith","id":3,"own":-1},{"name":"Tifa","id":2}]}"#.utf8))
+        XCTAssertEqual(s.party.map { s.stance(of: $0) }, [.aggressive, .balanced, .balanced])
+        XCTAssertNil(s.sharedStance)
+        XCTAssertEqual(s.stanceTitle, "Mixed")
+        XCTAssertEqual(AutoStance.command(.defensive, for: 3), 127)
+        XCTAssertEqual(AutoStance.command(nil, for: 8), 171)
+        let auto = try JSONDecoder().decode(CompanionSnapshot.self, from: Data(#"{"stance":4,"party":[{"name":"Cloud","id":0,"own":1},{"name":"Aerith","id":3,"now":2}]}"#.utf8))
+        XCTAssertEqual(auto.autoNow, ["Aerith: Balanced"])
+        let d = try XCTUnwrap(UserDefaults(suiteName: "own-stances")); d.removePersistentDomain(forName: "own-stances")
+        XCTAssertNil(AutoStance.own(0, in: d))
+        AutoStance.save(.attackOnly, for: 0, in: d); XCTAssertEqual(AutoStance.own(0, in: d), .attackOnly)
+        AutoStance.save(nil, for: 0, in: d); XCTAssertNil(AutoStance.own(0, in: d))
+    }
 }

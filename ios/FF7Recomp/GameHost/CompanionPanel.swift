@@ -9,6 +9,10 @@ struct CompanionSnapshot: Decodable, Equatable {
         var queued = false
         /// In battle: what is left of Barrier and MBarrier, 0...1 (0 without one).
         var barrier = 0.0, mbarrier = 0.0
+        /// Auto battle: their own stance; nil: the party's.
+        var own: AutoStance?
+        /// In battle: the stance Auto has them in now.
+        var now: AutoStance?
         /// Equipped weapon, armor and accessory names, and the materia in them.
         var wpn = "", arm = "", acc = ""
         var mat: [Materia] = []
@@ -159,7 +163,7 @@ struct CompanionSnapshot: Decodable, Equatable {
 }
 
 extension CompanionSnapshot.Member {
-    private enum CodingKeys: String, CodingKey { case name, id, lv, hp, mhp, mp, mmp, limit, limlv, atb, queued, bar, mbar, wpn, arm, acc, mat, ws, `as` }
+    private enum CodingKeys: String, CodingKey { case name, id, lv, hp, mhp, mp, mmp, limit, limlv, atb, own, now, queued, bar, mbar, wpn, arm, acc, mat, ws, `as` }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
@@ -172,6 +176,8 @@ extension CompanionSnapshot.Member {
         limit = try c.decodeIfPresent(Int.self, forKey: .limit) ?? 0
         limlv = try c.decodeIfPresent(Int.self, forKey: .limlv) ?? 1
         atb = try c.decodeIfPresent(Int.self, forKey: .atb) ?? -1
+        own = (try? c.decodeIfPresent(Int.self, forKey: .own)).flatMap { AutoStance(rawValue: $0) }
+        now = (try? c.decodeIfPresent(Int.self, forKey: .now)).flatMap { AutoStance(rawValue: $0) }
         queued = (try c.decodeIfPresent(Int.self, forKey: .queued) ?? 0) != 0
         barrier = min(1, Double(try c.decodeIfPresent(Int.self, forKey: .bar) ?? 0) / 254)
         mbarrier = min(1, Double(try c.decodeIfPresent(Int.self, forKey: .mbar) ?? 0) / 254)
