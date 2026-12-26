@@ -81,6 +81,7 @@ enum GameOptions {
         l.append("speedsteps=\(d.integer(forKey: Key.speedSteps))")
         if d.bool(forKey: Key.startNoBattles) { l.append("encounters=off") }
         if d.bool(forKey: Key.startBattlePlus) { l.append("battle=on") }
+        l.append("stance=\(AutoStance.saved.rawValue)")
         l.append("frameskip=\(d.bool(forKey: Key.frameSkip) ? "on" : "off")")
         l.append("catchup=\(d.bool(forKey: Key.catchUp) ? "on" : "off")")   // 1x: skip frames to keep speed (#124)
         for (k, key) in [("exp", Key.expMult), ("ap", Key.apMult), ("gil", Key.gilMult)] {

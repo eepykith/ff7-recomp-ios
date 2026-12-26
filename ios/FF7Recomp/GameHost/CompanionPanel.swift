@@ -43,8 +43,9 @@ struct CompanionSnapshot: Decodable, Equatable {
     var speed = 1
     var noenc = 0
     var bplus = 0
-    /// Auto battle: the party attacks by itself.
+    /// Auto battle: the party fights by itself, by its stance (nil from an engine without stances).
     var auto = 0
+    var stance: AutoStance?
     var cine = 0
     /// The Game Moment, the story's progress (savemap +0xBA4), for the missable warnings;
     /// -1 before a game is loaded.
@@ -205,7 +206,7 @@ extension CompanionSnapshot.Enemy {
 
 extension CompanionSnapshot {
     private enum CodingKeys: String, CodingKey {
-        case ready, mode, loc, gil, time, speed, noenc, bplus, auto, cine, gm, party, enemies, inv, keys, achseq, ach, achpts, bm
+        case ready, mode, loc, gil, time, speed, noenc, bplus, auto, stance, cine, gm, party, enemies, inv, keys, achseq, ach, achpts, bm
         case wx, wz, wt, been, akey, wlead, veh, slow, speedx, stats, love, map, esk, wc
     }
     init(from decoder: Decoder) throws {
@@ -219,6 +220,7 @@ extension CompanionSnapshot {
         noenc = try c.decodeIfPresent(Int.self, forKey: .noenc) ?? 0
         bplus = try c.decodeIfPresent(Int.self, forKey: .bplus) ?? 0
         auto = (try? c.decodeIfPresent(Int.self, forKey: .auto)) ?? 0
+        stance = (try? c.decodeIfPresent(Int.self, forKey: .stance)).flatMap { AutoStance(rawValue: $0) }
         cine = try c.decodeIfPresent(Int.self, forKey: .cine) ?? 0
         gm = try c.decodeIfPresent(Int.self, forKey: .gm) ?? -1
         party = try c.decodeIfPresent([Member].self, forKey: .party) ?? []

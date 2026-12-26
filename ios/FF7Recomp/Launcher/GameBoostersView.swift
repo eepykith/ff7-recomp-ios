@@ -13,6 +13,7 @@ struct GameBoostersView: View {
     @AppStorage(K.expMult) private var expMult = 1
     @AppStorage(K.apMult) private var apMult = 1
     @AppStorage(K.gilMult) private var gilMult = 1
+    @AppStorage(AutoStance.key) private var stance = AutoStance.attackOnly
     @AppStorage(K.saveAnywhere) private var saveAnywhere = false
 
     private static let multipliers = [1, 2, 3, 5, 10]
@@ -46,7 +47,17 @@ struct GameBoostersView: View {
             } header: {
                 Text("When the game starts")
             } footer: {
-                Text("Battle+ keeps the party's HP and MP full in battle, revives anyone who falls, and fills the Limit gauge. Both can be switched on the status panel while you play. So can auto battle, on its Extras tab: the party attacks by itself.")
+                Text("Battle+ keeps the party's HP and MP full in battle, revives anyone who falls, and fills the Limit gauge. Both can be switched on the status panel while you play.")
+            }
+
+            Section {
+                Picker("Stance", selection: $stance) {
+                    ForEach(AutoStance.allCases) { Text($0.title).tag($0) }
+                }
+            } header: {
+                Text("Auto battle")
+            } footer: {
+                Text("\(stance.detail) Auto battle starts off each time: switch it on, or change the stance, on the status panel's Extras tab. Every stance but Attack only drinks an Ether when MP is low.")
             }
 
             Section {

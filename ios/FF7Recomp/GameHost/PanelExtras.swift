@@ -71,6 +71,7 @@ struct PanelExtras: View {
                 }
             }
             booster("Auto battle", state.auto == 1 ? "ON" : "OFF", state.auto == 1, .autoBattle)
+            if let stance = state.stance { StanceKeys(stance: stance, on: state.auto == 1) }
         }
     }
 

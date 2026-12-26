@@ -11,7 +11,7 @@ int ff7_ios_companion_json(char *out, int cap);
 
 /* Panel commands, run on the game thread: 1 speed 1x/2x/3x, 2 save state, 3 load state,
  * 4 random battles on/off, 5 battle enhancement on/off, 6 slow motion off/0.5x/0.25x,
- * 7 auto battle on/off. */
+ * 7 auto battle on/off, 10-13 its stance: attack only, aggressive, balanced, defensive. */
 void ff7_ios_companion_command(int cmd);
 
 /* The touch battle menu (the core's src/ffnx_port/battle_menu.cpp, the snapshot's "bm"): a tap

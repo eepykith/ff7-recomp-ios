@@ -923,6 +923,8 @@ same as before.
 - **Five switches:** Speed, Slow, No battles and Battle+, the same as
   [the buttons](#the-seven-buttons) but larger and with their state written out, and
   [Auto battle](#auto-battle), which has no button in the row.
+- **Stances:** Attack only, Aggressive, Balanced and Defensive, for how
+  [auto battle](#auto-battle) fights.
 - **Counters:** battles fought, escapes, enemies defeated, chocobo races won and key items.
 - **[Date points](#date-points).**
 - **[Enemy Skills](#enemy-skills):** how many you've learned; tap for all 24 and where to learn them.
@@ -1140,7 +1142,7 @@ What's in it:
 
 | When | What you see |
 | --- | --- |
-| **In battle** | The [enemies' details](#enemy-info-tab): weaknesses, what to steal, drops, morph and immunities. The [Auto battle](#auto-battle) switch is at the top. |
+| **In battle** | The [enemies' details](#enemy-info-tab): weaknesses, what to steal, drops, morph and immunities. The [Auto battle](#auto-battle) switch is at the top, with its stance beside it while it is on. |
 | **Outside battle, Auto** | [What can be missed here](#missable-warnings), and the map: the [area map](#area-map) in the field, the world map on the world map |
 | **Outside battle, Extras** | The same as the panel's [Extras tab](#extras-tab) |
 | **Always, at the bottom** | [The seven buttons](#the-seven-buttons). This is where Save, Load and Speed are in Single Screen Mode. |
@@ -1376,7 +1378,7 @@ All are off until you choose them.
 | | Where | What you can do |
 | --- | --- | --- |
 | **While you play** | [The seven buttons](#the-seven-buttons), or the Extras tab | Speed, Slow, No battles, Battle+, and Auto battle on the Extras tab |
-| **Every time the game starts** | Settings › **Game boosters** | The same except Slow and Auto battle, plus EXP, AP, Gil and Save anywhere |
+| **Every time the game starts** | Settings › **Game boosters** | The same except Slow and Auto battle, plus auto battle's stance, EXP, AP, Gil and Save anywhere |
 
 What you set in Settings is how each game **starts**. You can still switch it while you play. With a
 controller, [a button of your choice](#controller-hotkeys) can do it too.
@@ -1414,22 +1416,42 @@ In battle, keeps the whole party's HP and MP full, revives anyone who falls and 
 
 ### Auto battle
 
-The party fights by itself. On each turn the character attacks an enemy, and when their Limit gauge is
-full they use their Limit instead.
+The party fights by itself. How it fights is its **stance**:
+
+| Stance | On each turn, the first of these that applies |
+|---|---|
+| **Attack only** | A ready Limit, or Attack. No magic and no items. |
+| **Aggressive** | A ready Limit, then the strongest attack spell that at least one enemy doesn't resist (best of all their weakness), then Attack. No healing. |
+| **Balanced** | Revive someone, heal anyone under half their HP, then a ready Limit or Attack. |
+| **Defensive** | Revive someone, heal anyone under 70% of their HP, keep up Barrier, MBarrier and Regen, then a ready Limit or Attack. It never spends two turns in a row on Barrier or Regen, so it still attacks. |
 
 - **Where:** the **Auto battle** switch on the [Extras tab](#extras-tab) while you play. In Single Screen
   Mode, open the [side tray](#side-tray): it's on Extras outside battle, and at the top during one. You can
   also give it [a controller button](#controller-hotkeys).
-- **Starts as:** Off, every time the game starts
+- **Its stance:** the four keys under that switch. During a battle in Single Screen Mode, the key beside the
+  switch at the top of the side tray. Before you play: Settings › Game boosters › **Auto battle**. The app
+  remembers the stance you chose last.
+- **Starts as:** Off, every time the game starts. The stance starts as Attack only.
 
 Good to know:
 
 - **You always come first.** Press a game button, move the left stick or tap a battle command, and auto
   battle waits until you've done nothing for 3 seconds. The panel's tabs and switches don't make it wait.
   It leaves a list you opened alone, and a manipulated enemy's turn is yours.
-- It uses **Attack** (or the command a materia put in its place, such as Slash-All) or a ready **Limit**,
-  the last one learned at that Limit level. It doesn't heal, cast magic or use items, so keep an eye on HP,
-  or turn on [Battle+](#battle) too.
+  Step in while it's choosing a spell or an Ether and that turn is yours too: it only goes on by itself if
+  you leave the list open for 10 seconds.
+- **Attack** is the first command, or what a materia put in its place, such as Slash-All. A **Limit** is the
+  last one learned at that Limit level.
+- A stance uses only the spells and Enemy Skills **the character's own materia gives them**: Restore and Revive
+  to heal, Barrier for Barrier, MBarrier and Wall, and White Wind or Big Guard with Enemy Skill. Without any
+  that fit, the character attacks.
+- With **All** linked, a spell goes to everyone when that does more.
+- **MP:** under a quarter of their MP, a character stops casting attack spells, Barrier and Regen, and keeps
+  what is left for healing. They drink an **Ether** if you have one and the stance needs their MP. Potions,
+  Phoenix Downs, Turbo Ethers and Elixirs are never used.
+- **Not used by any stance:** summons and W-Magic. They are yours to choose.
+- The party doesn't heal the same character twice at once, and doesn't cast a cure that Reflect would send to
+  the enemy.
 - With **Cait Sith** at Limit level 2, it plays his Slots too, and one rare result (Death Joker) knocks out
   the whole party. Set his Limit level to 1 before you leave auto battle running.
 

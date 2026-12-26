@@ -30,6 +30,9 @@ final class WorldPlacesTests: XCTestCase {
         XCTAssertEqual([s.wt, s.akey, s.auto], [2, 1, 1])
         XCTAssertEqual(s.been, ["kalm", "farm"])
         XCTAssertEqual(s.map?.id, "elm")
+        XCTAssertNil(s.stance)      // an engine without stances
+        XCTAssertEqual(try decode(#"{"ready":1,"stance":2}"#).stance, .balanced)
+        XCTAssertNil(try decode(#"{"ready":1,"stance":9}"#).stance)
     }
 
     /// An older engine's snapshot, and one with something unexpected in the new keys: the rest is read.

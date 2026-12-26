@@ -175,8 +175,10 @@ struct SideTray: View {
             HStack {
                 if right { close }     // on the inner side, the way it goes
                 if battle {
-                    Text("Enemies").font(.system(size: 17, weight: .bold))
-                    autoBattle
+                    ViewThatFits(in: .horizontal) {     // the title goes first where the tray is narrow
+                        HStack { Text("Enemies").font(.system(size: 17, weight: .bold)).lineLimit(1).fixedSize(); battleKeys }
+                        battleKeys
+                    }
                 } else {
                     PanelTabBar(tab: $tab, tabs: [.auto, .extras])
                         .frame(maxWidth: 180)
@@ -222,11 +224,20 @@ struct SideTray: View {
                                bottomTrailingRadius: right ? 0 : 16, topTrailingRadius: right ? 0 : 16).fill(color)
     }
 
+    /// Auto battle, and while it is on its stance.
+    private var battleKeys: some View {
+        HStack {
+            autoBattle
+            if let stance = state.stance, state.auto == 1 { StanceMenu(stance: stance) }
+        }
+    }
+
     /// Auto battle on or off, here because the Extras tab is not in the tray during a battle.
     private var autoBattle: some View {
         let on = state.auto == 1
+        let title = !on ? "Auto battle OFF" : state.stance == nil ? "Auto battle ON" : "Auto ON"   // beside the stance: short
         return Button { ff7_ios_companion_command(7) } label: {
-            if remastered { RemasterSwitch(text: on ? "Auto battle ON" : "Auto battle OFF", on: on) } else { Text(on ? "Auto battle ON" : "Auto battle OFF")
+            if remastered { RemasterSwitch(text: title, on: on) } else { Text(title)
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(on ? CompanionDeck.gold : .white)
                 .lineLimit(1)
@@ -236,6 +247,7 @@ struct SideTray: View {
                 .switchedOn(on)
                 .contentShape(Rectangle()) }
         }
+        .accessibilityLabel(on ? "Auto battle ON" : "Auto battle OFF")
         .buttonStyle(PanelKeyStyle())
         .disabled(state.ready != 1)
         .opacity(refined && state.ready != 1 ? 0.4 : 1)     // Classic's `.plain` dims by itself
