@@ -63,7 +63,7 @@
 <tr>
 <td width="50%" valign="top">
 
-<p align="center"><img src="docs/screenshots/iphone18pro.png" alt="An iPhone 18 Pro held sideways, playing the start of the game: Cloud and Barret on the train platform with &quot;C'mon newcomer. Follow me.&quot; on screen; the 16:9 picture nearly edge to edge with screen glow in the narrow bars at the sides, L1 and Select top left, Start and R1 top right, the d-pad bottom left, the face buttons bottom right"></p>
+<p align="center"><img src="docs/media/guide/touch-buttons.jpg" alt="An iPhone 18 Pro held sideways on the world map, with the touch buttons at both sides"></p>
 
 **Native, not emulated**<br>
 The PC game is rebuilt for ARM64 and drawn by FFNx on Metal, in 16:9 widescreen or the original
@@ -72,7 +72,7 @@ The PC game is rebuilt for ARM64 and drawn by FFNx on Metal, in 16:9 widescreen 
 </td>
 <td width="50%" valign="top">
 
-<p align="center"><img src="docs/media/1.0/battle-tray.gif" alt="Animation on an iPhone Duo held sideways: on Tifa's turn the battle tray lists her spells in the game's own columns, Blizzard and then Devil Ride B are tapped, and Tifa casts it"></p>
+<p align="center"><img src="docs/media/guide/battle-tray.gif" alt="Animation on an iPhone Duo held sideways: in the battle tray Tifa picks Magic, then Bolt, both Custom Sweepers show Weak ×2, and OK casts it"></p>
 
 **Battles by touch**<br>
 Full screen, a tray rises on each turn with the commands, spells and named targets to tap.
@@ -86,7 +86,7 @@ Enemy HP sits over the battle, and targets say when they're weak to your spell.
 <tr>
 <td width="33%" valign="top">
 
-<p align="center"><img src="docs/media/1.0/companion-battle.gif" alt="Animation on an iPhone Duo upright: the game on top, and below it the status panel on Tifa's turn; Magic opens her spells, a target is tapped, then E.Skill and Matra Magic" width="220"></p>
+<p align="center"><img src="docs/media/guide/weakness-badges.gif" alt="Animation on an iPhone Duo upright: the game on top, and below it the status panel on Tifa's turn; Magic opens her spells, Bolt is tapped, and both Custom Sweepers show Weak ×2 in gold" width="220"></p>
 
 **Made for the iPhone Duo**<br>
 The game above the fold, a live status panel or your guide below: in battle, tap commands,
@@ -96,7 +96,7 @@ screen. iPads held upright get the panel too.
 </td>
 <td width="33%" valign="top">
 
-<p align="center"><img src="docs/media/0.10/map-tab-duo.png" alt="The Map tab on the world map on an iPhone Duo, with the party's marker" width="220"></p>
+<p align="center"><img src="docs/media/guide/map-tab.jpg" alt="The Map tab on an iPhone Duo: the close-up around Midgar, with the party's marker and the yellow story marker" width="220"></p>
 
 **A status panel with tabs**<br>
 Battle commands, enemy details as Sense tells them, materia, items, key items, and a world map
@@ -105,7 +105,7 @@ with the party and vehicles on it.
 </td>
 <td width="33%" valign="top">
 
-<p align="center"><img src="docs/media/panel-missables-list.png" alt="The gold Can be missed here: 3 strip opened on Shinra Bldg. 67F, listing what to pick up before leaving the Shinra Building" width="220"></p>
+<p align="center"><img src="docs/media/guide/missables.jpg" alt="The gold Can be missed here: 3 strip opened on Shinra Bldg. 67F, with the list under it" width="220"></p>
 
 **Missable warnings**<br>
 See what can still be picked up before you leave a place for good, without spoilers.
@@ -118,7 +118,7 @@ See what can still be picked up before you leave a place for good, without spoil
 <tr>
 <td width="50%" valign="top">
 
-<p align="center"><img src="docs/media/0.10/side-by-side.png" alt="Side by side on an iPhone 18 Pro (simulator): the game on the left, the status panel with its tabs and seven buttons on the right"></p>
+<p align="center"><img src="docs/media/guide/side-by-side.jpg" alt="Side by side on an iPhone 18 Pro: the game on the left, the status panel with the world map, its tabs and seven buttons on the right"></p>
 
 **Side by side**<br>
 Held sideways, the status panel can sit beside the game, on either side. Off, the game has
@@ -159,7 +159,7 @@ PC game through Steam Cloud. All opt-in.
 </td>
 <td width="33%" valign="top">
 
-<p align="center"><img src="docs/media/0.10/extras-tab-duo.png" alt="The Extras tab on an iPhone Duo: the four switches, the counters and the date points, Aerith in the lead" width="220"></p>
+<p align="center"><img src="docs/media/guide/extras-tab.jpg" alt="The Extras tab on an iPhone Duo: the five switches and the first counters" width="220"></p>
 
 **Boosters and extras**<br>
 Faster or slower, no random battles, Battle+, EXP, AP and gil multipliers, save states, and who
@@ -311,21 +311,21 @@ Earlier versions are under [Previous releases](#previous-releases).
 
 <table>
 <tr>
-<td width="62%"><img src="docs/screenshots/duo-portrait.png" alt="An iPhone Duo open flat and upright in No. 5 Reactor: the 4:3 game, stretched to fill, across the top half; below the fold, the status panel with Cloud, Barret and Tifa, the quick buttons and the touch pad at the sides"></td>
+<td width="62%"><img src="docs/media/1.3/duo-upright.jpg" alt="An iPhone Duo open flat and upright on the world map: the 16:9 game across the top half; below the fold, the status panel with its tabs, the map and seven buttons, and the touch pad at the sides"></td>
 <td>
 
 ### iPhone Duo, upright
 
 Open or half-folded, the game sits in the **top half**, clear of the fold. Below it, a **status
-panel** shows the location, play time, gil, HP / MP / Limit (and ATB and enemy HP in battle), with
-quick buttons for the menu, save states, speed and battles.
+panel** shows the location, play time and gil, the map or the party's HP / MP / Limit, and in battle
+the commands, ATB and enemy HP, with quick buttons for the menu, save states, speed and battles.
 
 A soft, blurred **reflection** of the game glows behind the panel and the pad; set its strength in
 Settings › Display.
 
 The pad sits at the sides and hides when a controller connects.
 
-<sub>Taken in 0.5.3</sub>
+<sub>Taken in 1.3</sub>
 
 </td>
 </tr>
@@ -333,17 +333,17 @@ The pad sits at the sides and hides when a controller connects.
 
 | iPhone Duo open, landscape | iPhone Duo closed (outer screen) |
 | :---: | :---: |
-| ![iPhone Duo open in landscape with screen glow: the 16:9 picture across the full width, the bars above and below filled with its blurred blue, the see-through pad over its edges](docs/screenshots/duo-open-landscape.jpg) | ![iPhone Duo closed: the 16:9 game on the outer screen with the pad clear of the camera](docs/screenshots/duo-closed.jpg) |
-| **Widescreen** fills the width; **screen glow** fills the bars with the picture's colours.<br><sub>Taken in 0.3.4</sub> | The outer screen turns landscape; the pad stays clear of the camera.<br><sub>Taken in 0.3</sub> |
+| ![An iPhone Duo held sideways with screen glow: the bars above and below the picture filled with its blurred colours](docs/media/guide/screen-glow.jpg) | ![iPhone Duo closed: the 16:9 game on the outer screen with the pad clear of the camera](docs/screenshots/duo-closed.jpg) |
+| **Widescreen** fills the width; **screen glow** fills the bars with the picture's colours.<br><sub>Taken in 1.3</sub> | The outer screen turns landscape; the pad stays clear of the camera.<br><sub>Taken in 0.3</sub> |
 
 <p align="center">
-  <img src="docs/media/duo-fold.gif" alt="3D animation of an iPhone Duo playing in 4:3 with Stretch to fill: closed and held sideways, the game on the outer screen; it unfolds upright, turns sideways open flat with the game filling the height, turns back upright and half-folds, the game above the fold and the status panel and pad below; then it closes back onto the outer screen" width="480">
+  <img src="docs/media/guide/duo-turn-fold.gif" alt="Animation: an iPhone Duo turning from sideways to upright, where the status panel appears below the game, then half-folding with the panel on the lower half" width="480">
 </p>
-<p align="center">From the outer screen to open flat to <b>half-folded</b>, the game follows the Duo. Shown in 4:3 with Stretch to fill.<br><sub>Taken in 0.5.3</sub></p>
+<p align="center">Sideways, upright or <b>half-folded</b>, the game follows the Duo.<br><sub>Taken in 1.3</sub></p>
 
 <table>
 <tr>
-<td width="45%"><img src="docs/screenshots/ipad-portrait.png" alt="An iPad held upright, on the platform at the start of the game: the 16:9 game across the top of the screen; below, the status panel with location, play time and gil, Ex-SOLDIER's HP, MP and Limit, and the Menu, Save, Load, Speed, Battles and Battle+ buttons; L1 and Select, the d-pad on the left; Start and R1, X Switch, Y Menu, B OK and A Back on the right"></td>
+<td width="45%"><img src="docs/media/1.3/ipad-upright.jpg" alt="An iPad held upright on the world map: the 16:9 game across the top of the screen; below, the status panel with its tabs, a tall map and seven buttons, and the touch pad at the sides"></td>
 <td>
 
 ### iPad, upright
@@ -351,7 +351,7 @@ The pad sits at the sides and hides when a controller connects.
 The game starts at the **top of the screen**, and the status panel, its buttons and the pad use
 all the space below it. The screen reflection glows behind the panel, as on the iPhone Duo.
 
-<sub>Taken in 0.5.3</sub>
+<sub>Taken in 1.3</sub>
 
 </td>
 </tr>
@@ -363,13 +363,13 @@ all the space below it. The screen reflection glows behind the panel, as on the 
 | The whole screen, no bands; the pad over the corners.<br><sub>Taken in 0.5.3</sub> | Stretch to fill off: the picture keeps its shape, the reflection fills the band below.<br><sub>Taken in 0.5.3</sub> |
 
 <p align="center">
-  <img src="docs/media/ipad-rotate.gif" alt="Animation: an iPad playing in 4:3 is held sideways, the picture filling its height; it turns upright, and the game moves to the top while the status panel, its buttons and the pad appear below; then it turns back sideways" width="480">
+  <img src="docs/media/guide/ipad-turn.gif" alt="Animation: an iPad turning from sideways to upright; the status panel appears below the game" width="480">
 </p>
-<p align="center"><b>Turn it upright</b> and the status panel joins the game. Shown in 4:3, which fills most of an iPad's screen either way.<br><sub>Taken in 0.5.3</sub></p>
+<p align="center"><b>Turn it upright</b> and the status panel joins the game.<br><sub>Taken in 1.3</sub></p>
 
 <table>
 <tr>
-<td width="40%"><img src="docs/screenshots/duo-guide.jpg" alt="iPhone Duo upright: the game on top, a text walkthrough open in the status panel's place, the pad at the sides"></td>
+<td width="40%"><img src="docs/media/guide/guide-reader.jpg" alt="An iPhone Duo upright: the game on top, a walkthrough open in the status panel's place"></td>
 <td>
 
 ### A guide beside the game
@@ -378,7 +378,7 @@ all the space below it. The screen reflection glows behind the panel, as on the 
 **Find guides on GameFAQs** saves one for offline reading, or add your own TXT, HTML or PDF. Each
 guide keeps your place. On a single screen it opens full screen and the game pauses.
 
-<sub>Taken in 0.3</sub>
+<sub>Taken in 1.3</sub>
 
 </td>
 </tr>
@@ -386,8 +386,8 @@ guide keeps your place. On a single screen it opens full screen and the game pau
 
 | Your pad, your way | Buttons shown | Settings |
 | :---: | :---: | :---: |
-| ![Size and layout: the pad over a stand-in for the game, OK selected with a slider to resize it](docs/screenshots/pad-layout.jpg) | <img src="docs/screenshots/buttons-shown.jpg" alt="Buttons shown: D-pad, OK, Back, Menu, Switch, L1, R1, Select, Start, each with a switch" width="260"> | <img src="docs/screenshots/settings.jpg" alt="Settings: Appearance System/Light/Dark; Display: Picture 4:3, Frame rate 60 FPS, Stretch to fill, Advanced lighting, Off in battles, Screen glow, Screen reflection, Reflection strength 150%" width="260"> |
-| **Size and layout**: drag to move, tap one to resize; kept for each way you hold the device.<br><sub>Taken in 0.3</sub> | Hide any button; it still works on a controller.<br><sub>Taken in 0.3</sub> | Widescreen or 4:3, stretch to fill, frame rate, advanced lighting, glow, reflection, light or dark launcher.<br><sub>Taken in 0.5.2</sub> |
+| ![Size and layout: the touch pad over a stand-in for the game, with the A button picked and a slider to resize it](docs/media/guide/size-and-layout.jpg) | <img src="docs/screenshots/buttons-shown.jpg" alt="Buttons shown: D-pad, OK, Back, Menu, Switch, L1, R1, Select, Start, each with a switch" width="260"> | <img src="docs/media/1.3/settings-pages.png" alt="Settings: a short menu with Display, Game screen, Status panel, Single Screen Mode, Controls, Sound and more, and the Status panel page" width="260"> |
+| **Size and layout**: drag to move, tap one to resize; kept for each way you hold the device.<br><sub>Taken in 1.3</sub> | Hide any button; it still works on a controller.<br><sub>Taken in 0.3</sub> | A short menu with a page for each group: the picture, what shows over the game, the status panel, controls, sound and more.<br><sub>Taken in 1.3</sub> |
 
 | Mods | Get Mods | A catalog mod |
 | :---: | :---: | :---: |
