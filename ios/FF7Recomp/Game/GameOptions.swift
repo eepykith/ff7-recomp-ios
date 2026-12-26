@@ -82,7 +82,8 @@ enum GameOptions {
         if d.bool(forKey: Key.startNoBattles) { l.append("encounters=off") }
         if d.bool(forKey: Key.startBattlePlus) { l.append("battle=on") }
         l.append("stance=\(AutoStance.saved.rawValue)")
-        l.append("ethers=\(AutoEthers.saved.rawValue)")
+        l.append("items=\(AutoItems.saved.rawValue)")
+        l.append("itemskeep=\(AutoItems.keep())")
         for who in AutoStance.characters.indices { if let own = AutoStance.own(who) { l.append("stance\(who)=\(own.rawValue)") } }
         l.append("frameskip=\(d.bool(forKey: Key.frameSkip) ? "on" : "off")")
         l.append("catchup=\(d.bool(forKey: Key.catchUp) ? "on" : "off")")   // 1x: skip frames to keep speed (#124)

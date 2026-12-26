@@ -1460,10 +1460,12 @@ The party fights by itself. How it fights is its **stance**:
   remembers the stance you chose last.
 - **A stance for one character:** tap their name above the keys, then a stance. **Same as party** takes it
   back. It's also in the side tray's stance key, and in Settings › Game boosters.
-- **Ethers:** when auto battle may drink them, **Never**, **Boss fights** or **Any fight**. Under the stances on the
+- **Item Use:** when auto battle may use them, **Never**, **Boss fights** or **Any fight**. Under the stances on the
   Extras tab, or in Settings › Game boosters.
-- **Starts as:** Off, every time the game starts. The stance starts as Attack only, for everyone, and Ethers as
-  Boss fights.
+- **Always keep:** how many of each item it never touches, from none to 99. With 3, it stops when 3 Potions are left,
+  3 Phoenix Downs and so on. On the Extras tab, hold **−** or **+** to change it faster.
+- **Starts as:** Off, every time the game starts. The stance starts as Attack only, for everyone, Item Use as
+  Boss fights and Always keep as 3.
 
 How **Auto** picks:
 
@@ -1488,7 +1490,7 @@ Good to know:
 - **You always come first.** Press a game button, move the left stick or tap a battle command, and auto
   battle waits until you've done nothing for 3 seconds. The panel's tabs and switches don't make it wait.
   It leaves a list you opened alone, and a manipulated enemy's turn is yours.
-  Step in while it's choosing a spell or an Ether and that turn is yours too: it only goes on by itself if
+  Step in while it's choosing a spell or an item and that turn is yours too: it only goes on by itself if
   you leave the list open for 10 seconds.
 - **Attack** is the first command, or what a materia put in its place, such as Slash-All.
 - **Limits:** of the ones learned at that Limit level, auto battle uses the one that does the most right now.
@@ -1507,18 +1509,28 @@ Good to know:
   Range materia reach everyone.
 - A stance uses only the spells and Enemy Skills **the character's own materia gives them**: Restore and Revive
   to heal, Barrier for Barrier, MBarrier and Wall, and White Wind or Big Guard with Enemy Skill. Without any
-  that fit, the character attacks.
+  that fit, the character uses an item, if the **Item Use** setting allows it, or attacks.
+- **Items:** magic comes first. An item is used when the character has no spell for it, or can't cast it.
+
+  | Item | When |
+  |---|---|
+  | **Potion**, **Hi-Potion** | Someone is under half their HP. The smaller one, if it heals about as much. Not when one sure Attack ends the fight. |
+  | **Phoenix Down** | Someone has fallen |
+  | **Antidote**, **Soft**, **Echo Screen** and the like | The status they cure. A **Remedy** only for the serious ones. |
+  | **Ether** | The character's own MP is low and the stance needs it |
+
+  Balanced and Defensive use all of these, and so does Auto when it picks one of them. Aggressive only drinks Ethers, and
+  Attack only uses nothing. **X-Potions, Turbo Ethers, Elixirs and Megalixirs are never used**, whatever you set. A
+  character with W-Item instead of Item uses none.
 - **Whom they attack:** the enemy closest to falling. If someone's waiting action will already defeat an enemy,
   the next character picks another. A strong spell isn't spent on an enemy that is nearly down: a cheaper one or
   an Attack is used.
-- **Statuses:** Balanced and Defensive cure them with Poisona, Esuna or White Wind, the most dangerous first,
+- **Statuses:** Balanced and Defensive cure them with Poisona, Esuna, White Wind or an item, the most dangerous first,
   such as Petrify and Slow-numb. Silence is only cured on characters with magic. Fury and Sadness are left alone.
 - With **All** linked, a spell goes to everyone when that does more.
 - **MP:** under a quarter of their MP, a character stops casting attack spells, Barrier and Regen, and keeps
   what is left for healing. A caster is the exception: they keep casting attack spells while they can pay for one.
-  If the **Ethers** setting allows it, they drink one
-  when the stance needs their MP. Your last 3 are always kept. Potions, Phoenix Downs, Turbo Ethers and Elixirs are
-  never used.
+  If the **Item Use** setting allows it, they drink an Ether when the stance needs their MP.
 - **Why it chose that:** where there is something to tell, the reason is beside the choice, such as "Tifa: Defend (can't
   reach)" or "Cure2 → Tifa (38% HP)". Your own choices have none, and it's left out when there is no room.
 - **Not used by any stance:** summons and W-Magic. They are yours to choose.

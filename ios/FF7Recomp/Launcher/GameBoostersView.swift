@@ -14,7 +14,8 @@ struct GameBoostersView: View {
     @AppStorage(K.apMult) private var apMult = 1
     @AppStorage(K.gilMult) private var gilMult = 1
     @AppStorage(AutoStance.key) private var stance = AutoStance.attackOnly
-    @AppStorage(AutoEthers.key) private var ethers = AutoEthers.bosses
+    @AppStorage(AutoItems.key) private var items = AutoItems.bosses
+    @AppStorage(AutoItems.keepKey) private var keep = AutoItems.keepDefault
     @AppStorage(K.saveAnywhere) private var saveAnywhere = false
 
     private static let multipliers = [1, 2, 3, 5, 10]
@@ -55,8 +56,13 @@ struct GameBoostersView: View {
                 Picker("Stance", selection: $stance) {
                     ForEach(AutoStance.allCases) { Text($0.title).tag($0) }
                 }
-                Picker("Ethers", selection: $ethers) {
-                    ForEach(AutoEthers.allCases) { Text($0.title).tag($0) }
+                Picker("Item Use", selection: $items) {
+                    ForEach(AutoItems.allCases) { Text($0.title).tag($0) }
+                }
+                if items != .never {
+                    Stepper(value: $keep, in: AutoItems.keepRange) {
+                        LabeledContent("Always keep", value: keep == 0 ? "None" : "Last \(keep) of each")
+                    }
                 }
                 DisclosureGroup("A stance for each character") {
                     ForEach(AutoStance.characters.indices, id: \.self) { OwnStancePicker(who: $0) }
@@ -64,7 +70,7 @@ struct GameBoostersView: View {
             } header: {
                 Text("Auto battle")
             } footer: {
-                Text("\(stance.detail) Auto battle starts off each time: switch it on, or change the stance, on the status panel's Extras tab. \(ethers.detail)")
+                Text("\(stance.detail) Auto battle starts off each time: switch it on, or change the stance, on the status panel's Extras tab. \(items.detail(keep: keep))")
             }
 
             Section {

@@ -71,11 +71,12 @@ enum AutoStance: Int, CaseIterable, Identifiable {
     }
 }
 
-/// When auto battle may drink Ethers (the core's auto_stance.h); it always leaves the last three.
-enum AutoEthers: Int, CaseIterable, Identifiable {
+/// When auto battle may use items that heal, revive, cure or give MP (the core's auto_items.h), and how many of each it
+/// leaves. The ones that restore everything, such as Elixirs, it never touches.
+enum AutoItems: Int, CaseIterable, Identifiable {
     case never, bosses, any
 
-    static let key = "ff7.autoEthers"
+    static let key = "ff7.autoItems"
     var id: Int { rawValue }
     /// The core's companion command (boosters.cpp: 20-22).
     var command: Int32 { Int32(20 + rawValue) }
@@ -87,20 +88,37 @@ enum AutoEthers: Int, CaseIterable, Identifiable {
         case .any: "Any fight"
         }
     }
-    var detail: String {
+    func detail(keep: Int) -> String {
+        let left = keep == 0 ? "It can use up all of them." : "The last \(keep) of each are kept."
+        let except = "Aggressive only drinks Ethers, and Attack only uses none."
         switch self {
-        case .never: "It never drinks your Ethers."
-        case .bosses: "It drinks Ethers only against bosses, when MP is low, and keeps your last 3."
-        case .any: "It drinks Ethers in any fight when MP is low, and keeps your last 3. Attack only never does."
+        case .never: return "It never uses your items."
+        case .bosses: return "Only against bosses, it uses Potions, Phoenix Downs, status cures and Ethers when magic can't do it. \(except) \(left)"
+        case .any: return "In any fight, it uses Potions, Phoenix Downs, status cures and Ethers when magic can't do it. \(except) \(left)"
         }
     }
 
     /// The one chosen last (boss fights before the first choice).
-    static var saved: AutoEthers { saved(in: .standard) }
-    static func saved(in d: UserDefaults) -> AutoEthers { d.object(forKey: key) == nil ? .bosses : AutoEthers(rawValue: d.integer(forKey: key)) ?? .bosses }
+    static var saved: AutoItems { saved(in: .standard) }
+    static func saved(in d: UserDefaults) -> AutoItems { d.object(forKey: key) == nil ? .bosses : AutoItems(rawValue: d.integer(forKey: key)) ?? .bosses }
     func choose() {
         UserDefaults.standard.set(rawValue, forKey: Self.key)
         ff7_ios_companion_command(command)
+    }
+
+    // ---- how many of each are kept ----
+    static let keepKey = "ff7.autoItemsKeep"
+    static let keepDefault = 3
+    static let keepRange = 0...99
+    static func keep(in d: UserDefaults = .standard) -> Int {
+        d.object(forKey: keepKey) == nil ? keepDefault : min(max(d.integer(forKey: keepKey), keepRange.lowerBound), keepRange.upperBound)
+    }
+    /// The core's command for it (boosters.cpp: 200-299).
+    static func keepCommand(_ n: Int) -> Int32 { Int32(200 + min(max(n, keepRange.lowerBound), keepRange.upperBound)) }
+    static func choose(keep n: Int) {
+        let n = min(max(n, keepRange.lowerBound), keepRange.upperBound)
+        UserDefaults.standard.set(n, forKey: keepKey)
+        ff7_ios_companion_command(keepCommand(n))
     }
 }
 
@@ -215,28 +233,62 @@ struct StanceKeys: View {
     }
 }
 
-/// When auto battle drinks Ethers, in one line under the stances.
-struct EtherKeys: View {
-    let chosen: AutoEthers
+/// When auto battle uses items, and how many of each it keeps, under the stances.
+struct ItemKeys: View {
+    let chosen: AutoItems
+    /// As saved, not as the engine last told: held down, the keys go on faster than it does.
+    @AppStorage(AutoItems.keepKey) private var keep = AutoItems.keepDefault
     @Environment(\.remastered) private var remastered
 
     var body: some View {
-        HStack(spacing: 6) {
-            Text("Ethers").font(.system(size: 12.5, weight: .semibold)).foregroundStyle(.white.opacity(0.75)).fixedSize().padding(.horizontal, 2)
-            ForEach(AutoEthers.allCases) { e in
-                Button { e.choose() } label: {
-                    Text(e.title).font(.system(size: 12, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
-                        .foregroundStyle(e == chosen ? (remastered ? Remaster.gold : CompanionDeck.gold) : .white.opacity(0.6))
-                        .padding(.horizontal, 4)
-                        .frame(maxWidth: .infinity, minHeight: 30)
-                        .background { RoundedRectangle(cornerRadius: 8).fill(.white.opacity(e == chosen ? 0.2 : 0.05)) }
-                        .contentShape(Rectangle())
+        VStack(spacing: 6) {
+            HStack(spacing: 6) {
+                name("Item Use")
+                ForEach(AutoItems.allCases) { e in
+                    Button { e.choose() } label: {
+                        plate(Text(e.title).foregroundStyle(e == chosen ? gold : .white.opacity(0.6)), lit: e == chosen)
+                    }
+                    .buttonStyle(PanelKeyStyle())
+                    .accessibilityLabel("Item Use in auto battle: \(e.title)")
+                    .accessibilityAddTraits(e == chosen ? .isSelected : [])
                 }
-                .buttonStyle(PanelKeyStyle())
-                .accessibilityLabel("Ethers in auto battle: \(e.title)")
-                .accessibilityAddTraits(e == chosen ? .isSelected : [])
+            }
+            if chosen != .never {
+                HStack(spacing: 6) {
+                    name("Always keep")
+                    step(-1, "minus")
+                    Text(keep == 0 ? "None" : "Last \(keep) of each").font(.system(size: 12, weight: .semibold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+                        .foregroundStyle(gold).frame(maxWidth: .infinity)
+                    step(1, "plus")
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Items always kept, of each")
+                .accessibilityValue("\(keep)")
+                .accessibilityAdjustableAction { change($0 == .increment ? 1 : -1) }
             }
         }
+    }
+
+    private var gold: Color { remastered ? Remaster.gold : CompanionDeck.gold }
+    private func change(_ by: Int) { AutoItems.choose(keep: keep + by) }
+
+    private func name(_ s: String) -> some View {
+        Text(s).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(.white.opacity(0.75)).fixedSize().padding(.horizontal, 2)
+    }
+    private func plate(_ content: some View, lit: Bool) -> some View {
+        content.font(.system(size: 12, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+            .padding(.horizontal, 4)
+            .frame(maxWidth: .infinity, minHeight: 30)
+            .background { RoundedRectangle(cornerRadius: 8).fill(.white.opacity(lit ? 0.2 : 0.05)) }
+            .contentShape(Rectangle())
+    }
+    private func step(_ by: Int, _ symbol: String) -> some View {
+        let can = AutoItems.keepRange.contains(keep + by)
+        return Button { change(by) } label: { plate(Image(systemName: symbol).foregroundStyle(.white.opacity(can ? 0.9 : 0.25)), lit: false) }
+            .buttonStyle(PanelKeyStyle())
+            .buttonRepeatBehavior(.enabled)
+            .disabled(!can)
+            .frame(maxWidth: 64)
     }
 }
 

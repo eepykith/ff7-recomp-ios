@@ -219,14 +219,21 @@ final class StartAloneTests: XCTestCase {
         XCTAssertEqual(bm.picks.map(\.why), ["can't reach", nil])
     }
 
-    /// Ethers: boss fights until something else is chosen.
-    func testEthers() throws {
-        XCTAssertEqual(AutoEthers.allCases.map(\.command), [20, 21, 22])
-        let d = try XCTUnwrap(UserDefaults(suiteName: "auto-ethers")); d.removePersistentDomain(forName: "auto-ethers")
-        XCTAssertEqual(AutoEthers.saved(in: d), .bosses)
-        d.set(0, forKey: AutoEthers.key); XCTAssertEqual(AutoEthers.saved(in: d), .never)
-        XCTAssertEqual(try JSONDecoder().decode(CompanionSnapshot.self, from: Data(#"{"stance":2,"ethers":2}"#.utf8)).ethers, .any)
-        XCTAssertNil(try JSONDecoder().decode(CompanionSnapshot.self, from: Data(#"{"stance":2}"#.utf8)).ethers)
+    /// Items: boss fights, and the last three kept, until something else is chosen.
+    func testItems() throws {
+        XCTAssertEqual(AutoItems.allCases.map(\.command), [20, 21, 22])
+        let d = try XCTUnwrap(UserDefaults(suiteName: "auto-items")); d.removePersistentDomain(forName: "auto-items")
+        XCTAssertEqual(AutoItems.saved(in: d), .bosses)
+        XCTAssertEqual(AutoItems.keep(in: d), 3)
+        d.set(0, forKey: AutoItems.key); XCTAssertEqual(AutoItems.saved(in: d), .never)
+        d.set(0, forKey: AutoItems.keepKey); XCTAssertEqual(AutoItems.keep(in: d), 0)
+        d.set(500, forKey: AutoItems.keepKey); XCTAssertEqual(AutoItems.keep(in: d), 99)
+        XCTAssertEqual([-1, 0, 3, 99, 100].map(AutoItems.keepCommand), [200, 200, 203, 299, 299])
+        XCTAssertTrue(AutoItems.any.detail(keep: 0).contains("use up all"))
+        XCTAssertTrue(AutoItems.bosses.detail(keep: 12).contains("last 12 of each"))
+        XCTAssertTrue([AutoItems.bosses, .any].allSatisfy { $0.detail(keep: 3).contains("Attack only uses none") })
+        XCTAssertEqual(try JSONDecoder().decode(CompanionSnapshot.self, from: Data(#"{"stance":2,"items":2}"#.utf8)).items, .any)
+        XCTAssertNil(try JSONDecoder().decode(CompanionSnapshot.self, from: Data(#"{"stance":2}"#.utf8)).items)
     }
 
     /// A character's own stance goes before the party's.
