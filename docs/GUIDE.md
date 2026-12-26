@@ -60,6 +60,7 @@ everyday words for things, such as "fast forward" and "cheats".
     - [The header](#the-header)
     - [Panel style](#panel-style)
     - [Auto tab](#auto-tab)
+    - [What each member is about to do](#what-each-member-is-about-to-do)
     - [Enemy Info tab](#enemy-info-tab)
     - [Materia tab](#materia-tab)
     - [Items tab](#items-tab)
@@ -787,10 +788,22 @@ Shows what's useful at the moment. Leave it here if you don't want to change tab
 | **On the world map** | The [world map](#map-tab) |
 | **In the game's menu** | A card for each party member: portrait, level, HP, MP and Limit |
 | **In battle, on your turn** | The commands, lists and targets to tap. See [Battles by touch](#battles-by-touch). |
-| **In battle, between turns** | The [enemies' details](#enemy-info-tab), with the party above them |
+| **In battle, between turns** | The [enemies' details](#enemy-info-tab), with the party above them and [what each member is about to do](#what-each-member-is-about-to-do) |
 | **Where something can be missed** | The gold [missable strip](#missable-warnings) at the top |
 
 If another tab is open when your turn comes, the Auto tab pulses gold.
+
+### What each member is about to do
+
+An action you choose often has to wait for others to finish. Until it starts, the panel shows it with whom it's
+for, such as "Aerith: Fire2 → Grunt A". All the party's waiting actions are side by side in one strip.
+
+- **Whose choices:** yours and [auto battle's](#auto-battle).
+- **Where:** on the Auto and Enemy Info tabs, under the party's boxes. During somebody's turn it's above the
+  commands, where the panel is tall enough. In Single Screen Mode, on the
+  [battle tray](#battle-tray).
+- An action that starts at once still shows for 2 seconds.
+- Tifa's and Cait Sith's Limits show only as Limit: their reels decide the rest.
 
 ### Enemy Info tab
 
@@ -1089,8 +1102,8 @@ How it behaves:
 - **To put it away for this turn,** tap or swipe down the small bar at its top. It's back on the next
   turn. With [auto battle](#auto-battle) on it stays away until the battle ends, or until the next turn
   after you switch auto battle off.
-- **With auto battle on,** it shows what each member has chosen and for whom, "Cloud: Cure2 → Tifa", until
-  the action starts.
+- It shows what each member [is about to do](#what-each-member-is-about-to-do) and for whom, "Cloud: Cure2 →
+  Tifa", until the action starts: over the commands, or just above the tray on a low screen.
 - It doesn't come up while a controller is connected.
 
 **Minimal between turns**, set in under it, shows the tray only on a turn. It starts as Off. With it on:

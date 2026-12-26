@@ -98,10 +98,13 @@ struct StanceKeys: View {
     }
 }
 
-/// What auto battle chose, a member each until the action starts ("Cloud: Cure2 → Tifa"), in a line over the battle
-/// tray's menus: those open and close in half a second. Between choices, the stance it fights in.
+/// What each member is going to do, chosen by the player or by auto battle, until the action starts ("Cloud: Cure2 →
+/// Tifa"), in a line over the battle tray's menus or on the status panel, under the party's boxes or the turn card (PendingStrip). While auto battle has
+/// nothing waiting, the tray's tells the stance it fights in.
 struct AutoPicks: View {
     let state: CompanionSnapshot
+    /// Tell the stance while nothing waits.
+    var stance = false
     /// Over the game, just above a phone's low tray: the choices alone, on dark plates.
     var floating = false
     static let height: CGFloat = 24
@@ -122,10 +125,15 @@ struct AutoPicks: View {
         }
     }
 
+    /// The ones to show: known by name, of somebody in the party.
+    static func shown(_ state: CompanionSnapshot) -> [BattleMenuState.Pick] {
+        state.bm.picks.filter { !$0.n.isEmpty && $0.who >= 0 && $0.who < state.party.count }
+    }
+
     var body: some View {
-        let picks = state.bm.picks.filter { !$0.n.isEmpty && $0.who >= 0 && $0.who < state.party.count }
+        let picks = Self.shown(state)
         HStack(spacing: 5) {
-            if picks.isEmpty && !floating {
+            if picks.isEmpty && stance {
                 HStack(spacing: 5) {
                     Image(systemName: state.stance?.symbol ?? AutoStance.attackOnly.symbol).font(.system(size: 11, weight: .semibold)).accessibilityHidden(true)
                     Text("Auto battle\(state.stance.map { ": \($0.title)" } ?? "")").font(.system(size: 12, weight: .semibold))
@@ -133,10 +141,11 @@ struct AutoPicks: View {
                 .foregroundStyle(.white.opacity(0.6))
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 6)
             }
-            // all in one size, the largest that fits; at the smallest, a long target loses its middle, never its letter
+            // all in one size, the largest that fits; else in two lines, where a long target loses its middle, never its letter
             if !picks.isEmpty {
                 ViewThatFits(in: .horizontal) {
                     ForEach([13, 11.5, 10] as [CGFloat], id: \.self) { plates(picks, size: $0) }
+                    plates(picks, size: 9.5, stacked: true)
                 }
             }
         }
@@ -145,16 +154,17 @@ struct AutoPicks: View {
         .animation(.easeOut(duration: 0.15), value: picks)
     }
 
-    private func plates(_ picks: [BattleMenuState.Pick], size: CGFloat) -> some View {
+    private func plates(_ picks: [BattleMenuState.Pick], size: CGFloat, stacked: Bool = false) -> some View {
         HStack(spacing: 5) {
             ForEach(picks, id: \.who) { p in
                 let to = Self.target(p, state)
-                HStack(spacing: 0) {
+                let line = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: -1)) : AnyLayout(HStackLayout(spacing: 0))
+                line {
                     (Text(state.party[p.who].name + ": ").foregroundStyle(.white.opacity(0.7))
                         + Text(p.n).fontWeight(.bold).foregroundStyle(remastered ? Remaster.gold : CompanionDeck.gold)
-                        + Text(to == nil ? "" : " \u{2192} ").foregroundStyle(.white))
+                        + Text(to == nil || stacked ? "" : " \u{2192} ").foregroundStyle(.white))
                         .layoutPriority(1)
-                    if let to { Text(to).foregroundStyle(.white).truncationMode(.middle) }
+                    if let to { Text(stacked ? "\u{2192} \(to)" : to).foregroundStyle(.white).truncationMode(.middle) }
                 }
                 .font(.system(size: size, weight: .semibold))
                 .lineLimit(1)
@@ -165,6 +175,16 @@ struct AutoPicks: View {
                 .accessibilityLabel("\(state.party[p.who].name): \(p.n)\(to.map { ", for \($0)" } ?? "")")
             }
         }
+    }
+}
+
+/// The same as one long strip on the status panel. It keeps its place with nothing waiting, so that what is below
+/// never moves.
+struct PendingStrip: View {
+    let state: CompanionSnapshot
+    var body: some View {
+        AutoPicks(state: state)
+            .background { RoundedRectangle(cornerRadius: 7).fill(.white.opacity(0.04)) }
     }
 }
 

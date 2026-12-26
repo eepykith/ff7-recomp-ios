@@ -5,7 +5,7 @@ import SwiftUI
 /// battle starts and stays up until it ends (it makes way for windows it doesn't draw, such as
 /// slot reels). Between turns the right side shows the enemies' details; with Minimal between
 /// turns it is down then instead (TrayTurns, PartyHud), but not while auto battle is on: then it
-/// stays up, with what was just chosen in a line over the menus (AutoPicks).
+/// stays up. A line over the menus tells what each member is going to do (AutoPicks).
 /// On the left the party (name, HP, ATB; a gold one is ready, a tap gives them the menu), then
 /// Back and Switch, then the battle commands (BattleMenuView: commands, lists, targets, through
 /// the core's battle steering). While a target is chosen Switch is Party / Enemies, changing
@@ -46,9 +46,11 @@ struct BattleTray: View {
             let keysW: CGFloat = 60
             // two command rows in what is left of the height: less the tray's padding (12 plus
             // the bottom inset), the menu's margins (12) and the gap between them
-            // auto battle's choices: a line over the menus, or above the tray where it is too low for one
-            let picks = state.auto == 1, picksOver = picks && geo.size.height < 150
-            let picksH = picks && !picksOver ? AutoPicks.height + 3 : 0
+            // what each member is going to do: a line over the menus, or above the tray where that would make the
+            // command rows too low to tap (auto battle needs no taps: only where the tray is too low for a line)
+            let auto = state.auto == 1, lineH = AutoPicks.height + 3
+            let picksOver = geo.size.height < 150 || (!auto && (geo.size.height - 12 - inset.bottom - 12 - gap - lineH) / 2 < 44)
+            let picksH = picksOver ? 0 : lineH
             let rowH = max(24, min(52, (geo.size.height - 12 - inset.bottom - 12 - gap - picksH) / 2))
             // the windows keep a margin off the glass in Remastered, where the width allows it
             let edge: CGFloat = remastered && geo.size.width >= 700 ? 8 : 2
@@ -86,7 +88,7 @@ struct BattleTray: View {
                 }
                 .frame(width: keysW)
 
-                VStack(spacing: 3) { if picksH > 0 { AutoPicks(state: state) }; Group {
+                VStack(spacing: 3) { if picksH > 0 { AutoPicks(state: state, stance: auto) }; Group {
                     if state.bm.choosing {
                         BattleMenuView(menu: state.bm, party: state.party, enemies: state.enemies, rowHeight: rowH, wide: true,
                                        showsParty: BattleMenuView.showsParty(state.bm, otherSide: otherSide), okOutside: cameraStrip > 0)

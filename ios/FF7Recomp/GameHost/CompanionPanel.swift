@@ -387,6 +387,7 @@ struct CompanionPanel: View {
                         if state.bm.who < state.party.count {
                             // two rows only where the four commands still fit under them (not an iPhone SE)
                             turnStrip(slim: g.size.width < 280 && g.size.height >= 292)
+                            if tall { PendingStrip(state: state) }     // the others' (lower panels need the room for the commands)
                         } else {
                             partyStrips
                         }
@@ -445,7 +446,7 @@ struct CompanionPanel: View {
             }
             .frame(height: 60)
         } } new: { RefinedTurnCard(state: state, others: others, next: next, slim: slim) } top: {
-            RemasterTurnCard(state: state, others: others, next: next, slim: slim, height: tall ? 74 : 60)
+            RemasterTurnCard(state: state, others: others, next: next, slim: slim, height: 60)
         }
     }
 
@@ -600,6 +601,10 @@ struct CompanionPanel: View {
     }
 
     private var partyStrips: some View {
+        VStack(spacing: 5) { partyBoxes; PendingStrip(state: state) }
+    }
+
+    private var partyBoxes: some View {
         HStack(spacing: 6) {
             ForEach(0..<3, id: \.self) { i in
                 let m = i < state.party.count ? state.party[i] : nil
