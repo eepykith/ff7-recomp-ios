@@ -90,6 +90,7 @@ struct PanelMateria: View {
     @State private var member = -1
     @State private var slot = -1
     @Environment(\.refined) private var refined
+    @Environment(\.remastered) private var remastered
 
     static let gold = Color(red: 1, green: 0.82, blue: 0.29)
 
@@ -120,7 +121,7 @@ struct PanelMateria: View {
                         }
                     }
                     .padding(.horizontal, 12).padding(.vertical, tight ? 7 : 12)
-                } }
+                }.scrollFade() }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .ff7Window()
@@ -147,10 +148,14 @@ struct PanelMateria: View {
                     .background {
                         RoundedRectangle(cornerRadius: refined ? Refined.cellCorner : 7)
                             .fill(on ? (refined ? Refined.raised : Color.white.opacity(0.16)) : .clear)
+                            .opacity(remastered ? 0 : 1)
                     }
+                    .opacity(remastered ? 0 : 1)
+                    .overlay { if remastered { RemasterPick(member: m, on: on) } }
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(PanelKeyStyle())
+                .accessibilityLabel(m.name)
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
@@ -211,8 +216,8 @@ struct PanelMateria: View {
                     if let to {
                         GeometryReader { g in
                             let half = g.size.width / 2 - MateriaOrb.size / 2 + 1
-                            Rectangle().fill(mine && x != nil && m.materia(in: to) != nil ? Self.gold : Refined.rgb(0xAEB4C8))
-                                .frame(width: max(0, half), height: 4)
+                            let lit = mine && x != nil && m.materia(in: to) != nil
+                            Looks { link(lit, max(0, half)) } new: { link(lit, max(0, half)) } top: { RemasterLink(lit: lit).frame(width: max(0, half) + 3, height: 9) }
                                 .position(x: to > i ? g.size.width - half / 2 : half / 2, y: g.size.height / 2)
                         }
                     }
@@ -225,6 +230,10 @@ struct PanelMateria: View {
         .accessibilityLabel(x?.n ?? "Empty slot")
         .accessibilityValue(to.map { "Linked with \(m.materia(in: $0)?.n ?? "an empty slot")" } ?? "")
         .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    private func link(_ lit: Bool, _ width: CGFloat) -> some View {
+        Rectangle().fill(lit ? Self.gold : Refined.rgb(0xAEB4C8)).frame(width: width, height: 4)
     }
 
     // ---- the chosen one ----------------------------------------------------------------------
@@ -278,7 +287,11 @@ struct PanelMateria: View {
             }
             .padding(10)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: refined ? Refined.cellCorner : 7).fill(refined ? Refined.raised : Color.black.opacity(0.22)))
+            .background { Looks {
+                RoundedRectangle(cornerRadius: 7).fill(Color.black.opacity(0.22))
+            } new: {
+                RoundedRectangle(cornerRadius: Refined.cellCorner).fill(Refined.raised)
+            } top: { RemasterMateriaGround(kind: x.kind) } }
         } else {
             Text("No materia").font(.system(size: 13, weight: .semibold)).foregroundStyle(CompanionPanel.soft)
         }
@@ -320,6 +333,10 @@ struct MateriaOrb: View {
     var size = MateriaOrb.size
 
     var body: some View {
+        Looks { plain } new: { plain } top: { RemasterOrb(kind: kind, socket: ring, chosen: chosen, size: size) }
+    }
+
+    private var plain: some View {
         ZStack {
             if ring {
                 Circle().fill(Refined.rgb(0x0A0E1E))

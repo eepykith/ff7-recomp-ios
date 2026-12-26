@@ -43,6 +43,7 @@ everyday words for things, such as "fast forward" and "cheats".
     - [What each device shows](#what-each-device-shows)
     - [Side by side](#side-by-side)
     - [Play on a TV](#play-on-a-tv)
+    - [What shows over the game](#what-shows-over-the-game)
 6. **[Controls](#controls)**
     - [The touch buttons](#the-touch-buttons)
     - [Button combinations](#button-combinations)
@@ -70,7 +71,7 @@ everyday words for things, such as "fast forward" and "cheats".
     - [Missable warnings](#missable-warnings)
     - [Date points](#date-points)
     - [Enemy Skills](#enemy-skills)
-    - [Minimal battle windows](#minimal-battle-windows)
+    - [The game's battle windows](#the-games-battle-windows)
     - [When the panel is empty](#when-the-panel-is-empty)
 8. **[Single Screen Mode](#single-screen-mode)**
     - [Battle tray](#battle-tray)
@@ -199,15 +200,33 @@ instead, with **What's New**.
 
 ### The main page
 
+The top of the main page shows where you are in the game, in a window with the same colours as your
+game's own windows (you change those in the game's Config menu): who's in the party with their level
+and HP, the place, the play time and your gil.
+
+| What the window says | What it means |
+| --- | --- |
+| **Where you left off** | FF7Recomp [kept your place](#pick-up-where-you-left-off) when it last left the screen. **Continue** goes straight back there. |
+| **Last save** | Your newest save in the game. **Play** opens the game's title screen: pick Continue there. |
+| **Your story starts here** | You have no saves yet. **Play** opens the title screen: pick New Game. |
+
 | On the main page | What it's for |
 | --- | --- |
-| **Play** | Starts the game. With Steam Cloud saves on, it syncs your saves first. |
+| **Play** or **Continue** | Starts the game. With Steam Cloud saves on, it syncs your saves first. |
+| **Start at the title screen** | Shows with **Continue**. Starts the game as usual, and deletes the place that was kept. It asks first. |
+| **Mods** | Download mods, put them in order and switch between sets of them. It says how many are on, and in which profile. Locked until your game files are confirmed. See [Mods](#mods). |
+| **Achievements** | Sign in to Steam or RetroAchievements. See [Achievements](#achievements). |
+| **Saves** | Picking up where you left off, and Steam Cloud. See [Saving](#saving). |
+| **User guide** | This guide |
+| **Settings** | Everything else |
 | **Game files** | Shows whether your game files are here and checked, and which version of the game is built in |
-| **Mods** | Download mods, put them in order and switch between sets of them. Locked until your game files are confirmed. See [Mods](#mods). |
-| **Settings** | Everything else, this guide included |
-| **Builder Update Available** | Shows only when a newer version is out. See [Updates](#updates). |
+| **Update Available** or **Builder Update Available** | Shows only when a newer version is out. See [Updates](#updates). |
 
-<p align="center"><img src="screenshots/home.jpg" alt="The main page on an iPhone Duo: the game's picture with the Play button, then Game files, Mods and Settings" width="420"></p>
+Achievements, Saves, User guide and Game files are in Settings too.
+
+<p align="center"><img src="media/1.3/home.jpg" alt="The main page on an iPhone Duo: the FINAL FANTASY VII logo over Midgar, a window with Cloud, Aerith and Tifa where the game was left on the world map, a green Continue button, and tiles for Mods, Achievements, Saves, User guide, Settings and Game files" width="420"></p>
+
+With the device sideways, the tiles are to the right of the window.
 
 ### Set things up before you play
 
@@ -256,7 +275,7 @@ it.
 
 > [!TIP]
 > iOS can close any app that has been in the background for a while. FF7Recomp keeps your place
-> when it leaves the screen, and Play offers to [pick up where you left off](#pick-up-where-you-left-off).
+> when it leaves the screen, and the main page offers to [pick up where you left off](#pick-up-where-you-left-off).
 
 ---
 
@@ -340,7 +359,7 @@ The game loads only when FF7Recomp starts, so the screen shows two steps:
 
 <p align="center"><img src="media/1.0/built.png" alt="Built: two steps before you can play, Close FF7Recomp and open it again, with a blue Close FF7Recomp button (iPhone Duo)" width="360"></p>
 
-The main page then has **Play**, **Mods** and **Settings**, as after any install.
+[The main page](#the-main-page) then has **Play**, as after any install.
 
 ### If the build stops
 
@@ -386,7 +405,7 @@ So there are two ways to play:
 
 You can turn, open, close or half-fold the device at any moment. The game follows and keeps going.
 
-<p align="center"><img src="media/duo-fold.gif" alt="Animation: an iPhone Duo opening and folding while the game moves between its screens" width="300"> <img src="media/ipad-rotate.gif" alt="Animation: an iPad turning from sideways to upright; the status panel appears below the game" width="300"></p>
+<p align="center"><img src="media/guide/duo-turn-fold.gif" alt="Animation: an iPhone Duo turning from sideways to upright, where the status panel appears below the game, then half-folding with the panel on the lower half" width="300"> <img src="media/guide/ipad-turn.gif" alt="Animation: an iPad turning from sideways to upright; the status panel appears below the game" width="300"></p>
 
 ### Side by side
 
@@ -397,7 +416,7 @@ turning it upright. The picture gets smaller to make room.
 - **Starts as:** Off
 - **Works on:** every iPhone and iPad, held sideways
 
-<p align="center"><img src="media/0.10/side-by-side.png" alt="Side by side on an iPhone 18 Pro (simulator): the game on the left, the status panel with its tabs and seven buttons on the right" width="640"></p>
+<p align="center"><img src="media/guide/side-by-side.jpg" alt="Side by side on an iPhone 18 Pro: the game on the left, the status panel with the world map, its tabs and seven buttons on the right" width="640"></p>
 
 **Swap sides**, which appears under it once it's on, puts the panel on the left and the game on the
 right.
@@ -408,7 +427,7 @@ Good to know:
   stand in a column at the screen's edge. You can change each one in
   [Size and layout](#move-and-resize-the-buttons).
 - While Side by side is on, the [Single Screen Mode](#single-screen-mode) settings are hidden. The
-  battle tray, Enemy HP and side tray aren't needed, since the panel shows the same things.
+  battle tray and side tray aren't needed, since the panel shows the same things.
 
 ### Play on a TV
 
@@ -442,13 +461,39 @@ Good to know:
 - TV mode has its own touch pad layout. To move or resize its buttons, open
   [Size and layout](#move-and-resize-the-buttons) and pick **With a TV** at the top.
 
+### What shows over the game
+
+The status panel and the trays show most of what a battle needs, so you can leave the picture as bare as
+you like. Each way to play has its own switches and a small picture of how it looks with them.
+
+- **Where:** Settings › **Game screen**, then the way you play: **Upright with the status panel** (iPhone
+  Duo and iPad), **Side by side**, **Single Screen Mode** or **On a TV**
+- **Works on:** every iPhone and iPad
+
+<p align="center"><img src="media/1.3/game-screen.jpg" alt="Settings, Game screen on an iPhone Duo: the four ways to play, each with a small picture of a battle" width="340"> <img src="media/1.3/game-screen-upright.jpg" alt="The page for playing upright: a picture of a battle with the enemies' HP and the party's status over it, an outline where the game's windows would be, and the switches under it" width="340"></p>
+
+**Tap a part of the picture** to switch it on or off, or use the switches under it. An outline marks what's
+off.
+
+| Switch | What it shows | Starts as |
+| --- | --- | --- |
+| **Game's battle windows** | The game's own windows at the bottom of the picture. See [The game's battle windows](#the-games-battle-windows). Not in Single Screen Mode, where the [battle tray](#battle-tray) covers them. | On |
+| **Enemy names and HP** | Each enemy's name and HP bar, at the top left. See [Enemy HP](#enemy-hp). | On in Single Screen Mode. In the other ways it comes on when you switch the game's windows off. |
+| **All battle long**, in Single Screen Mode, under Enemy names and HP | Keeps them up for the whole battle, not only while the battle tray is up | Off |
+| **Party information** | Each member's name, HP, MP, ATB and barriers, small at the bottom right. It takes the place of the game's battle windows, so it shows when they're off. In Single Screen Mode it shows between turns, with [Minimal between turns](#battle-tray) on. | On |
+| **Side tray handle**, in Single Screen Mode | The small handle at the screen's edge. With it off, a swipe in from that edge still opens the [side tray](#side-tray). | On |
+| **Enemy Skill notes** | The note at the start of a battle when an enemy has a skill to learn. See [Enemy Skills](#enemy-skills). | On |
+| **Achievement banners** | The banner when you unlock an [achievement](#achievements). With it off you still get the achievement. | On |
+
+The box with a move's name, at the top of the picture, is the game's own and always shows.
+
 ---
 
 ## Controls
 
 ### The touch buttons
 
-<p align="center"><img src="screenshots/iphone18pro.png" alt="An iPhone 18 Pro held sideways, playing the start of the game with the touch buttons at both sides" width="640"></p>
+<p align="center"><img src="media/guide/touch-buttons.jpg" alt="An iPhone 18 Pro held sideways on the world map, with the touch buttons at both sides" width="640"></p>
 
 | Button | In the field and in menus | In battle |
 | --- | --- | --- |
@@ -507,7 +552,7 @@ the other one.
 [playing on a TV](#play-on-a-tv), when the device shows the status panel instead of the game.
 **Without a TV** goes back to the usual layout.
 
-<p align="center"><img src="screenshots/pad-layout.jpg" alt="Size and layout: the touch pad over a stand-in for the game, with one button picked and a slider to resize it" width="480"></p>
+<p align="center"><img src="media/guide/size-and-layout.jpg" alt="Size and layout: the touch pad over a stand-in for the game, with the A button picked and a slider to resize it" width="480"></p>
 
 ### D-pad style
 
@@ -573,7 +618,7 @@ Sticks and triggers are passed to the game as well. What changes with a controll
 
 - The touch pad hides, unless you set it to Always show.
 - The [battle tray](#battle-tray) doesn't come up. [Enemy HP](#enemy-hp) can still show, with
-  **Always show** on.
+  **All battle long** on.
 - The status panel takes the whole width when the device is upright.
 
 You can also give speed, save states and a few more a button of their own: see
@@ -657,7 +702,7 @@ and speed. Everything on it is live.
 - **Works on:** an iPhone Duo or iPad held upright, and any device held sideways with
   [Side by side](#side-by-side) on
 
-<p align="center"><img src="media/0.10/panel-tour.gif" alt="Animation: the status panel goes from Auto to Map, then Extras; No battles and Battle+ are switched on and turn gold in the row of buttons" width="520"></p>
+<p align="center"><img src="media/guide/panel-tour.gif" alt="Animation: the status panel goes from Auto to Map, then Extras; No battles and Battle+ are switched on and turn gold" width="600"></p>
 
 ### The header
 
@@ -671,27 +716,65 @@ The panel dims during cutscenes, so it doesn't distract from them.
 ### Panel style
 
 How the status panel, the [battle tray](#battle-tray) and the [side tray](#side-tray) look. Everything
-is in the same place and works the same way in both styles.
+is in the same place and works the same way in all three styles.
 
 - **Where:** Settings › Status panel › **Panel style**
-- **Starts as:** Classic
+- **Starts as:** Remastered. If you picked a style before, yours stays.
 
 | Style | What it looks like |
 | --- | --- |
+| **Remastered** | The game's windows as a new version of it would have them: shaded glass in a metal frame, portraits lit in each character's colour, slanted gauges, and each command in its own colour with a large symbol |
 | **Classic** | The game's own blue windows with a light border |
 | **Refined** | Flat dark surfaces, larger numbers, symbols on the buttons, a coloured dot for each spell's element, and portraits on the party's cards |
 
-The rest of this guide describes Classic. Where Refined shows it differently:
+The rest of this guide describes Remastered, and its pictures show it.
 
-- **Switched on:** gold on a gold tint, in place of a gold outline.
-- **Whose turn it is:** a solid green card, which doesn't pulse.
-- **Buttons:** drawn symbols in place of the emoji and arrows.
+In Remastered:
 
-With Refined there are two more switches under it, both on at first:
+- **Window colours:** the windows take the four corner colours you set under **Window color** in the game's
+  Config menu. Bright colours are made darker, so the words on them stay easy to read.
+- **The glove:** the game's pointing glove marks what the cursor is on, with a gold frame around it. The
+  [Hand cursor](#hand-cursor) switch turns the glove off on the commands, lists and targets; the frame
+  stays.
+- **Whose turn it is:** a green card in a green frame, with light passing over it.
+- **ATB:** a gold gauge along the lower edge of each party member's box. The whole frame turns gold when
+  a tap gives them the turn, and red while their command waits.
+- **HP lost:** the part of the gauge that was just lost stays white for a moment.
+- **Limit:** a full gauge and the Limit command run through all the colours.
+- **Switched on:** gold on a gold tint.
+- **Elements:** each has its own symbol, on the spells and in the enemies' details. Those of magic, such as
+  Fire and Ice, have their own colour too.
+- **Enemies' HP and the party's over the battle:** slanted gauges on a soft dark band, with the glove at
+  the enemy the cursor is on.
+- **Tabs:** a symbol over each name where the panel is tall enough. On a low or narrow panel two names are
+  shorter: **Enemies** for Enemy Info and **Keys** for Key Items.
+- **On a narrow panel**, such as the closed iPhone Duo's with Side by side on: an enemy's name has the line
+  to itself, with only the HP it has left beside its gauge, and Speed and Slow show just the number (**2×**)
+  while they're on.
+
+What the other two styles show differently:
+
+| | Classic | Refined |
+| --- | --- | --- |
+| **Windows** | Always blue, with red for enemies and pink for Limits | Always dark, with a red tint for enemies and a purple one for Limits |
+| **Whose turn it is** | A pulsing green glow | A solid green card, which doesn't pulse |
+| **ATB** | A gold line that goes round the box | The same |
+| **Command waiting** | A red outline | The same |
+| **Cursor** | A gold outline with a pointing hand | The same |
+| **Switched on** | A gold outline | Gold on a gold tint |
+| **The seven buttons** | Emoji | Drawn symbols |
+| **Change and Defend** | With arrows: **‹ Change** and **Defend ›** | With symbols, where there's room |
+| **Elements** | No mark on the spells | A coloured dot on the spells |
+| **Party's cards outside battle** | No portraits | With portraits |
+| **Tabs** | Names only | Names only |
+| **Vehicles on the world map** | Emoji | Emoji |
+
+With Refined and Remastered there are more switches under **Panel style**, all on at first:
 
 | Switch | What it does |
 | --- | --- |
 | **Rolling numbers** | HP and MP roll to their new figure when they change. They change at once with Reduce Motion on in iOS Settings. |
+| **Moving light** | Remastered only. Light passes over the window of whoever's turn it is, a full Limit runs through the colours, and the glove moves. It stops with Reduce Motion or Low Power Mode on. |
 | **Feel the buttons** | A light tap you can feel when you press a button on the panel or the trays. Not on an iPad, which can't do it. |
 
 ### Auto tab
@@ -702,6 +785,7 @@ Shows what's useful at the moment. Leave it here if you don't want to change tab
 | --- | --- |
 | **In the field** | The [area map](#area-map) of where you are |
 | **On the world map** | The [world map](#map-tab) |
+| **In the game's menu** | A card for each party member: portrait, level, HP, MP and Limit |
 | **In battle, on your turn** | The commands, lists and targets to tap. See [Battles by touch](#battles-by-touch). |
 | **In battle, between turns** | The [enemies' details](#enemy-info-tab), with the party above them |
 | **Where something can be missed** | The gold [missable strip](#missable-warnings) at the top |
@@ -715,7 +799,7 @@ once, with how many there are.
 
 | Line | What it tells you |
 | --- | --- |
-| **Lv** | Its level |
+| **LV**, beside the name | Its level |
 | **Weak** | Elements that do extra damage, or None |
 | **Absorbs** | Elements that heal it |
 | **Void** | Elements that do nothing |
@@ -726,16 +810,18 @@ once, with how many there are.
 | **Immune** | Statuses that don't work on it |
 | **Status** | Statuses it has now |
 
-A line is left out when there's nothing to say. Outside battle the tab only explains what it's for.
+Each element has its own symbol. **Steal** and **Drops** say Nothing when there's nothing to get; the lines
+after Weak are otherwise left out when there's nothing to say. Outside battle the tab only explains what
+it's for.
 
-<p align="center"><img src="media/panel-auto-enemy-details.png" alt="An iPhone Duo upright in battle: the Moth Slashers' level, weakness, what to steal and their immunities on the status panel" width="300"></p>
+<p align="center"><img src="media/guide/enemy-info.jpg" alt="The Enemy Info tab on an iPhone Duo: the Custom Sweepers' level, weakness to Lightning, what to steal, drops, morph and immunities" width="300"></p>
 
 ### Materia tab
 
 One party member at a time, with the materia in their weapon's and armor's slots, drawn as in the
 game's menu. Slots that are linked are joined by a bar.
 
-<p align="center"><img src="media/panel-materia-slots.png" alt="The Materia tab in Side by side: Cloud's Hardedge with All linked to Restore, his Mythril Armlet, and the details of All" width="600"></p>
+<p align="center"><img src="media/guide/materia-tab.jpg" alt="The Materia tab in Side by side: Cloud's Hardedge with All linked to Restore, his Mythril Armlet, and the details of All" width="600"></p>
 
 - **Tap a face** at the top to see another member.
 - **Tap a materia** to see what it is. The one you chose has a gold ring, and its link turns gold when
@@ -773,8 +859,9 @@ In a town, building or dungeon, and in the menu you open there, the tab shows th
 [area map](#area-map). Everywhere else it shows the world map.
 
 The world map has a marker for the party and one for each vehicle the game has put on it: Buggy,
-Tiny Bronco, Highwind, Submarine and a chocobo. Ultimate Weapon is marked too while it's out there. A
-key under the map says which is which.
+Tiny Bronco, Highwind, Submarine and a chocobo. Ultimate Weapon is marked too while it's out there. Each
+has its own symbol and colour, and a key in the map's bottom left corner says which is which. On a small
+panel the key shows the vehicles' symbols without their names.
 
 **Close-up:** the world map starts as a close-up about seven map squares wide that follows the
 party. A gold cone shows the way you last moved. Tap the map to see the whole world, and tap again
@@ -828,7 +915,7 @@ usual and the floors above and below it faint, with their items, save points and
 When you climb a ladder, the map follows you to the new level. Places with one level look the
 same as before.
 
-<p align="center"><img src="media/0.10/map-tab-duo.png" alt="The Map tab on an iPhone Duo, with the party's marker" width="300"></p>
+<p align="center"><img src="media/guide/map-tab.jpg" alt="The Map tab on an iPhone Duo: the close-up around Midgar, with the party's marker and the yellow story marker" width="300"></p>
 
 ### Extras tab
 
@@ -840,24 +927,26 @@ same as before.
 - **[Date points](#date-points).**
 - **[Enemy Skills](#enemy-skills):** how many you've learned; tap for all 24 and where to learn them.
 
-<p align="center"><img src="media/0.10/extras-tab-duo.png" alt="The Extras tab on an iPhone Duo: the switches, the counters and the date points" width="300"></p>
+<p align="center"><img src="media/guide/extras-tab.jpg" alt="The Extras tab on an iPhone Duo: the five switches and the first counters" width="300"></p>
 
 ### The seven buttons
 
 A row below the panel. In Single Screen Mode, the same row is at the bottom of the
-[side tray](#side-tray). A button that's switched on has a **gold outline**.
+[side tray](#side-tray). Each has a symbol over its name. A button that's switched on turns **gold**, lit from
+below with a gold line under it.
 
-| Button | What it does |
-| --- | --- |
-| ☰ **Menu** | Opens the game's main menu. In battle it reads **Switch** and passes the turn to the next party member who's ready. |
-| 💾 **Save** | Makes a [save state](#save-states) in the slot you're on |
-| 📂 **Load** | Loads the save state in that slot |
-| ⏩ **Speed** | Goes to the next speed: 1×, 2×, 3×, then back to 1×. You can [choose the steps](#speed). |
-| 🐢 **Slow** | Half speed, then quarter speed, then off. Helps with minigames that need quick presses. |
-| 🛡️ **No battles** | Turns random battles off, and on again. Story battles still happen. |
-| ✚ **Battle+** | Keeps the party's HP and MP full in battle, revives anyone who falls and fills the Limit gauge |
+| Button | Its symbol | What it does |
+| --- | --- | --- |
+| **Menu** | Three lines, or two arrows in battle | Opens the game's main menu. In battle it reads **Switch** and passes the turn to the next party member who's ready. |
+| **Save** | An arrow into a box | Makes a [save state](#save-states) in the slot you're on |
+| **Load** | A folder | Loads the save state in that slot |
+| **Speed** | Two arrowheads | Goes to the next speed: 1×, 2×, 3×, then back to 1×. You can [choose the steps](#speed). |
+| **Slow** | A tortoise | Half speed, then quarter speed, then off. Helps with minigames that need quick presses. |
+| **No battles** | A shield with a line through it | Turns random battles off, and on again. Story battles still happen. |
+| **Battle+** | A cross | Keeps the party's HP and MP full in battle, revives anyone who falls and fills the Limit gauge |
 
-Speed and Slow are the same control: choosing one ends the other.
+Speed and Slow are the same control: choosing one ends the other. While one is on, its button shows how
+fast, such as **Speed 2×** or **Slow ½×**.
 
 ### Missable warnings
 
@@ -884,7 +973,7 @@ It covers 12 parts of the story. It only names places you've already reached, an
 something will be gone. It goes by how far the story is, so it doesn't know what you've already picked
 up. A few things are left out on purpose, because naming them would give the story away.
 
-<p align="center"><img src="media/panel-missables-list.png" alt="The gold Can be missed here: 3 strip opened on Shinra Bldg. 67F, with the list under it" width="300"></p>
+<p align="center"><img src="media/guide/missables.jpg" alt="The gold Can be missed here: 3 strip opened on Shinra Bldg. 67F, with the list under it" width="300"></p>
 
 ### Date points
 
@@ -920,16 +1009,17 @@ On the **Extras tab**, **Enemy Skills** shows how many you have (out of 24). Tap
   two you can lose for good (**Trine** and **Pandora's Box**).
 - The skill names come from the game, so a mod that renames them shows its names.
 
-### Minimal battle windows
+### The game's battle windows
 
-Leaves the game's own battle windows off the picture while the status panel is on screen. The panel has
-the commands, so you see the whole battle, with a small status over it.
+The status panel has the commands and the party's numbers, so the game's own battle windows can stay off
+the picture. You see the whole battle then, with a small status over it.
 
-- **Where:** Settings › Status panel › **Minimal battle windows**
-- **Starts as:** Off
+- **Where:** Settings › **Game screen** › the way you play › **Game's battle windows**
+- **Starts as:** On
 - **Works on:** any way of holding the device that shows the status panel, and [on a TV](#play-on-a-tv)
 
-Over the picture:
+With the windows off, these show over the picture. Each has
+[a switch of its own](#what-shows-over-the-game):
 
 | Where | What it shows |
 | --- | --- |
@@ -942,8 +1032,8 @@ picture is too small for that: the party's status sits **under the picture** ins
 doesn't cover your party. If you've moved the pad's buttons there and leave no room, it stays over the
 picture.
 
-The game's windows come back when the panel isn't showing the same things, in place of the party's small
-status:
+Switched off, the game's windows still come back when the panel isn't showing the same things, in place of
+the party's small status:
 
 | When | The game's windows |
 | --- | --- |
@@ -966,7 +1056,8 @@ The panel fills in once a game is running. On the title screen, the tabs say wha
 The game on the whole screen: the device held sideways with Side by side off. Three tools lie over the
 game in place of the status panel: the battle tray, Enemy HP and the side tray.
 
-- **Where:** Settings › **Single Screen Mode**. This page is hidden while Side by side is on.
+- **Where:** Settings › **Single Screen Mode**. This page is hidden while Side by side is on. **What shows
+  over the game** there opens the switches for [each thing over the picture](#what-shows-over-the-game).
 - **Works on:** every iPhone and iPad, held sideways
 
 ### Battle tray
@@ -979,7 +1070,7 @@ by tapping.
 
 | In the tray | What it does |
 | --- | --- |
-| **The party**, on the left | Name, HP, MP, Limit and ATB of each member. The outline shows where each one is: a pulsing **green** glow for whose turn it is, **gold** filling up as the ATB charges, **red** once a command is chosen and waiting. Barrier (red) and MBarrier (orange) show as thin bars at the bottom while they last. Tap one with a full gold outline to give them the turn. |
+| **The party**, on the left | Portrait, name, HP, MP and Limit gauge of each member, with the ATB as a gold gauge along the lower edge. The frame shows where each one is: **green** for whose turn it is, **gold** with two small arrows by the name when you can give them the turn, **red** with an hourglass once a command is chosen and waiting. Barrier (red) and MBarrier (orange) show as thin bars under the Limit gauge while they last. Tap one with a gold frame to give them the turn. |
 | **Back** | Goes back one step |
 | **Switch** | Passes the turn to the next party member who's ready |
 | **Party** / **Enemies**, in Switch's place while you pick a target | Changes which side is listed |
@@ -1002,26 +1093,30 @@ How it behaves:
 - The tray drops once an action is chosen and nobody else is ready, and rises on the next turn.
 - In between you see the whole battle: the game's own windows are hidden, and each party member's name,
   HP, MP and ATB are drawn small in the bottom right corner, with Barrier and MBarrier while they last.
-  [Enemy HP](#enemy-hp) stays in the top left if it's on.
+  [Enemy HP](#enemy-hp) stays in the top left if it's on. Party information in
+  [Settings › Game screen](#what-shows-over-the-game) switches the party's part off.
 - **For the touch pad between turns,** to run away for example, tap the small bar at the bottom of the
   screen. The game's windows come back with it, until the next turn.
 - With [auto battle](#auto-battle) on, the tray stays down and only rises when a choice is left to you.
 - The enemies' details aren't shown between turns. The [side tray](#side-tray) has them.
 
-<p align="center"><img src="media/0.11/battle-tray.gif" alt="Animation on an iPhone Duo held sideways: the battle tray rises on Aerith's turn, Magic and Fire are tapped, and both Kalm Fangs show Weak ×2" width="520"></p>
+<p align="center"><img src="media/guide/battle-tray.gif" alt="Animation on an iPhone Duo held sideways: in the battle tray Tifa picks Magic, then Bolt, both Custom Sweepers show Weak ×2, and OK casts it" width="520"></p>
 
 ### Enemy HP
 
 Each enemy's name and HP bar, at the top left of the battle, under the box with a move's name. Enemies of the same kind get
 letters, such as Grunt A and Grunt B, and the one you're aiming at turns gold.
 
-- **Where:** Settings › Single Screen Mode › **Enemy HP**
+- **Where:** Settings › **Game screen** › Single Screen Mode › **Enemy names and HP**
 - **Starts as:** On. It shows while the battle tray is up.
 
-**Always show**, set in under it, keeps it up for the whole battle: between turns, with the tray put
+**All battle long**, set in under it, keeps it up for the whole battle: between turns, with the tray put
 away, with a controller and with the battle tray switched off. It starts as Off.
 
-<p align="center"><img src="media/0.11/enemy-hp.png" alt="Enemy HP at the top left of a battle on an iPhone Duo, with the targeted Kalm Fang in gold and the battle tray below" width="520"></p>
+The status panel has the enemies at its top. To have them over the picture as well, switch on **Enemy names
+and HP** for [that way to play](#what-shows-over-the-game).
+
+<p align="center"><img src="media/guide/enemy-hp.jpg" alt="Enemy HP at the top left of a battle on an iPhone Duo, with the targeted Custom Sweeper in gold, the glove beside it, and the battle tray below" width="520"></p>
 
 ### Side tray
 
@@ -1054,13 +1149,14 @@ While the tray is open it comes first: the on-screen pad hides until you close i
 beside it closes it rather than pressing anything. The game itself goes on.
 
 <p align="center">
-  <img src="media/0.11/side-drawer-enemies.png" alt="The side tray in battle on an iPhone Duo: what Kalm Fang is weak to and what it carries" width="400">
-  <img src="media/0.12/drawer-auto.png" alt="The side tray outside battle: Can be missed here: 3, and the list (simulator)" width="330">
+  <img src="media/guide/side-tray-battle.jpg" alt="The side tray in battle on an iPhone Duo: what Custom Sweeper is weak to and what it carries" width="400">
+  <img src="media/guide/side-tray-missables.jpg" alt="The side tray outside battle: Can be missed here: 3, and the list" width="330">
 </p>
 
-The handle glows light yellow while something can be missed where you are:
+The handle glows light yellow while something can be missed where you are. You can
+[switch the handle off](#what-shows-over-the-game): the swipe still opens the tray, but you won't see the glow.
 
-<p align="center"><img src="media/0.12/handle-glow.png" alt="The side tray's handle on the left edge glowing light yellow (simulator)" width="300"></p>
+<p align="center"><img src="media/guide/side-tray-handle.jpg" alt="The side tray's handle on the left edge glowing light yellow" width="300"></p>
 
 ---
 
@@ -1080,12 +1176,12 @@ You can play whole battles by tapping. It works the same on the status panel's *
 | Button | What it does |
 | --- | --- |
 | **Back** | Goes back one step: from the target to the list, from the list to the commands |
-| **‹ Change**, on the left | Moves this party member to the front or back row |
-| **Defend ›**, on the right | Defends until their next turn |
+| **Change**, on the left | Moves this party member to the front or back row |
+| **Defend**, on the right | Defends until their next turn |
 | **OK**, at the targets | Uses the action on everyone the game is aiming at |
 
-The touch pad and a controller keep working at the same time. The **gold outline** is the game's own
-cursor, so you can mix tapping and buttons freely.
+The touch pad and a controller keep working at the same time. The **gold frame** with the glove beside it
+is the game's own cursor, so you can mix tapping and buttons freely.
 
 ### Pick a target
 
@@ -1100,7 +1196,7 @@ cursor, so you can mix tapping and buttons freely.
   **OK** is the large green button at the right.
 - **Spells that hit a whole side:** tap **OK** for everyone, or tap one target for just that one.
 
-<p align="center"><img src="media/0.10/big-targets-duo.png" alt="Choosing a target on an iPhone Duo: large red buttons for the enemies, small blue ones for the party" width="420"></p>
+<p align="center"><img src="media/guide/pick-a-target.jpg" alt="Choosing a target on an iPhone Duo: large red buttons for the two enemies, small blue ones for the party, and a green OK" width="460"></p>
 
 ### Change whose turn it is
 
@@ -1111,17 +1207,18 @@ one who's ready.
 
 | You see | It means |
 | --- | --- |
-| **Green, pulsing card** | It's their turn |
-| **Gold line going round a card** | Their ATB filling up. When it goes all the way round they're ready; tap the card to give them the turn. |
-| **Red outline on a card** | Their command is chosen and waiting to happen |
+| **Green card**, with a yellow ▼ by the name | It's their turn |
+| **Gold gauge along a card's lower edge** | Their ATB filling up |
+| **Gold frame round a card** | Their ATB is full; tap the card to give them the turn |
+| **Red frame round a card** | Their command is chosen and waiting to happen. Most cards show an hourglass too. |
 | **NEXT** | Who's likely to be ready next |
 | **Yellow HP or MP** | Half or less is left |
 | **Red HP or MP** | A fifth or less is left |
 | **Pink bar** | The Limit gauge filling up |
-| **Rainbow bar, LIMIT!** | The Limit is ready. The Limit command takes Attack's place. |
-| **Gold outline on a command, list or target** | Where the game's cursor is |
+| **Rainbow Limit gauge**, and a rainbow edge on the portrait | The Limit is ready. The Limit command, in the same colours, takes Attack's place. |
+| **Gold frame on a command, list or target**, with the glove | Where the game's cursor is |
 
-<p align="center"><img src="media/0.11.1/turn-header.png" alt="A party card on its turn: the face, the name, the pink Limit bar, HP and MP, with a green glow" width="420"></p>
+<p align="center"><img src="media/guide/turn-card.jpg" alt="Tifa's green card on her turn, with her portrait, HP, MP and a full Limit gauge; Cloud and Aerith beside it in gold frames, ready, with NEXT on Cloud" width="520"></p>
 
 ### Weakness badges
 
@@ -1136,14 +1233,14 @@ When you aim something that has an element, such as Fire, each enemy's button sa
 
 No badge means normal damage. They show without having used Sense.
 
-<p align="center"><img src="media/0.10/weakness-badges.gif" alt="Animation on an iPhone Duo: Aerith picks Fire and all three Kalm Fangs show Weak ×2 in gold" width="300"></p>
+<p align="center"><img src="media/guide/weakness-badges.gif" alt="Animation on an iPhone Duo: Tifa picks Magic and Bolt, and both Custom Sweepers show Weak ×2 in gold" width="300"></p>
 
 ### Hand cursor
 
-The game's pointing hand, drawn beside the gold outline on the commands, lists and targets.
+The game's pointing glove, drawn beside the gold frame on the commands, lists and targets.
 
 - **Where:** Settings › Status panel › **Hand cursor in battle commands**
-- **Starts as:** On. With it off, the gold outline stays.
+- **Starts as:** On. With it off, the gold frame stays, and so does the glove in [Enemy HP](#enemy-hp).
 
 ### What still needs the buttons
 
@@ -1180,8 +1277,8 @@ Press **OK** to stop each reel, then **OK** once more to go on.
 
 | To | With the buttons | With the touch pad or a controller |
 | --- | --- | --- |
-| **Save** | 💾 **Save** on the status panel, or at the bottom of the side tray | **Select + L1** |
-| **Load** | 📂 **Load** in the same places | **Select + R1** |
+| **Save** | **Save** on the status panel, or at the bottom of the side tray | **Select + L1** |
+| **Load** | **Load** in the same places | **Select + R1** |
 
 On a controller, you can also [give each a button of its own](#controller-hotkeys).
 
@@ -1203,13 +1300,13 @@ Without this, everything since your last save point would be lost.
 - **When it saves:** each time FF7Recomp leaves the screen: going Home, opening the app switcher,
   locking the device, or pulling down Control Center. It saves in its own slot, not one of the ten,
   and shows no message. It doesn't save on the title screen or while a movie is playing.
-- **Next time you tap Play:** if that save is there, you're asked **Continue where you left off?**,
-  with the place, the play time and when it was saved.
+- **Next time you open FF7Recomp:** if that save is there, [the main page](#the-main-page) says
+  **Where you left off**, with your party, the place, the play time and how long ago it was.
 
 | Button | What happens |
 | --- | --- |
 | **Continue** | The game starts and goes straight back to where you were |
-| **Start Normally** | The game starts as usual, and that save is deleted |
+| **Start at the title screen** | It asks first. The game then starts as usual, and that save is deleted. Your saves in the game stay. |
 
 Quitting with **✕ › Quit** deletes it too, because you chose to stop. If the app closes
 unexpectedly, the save from the last time it left the screen is still offered.
@@ -1428,7 +1525,7 @@ picture already reaches the edges.
 - **Where:** Settings › Display › **Screen glow**
 - **Starts as:** Off
 
-<p align="center"><img src="screenshots/duo-open-landscape.jpg" alt="An iPhone Duo held sideways with screen glow: the bars above and below the picture filled with its blurred colours" width="520"></p>
+<p align="center"><img src="media/guide/screen-glow.jpg" alt="An iPhone Duo held sideways with screen glow: the bars above and below the picture filled with its blurred colours" width="520"></p>
 
 ### Screen reflection
 
@@ -1499,7 +1596,8 @@ ran**, or that it was off and why.
 - **Where:** Settings › Display › **Appearance**: System, Light or Dark
 - **Starts as:** System, which follows the device
 
-It changes FF7Recomp's own pages, not the game.
+It changes FF7Recomp's own pages, such as Settings and Mods. The main page is always dark, and the game
+stays as it is.
 
 ### Save battery and heat
 
@@ -1803,7 +1901,7 @@ Each guide remembers where you were.
 | **With the status panel** | In the panel's place. The game goes on, so you can read and play. |
 | **Single Screen Mode** | On the whole screen. The game pauses until you close it. |
 
-<p align="center"><img src="screenshots/duo-guide.jpg" alt="An iPhone Duo upright: the game on top, a walkthrough open in the status panel's place" width="300"></p>
+<p align="center"><img src="media/guide/guide-reader.jpg" alt="An iPhone Duo upright: the game on top, a walkthrough open in the status panel's place" width="300"></p>
 
 ---
 
@@ -2012,20 +2110,25 @@ middle column links to the details.
 | | [Screen reflection](#screen-reflection) | On |
 | | [Reflection strength](#screen-reflection), under Screen reflection | 150% |
 | | [Appearance](#light-or-dark-app): System, Light or Dark | System |
+| **Game screen** | [Game's battle windows](#the-games-battle-windows), for each way with the status panel | On |
+| | [Enemy names and HP](#what-shows-over-the-game), for each way to play | On in Single Screen Mode; in the others, once the game's windows are off |
+| | [All battle long](#enemy-hp), under Enemy names and HP in Single Screen Mode | Off |
+| | [Party information](#what-shows-over-the-game), for each way to play | On |
+| | [Side tray handle](#side-tray), in Single Screen Mode | On |
+| | [Enemy Skill notes](#enemy-skills), for each way to play | On |
+| | [Achievement banners](#achievements), for each way to play | On |
 | **Status panel** | [Side by side](#side-by-side) | Off |
 | | [Swap sides](#side-by-side), under Side by side | Off |
-| | [Panel style](#panel-style) | Classic |
-| | [Rolling numbers](#panel-style), under Panel style with Refined | On |
-| | [Feel the buttons](#panel-style), under Panel style with Refined | On |
-| | [Minimal battle windows](#minimal-battle-windows) | Off |
+| | [Panel style](#panel-style) | Remastered |
+| | [Rolling numbers](#panel-style), under Panel style with Refined or Remastered | On |
+| | [Moving light](#panel-style), under Panel style with Remastered | On |
+| | [Feel the buttons](#panel-style), under Panel style with Refined or Remastered | On |
 | | [Hand cursor in battle commands](#hand-cursor) | On |
 | | [Missable warnings](#missable-warnings) | On |
 | | [Enemy Skill alerts](#enemy-skills) | On |
 | | [Story markers](#map-tab) | On |
 | **Single Screen Mode** | [Battle tray](#battle-tray) | On |
 | | [Minimal between turns](#battle-tray), under Battle tray | Off |
-| | [Enemy HP](#enemy-hp) | On |
-| | [Always show](#enemy-hp), under Enemy HP | Off |
 | | [Side tray](#side-tray) | On |
 | | [On the right side](#side-tray), under Side tray | Off |
 | **Controls** | [On-screen pad](#show-or-hide-the-whole-touch-pad) | Hide with a controller |
@@ -2060,17 +2163,17 @@ middle column links to the details.
 | | Look under |
 | --- | --- |
 | **A** | Absorb: [Enemy Info tab](#enemy-info-tab)<br>Accounts: [Achievements](#achievements)<br>Airship: [Map tab](#map-tab)<br>Area map: [Area map](#area-map)<br>Always run: [Always run](#always-run)<br>Android: [Steam Cloud saves](#steam-cloud-saves)<br>AP multiplier: [EXP, AP and Gil](#exp-ap-and-gil)<br>ATB gauge: [What the colours mean](#what-the-colours-mean)<br>Auto battle: [Auto battle](#auto-battle)<br>Auto-repeat: [Hold OK to repeat](#hold-ok-to-repeat-in-battles) |
-| **B** | Backup: [Back up or move](#back-up-or-move-to-another-device)<br>Battery: [Save battery and heat](#save-battery-and-heat)<br>Black bars: [Stretch to fill](#stretch-to-fill), [Screen glow](#screen-glow)<br>Bluetooth: [Game controllers](#game-controllers)<br>Boosters: [Game boosters](#game-boosters)<br>Brightness: [HDR highlights](#hdr-highlights)<br>Build on the device: [Build the game on your device](#build-the-game-on-your-device)<br>Button layout: [Move and resize the buttons](#move-and-resize-the-buttons) |
+| **B** | Backup: [Back up or move](#back-up-or-move-to-another-device)<br>Bare picture: [What shows over the game](#what-shows-over-the-game)<br>Battery: [Save battery and heat](#save-battery-and-heat)<br>Battle windows: [The game's battle windows](#the-games-battle-windows)<br>Black bars: [Stretch to fill](#stretch-to-fill), [Screen glow](#screen-glow)<br>Bluetooth: [Game controllers](#game-controllers)<br>Boosters: [Game boosters](#game-boosters)<br>Brightness: [HDR highlights](#hdr-highlights)<br>Build on the device: [Build the game on your device](#build-the-game-on-your-device)<br>Button layout: [Move and resize the buttons](#move-and-resize-the-buttons) |
 | **C** | Calls: [Pause, calls and other apps](#pause-calls-and-other-apps)<br>Certificate: [Add your signing certificate](#2-add-your-signing-certificate)<br>Cheats: [Game boosters](#game-boosters)<br>Cloud: [Steam Cloud saves](#steam-cloud-saves)<br>Conflicts: [Warnings between mods](#warnings-between-mods)<br>Controller: [Game controllers](#game-controllers)<br>Countdown: [Extras tab](#extras-tab)<br>Crash: [Report a problem](#report-a-problem)<br>Cross: [D-pad style](#d-pad-style)<br>CRT: [Screen filter](#screen-filter), [RetroArch shaders](#retroarch-shaders) |
 | **D** | Dark mode: [Light or dark app](#light-or-dark-app)<br>Dating: [Date points](#date-points)<br>D-pad: [D-pad style](#d-pad-style)<br>Drawer: [Side tray](#side-tray)<br>Drops: [Enemy Info tab](#enemy-info-tab) |
 | **E** | Elements: [Weakness badges](#weakness-badges)<br>Enemy health: [Enemy HP](#enemy-hp)<br>Encounters: [No random battles](#no-random-battles)<br>Escape: [Button combinations](#button-combinations)<br>EXP multiplier: [EXP, AP and Gil](#exp-ap-and-gil) |
 | **F** | Fast forward: [Speed](#speed)<br>Files app: [Your files](#your-files)<br>FlareStore: [From your app store](#from-your-app-store)<br>Fold: [What each device shows](#what-each-device-shows)<br>FPS: [Frame rate](#frame-rate)<br>French: [Language](#language)<br>Full screen: [Single Screen Mode](#single-screen-mode) |
-| **G** | GameFAQs: [Add a guide](#add-a-guide)<br>Gelnika: [Map tab](#map-tab)<br>Gamepad: [Game controllers](#game-controllers)<br>German: [Language](#language)<br>Gil multiplier: [EXP, AP and Gil](#exp-ap-and-gil)<br>God mode: [Battle+](#battle)<br>Graphics: [Picture and screen effects](#picture-and-screen-effects) |
+| **G** | Game screen: [What shows over the game](#what-shows-over-the-game)<br>GameFAQs: [Add a guide](#add-a-guide)<br>Gelnika: [Map tab](#map-tab)<br>Gamepad: [Game controllers](#game-controllers)<br>German: [Language](#language)<br>Gil multiplier: [EXP, AP and Gil](#exp-ap-and-gil)<br>God mode: [Battle+](#battle)<br>Graphics: [Picture and screen effects](#picture-and-screen-effects) |
 | **H** | Haptics: [Rumble](#rumble)<br>HDR: [HDR highlights](#hdr-highlights)<br>Heat: [Save battery and heat](#save-battery-and-heat)<br>Hide buttons: [Choose which buttons show](#choose-which-buttons-show)<br>Hotkeys: [Controller hotkeys](#controller-hotkeys)<br>HP bars: [Enemy HP](#enemy-hp) |
 | **I** | Immunities: [Enemy Info tab](#enemy-info-tab)<br>Import: [Add your own mods](#add-your-own-mods)<br>Inventory: [Items tab](#items-tab)<br>IRO files: [Add your own mods](#add-your-own-mods) |
 | **K** | Key items: [Key Items tab](#key-items-tab) |
 | **L** | L3 and R3: [Controller hotkeys](#controller-hotkeys)<br>Landscape: [What each device shows](#what-each-device-shows)<br>LCD: [Screen filter](#screen-filter)<br>Lighting: [Advanced lighting](#advanced-lighting)<br>Limit Breaks: [What the colours mean](#what-the-colours-mean)<br>Load order: [Switch on and put in order](#switch-on-and-put-in-order)<br>Logs: [Report a problem](#report-a-problem) |
-| **M** | Map: [Map tab](#map-tab), [Area map](#area-map)<br>Minimal battle windows: [Minimal battle windows](#minimal-battle-windows)<br>Minimal between turns: [Battle tray](#battle-tray)<br>Minigames: [The seven buttons](#the-seven-buttons)<br>Missables: [Missable warnings](#missable-warnings)<br>Morph: [Enemy Info tab](#enemy-info-tab)<br>Music: [Music and sound effect volume](#music-and-sound-effect-volume)<br>Mute: [Silent mode](#silent-mode) |
+| **M** | Map: [Map tab](#map-tab), [Area map](#area-map)<br>Minimal between turns: [Battle tray](#battle-tray)<br>Minigames: [The seven buttons](#the-seven-buttons)<br>Missables: [Missable warnings](#missable-warnings)<br>Morph: [Enemy Info tab](#enemy-info-tab)<br>Music: [Music and sound effect volume](#music-and-sound-effect-volume)<br>Mute: [Silent mode](#silent-mode) |
 | **N** | Next place to go: [Map tab](#map-tab)<br>New version: [Updates](#updates)<br>No sound: [Silent mode](#silent-mode) |
 | **O** | Offline: [Achievements](#achievements), [Guide reader](#guide-reader)<br>Options: [A mod's options](#a-mods-options) |
 | **P** | P12 file: [Add your signing certificate](#2-add-your-signing-certificate)<br>Paddles: [Controller hotkeys](#controller-hotkeys)<br>Pause: [Pause, calls and other apps](#pause-calls-and-other-apps)<br>PC saves: [Steam Cloud saves](#steam-cloud-saves)<br>PlayStation controller: [Game controllers](#game-controllers)<br>Portrait: [What each device shows](#what-each-device-shows)<br>Profiles: [Profiles](#profiles) |

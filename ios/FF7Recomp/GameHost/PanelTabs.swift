@@ -27,12 +27,16 @@ struct PanelTabBar: View {
     var alert = false
     /// The tabs to offer (the side tray has only Auto and Extras).
     var tabs: [PanelTab] = PanelTab.allCases
+    /// Remastered: room for symbols over the words.
+    var tall = false
     @State private var pulse = false
 
     private static let gold = Color(red: 1, green: 0.82, blue: 0.29)
 
     var body: some View {
-        Looks { classic } new: { RefinedTabs(tab: $tab, alert: alert, tabs: tabs, pulse: pulse) }
+        Looks { classic } new: { RefinedTabs(tab: $tab, alert: alert, tabs: tabs, pulse: pulse) } top: {
+            RemasterTabs(tab: $tab, alert: alert, tabs: tabs, pulse: pulse, tall: tall)
+        }
             .onAppear { withAnimation(.easeInOut(duration: 0.6).repeatForever()) { pulse = true } }
     }
 
@@ -128,6 +132,10 @@ struct TabFit {
 struct PanelNote: View {
     let text: String
     var body: some View {
+        Looks { plain } new: { plain } top: { RemasterNote(text: text) }
+    }
+
+    private var plain: some View {
         Text(text)
             .font(.system(size: 14, weight: .semibold))
             .foregroundStyle(CompanionPanel.soft)
@@ -175,7 +183,7 @@ struct PanelEnemyDetails: View {
     var esk = ESkills()
     @AppStorage(EnemySkills.alertsKey) private var eskillOn = true
 
-    private struct Kind: Identifiable {
+    struct Kind: Identifiable {
         let id: String
         let first: CompanionSnapshot.Enemy
         let count: Int
@@ -192,6 +200,10 @@ struct PanelEnemyDetails: View {
     }
 
     var body: some View {
+        Looks { plain } new: { plain } top: { RemasterEnemyDetails(kinds: kinds, esk: esk, eskillOn: eskillOn) }
+    }
+
+    private var plain: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 if enemies.isEmpty {
@@ -282,6 +294,7 @@ struct PanelMateriaList: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .scrollFade()
         .ff7Window()
     }
 
@@ -322,6 +335,7 @@ struct PanelMateriaList: View {
 /// Items: the inventory in the game's order, two columns, with counts.
 struct PanelItems: View {
     let items: [CompanionSnapshot.Item]
+    @Environment(\.remastered) private var remastered
 
     var body: some View {
         ScrollView {
@@ -331,22 +345,23 @@ struct PanelItems: View {
                     .foregroundStyle(CompanionPanel.soft)
                     .padding(12)
             }
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)], alignment: .leading, spacing: 5) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: remastered ? 5 : 14), count: 2), alignment: .leading, spacing: 5) {
                 ForEach(items.indices, id: \.self) { i in
                     let it = items[i]
-                    HStack(spacing: 4) {
+                    if remastered { RemasterLine(symbol: it.gear ? "shield.fill" : "cross.vial.fill", tint: it.gear ? Remaster.steel : Remaster.rgb(0xF2A63A), name: it.name, count: it.count) } else { HStack(spacing: 4) {
                         Text(it.name)
                             .foregroundStyle(it.gear ? CompanionPanel.soft : .white)
                             .lineLimit(1).minimumScaleFactor(0.7)
                         Spacer(minLength: 4)
                         Text("\(it.count)").foregroundStyle(CompanionPanel.soft)
                     }
-                    .font(.system(size: 13, weight: .semibold).monospacedDigit())
+                    .font(.system(size: 13, weight: .semibold).monospacedDigit()) }
                 }
             }
             .padding(12)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .scrollFade()
         .ff7Window()
     }
 }
@@ -354,6 +369,7 @@ struct PanelItems: View {
 /// Key items, in the game's order.
 struct PanelKeyItems: View {
     let keys: [String]
+    @Environment(\.remastered) private var remastered
 
     var body: some View {
         ScrollView {
@@ -363,7 +379,9 @@ struct PanelKeyItems: View {
                         .foregroundStyle(CompanionPanel.soft)
                 }
                 ForEach(keys.indices, id: \.self) { i in
-                    Text(keys[i]).lineLimit(1).minimumScaleFactor(0.7)
+                    if remastered { RemasterLine(symbol: "key.fill", tint: Remaster.gold, name: keys[i]) } else {
+                        Text(keys[i]).lineLimit(1).minimumScaleFactor(0.7)
+                    }
                 }
             }
             .font(.system(size: 13, weight: .semibold))
@@ -371,6 +389,7 @@ struct PanelKeyItems: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .scrollFade()
         .ff7Window()
     }
 }

@@ -25,6 +25,7 @@ struct BattleTray: View {
     @State private var otherSide = false
 
     @Environment(\.refined) private var refined
+    @Environment(\.remastered) private var remastered
 
     private var aiming: Bool { state.bm.choosing && state.bm.st == 0 }
 
@@ -45,7 +46,9 @@ struct BattleTray: View {
             // two command rows in what is left of the height: less the tray's padding (12 plus
             // the bottom inset), the menu's margins (12) and the gap between them
             let rowH = max(24, min(52, (geo.size.height - 12 - inset.bottom - 12 - gap) / 2))
-            let inner = geo.size.width - 4 - inset.leading - inset.trailing
+            // the windows keep a margin off the glass in Remastered, where the width allows it
+            let edge: CGFloat = remastered && geo.size.width >= 700 ? 8 : 2
+            let inner = geo.size.width - 2 * edge - inset.leading - inset.trailing
             HStack(spacing: gap) {
                 VStack(spacing: 3) {
                     ForEach(0..<3, id: \.self) { i in
@@ -54,7 +57,7 @@ struct BattleTray: View {
                         CompanionPanel.strip(m, active: state.bm.choosing && i == state.bm.who, ready: canSwitch,
                                              limit: m == nil ? nil : state.bm.limit(i))
                             .overlay(alignment: .bottomLeading) {   // the game's windows, which have them, are under the tray
-                                if let m, BarrierBars.up(m) {       // under the Limit bar, clear of the MP
+                                if let m, !remastered, BarrierBars.up(m) {       // under the Limit bar, clear of the MP
                                     BarrierBars(member: m, height: 2).frame(width: 84).padding(.leading, 8).padding(.bottom, 2)
                                 }
                             }
@@ -89,7 +92,7 @@ struct BattleTray: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .padding(.leading, 2 + inset.leading).padding(.trailing, 2 + inset.trailing)
+            .padding(.leading, edge + inset.leading).padding(.trailing, edge + inset.trailing)
             .padding(.bottom, 2 + inset.bottom).padding(.top, 10)
             .frame(width: geo.size.width, height: geo.size.height)
             .overlay(alignment: .topTrailing) {
@@ -101,19 +104,29 @@ struct BattleTray: View {
             }
             .onChange(of: aiming) { otherSide = false }
             .overlay(alignment: .top) {
-                Capsule().fill(.white.opacity(0.3)).frame(width: 44, height: 4)
+                Capsule().fill(remastered ? Remaster.steel : .white.opacity(0.3)).frame(width: 44, height: 4)
                     .frame(width: 160, height: 16)
                     .contentShape(Rectangle())
                     .onTapGesture(perform: onHide)
                     .gesture(DragGesture(minimumDistance: 8).onEnded { if $0.translation.height > 20 { onHide() } })
             }
         }
-        .background(refined ? Refined.ground : Color(white: 0.04),
-                    in: UnevenRoundedRectangle(topLeadingRadius: refined ? 20 : 16, topTrailingRadius: refined ? 20 : 16))
+        .background { Looks {
+            UnevenRoundedRectangle(topLeadingRadius: 16, topTrailingRadius: 16).fill(Color(white: 0.04))
+        } new: {
+            UnevenRoundedRectangle(topLeadingRadius: 20, topTrailingRadius: 20).fill(Refined.ground)
+        } top: { RemasterTrayGround(edge: .top) } }
         .environment(\.colorScheme, .dark)
     }
 
+    @ViewBuilder
     private func key(_ title: String, symbol: String, on: Bool, action: @escaping () -> Void) -> some View {
+        if remastered { Button(action: action) { RemasterTrayKey(title: title, symbol: symbol, on: on) }.buttonStyle(PanelKeyStyle()).disabled(!on) } else {
+            plainKey(title, symbol: symbol, on: on, action: action)
+        }
+    }
+
+    private func plainKey(_ title: String, symbol: String, on: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 3) {
                 Image(systemName: symbol).font(.system(size: 16, weight: .semibold))
@@ -150,6 +163,7 @@ struct SideTray: View {
     @AppStorage(Missables.enabledKey) private var missablesOn = true
     @State private var missOpen = false
     @Environment(\.refined) private var refined
+    @Environment(\.remastered) private var remastered
 
     private var stretch: Missables.Stretch? {
         missablesOn && state.mode != "battle" ? Missables.at(state.gm) : nil
@@ -194,9 +208,7 @@ struct SideTray: View {
         .foregroundStyle(.white)
         .padding(.leading, right ? 10 : 10 + inset).padding(.trailing, right ? 10 + inset : 10).padding(.vertical, 10)
         .frame(maxHeight: .infinity, alignment: .top)
-        .background(refined ? Refined.ground : Color(white: 0.04), in: UnevenRoundedRectangle(
-            topLeadingRadius: right ? 16 : 0, bottomLeadingRadius: right ? 16 : 0,
-            bottomTrailingRadius: right ? 0 : 16, topTrailingRadius: right ? 0 : 16))
+        .background { Looks { ground(Color(white: 0.04)) } new: { ground(Refined.ground) } top: { RemasterTrayGround(edge: right ? .leading : .trailing) } }
         .environment(\.colorScheme, .dark)
         .simultaneousGesture(DragGesture(minimumDistance: 12).onEnded {
             if $0.translation.width * (right ? -1 : 1) < -40 && abs($0.translation.width) > abs($0.translation.height) { onClose() }
@@ -205,11 +217,16 @@ struct SideTray: View {
         .onChange(of: stretch) { _, ms in missOpen = ms != nil }
     }
 
+    private func ground(_ color: Color) -> some View {
+        UnevenRoundedRectangle(topLeadingRadius: right ? 16 : 0, bottomLeadingRadius: right ? 16 : 0,
+                               bottomTrailingRadius: right ? 0 : 16, topTrailingRadius: right ? 0 : 16).fill(color)
+    }
+
     /// Auto battle on or off, here because the Extras tab is not in the tray during a battle.
     private var autoBattle: some View {
         let on = state.auto == 1
         return Button { ff7_ios_companion_command(7) } label: {
-            Text(on ? "Auto battle ON" : "Auto battle OFF")
+            if remastered { RemasterSwitch(text: on ? "Auto battle ON" : "Auto battle OFF", on: on) } else { Text(on ? "Auto battle ON" : "Auto battle OFF")
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(on ? CompanionDeck.gold : .white)
                 .lineLimit(1)
@@ -217,7 +234,7 @@ struct SideTray: View {
                 .frame(minHeight: 28)
                 .ff7Window(.cell)
                 .switchedOn(on)
-                .contentShape(Rectangle())
+                .contentShape(Rectangle()) }
         }
         .buttonStyle(PanelKeyStyle())
         .disabled(state.ready != 1)
@@ -272,15 +289,20 @@ struct BattleHud: View {
     static func small(_ picture: CGRect) -> Bool { picture.height < 300 }
 
     /// A bar on a faint dark track, so the missing part shows over any scene (`track`: on black).
+    /// `live`: an ATB (RemasterGauge).
     static func bar(_ fraction: Double, _ color: Color, width: CGFloat, height: CGFloat,
-                    track: Color = .black.opacity(0.55)) -> some View {
-        ZStack(alignment: .leading) {
+                    track: Color = .black.opacity(0.55), live: Bool = false) -> some View {
+        let plain = ZStack(alignment: .leading) {
             Capsule().fill(track).frame(height: height + 2)
             Capsule().fill(color)
                 .frame(width: max(0, width - 3) * max(0, min(1, fraction)), height: height)
                 .padding(.leading, 1.5)
         }
         .frame(width: width, alignment: .leading)
+        return Looks { plain } new: { plain } top: {
+            RemasterGauge(fraction: fraction, colors: [color.opacity(0.75), color], height: height + 1.5, trail: height >= 3 && !live, track: track, live: live)
+                .frame(width: width, height: height + 2)
+        }
     }
 
     /// The game's box with a move's name ends 11.3 % down a 4:3 picture, 13.2 % down a 16:9 one.
@@ -304,6 +326,7 @@ struct BattleHud: View {
     var whole: CGRect?
     /// The pad's buttons that can be on screen with the list.
     var pad: [CGRect] = []
+    @Environment(\.remastered) private var remastered
 
     var body: some View {
         let foes = state.enemies.filter { $0.hp > 0 }
@@ -316,7 +339,8 @@ struct BattleHud: View {
         // on a small picture two columns end before the party's status (PartyHud)
         let size = max(small ? 10 : 12, 32 * s)
         let colW = small ? min(96, (picture.width - PartyHud.smallWidth - 40) / CGFloat(cols)) : max(120, 330 * s)
-        let left = max(10, 28 * s), line = max(2, 5 * s), bar = max(3, 7 * s), gap = max(4, 14 * s)
+        // Remastered: room for all of the game's hand at its left, with its run
+        let left = remastered ? size * 1.7 + max(3, 6 * s) + 5 : max(10, 28 * s), line = max(2, 5 * s), bar = max(3, 7 * s), gap = max(4, 14 * s)
         // the room three rows take, however many are left, so the list stays put as they fall
         let top = Self.top(list: CGRect(x: picture.minX + left, y: picture.minY + max(14, 58 * s), width: colW,
                                         height: 3 * (size * 1.2 + line + bar + 2) + 2 * gap),
@@ -328,7 +352,7 @@ struct BattleHud: View {
                 let lit = t != nil && (allFoes || t?.cur == e.slot + 3)
                 let f = Double(e.hp) / Double(max(e.mhp, 1))
                 VStack(alignment: .leading, spacing: line) {
-                    Text((lit ? "\u{25B8} " : "") + names[i])
+                    Text((lit && !remastered ? "\u{25B8} " : "") + names[i])
                         .font(.system(size: size, weight: .bold))
                         .foregroundStyle(lit ? Color(red: 1, green: 0.82, blue: 0.29) : .white)
                         .lineLimit(1).minimumScaleFactor(0.7)
@@ -336,6 +360,18 @@ struct BattleHud: View {
                         .shadow(color: .black, radius: 1.5)
                     Self.bar(f, Self.hpColor(f), width: colW, height: bar)
                 }
+                .background { if lit && remastered { RemasterPlate(lit: true, from: .leading).padding(-max(3, 6 * s)) } }
+                .overlay(alignment: .topLeading) {
+                    if lit && remastered { GloveCursor(width: size * 1.7).offset(x: -size * 1.7 - max(3, 6 * s), y: size * 0.18) }
+                }
+            }
+        }
+        .background(alignment: .leading) {
+            // the shade ends a little past the names: the grid itself is as wide as the picture
+            if remastered && !foes.isEmpty {
+                RemasterPlate(from: .leading)
+                    .frame(width: left + (colW + max(12, 34 * s)) * CGFloat(cols) + colW * 0.3)
+                    .padding(.vertical, -max(10, 22 * s)).offset(x: -left)
             }
         }
         .padding(.leading, left).padding(.top, top - picture.minY)
@@ -368,10 +404,11 @@ struct TrayTurns {
     }
 }
 
-/// Minimal battle windows: when the game's own are left off the picture because the status panel
-/// shows the same. It has to be showing it: the Auto tab has the party and the commands, Enemy
-/// Info the party only (so the windows are back while someone chooses there), the other tabs
-/// neither. Windows no page of ours draws (slot reels, ...) the engine keeps by itself.
+/// The game's own battle windows switched off (ScreenPart.windows): when they are left off the
+/// picture, because the status panel shows the same. It has to be showing it: the Auto tab has the
+/// party and the commands, Enemy Info the party only (so the windows are back while someone chooses
+/// there), the other tabs neither. Windows no page of ours draws (slot reels, ...) the engine keeps
+/// by itself.
 enum PanelWindows {
     static func hidden(tab: PanelTab, guideOpen: Bool, choosing: Bool) -> Bool {
         switch tab {
@@ -383,10 +420,11 @@ enum PanelWindows {
     }
 }
 
-/// What Minimal battle windows draws over the picture: the enemies all battle long, the party
-/// while the game's own windows are off.
+/// What is drawn over the picture with a status panel: the enemies all battle long, the party
+/// while the game's own windows are off. Each has its switch (ScreenParts).
 struct BattleHuds: Equatable {
     var state: CompanionSnapshot
+    var enemies: Bool
     var party: Bool
 }
 
@@ -428,6 +466,7 @@ struct PartyHud: View {
     let state: CompanionSnapshot
     /// The part of the game's picture that is clear of the screen's corners and camera.
     let picture: CGRect
+    @Environment(\.remastered) private var remastered
 
     var body: some View {
         let s = picture.height / 1080
@@ -444,11 +483,11 @@ struct PartyHud: View {
                         HStack(alignment: .firstTextBaseline, spacing: 5) {
                             Text(m.name).lineLimit(1).minimumScaleFactor(0.6)
                             Spacer(minLength: 2)
-                            Text("\(m.hp)").monospacedDigit().lineLimit(1).fixedSize()
+                            (remastered ? Text(verbatim: "\(m.hp)").font(.figure(size * 1.12)) : Text("\(m.hp)")).monospacedDigit().lineLimit(1).fixedSize()
                                 .foregroundStyle(CompanionPanel.levelColor(m.hp, m.mhp, .white))
                         }
                         .frame(width: hpW)
-                        Text("\(m.mp)").monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+                        (remastered ? Text(verbatim: "\(m.mp)").font(.figure(size * 1.05)) : Text("\(m.mp)")).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
                             .foregroundStyle(CompanionPanel.levelColor(m.mp, m.mmp, Self.mpText))
                             .frame(width: mpW, alignment: .trailing)
                     }
@@ -460,7 +499,7 @@ struct PartyHud: View {
                         BattleHud.bar(f, BattleHud.hpColor(f), width: hpW, height: bar)
                         BattleHud.bar(g, Self.mpBar, width: mpW, height: bar)
                     }
-                    BattleHud.bar(CompanionPanel.atbFraction(m), Self.atb, width: width, height: max(1.5, 3.5 * s))
+                    WithAtb(member: m) { BattleHud.bar($0, Self.atb, width: width, height: max(1.5, 3.5 * s), live: true) }
                     if BarrierBars.up(m) {
                         BarrierBars(member: m, height: max(2, 5 * s), icon: size * 0.75)
                     }
@@ -468,6 +507,7 @@ struct PartyHud: View {
             }
         }
         .frame(width: width)
+        .background { if remastered { RemasterPlate(from: .trailing).padding(.vertical, -max(8, 22 * s)).padding(.trailing, -max(10, 28 * s)).padding(.leading, -width * 0.3) } }
         .padding(.trailing, max(10, 28 * s)).padding(.bottom, max(8, 22 * s))
         .frame(width: picture.width, height: picture.height, alignment: .bottomTrailing)
         .offset(x: picture.minX, y: picture.minY)
@@ -485,6 +525,12 @@ struct PartyHud: View {
 struct PartyRow: View {
     let state: CompanionSnapshot
     let row: CGRect
+    @Environment(\.remastered) private var remastered
+
+    /// Remastered: the game's narrow figures, without a separator in them.
+    private func figure(_ n: Int, _ size: CGFloat) -> Text {
+        remastered ? Text(verbatim: "\(n)").font(.figure(size + 1.5)) : Text("\(n)").font(.system(size: size, weight: .bold))
+    }
 
     var body: some View {
         let gap: CGFloat = row.width < 240 ? 7 : 10, w = (row.width - 2 * gap) / 3      // three places, as in the game
@@ -498,20 +544,20 @@ struct PartyRow: View {
                     HStack(alignment: .firstTextBaseline, spacing: 3) {
                         Text(m.name).lineLimit(1).minimumScaleFactor(0.6).layoutPriority(1)
                         Spacer(minLength: 0)
-                        Text("\(m.hp)").monospacedDigit().lineLimit(1).fixedSize()
+                        figure(m.hp, 10).monospacedDigit().lineLimit(1).fixedSize()
                             .foregroundStyle(CompanionPanel.levelColor(m.hp, m.mhp, .white))
                     }
                     .font(.system(size: 10, weight: .bold))
                     .foregroundStyle(.white)
                     HStack(spacing: 3) {
                         BattleHud.bar(f, BattleHud.hpColor(f), width: hpW, height: 3, track: track)
-                        Text("\(m.mp)").font(.system(size: 9, weight: .bold)).monospacedDigit()
+                        figure(m.mp, 9).monospacedDigit()
                             .lineLimit(1).minimumScaleFactor(0.7)
                             .foregroundStyle(CompanionPanel.levelColor(m.mp, m.mmp, PartyHud.mpText))
                             .frame(width: mpText, height: 10, alignment: .trailing)
                         BattleHud.bar(g, PartyHud.mpBar, width: mpW, height: 3, track: track)
                     }
-                    BattleHud.bar(CompanionPanel.atbFraction(m), PartyHud.atb, width: w, height: 1.5, track: track)
+                    WithAtb(member: m) { BattleHud.bar($0, PartyHud.atb, width: w, height: 1.5, track: track, live: true) }
                     if BarrierBars.up(m) { BarrierBars(member: m, height: 2, icon: 7, track: track).frame(height: 8) }
                 }
                 .frame(width: w)
@@ -531,31 +577,44 @@ struct SideTrayHandle: View {
     var glow = false
     /// For the right edge: rounded on its left.
     var right = false
-    @State private var pulse = false
-
-    private static let yellow = Color(red: 1, green: 0.92, blue: 0.55)
+    @Environment(\.remastered) private var remastered
 
     var body: some View {
         shape
             .fill(Color.black.opacity(0.45))
             .frame(width: 14, height: 64)
             .overlay(
-                Capsule().fill(glow ? Self.yellow : .white.opacity(0.55)).frame(width: 4, height: 40)
-                    .shadow(color: glow ? Self.yellow.opacity(pulse ? 0.9 : 0.4) : .clear, radius: pulse ? 6 : 3)
+                Capsule().fill(remastered ? Remaster.rgb(0xDDE5F8) : .white.opacity(0.55)).frame(width: 4, height: 40).opacity(glow ? 0 : 1)
             )
             .overlay {
-                if glow {
-                    shape
-                        .strokeBorder(Self.yellow.opacity(pulse ? 0.7 : 0.3), lineWidth: 1)
+                if remastered && !glow {
+                    shape.strokeBorder(LinearGradient(colors: WindowFrame.metal, startPoint: .topLeading, endPoint: .bottomTrailing).opacity(0.8), lineWidth: 1)
                 }
+                if glow { Glow(shape: shape) }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: right ? .trailing : .leading)
-            .onAppear { withAnimation(.easeInOut(duration: 1.2).repeatForever()) { pulse = true } }
             .accessibilityLabel(glow ? "Side tray: something can be missed here" : "Side tray")
     }
 
     private var shape: UnevenRoundedRectangle {
         right ? UnevenRoundedRectangle(topLeadingRadius: 10, bottomLeadingRadius: 10)
               : UnevenRoundedRectangle(bottomTrailingRadius: 10, topTrailingRadius: 10)
+    }
+
+    /// A view of its own, so that nothing pulses while nothing glows: a pulse has the whole screen
+    /// gone through for each frame, and the handle is there all the time.
+    private struct Glow: View {
+        let shape: UnevenRoundedRectangle
+        @State private var pulse = false
+        private static let yellow = Color(red: 1, green: 0.92, blue: 0.55)
+
+        var body: some View {
+            ZStack {
+                Capsule().fill(Self.yellow).frame(width: 4, height: 40)
+                    .shadow(color: Self.yellow.opacity(pulse ? 0.9 : 0.4), radius: pulse ? 6 : 3)
+                shape.strokeBorder(Self.yellow.opacity(pulse ? 0.7 : 0.3), lineWidth: 1)
+            }
+            .onAppear { withAnimation(.easeInOut(duration: 1.2).repeatForever()) { pulse = true } }
+        }
     }
 }

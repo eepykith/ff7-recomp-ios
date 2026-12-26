@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The game's live state for the status panel (the companion screen), from the snapshot the game thread builds ten times a second
+/// The game's live state for the status panel (the companion screen), from the snapshot the game thread builds ten times a second, twenty in battle
 /// (src/ffnx_port/companion.cpp, ff7_ios_companion_json).
 struct CompanionSnapshot: Decodable, Equatable {
     struct Member: Decodable, Equatable {
@@ -64,6 +64,9 @@ struct CompanionSnapshot: Decodable, Equatable {
     var achpts = 0
     /// The battle menu (battle only; `st` -1 while nobody is choosing).
     var bm = BattleMenuState()
+    /// The colours of the game's windows, as set in its Config menu: 0xRRGGBB for the upper left, upper
+    /// right, lower left and lower right corners (empty from an older engine).
+    var wc: [UInt32] = []
     /// The world map: the party's place there now (only while on it), where it was last (from
     /// the savemap), and the vehicles, each ["buggy", x, z].
     var wx: Int?, wz: Int?
@@ -203,7 +206,7 @@ extension CompanionSnapshot.Enemy {
 extension CompanionSnapshot {
     private enum CodingKeys: String, CodingKey {
         case ready, mode, loc, gil, time, speed, noenc, bplus, auto, cine, gm, party, enemies, inv, keys, achseq, ach, achpts, bm
-        case wx, wz, wt, been, akey, wlead, veh, slow, speedx, stats, love, map, esk
+        case wx, wz, wt, been, akey, wlead, veh, slow, speedx, stats, love, map, esk, wc
     }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -239,6 +242,7 @@ extension CompanionSnapshot {
         stats = (try? c.decodeIfPresent(Stats.self, forKey: .stats)) ?? Stats()
         love = (try? c.decodeIfPresent([DatePoints].self, forKey: .love)) ?? []
         map = try? c.decodeIfPresent(AreaLive.self, forKey: .map)
+        wc = (try? c.decodeIfPresent([UInt32].self, forKey: .wc)) ?? []
     }
 }
 
@@ -256,10 +260,21 @@ struct FF7Window: ViewModifier {
     enum Kind { case window, group, cell }
     var kind = Kind.window
     @Environment(\.refined) private var refined
+    @Environment(\.remastered) private var remastered
 
     @ViewBuilder
     func body(content: Content) -> some View {
-        if refined { flat(content) } else { classic(content) }
+        if remastered { remaster(content) } else if refined { flat(content) } else { classic(content) }
+    }
+
+    @ViewBuilder
+    private func remaster(_ content: Content) -> some View {
+        let colors = limit ? Remaster.limitColors : enemy ? Remaster.foeColors : nil
+        if kind == .cell {
+            content.background { RemasterGround(kind: .cell, colors: colors, highlight: highlight.map { _ in Remaster.gold.opacity(0.2) }) }
+        } else {
+            content.modifier(RemasterWindow(kind: kind, colors: colors, highlight: highlight))
+        }
     }
 
     private func flat(_ content: Content) -> some View {
@@ -308,6 +323,7 @@ extension View {
 /// core's port's bottom screen does.
 struct CompanionPanel: View {
     let state: CompanionSnapshot
+    @Environment(\.remastered) private var remastered
     var reserveTrailing: CGFloat = 0      // room kept free at the top right (the quit and guide buttons)
     var reserveOutside = false            // side by side: the top window ends before the buttons, not under them
     @AppStorage(Missables.enabledKey) private var missablesOn = true
@@ -320,6 +336,8 @@ struct CompanionPanel: View {
     }
 
     @AppStorage(PanelTab.key) private var tab = PanelTab.auto
+    /// Remastered: there is height for symbols on the tabs and a larger turn card.
+    @State private var tall = false
 
     private var battle: Bool { state.mode == "battle" }
 
@@ -330,8 +348,8 @@ struct CompanionPanel: View {
             } else {
                 header
             }
-            PanelTabBar(tab: $tab, alert: tab != .auto && battle && state.bm.choosing)
-            switch tab {
+            PanelTabBar(tab: $tab, alert: tab != .auto && battle && state.bm.choosing, tall: tall)
+            Group { switch tab {
             case .auto: auto
             case .enemies: enemyInfo
             case .materia: PanelMateria(party: state.party)
@@ -340,8 +358,10 @@ struct CompanionPanel: View {
             case .map:
                 if AreaMapModel.shared.shows(state) { PanelAreaMap(state: state) } else { PanelWorldMap(state: state) }
             case .extras: PanelExtras(state: state)
-            }
+            } }
+            .windowOpens(tab)
         }
+        .onGeometryChange(for: Bool.self) { $0.size.height >= 350 } action: { tall = $0 }
         .foregroundStyle(.white)
         .clipped()   // never drawn outside its place (over the picture or the buttons)
         .onAppear { noteStretch(stretch); Portraits.shared.load() }
@@ -422,7 +442,9 @@ struct CompanionPanel: View {
                 classicTurn(me, lim, others, next, width: g.size.width)
             }
             .frame(height: 60)
-        } } new: { RefinedTurnCard(state: state, others: others, next: next, slim: slim) }
+        } } new: { RefinedTurnCard(state: state, others: others, next: next, slim: slim) } top: {
+            RemasterTurnCard(state: state, others: others, next: next, slim: slim, height: tall ? 74 : 60)
+        }
     }
 
     /// Classic's turn strip. On a panel narrower than its pieces need (Side by side, small
@@ -591,7 +613,7 @@ struct CompanionPanel: View {
     /// A member whose ATB is full and who can act (HP left), with no command waiting yet.
     static func ready(_ m: CompanionSnapshot.Member?) -> Bool {
         guard let m else { return false }
-        return m.hp > 0 && m.atb >= 0xFF00 && !m.queued
+        return m.hp > 0 && m.atb >= CompanionSnapshot.Member.full && !m.queued
     }
 
     /// A new stretch closes the list; one seen for the first time opens it once.
@@ -606,25 +628,29 @@ struct CompanionPanel: View {
     /// and the side tray's).
     static func missStrip(_ ms: Missables.Stretch, open: Binding<Bool>) -> some View {
         let missOpen = open.wrappedValue
+        let label = HStack {
+            Text("Can be missed here: \(ms.things.count)")
+                .font(.system(size: 14, weight: .bold))
+            Spacer(minLength: 8)
+            Image(systemName: missOpen ? "chevron.up" : "chevron.down")
+                .font(.system(size: 12, weight: .bold))
+        }
+        .foregroundStyle(Self.gold)
+        .padding(.horizontal, 12)
+        .frame(maxWidth: .infinity, minHeight: 30)
         return Button {
             withAnimation(.easeInOut(duration: 0.2)) { open.wrappedValue.toggle() }
         } label: {
-            HStack {
-                Text("Can be missed here: \(ms.things.count)")
-                    .font(.system(size: 14, weight: .bold))
-                Spacer(minLength: 8)
-                Image(systemName: missOpen ? "chevron.up" : "chevron.down")
-                    .font(.system(size: 12, weight: .bold))
-            }
-            .foregroundStyle(Self.gold)
-            .padding(.horizontal, 12)
-            .frame(maxWidth: .infinity, minHeight: 30)
-            .background { Looks {
-                RoundedRectangle(cornerRadius: 7).fill(Color(red: 0.35, green: 0.27, blue: 0.06))
-                    .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(Self.gold, lineWidth: 1.5))
+            Looks {
+                label.background {
+                    RoundedRectangle(cornerRadius: 7).fill(Color(red: 0.35, green: 0.27, blue: 0.06))
+                        .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(Self.gold, lineWidth: 1.5))
+                }
             } new: {
-                RoundedRectangle(cornerRadius: Refined.cellCorner).fill(Refined.rgb(0x3A3218))
-            } }
+                label.background(RoundedRectangle(cornerRadius: Refined.cellCorner).fill(Refined.rgb(0x3A3218)))
+            } top: {
+                RemasterNotice(text: "Can be missed here: \(ms.things.count)", symbol: "exclamationmark.triangle.fill", open: missOpen)
+            }
             .contentShape(Rectangle())
         }
         .buttonStyle(PanelKeyStyle())
@@ -649,11 +675,12 @@ struct CompanionPanel: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .scrollFade()
         .ff7Window()
         .onTapGesture { withAnimation(.easeInOut(duration: 0.2)) { open.wrappedValue = false } }
     }
 
-    private var header: some View {
+    private var plainHeader: some View {
         HStack(alignment: .firstTextBaseline) {
             Text(state.loc.isEmpty ? "–" : state.loc)
                 .font(.system(size: 15, weight: .bold))
@@ -666,6 +693,10 @@ struct CompanionPanel: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         }
+    }
+
+    private var header: some View {
+        Looks { plainHeader } new: { plainHeader } top: { RemasterHeader(loc: state.loc, time: state.time, gil: state.gil) }
         .padding(.horizontal, 12)
         .padding(.vertical, 5)                 // text kept off the window's top and bottom edges
         .padding(.trailing, reserveOutside ? 0 : reserveTrailing)
@@ -679,22 +710,20 @@ struct CompanionPanel: View {
     private var enemies: some View {
         GeometryReader { geo in
             let tileW = max(1, (geo.size.width - Self.enemyGap) / 2)
+            let stacked = remastered && RemasterFoe.stacks(state.enemies, width: tileW)
             if state.enemies.count <= 2 {
-                HStack(spacing: Self.enemyGap) {
-                    ForEach(state.enemies, id: \.slot) { e in enemyTile(e).frame(width: tileW) }
+                HStack(spacing: 0) {
+                    enemyRow(tileW, stacked)
                     Spacer(minLength: 0)
                 }
             } else {
-                EnemyTicker(count: state.enemies.count, step: tileW + Self.enemyGap, gap: Self.enemyGap) {
-                    HStack(spacing: Self.enemyGap) {
-                        ForEach(state.enemies, id: \.slot) { e in enemyTile(e).frame(width: tileW) }
-                    }
-                }
+                EnemyTicker(row: enemyRow(tileW, stacked))
             }
         }
-        .frame(height: 21)
+        // Remastered's two lines, where a narrow panel needs them, take what the margins leave
+        .frame(height: remastered ? RemasterFoe.stackedHeight : 21)
         .padding(.horizontal, 12)
-        .padding(.vertical, 6)
+        .padding(.vertical, remastered ? 4 : 6)
         .padding(.trailing, reserveOutside ? 0 : reserveTrailing)
         .frame(maxWidth: .infinity, minHeight: 34)
         .ff7Window(.group)
@@ -703,10 +732,15 @@ struct CompanionPanel: View {
 
     private static let enemyGap: CGFloat = 14
 
-    private func enemyTile(_ e: CompanionSnapshot.Enemy) -> some View {
+    private func enemyRow(_ tileW: CGFloat, _ stacked: Bool) -> EnemyRow {
+        let teach = !eskillOn || state.esk.inParty.isEmpty ? [] : state.enemies.filter { $0.hp > 0 && !EnemySkills.teachable($0, state.esk).isEmpty }.map(\.slot)
+        return EnemyRow(enemies: state.enemies, teach: teach, stacked: stacked, tile: tileW, gap: Self.enemyGap)
+    }
+
+    fileprivate static func plainTile(_ e: CompanionSnapshot.Enemy, _ teaches: Bool) -> some View {
         VStack(spacing: 2) {
             HStack {
-                if eskillOn && e.hp > 0 && !state.esk.inParty.isEmpty && !EnemySkills.teachable(e, state.esk).isEmpty {
+                if teaches {
                     Image(systemName: "sparkles").foregroundStyle(EnemySkills.tint)
                         .accessibilityLabel("Has an Enemy Skill to learn")
                 }
@@ -724,7 +758,7 @@ struct CompanionPanel: View {
     }
 
     private func member(_ m: CompanionSnapshot.Member?) -> some View {
-        Looks { classicMember(m) } new: { RefinedMember(member: m) }
+        Looks { classicMember(m) } new: { RefinedMember(member: m) } top: { RemasterMember(member: m) }
     }
 
     private func classicMember(_ m: CompanionSnapshot.Member?) -> some View {
@@ -767,7 +801,7 @@ struct CompanionPanel: View {
                 if m.queued {
                     RoundedRectangle(cornerRadius: 7).strokeBorder(Color(red: 0.92, green: 0.26, blue: 0.24), lineWidth: 2)
                 } else {
-                    AtbOutline(fraction: Self.atbFraction(m), cornerRadius: 7, lineWidth: 2)
+                    WithAtb(member: m) { AtbOutline(fraction: $0, cornerRadius: 7, lineWidth: 2) }
                 }
             }
         }
@@ -778,6 +812,8 @@ struct CompanionPanel: View {
     static func strip(_ m: CompanionSnapshot.Member?, active: Bool, ready: Bool = false, limit: Double? = nil) -> some View {
         Looks { classicStrip(m, active: active, ready: ready, limit: limit) } new: {
             RefinedStrip(member: m, active: active, ready: ready, limit: limit)
+        } top: {
+            RemasterStrip(member: m, active: active, ready: ready, limit: limit)
         }
         .accessibilityHint(active ? "Choosing this character's action" : m?.queued == true ? "Command chosen, waiting to act" : ready ? "Switches the battle menu to this character" : "")
     }
@@ -828,7 +864,7 @@ struct CompanionPanel: View {
             } else if let m, m.queued {
                 RoundedRectangle(cornerRadius: 7).strokeBorder(Color(red: 0.92, green: 0.26, blue: 0.24), lineWidth: 2)
             } else if let m {
-                AtbOutline(fraction: ready ? 1 : atbFraction(m), cornerRadius: 7, lineWidth: 2)
+                WithAtb(member: m, ready: ready) { AtbOutline(fraction: $0, cornerRadius: 7, lineWidth: 2) }
             }
         }
     }
@@ -855,11 +891,6 @@ struct CompanionPanel: View {
         return normal
     }
 
-    /// How full a member's ATB gauge is, 0 to 1 (0 when the core sends none).
-    static func atbFraction(_ m: CompanionSnapshot.Member) -> Double {
-        m.atb >= 0 ? min(1, Double(m.atb) / 65535) : 0
-    }
-
     static func bar(_ fraction: Double, _ color: Color, height: CGFloat) -> some View {
         GeometryReader { g in
             let full = g.size.width * min(1, max(0, fraction))
@@ -874,6 +905,8 @@ struct CompanionPanel: View {
                     Capsule().fill(color).frame(width: full)
                 }
                 .clipShape(Capsule())
+            } top: {
+                RemasterGauge(fraction: fraction, colors: [color.opacity(0.6), color], height: height)
             }
         }
         .frame(height: height)
@@ -898,7 +931,7 @@ private struct TurnSwitch: ViewModifier {
                 if member.queued {
                     RoundedRectangle(cornerRadius: 5).strokeBorder(Color(red: 0.92, green: 0.26, blue: 0.24), lineWidth: 1.5)
                 } else {
-                    AtbOutline(fraction: canSwitch ? 1 : CompanionPanel.atbFraction(member), cornerRadius: 5, lineWidth: 1.5)
+                    WithAtb(member: member, ready: canSwitch) { AtbOutline(fraction: $0, cornerRadius: 5, lineWidth: 1.5) }
                 }
             }
             .contentShape(Rectangle())
@@ -920,6 +953,7 @@ struct CompanionDeck: View {
     let columns: Int
     let onNote: (String) -> Void
     @Environment(\.refined) private var refined
+    @Environment(\.remastered) private var remastered
 
     private enum Command: Int { case speed = 1, save = 2, load = 3, battles = 4, battlePlus = 5, slow = 6 }
 
@@ -940,19 +974,26 @@ struct CompanionDeck: View {
             let spacing = refined ? 0 : Self.spacing
             let width = (g.size.width - spacing * CGFloat(items.count - 1)) / CGFloat(items.count)
             let size = min(13, max(8, width * 30 / 160))
+            let fit = remastered ? RemasterDeckFit(g.size.width) : nil
             HStack(spacing: spacing) {
                 ForEach(items.indices, id: \.self) { i in
                     let item = items[i]
                     Button(action: item.action) {
                         Looks { label(item.icon, item.name, on: item.on, size: size) } new: {
                             symbolLabel(item.symbol, item.name, on: item.on, width: width)
+                        } top: {
+                            // shared out by the words: "3×" alone, its symbol says the rest
+                            RemasterDeckKey(symbol: item.symbol, name: fit == nil || !item.name.hasSuffix("×") ? item.name : String(item.name.split(separator: " ").last ?? ""),
+                                            on: item.on, width: width, last: i == items.count - 1, size: fit?.size)
                         }
                     }
                     .buttonStyle(DeckButtonStyle())
+                    .frame(width: fit?.widths[i])
+                    .accessibilityLabel(item.name)
                     .accessibilityAddTraits(refined && item.on ? .isSelected : [])
                 }
             }
-            .background { if refined { RoundedRectangle(cornerRadius: Refined.corner).fill(Refined.surface) } }
+            .background { Looks { EmptyView() } new: { RoundedRectangle(cornerRadius: Refined.corner).fill(Refined.surface) } top: { RemasterGround() } }
         }
         .frame(height: Self.rowHeight)
         .disabled(state.ready != 1)
@@ -1004,62 +1045,160 @@ private struct DeckButtonStyle: ButtonStyle {
     }
 }
 
-/// A row that scrolls left on its own, round and round: the content twice, side by side, moved
-/// by one copy's width (`count` tiles of `step`) and started over. Faded at both ends.
-private struct EnemyTicker<Content: View>: View {
-    let count: Int
-    let step: CGFloat
-    let gap: CGFloat
-    @ViewBuilder let content: () -> Content
-
-    private static var speed: Double { 24 }      // points a second
+/// The enemies side by side: name and HP over a gauge each.
+private struct EnemyRow: View, Equatable {
+    let enemies: [CompanionSnapshot.Enemy]
+    /// The slots of those with an Enemy Skill to learn.
+    let teach: [Int]
+    let stacked: Bool
+    let tile: CGFloat, gap: CGFloat
 
     var body: some View {
-        let period = CGFloat(count) * step
-        // the space the header gives, with the wide strip laid in it from the left and cut to it
-        Color.clear.overlay(alignment: .leading) {
-            TimelineView(.periodic(from: .now, by: 1.0 / 30)) { ctx in
-                let off = CGFloat((ctx.date.timeIntervalSinceReferenceDate * Self.speed)
-                    .truncatingRemainder(dividingBy: Double(period)))
-                HStack(spacing: 0) {
-                    content().padding(.trailing, gap)   // one copy (period - gap wide), then the gap to the next
-                    content()
+        HStack(spacing: gap) {
+            ForEach(enemies, id: \.slot) { e in
+                let teaches = teach.contains(e.slot)
+                Looks { CompanionPanel.plainTile(e, teaches) } new: { CompanionPanel.plainTile(e, teaches) } top: {
+                    RemasterFoe(enemy: e, teaches: teaches, stacked: stacked)
                 }
-                .fixedSize()
-                .offset(x: -off)
+                .frame(width: tile)
             }
         }
-        .clipped()
-        .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.04),
-                                     .init(color: .black, location: 0.96), .init(color: .clear, location: 1)],
-                             startPoint: .leading, endPoint: .trailing))
+    }
+}
+
+/// More than two enemies: the row moves to the left like a ticker, one after the other without an end.
+/// The system moves it (Core Animation): moved by SwiftUI, the row was made anew for each step, thirty
+/// times a second. It is made again only when something in it changes.
+private struct EnemyTicker: View {
+    let row: EnemyRow
+
+    var body: some View {
+        // the space the header gives, with the wide strip laid in it from the left and cut to it
+        Belt(row: row)
+            .clipped()
+            .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.04),
+                                         .init(color: .black, location: 0.96), .init(color: .clear, location: 1)],
+                                 startPoint: .leading, endPoint: .trailing))
+    }
+
+    private struct Belt: UIViewRepresentable {
+        let row: EnemyRow
+        func makeUIView(context: Context) -> BeltView { BeltView() }
+        func updateUIView(_ v: BeltView, context: Context) {
+            v.show(row, refined: context.environment.refined, remastered: context.environment.remastered)
+        }
+    }
+
+    private final class BeltView: UIView {
+        /// Draws what is in it a second time, one row further on.
+        private final class Twice: UIView { override class var layerClass: AnyClass { CAReplicatorLayer.self } }
+        private let strip = Twice()
+        private let host = UIHostingController(rootView: AnyView(EmptyView()))
+        private var shown: (row: EnemyRow, refined: Bool, remastered: Bool)?
+        private var period: CGFloat = 0
+        private static let speed: CGFloat = 24      // points a second
+
+        override init(frame: CGRect) {
+            super.init(frame: frame)
+            isUserInteractionEnabled = false
+            clipsToBounds = true
+            host.view.backgroundColor = .clear
+            host.safeAreaRegions = []
+            strip.addSubview(host.view)
+            addSubview(strip)
+            (strip.layer as? CAReplicatorLayer)?.instanceCount = 2
+        }
+        required init?(coder: NSCoder) { fatalError() }
+
+        func show(_ row: EnemyRow, refined: Bool, remastered: Bool) {
+            if let s = shown, s == (row, refined, remastered) { return }
+            shown = (row, refined, remastered)
+            host.rootView = AnyView(row.foregroundStyle(.white).environment(\.refined, refined).environment(\.remastered, remastered))
+            let p = CGFloat(row.enemies.count) * (row.tile + row.gap)
+            if p != period { period = p; setNeedsLayout() }
+        }
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            // where the animation has it, it has no place of its own: bounds and centre, not frame
+            strip.bounds = CGRect(x: 0, y: 0, width: period, height: bounds.height)
+            strip.center = CGPoint(x: period / 2, y: bounds.midY)
+            host.view.frame = CGRect(x: 0, y: 0, width: max(0, period - (shown?.row.gap ?? 0)), height: bounds.height)
+            (strip.layer as? CAReplicatorLayer)?.instanceTransform = CATransform3DMakeTranslation(period, 0, 0)
+            run()
+        }
+        override func didMoveToWindow() { super.didMoveToWindow(); if window != nil { run() } }
+
+        private var running: CGFloat = 0
+        private func run() {
+            guard period > 0, window != nil else { return }
+            if running == period, strip.layer.animation(forKey: "run") != nil { return }
+            running = period
+            let a = CABasicAnimation(keyPath: "transform.translation.x")
+            a.fromValue = 0; a.toValue = -period
+            a.duration = Double(period / Self.speed); a.repeatCount = .infinity
+            a.timeOffset = CACurrentMediaTime().truncatingRemainder(dividingBy: a.duration)
+            a.isRemovedOnCompletion = false     // goes on after the app was away
+            a.preferredFrameRateRange = .panel
+            strip.layer.add(a, forKey: "run")
+        }
     }
 }
 
 /// The pulsing green fill and border on the party strip of the member whose menu is open.
-/// Holds steady when Reduce Motion is on.
+/// Holds steady when Reduce Motion is on. The system pulses it (Core Animation): as an animation
+/// of SwiftUI's, both gradients were drawn anew for each frame.
 struct ActiveTurnGlow: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var bright = false
-    private let green = Color(red: 0.3, green: 0.95, blue: 0.45)
+    var body: some View { Glow(pulses: !reduceMotion).allowsHitTesting(false).accessibilityHidden(true) }
 
-    var body: some View {
-        let level = reduceMotion ? 1 : (bright ? 1 : 0.3)
-        // full on the left, fading from the middle, gone by the right edge (where the others wait)
-        let fade = { (o: Double) in
-            LinearGradient(stops: [.init(color: green.opacity(o), location: 0),
-                                   .init(color: green.opacity(o), location: 0.5),
-                                   .init(color: green.opacity(0), location: 1)],
-                           startPoint: .leading, endPoint: .trailing)
-        }
-        RoundedRectangle(cornerRadius: 7)
-            .fill(fade(0.32 * level))
-            .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(fade(0.45 + 0.55 * level), lineWidth: 2.5))
-            .allowsHitTesting(false)
-            .onAppear {
-                guard !reduceMotion else { return }
-                withAnimation(.easeInOut(duration: 0.55).repeatForever(autoreverses: true)) { bright = true }
+    private struct Glow: UIViewRepresentable {
+        let pulses: Bool
+        func makeUIView(context: Context) -> GlowView { GlowView() }
+        func updateUIView(_ v: GlowView, context: Context) { v.pulses = pulses }
+    }
+
+    private final class GlowView: UIView {
+        private let fill = CAGradientLayer(), edge = CAGradientLayer(), line = CALayer()
+        var pulses = false { didSet { if pulses != oldValue { pulse() } } }
+
+        override init(frame: CGRect) {
+            super.init(frame: frame)
+            isUserInteractionEnabled = false
+            for (l, o) in [(fill, 0.32), (edge, 1.0)] {
+                // full on the left, fading from the middle, gone by the right edge (where the others wait)
+                l.colors = [o, o, 0].map { UIColor(red: 0.3, green: 0.95, blue: 0.45, alpha: $0).cgColor }
+                l.locations = [0, 0.5, 1]
+                l.startPoint = CGPoint(x: 0, y: 0.5); l.endPoint = CGPoint(x: 1, y: 0.5)
+                layer.addSublayer(l)
             }
+            for l in [fill, line] { l.cornerRadius = 7; l.cornerCurve = .continuous }
+            line.borderWidth = 2.5; line.borderColor = UIColor.black.cgColor
+            edge.mask = line
+        }
+        required init?(coder: NSCoder) { fatalError() }
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            CATransaction.begin(); CATransaction.setDisableActions(true)
+            for l in [fill, edge, line] { l.frame = bounds }
+            CATransaction.commit()
+        }
+        override func didMoveToWindow() { super.didMoveToWindow(); if window != nil { pulse() } }     // off screen the animations end
+
+        private func pulse() {
+            for (l, low) in [(fill, 0.3), (edge, 0.615)] {
+                l.removeAnimation(forKey: "pulse")
+                guard pulses, window != nil else { continue }
+                let a = CABasicAnimation(keyPath: "opacity")
+                a.fromValue = low; a.toValue = 1
+                a.duration = 0.55; a.autoreverses = true; a.repeatCount = .infinity
+                a.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+                a.isRemovedOnCompletion = false     // goes on after the app was away
+                a.preferredFrameRateRange = .panel
+                l.add(a, forKey: "pulse")
+            }
+        }
     }
 }
 

@@ -4,6 +4,11 @@ import SwiftUI
 struct LauncherRootView: View {
     @StateObject private var model = AppModel()
     @AppStorage(LauncherAppearance.key) private var appearance = LauncherAppearance.system
+    /// The page open over the home screen, if any.
+    @State private var path: [HomePage] = []
+
+    /// The home and welcome screens are night, as their art is, whatever Appearance says.
+    private var night: Bool { model.route == .home ? path.isEmpty : model.showsWelcome }
 
     var body: some View {
         Group {
@@ -17,20 +22,20 @@ struct LauncherRootView: View {
                         .transition(.opacity)
                 }
             case .home:
-                LauncherHomeView(model: model)
+                LauncherHomeView(model: model, path: $path)
                     .transition(.opacity)
             }
         }
         .animation(.default, value: model.route)
-        .preferredColorScheme(appearance.colorScheme)
+        .preferredColorScheme(night ? .dark : appearance.colorScheme)
         // at every start, whichever screen it opens on: a player stuck in Game setup never gets
         // to the main menu, and needs the logs most
         .onAppear { LogBundle.refreshFolder() }
     }
 }
 
-/// Settings › Display › Appearance: the launcher light, dark, or as the system is (the game is drawn
-/// on black either way).
+/// Settings › Display › Appearance: the launcher's pages light, dark, or as the system is (the home
+/// screen, as the game, is dark either way).
 enum LauncherAppearance: String, CaseIterable, Identifiable {
     case system, light, dark
     static let key = "ff7.appearance"
@@ -53,6 +58,8 @@ enum LauncherAppearance: String, CaseIterable, Identifiable {
 
 struct LauncherHomeView: View {
     @ObservedObject var model: AppModel
+    @Binding var path: [HomePage]
+    @State private var info = HomeInfo()
     @ObservedObject private var cloud: SteamCloudSaves
     /// The last session ended in a crash and we haven't offered its logs yet.
     @State private var crashOffer = false
@@ -65,98 +72,54 @@ struct LauncherHomeView: View {
     @State private var whatsNew: WhatsNewItem?
     @AppStorage("ff7.crashOffered") private var crashOffered = ""
     @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
     @ObservedObject private var update = BuilderUpdate.shared
 
-    init(model: AppModel) {
+    init(model: AppModel, path: Binding<[HomePage]>) {
         self.model = model
+        _path = path
         cloud = model.cloud
     }
 
+    /// A newer FF7Recomp is out. The app that builds the game on the device: SideStore installs it
+    /// over this one; with any other store (FlareStore, …), the choices. Else the Builder's release.
+    private func installUpdate() {
+        #if FF7_ONDEVICE_BUILDER
+        openURL(update.installLink) { accepted in
+            if !accepted { updateSheet = true }
+        }
+        #else
+        openURL(update.page)
+        #endif
+    }
+
     var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    HomeHero(art: model.homeArt, canPlay: model.canPlay && !model.syncingSaves) { model.play() }
-                        .listRowInsets(EdgeInsets())
-                    if model.syncingSaves {
-                        HStack { ProgressView(); Text(model.cloud.active ? "Syncing your saves…" : "Getting your RetroAchievements…").foregroundStyle(.secondary) }
-                    }
-                }
-
-                Section {
-                    Button {
-                        model.showSetup()
-                    } label: {
-                        Label("Game files", systemImage: "externaldrive")
-                    }
-
-                    NavigationLink {
-                        ModsView(library: model.modLibrary, gameLanguage: nil)
-                    } label: {
-                        Label("Mods", systemImage: model.modsUnlocked ? "puzzlepiece.extension" : "lock.fill")
-                    }
-                    .disabled(!model.modsUnlocked)
-
-                    NavigationLink {
-                        SettingsView(model: model)
-                    } label: {
-                        Label("Settings", systemImage: "gearshape")
-                    }
-
-                    #if FF7_ONDEVICE_BUILDER
-                    // a newer FF7Recomp is out: SideStore installs it over this one
-                    if let version = update.available {
-                        Button {
-                            // SideStore installs it; any other store (FlareStore, …): the choices
-                            openURL(update.installLink) { accepted in
-                                if !accepted { updateSheet = true }
-                            }
-                        } label: {
-                            Label {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text("Update Available - v\(version)")
-                                        .foregroundStyle(.primary)
-                                    Text(update.ipa == nil
-                                         ? "Tap to see what's new on GitHub."
-                                         : "Tap to install it. Your game files, saves and mods stay.")
-                                        .font(.footnote)
-                                        .foregroundStyle(.secondary)
-                                }
-                            } icon: {
-                                Image(systemName: "arrow.down.circle.fill").foregroundStyle(.green)
-                            }
-                        }
-                    }
-                    #else
-                    // a newer Builder is out on GitHub: a tap opens its release
-                    if let version = update.available {
-                        Button {
-                            openURL(update.page)
-                        } label: {
-                            Label {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text("Builder Update Available - v\(version)")
-                                        .foregroundStyle(.primary)
-                                    Text("Build FF7Recomp again with the new Builder to get it.")
-                                        .font(.footnote)
-                                        .foregroundStyle(.secondary)
-                                }
-                            } icon: {
-                                Image(systemName: "arrow.down.circle.fill").foregroundStyle(.green)
-                            }
-                        }
-                    }
-                    #endif
-                } footer: {
-                    if !model.modsUnlocked {
-                        Text("Mods unlock once the game files are confirmed.")
-                    }
-                }
-            }
+        NavigationStack(path: $path) {
+            HomeScreen(model: model, info: info, update: update, installUpdate: installUpdate)
             .navigationTitle("FF7Recomp")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: HomePage.self) { page in
+                switch page {
+                case .mods: ModsView(library: model.modLibrary, gameLanguage: nil)
+                case .achievements: AchievementsSettingsView(model: model)
+                case .saves: SavesSettingsView(model: model)
+                case .guide: UserGuideView()
+                case .settings: SettingsView(model: model)
+                case .game: GameHostView(gameDir: model.paths.game.path)
+                }
+            }
+            // the game is a page of the path as well: a path and an isPresented destination side by
+            // side can lose the one or the other
+            .onChange(of: model.playing, initial: true) {
+                if model.playing { if path.last != .game { path = [.game] } } else { path.removeAll { $0 == .game } }
+            }
+            .onChange(of: path) { if model.playing, !path.contains(.game) { model.playing = false } }
             .task { await update.check() }
+            // again when a page closes (mods, saves), a sync has brought saves, or the app comes back
+            .task(id: [path.isEmpty, cloud.busy, scenePhase == .active, model.playing]) {
+                if path.isEmpty, !model.playing { await info.refresh(model.paths) }
+            }
             #if FF7_ONDEVICE_BUILDER
             .sheet(isPresented: $updateSheet) { AppUpdateSheet(update: update) }
             #endif
@@ -196,9 +159,6 @@ struct LauncherHomeView: View {
             .sheet(isPresented: $crashReport) { ReportView(afterCrash: true) }
             .sheet(item: $crashZip) { url in
                 ShareSheet(items: [url]).ignoresSafeArea()
-            }
-            .navigationDestination(isPresented: $model.playing) {
-                GameHostView(gameDir: model.paths.game.path)
             }
         }
     }

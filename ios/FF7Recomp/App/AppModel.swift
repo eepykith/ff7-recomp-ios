@@ -330,6 +330,9 @@ final class AppModel: ObservableObject {
         play()
     }
 
+    /// Continue on the home screen, which says where that is.
+    func continueWhereLeft() { answerResume(ResumeState.info(paths) != nil) }
+
     private func startGame() {
         CloudSync.gameStarted.set()   // a sync still running from here on leaves the saves alone
         // the play view covers the logos, title and save it passes through on the way (ResumeCover)
@@ -381,6 +384,15 @@ enum FrameRate: Int, CaseIterable, Identifiable {
         case .battle30: return "30 FPS battles"
         case .all60: return "60 FPS"
         case .field120: return "120 FPS (experimental)"
+        }
+    }
+    /// In a few words, for the home screen.
+    var short: String {
+        switch self {
+        case .original, .originalFixed: return "Original"
+        case .battle30: return "30 FPS battles"
+        case .all60, .all60Battle30: return "60 FPS"
+        case .field120: return "120 FPS"
         }
     }
     var detail: String {

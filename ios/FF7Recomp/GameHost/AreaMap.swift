@@ -195,6 +195,7 @@ struct PanelAreaMap: View {
     let state: CompanionSnapshot
     private let model = AreaMapModel.shared
     @AppStorage(WorldPlaces.storyKey) private var storyOn = true
+    @Environment(\.remastered) private var remastered
 
     private static let gold = Color(red: 0.96, green: 0.78, blue: 0.29)
     private static let ink = Color(red: 0.06, green: 0.09, blue: 0.19)
@@ -205,6 +206,7 @@ struct PanelAreaMap: View {
             TimelineView(.animation) { tl in
                 Canvas { ctx, size in draw(&ctx, size, tl.date) }
             }
+            .modifier(RemasterMapFrame(ground: true))
             key
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -281,7 +283,7 @@ struct PanelAreaMap: View {
             while gx < v.maxX { grid.addRect(CGRect(x: gx, y: v.minY, width: 1, height: v.height)); gx += step }
             var gy = oz + (floor((v.minY - oz) / step)) * step
             while gy < v.maxY { grid.addRect(CGRect(x: v.minX, y: gy, width: v.width, height: 1)); gy += step }
-            c.fill(grid, with: .color(.white.opacity(0.06)))
+            c.fill(grid, with: .color(remastered ? Remaster.label.opacity(0.1) : .white.opacity(0.06)))
         }
         // floor and walls
         let t = CGAffineTransform(translationX: ox, y: oz).scaledBy(x: sc, y: -sc)
@@ -292,6 +294,16 @@ struct PanelAreaMap: View {
                 guard mine == (pass == 1) else { continue }
                 let lk: CGFloat = mine ? 1 : 0.38
                 let floorPath = m.floors[g].applying(t)
+                if remastered {
+                    // a drawing in light: the floor glows from its middle, its edges brightest
+                    c.fill(floorPath, with: .radialGradient(Gradient(colors: [Remaster.rgb(0x3FA6E8).opacity(0.62 * fade * lk), Remaster.rgb(0x1D4FA8).opacity(0.5 * fade * lk)]),
+                                                            center: m.playerSeen && mine ? pt(m.player.x, m.player.y) : CGPoint(x: v.midX, y: v.midY), startRadius: 0, endRadius: max(v.width, v.height) * 0.55))
+                    c.stroke(floorPath, with: .color(Remaster.label.opacity(0.1 * fade * lk)), lineWidth: 0.5)
+                    let walls = m.wallsOf[g].applying(t)
+                    if mine { c.stroke(walls, with: .color(Remaster.label.opacity(0.2 * fade)), style: StrokeStyle(lineWidth: 9 * u, lineCap: .round, lineJoin: .round)) }
+                    c.stroke(walls, with: .color(Remaster.rgb(0xD8F6FF).opacity(0.95 * fade * (mine ? 1 : 0.35))), style: StrokeStyle(lineWidth: (mine ? 3 : 2) * u, lineCap: .round, lineJoin: .round))
+                    continue
+                }
                 c.fill(floorPath, with: .color(Color(red: 70 / 255 * lk, green: 120 / 255 * lk, blue: 220 / 255 * lk).opacity(0.47 * fade * (mine ? 1 : 0.7))))
                 c.stroke(floorPath, with: .color(Color(red: 160 / 255, green: 200 / 255, blue: 1).opacity(0.16 * fade * lk)), lineWidth: 0.5)
                 c.stroke(m.wallsOf[g].applying(t), with: .color(Color(red: 220 / 255, green: 220 / 255, blue: 240 / 255).opacity(0.9 * fade * (mine ? 1 : 0.35))),

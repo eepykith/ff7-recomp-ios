@@ -133,7 +133,7 @@ enum LogBundle {
             if ["user", "account", "token", "name", "login", "password"].contains(where: low.contains) { continue }
             switch v {
             case let n as NSNumber: out.append((String(k.dropFirst(k.hasPrefix("ff7.") ? 4 : 0)), n.stringValue))
-            case let t as String where t.count <= 40: out.append((String(k.dropFirst(k.hasPrefix("ff7.") ? 4 : 0)), t))
+            case let t as String where t.count <= 40 || k == ScreenParts.key: out.append((String(k.dropFirst(k.hasPrefix("ff7.") ? 4 : 0)), t))
             default: continue
             }
         }

@@ -133,7 +133,7 @@ struct DisplaySettingsView: View {
             } header: {
                 Text("Appearance")
             } footer: {
-                Text("System follows your \(Device.name)'s light or dark setting. It changes FF7Recomp's own pages, not the game.")
+                Text("System follows your \(Device.name)'s light or dark setting. It changes FF7Recomp's own pages. The main page is always dark, and the game stays as it is.")
             }
         }
         .navigationTitle("Display")
@@ -144,10 +144,10 @@ struct DisplaySettingsView: View {
 struct StatusPanelSettingsView: View {
     @AppStorage(GameOptions.Key.sideBySide) private var sideBySide = false
     @AppStorage(GameOptions.Key.swapSides) private var swapSides = false
-    @AppStorage(PanelLook.key) private var panelStyle = PanelLook.classic
+    @AppStorage(PanelLook.key) private var panelStyle = PanelLook.standard
     @AppStorage(PanelLook.rollingKey) private var panelRolling = true
     @AppStorage(PanelLook.tapsKey) private var panelTaps = true
-    @AppStorage(GameOptions.Key.panelMinimal) private var panelMinimal = false
+    @AppStorage(PanelLook.motionKey) private var panelMotion = true
     @AppStorage(BattleMenuView.handKey) private var battleHand = true
     @AppStorage(Missables.enabledKey) private var missables = true
     @AppStorage(EnemySkills.alertsKey) private var eskillAlerts = true
@@ -174,14 +174,20 @@ struct StatusPanelSettingsView: View {
                 Picker(selection: $panelStyle) {
                     ForEach(PanelLook.allCases) { Text($0.label).tag($0) }
                 } label: {
-                    info("Panel style", "How the status panel, the battle tray and the side tray look. Classic: the game's own blue windows. Refined: flat dark surfaces, larger numbers, symbols on the buttons and portraits on the party's cards. Everything is in the same place in both.")
+                    info("Panel style", "How the status panel, the battle tray and the side tray look. Classic: the game's own blue windows. Refined: flat dark surfaces, larger numbers, symbols on the buttons and portraits on the party's cards. Remastered: the game's windows as a new version of it would have them, with metal frames, lit portraits, each command in its own color, and the glove. Everything is in the same place in all three.")
                 }
-                if panelStyle == .refined {
+                if panelStyle != .classic {
                     // under Panel style, set in to show they belong to it
                     Toggle(isOn: $panelRolling) {
                         info("Rolling numbers", "HP and MP roll to their new figure when they change. Off when Reduce Motion is on in iOS Settings.")
                     }
                     .padding(.leading, 20)
+                    if panelStyle == .remastered {
+                        Toggle(isOn: $panelMotion) {
+                            info("Moving light", "Light passes over the window of whoever's turn it is, a full Limit runs through the colors, and the glove moves. Off when Reduce Motion or Low Power Mode is on.")
+                        }
+                        .padding(.leading, 20)
+                    }
                     if Device.name != "iPad" {
                         Toggle(isOn: $panelTaps) {
                             info("Feel the buttons", "A light tap you can feel when you press a button on the panel or the trays.")
@@ -194,9 +200,7 @@ struct StatusPanelSettingsView: View {
             }
 
             Section {
-                Toggle(isOn: $panelMinimal) {
-                    info("Minimal battle windows", "In battle, the game's own windows are left off the picture, since the panel shows the commands: you see the whole battle, with only the enemies' names and HP and the party's HP, MP, ATB and barriers small over it. They come back for anything the panel can't show, such as slot reels, and while another tab or the guide is open.")
-                }
+                NavigationLink { GameScreenSettingsView() } label: { Text("What shows over the game") }
                 Toggle(isOn: $battleHand) {
                     info("Hand cursor in battle commands", "In battle, the Auto tab shows the commands on each turn, and the game's cursor is a gold outline there. With this on, the hand points at it too.")
                 }
@@ -226,8 +230,6 @@ struct StatusPanelSettingsView: View {
 struct SingleScreenSettingsView: View {
     @AppStorage(GameOptions.Key.battleTray) private var battleTray = true
     @AppStorage(GameOptions.Key.battleMinimal) private var battleMinimal = false
-    @AppStorage(GameOptions.Key.battleHud) private var battleHud = true
-    @AppStorage(GameOptions.Key.battleHudAlways) private var battleHudAlways = false
     @AppStorage(GameOptions.Key.sideTray) private var sideTray = true
     @AppStorage(GameOptions.Key.sideTrayRight) private var sideTrayRight = false
 
@@ -247,17 +249,9 @@ struct SingleScreenSettingsView: View {
             }
 
             Section {
-                Toggle(isOn: $battleHud) {
-                    info("Enemy HP", "With the battle tray up, each enemy's name and HP bar over the battle in the top-left corner (\"Grunt A\", \"Grunt B\" for twins). The one you're targeting turns gold.")
-                }
-                .disabled(!battleTray && !battleHudAlways)
-                if battleHud {
-                    // under Enemy HP, set in to show it belongs to it
-                    Toggle(isOn: $battleHudAlways) {
-                        info("Always show", "Enemy HP stays up for the whole battle, not only while the battle tray is up: between turns, with the tray put away, with a controller, and with the battle tray off.")
-                    }
-                    .padding(.leading, 20)
-                }
+                NavigationLink { GameScreenWayView(way: .single) } label: { Text("What shows over the game") }
+            } footer: {
+                Text("Enemy names and HP, the party's information, and more.")
             }
 
             Section {
@@ -381,7 +375,7 @@ struct SavesSettingsView: View {
         Form {
             Section {
                 Toggle(isOn: $resumeState) {
-                    info("Pick up where you left off", "When FF7Recomp leaves the screen (Home, the app switcher, locking the \(Device.name)), the game makes a save state. If iOS closes the app while it's away, Play offers to continue from there. Quitting from the game's ✕ deletes it.")
+                    info("Pick up where you left off", "When FF7Recomp leaves the screen (Home, the app switcher, locking the \(Device.name)), the game makes a save state. If iOS closes the app while it's away, the main page shows where you were, with Continue. Quitting from the game's ✕ deletes it.")
                 }
             }
 
@@ -488,12 +482,18 @@ struct UpdatesSettingsView: View {
 #endif
 
 /// A setting's name with its ⓘ: tap it for what the setting does.
-private func info(_ title: String, _ text: String) -> some View {
-    HStack(spacing: 6) {
-        Text(title)
-        InfoButton(title: title, text: text)
+struct SettingInfo: View {
+    let title: String, text: String
+    init(_ title: String, _ text: String) { self.title = title; self.text = text }
+    var body: some View {
+        HStack(spacing: 6) {
+            Text(title)
+            InfoButton(title: title, text: text)
+        }
     }
 }
+
+private func info(_ title: String, _ text: String) -> some View { SettingInfo(title, text) }
 
 private func volume(_ name: String, _ value: Binding<Int>, upTo top: Int) -> some View {
     LabeledContent(name) {

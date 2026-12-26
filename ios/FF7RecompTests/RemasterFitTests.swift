@@ -1,0 +1,71 @@
+import CoreGraphics
+import XCTest
+@testable import FF7Recomp
+
+/// Remastered: where the portraits go in their frames, and how the bottom row is shared out.
+@MainActor final class RemasterFitTests: XCTestCase {
+    private let picture = CGSize(width: 84, height: 96)
+
+    /// The frames in use: party cards, the turn card, small battle cards, the main page, a circle.
+    private let frames = [CGSize(width: 83, height: 83), CGSize(width: 70, height: 86), CGSize(width: 27, height: 34),
+                          CGSize(width: 36, height: 44), CGSize(width: 97, height: 71), CGSize(width: 30, height: 30), CGSize(width: 55, height: 90)]
+
+    func testAFaceAlwaysCoversItsFrame() {
+        for id in -1...9 { for f in frames { for zoom in [1.0, 1.06, 1.14] as [CGFloat] {
+            let r = FacePlace.rect(id, picture: picture, frame: f, lean: f.height * 0.2, zoom: zoom)
+            XCTAssertLessThanOrEqual(r.minX, 0.001); XCTAssertLessThanOrEqual(r.minY, 0.001)
+            XCTAssertGreaterThanOrEqual(r.maxX, f.width - 0.001); XCTAssertGreaterThanOrEqual(r.maxY, f.height - 0.001)
+            XCTAssertEqual(r.width / r.height, picture.width / picture.height, accuracy: 0.001)
+        } } }
+    }
+
+    func testAFaceIsInTheMiddleOfWhatTheSlantLeaves() {
+        let f = CGSize(width: 83, height: 83), lean = f.height * 0.2, middle = (f.width - lean / 2) / 2
+        for (id, m) in FacePlace.middles.enumerated() {
+            let r = FacePlace.rect(id, picture: picture, frame: f, lean: lean, zoom: 1.14)
+            // in the middle, or with the picture's edge at the frame's: as near as it goes
+            let x = r.minX + r.width * m.x
+            if x > middle + 0.5 { XCTAssertEqual(r.maxX, f.width, accuracy: 0.01, "\(id) across") }
+            if x < middle - 0.5 { XCTAssertEqual(r.minX, 0, accuracy: 0.01, "\(id) across") }
+            XCTAssertEqual(x, middle, accuracy: f.width * 0.15, "\(id) across")
+            XCTAssertEqual(r.minY + r.height * m.y, f.height / 2, accuracy: f.height * 0.04, "\(id) down")
+        }
+    }
+
+    /// The turn card at 218 pt: across it is covered, below the face it may end.
+    func testATallNarrowFrameShowsAWholeFace() {
+        for id in 0...8 {
+            let r = FacePlace.rect(id, picture: picture, frame: CGSize(width: 27, height: 72), lean: 14, zoom: 1.14)
+            XCTAssertLessThanOrEqual(r.minX, 0.001); XCTAssertGreaterThanOrEqual(r.maxX, 26.999)
+            XCTAssertEqual(r.minY, 0); XCTAssertEqual(r.width, 27 * 1.5, accuracy: 0.01); XCTAssertGreaterThan(r.maxY, 72 * 0.6)
+        }
+    }
+
+    func testEveryCharacterHasAMiddle() { XCTAssertEqual(FacePlace.middles.count, Portraits.files.count) }
+
+    func testEqualKeysWhereTheWordsFit() {
+        for w in [330, 384, 640] as [CGFloat] { XCTAssertNil(RemasterDeckFit(w), "\(w)") }
+        XCTAssertNil(RemasterDeckFit(0))
+    }
+
+    func testANarrowRowIsSharedOutByTheWords() throws {
+        for w in [218, 240, 270] as [CGFloat] {     // 218: the closed iPhone Duo, side by side
+            let fit = try XCTUnwrap(RemasterDeckFit(w), "\(w)")
+            XCTAssertEqual(fit.widths.count, 7)
+            XCTAssertEqual(fit.widths.reduce(0, +), w, accuracy: 0.5)
+            XCTAssertGreaterThanOrEqual(fit.widths.min() ?? 0, min(28, w / 7) - 0.01)
+            XCTAssertGreaterThan(fit.size, 6.5)
+            for (name, width) in zip(RemasterDeckFit.names, fit.widths) {
+                XCTAssertLessThanOrEqual(WordWidth.of(name, fit.size, .semibold), width - 2, "\(name) at \(w)")
+            }
+        }
+    }
+
+    func testNarrowTilesStackTheEnemysNameAndHP() {
+        var e = CompanionSnapshot.Enemy(); e.name = "Custom Sweeper"; e.hp = 300; e.mhp = 300
+        XCTAssertTrue(RemasterFoe.stacks([e], width: 90))
+        XCTAssertFalse(RemasterFoe.stacks([e], width: 170))
+        var hurt = e; hurt.hp = 7
+        XCTAssertEqual(RemasterFoe.stacks([hurt], width: 120), RemasterFoe.stacks([e], width: 120))     // no change with a hit
+    }
+}

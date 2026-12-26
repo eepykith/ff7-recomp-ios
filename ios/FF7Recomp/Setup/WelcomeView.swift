@@ -5,71 +5,139 @@ import SwiftUI
 /// with Play.
 struct WelcomeView: View {
     @ObservedObject var model: AppModel
+    @Environment(\.dynamicTypeSize) private var type
 
     var body: some View {
-        GeometryReader { screen in
-            let statusBar = screen.safeAreaInsets.top
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    HomeHero(art: model.homeArt, canPlay: model.canPlay, play: nil, titleOpacity: titleOpacity)
-                        // the title sits about 175 pt down the art: it fades out before it
-                        // reaches the clock, as a large title does
-                        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .scrollView).minY } action: { top in
-                            let clearance = top + 175 - statusBar   // the title's top below the status bar
-                            titleOpacity = min(max((clearance - 8) / 40, 0), 1)
-                        }
-
-                    VStack(alignment: .leading, spacing: 18) {
-                        Text("Your FINAL FANTASY VII is ready")
-                            .font(.title2.bold())
-                            .padding(.top, 20)
-
-                        point("checkmark.seal.fill", .green, "Built from your own Steam copy",
-                              "The game program and its data in English, French, German and Spanish are checked and in this app.")
-                        point("gamecontroller.fill", .accentColor, "Play with touch or a controller",
-                              "The on-screen pad and a connected controller work together. Move and resize the pad in Settings › Controls › Size and layout.")
-                        point("puzzlepiece.extension.fill", .purple, "Mods are unlocked",
-                              "Mods › Get Mods downloads 7th Heaven mods; your own .iro files go in the Files app › FF7Recomp › Mods.")
-                        point("trophy.fill", Color(red: 0.85, green: 0.65, blue: 0.15), "Steam achievements, if you like",
-                              "Settings › Achievements › Sign In to Steam…; your achievements then unlock on Steam.")
-                        point("folder.fill", .orange, "Your saves are yours",
-                              "Saves, save states and mods are in the Files app › On My \(Device.name) › FF7Recomp, ready to back up.")
-
-                        Button {
-                            model.play()
-                        } label: {
-                            Label("Play", systemImage: "play.fill")
-                                .font(.headline)
-                                .foregroundStyle(.white)
-                                .frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .tint(Color(red: 0.2, green: 0.62, blue: 0.45))
-                        .controlSize(.large)
-                        .disabled(!model.canPlay)
-                        .padding(.top, 6)
-
-                        Button("Go to the Home Screen") { model.continueToLauncher() }
-                            .frame(maxWidth: .infinity)
-
-                        Text("You need your own Steam copy of FINAL FANTASY VII. This app ships no game files and is not affiliated with Square Enix.")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                            .padding(.bottom, 24)
-                    }
-                    .padding(.horizontal, 20)
-                    .frame(maxWidth: 640, alignment: .leading)
-                    .frame(maxWidth: .infinity)
-                }
-            }
-            .ignoresSafeArea(edges: .top)
+        GeometryReader { geo in
+            let safe = geo.safeAreaInsets
+            let form = HomeForm(size: CGSize(width: geo.size.width + safe.leading + safe.trailing, height: geo.size.height + safe.top + safe.bottom), safe: safe)
+            if form.wide, !type.isAccessibilitySize { twoColumns(form) } else { oneColumn(form) }
         }
-        .background(Color(.systemGroupedBackground))
+        .background { HomeGround(colors: Remaster.gameColors) }
+        .environment(\.colorScheme, .dark)
     }
 
-    @State private var titleOpacity = 1.0
+    /// The points scroll; Play stays in sight under them.
+    private func oneColumn(_ form: HomeForm) -> some View {
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    WelcomeTitle()
+                    WelcomePoints()
+                    WelcomeNote()
+                }
+                .frame(width: form.columnWidth)
+                .padding(.top, form.contentTop)
+                .padding(.bottom, 22)
+                .frame(maxWidth: .infinity)
+                .background(alignment: .top) {
+                    HomeArtView(art: model.homeArt, width: form.artWidth, fades: form.artWidth < form.size.width ? .horizontal : []).padding(.top, form.artTop)
+                }
+            }
+            .scrollIndicators(.hidden)
+            .mask { WelcomeFade(top: 0) }
+            .ignoresSafeArea(edges: .top)
+            .overlay(alignment: .top) {
+                LinearGradient(colors: [.black.opacity(0.85), .clear], startPoint: .top, endPoint: .bottom)
+                    .frame(height: form.safe.top).ignoresSafeArea(edges: .top).allowsHitTesting(false)
+            }
+            WelcomeKeys(model: model)
+                .frame(width: form.columnWidth)
+                .padding(.top, 4).padding(.bottom, form.safe.bottom > 0 ? 0 : 8)
+        }
+    }
 
-    private func point(_ symbol: String, _ tint: Color, _ title: String, _ detail: String) -> some View {
-        FeatureRow(symbol: symbol, tint: tint, title: title, detail: detail)
+    private func twoColumns(_ form: HomeForm) -> some View {
+        HStack(alignment: .bottom, spacing: form.margin) {
+            VStack(spacing: form.low ? 6 : 14) {
+                HomeLogoSpace(art: model.homeArt)
+                WelcomeTitle().multilineTextAlignment(.center).lineLimit(1).minimumScaleFactor(0.75)
+                WelcomeKeys(model: model)
+            }
+            .padding(.bottom, form.low ? 0 : 12)
+            GeometryReader { g in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 14) {
+                        WelcomePoints()
+                        WelcomeNote()
+                    }
+                    .padding(.vertical, 14)
+                    .frame(minHeight: g.size.height)
+                }
+                .scrollIndicators(.hidden)
+                .scrollBounceBehavior(.basedOnSize)
+                .mask { WelcomeFade(top: 14) }
+            }
+        }
+        .padding(.horizontal, form.margin)
+        .frame(maxWidth: 1120)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+/// What scrolls goes out softly at its ends.
+private struct WelcomeFade: View {
+    let top: CGFloat
+    var body: some View {
+        VStack(spacing: 0) {
+            LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: top)
+            Color.black
+            LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 18)
+        }
+    }
+}
+
+private struct WelcomeTitle: View {
+    var body: some View {
+        Text("Your FINAL FANTASY VII is ready")
+            .font(.title2.bold()).foregroundStyle(.white)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+private struct WelcomeKeys: View {
+    @ObservedObject var model: AppModel
+    var body: some View {
+        VStack(spacing: 2) {
+            HomePlayKey(title: "Play") { model.play() }
+                .disabled(!model.canPlay)
+            Button { model.continueToLauncher() } label: {
+                Text("Go to the Home Screen")
+                    .font(.headline).foregroundStyle(Remaster.soft)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(HomePress())
+        }
+    }
+}
+
+private struct WelcomeNote: View {
+    var body: some View {
+        Text("You need your own Steam copy of FINAL FANTASY VII. This app ships no game files and is not affiliated with Square Enix.")
+            .font(.footnote).foregroundStyle(Remaster.soft)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// What is ready, and where things are.
+private struct WelcomePoints: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            FeatureRow(symbol: "checkmark.seal.fill", tint: Remaster.turn, title: "Built from your own Steam copy",
+                       detail: "The game program and its data in English, French, German and Spanish are checked and in this app.", soft: Remaster.soft)
+            FeatureRow(symbol: "gamecontroller.fill", tint: Remaster.label, title: "Play with touch or a controller",
+                       detail: "The on-screen pad and a connected controller work together. Move and resize the pad in Settings › Controls › Size and layout.", soft: Remaster.soft)
+            FeatureRow(symbol: "puzzlepiece.extension.fill", tint: Remaster.rgb(0xC3A8FF), title: "Mods are unlocked",
+                       detail: "Mods › Get Mods downloads 7th Heaven mods; your own .iro files go in the Files app › FF7Recomp › Mods.", soft: Remaster.soft)
+            FeatureRow(symbol: "trophy.fill", tint: Remaster.gold, title: "Steam achievements, if you like",
+                       detail: "Settings › Achievements › Sign In to Steam…; your achievements then unlock on Steam.", soft: Remaster.soft)
+            FeatureRow(symbol: "folder.fill", tint: Remaster.rgb(0xFFB070), title: "Your saves are yours",
+                       detail: "Saves, save states and mods are in the Files app › On My \(Device.name) › FF7Recomp, ready to back up.", soft: Remaster.soft)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background { RemasterGround(corner: 18).shadow(color: .black.opacity(0.5), radius: 14, y: 6) }
     }
 }

@@ -3,34 +3,77 @@ import UIKit
 
 /// Settings › Status panel › Panel style: how the status panel, the battle tray and the side tray
 /// look. Classic is FF7's own blue windows with a light border; Refined has flat navy surfaces, one
-/// set of colours, corners and text sizes, and symbols on the buttons. What is shown, where it is
-/// and what a tap does are the same in both.
+/// set of colours, corners and text sizes, and symbols on the buttons; Remastered (RemasterLook.swift)
+/// is the game's menu drawn anew: its windows in the player's own window colours, with metal frames,
+/// big portraits, gauges and light. What is shown, where it is and what a tap does are the same in all.
 enum PanelLook: String, CaseIterable, Identifiable {
-    case classic, refined
+    case classic, refined, remastered
     static let key = "ff7.panelStyle"
-    /// With Refined: HP and MP roll to their new figure, and a light tap is felt on the buttons.
+    /// Until the player picks one.
+    static let standard = PanelLook.remastered
+    /// With Refined and Remastered: HP and MP roll to their new figure, and a light tap is felt on
+    /// the buttons.
     static let rollingKey = "ff7.panelRolling"
     static let tapsKey = "ff7.panelTaps"
+    /// With Remastered: light moves over a full Limit, whose turn it is and the cursor's hand.
+    static let motionKey = "ff7.panelMotion"
     var id: String { rawValue }
-    var label: String { self == .classic ? "Classic" : "Refined" }
+    var label: String {
+        switch self {
+        case .classic: "Classic"
+        case .refined: "Refined"
+        case .remastered: "Remastered"
+        }
+    }
 }
 
 private struct RefinedKey: EnvironmentKey { static let defaultValue = false }
+private struct RemasteredKey: EnvironmentKey { static let defaultValue = false }
 
 extension EnvironmentValues {
-    /// Panel style is Refined (GameHostView sets it for everything inside).
+    /// Panel style is Refined, or Remastered, which starts from it (panelLook sets it for everything inside).
     var refined: Bool {
         get { self[RefinedKey.self] }
         set { self[RefinedKey.self] = newValue }
     }
+    /// Panel style is Remastered.
+    var remastered: Bool {
+        get { self[RemasteredKey.self] }
+        set { self[RemasteredKey.self] = newValue }
+    }
 }
 
-/// The same piece in both styles; only the chosen one is made.
-struct Looks<Classic: View, New: View>: View {
+extension View {
+    /// Everything inside in this panel style, its windows in the game's window colours (RemasterLook.swift).
+    func panelLook(_ look: PanelLook, windowColors: [UInt32] = []) -> some View {
+        environment(\.refined, look != .classic)
+            .environment(\.remastered, look == .remastered)
+            .environment(\.windowColors, look == .remastered && windowColors.count == 4 ? windowColors : Remaster.gameColors)
+    }
+}
+
+/// The same piece in each style; only the chosen one is made. Without a piece of its own Remastered
+/// has Refined's.
+struct Looks<Classic: View, New: View, Top: View>: View {
     @Environment(\.refined) private var refined
-    @ViewBuilder let classic: () -> Classic
-    @ViewBuilder let new: () -> New
-    var body: some View { if refined { new() } else { classic() } }
+    @Environment(\.remastered) private var remastered
+    private let classic: () -> Classic
+    private let new: () -> New
+    private let top: (() -> Top)?
+
+    init(@ViewBuilder classic: @escaping () -> Classic, @ViewBuilder new: @escaping () -> New, @ViewBuilder top: @escaping () -> Top) {
+        self.classic = classic; self.new = new; self.top = top
+    }
+
+    var body: some View {
+        if !refined { classic() } else if remastered, let top { top() } else { new() }
+    }
+}
+
+extension Looks where Top == EmptyView {
+    init(@ViewBuilder classic: @escaping () -> Classic, @ViewBuilder new: @escaping () -> New) {
+        self.classic = classic; self.new = new; top = nil
+    }
 }
 
 /// Refined's colours and corners. Gold is kept for the ATB, the cursor and what is switched on or
@@ -79,13 +122,13 @@ enum Refined {
     }
 }
 
-/// A light tap on the panel's buttons, with Refined and its switch on (nothing on an iPad, which
-/// can't).
+/// A light tap on the panel's buttons, with Refined or Remastered and the switch on (nothing on an
+/// iPad, which can't).
 enum PanelTaps {
     @MainActor private static let generator = UIImpactFeedbackGenerator(style: .light)
     @MainActor static func tap() {
         let d = UserDefaults.standard
-        guard d.string(forKey: PanelLook.key) == PanelLook.refined.rawValue,
+        guard d.string(forKey: PanelLook.key).flatMap(PanelLook.init) ?? .standard != .classic,
               d.object(forKey: PanelLook.tapsKey) as? Bool ?? true else { return }
         generator.impactOccurred()
     }
@@ -168,7 +211,7 @@ struct RefinedRing: View {
         if member.queued {
             RoundedRectangle(cornerRadius: corner).strokeBorder(Refined.waiting, lineWidth: width)
         } else {
-            AtbOutline(fraction: ready ? 1 : CompanionPanel.atbFraction(member), cornerRadius: corner, lineWidth: width)
+            WithAtb(member: member, ready: ready) { AtbOutline(fraction: $0, cornerRadius: corner, lineWidth: width) }
         }
     }
 }

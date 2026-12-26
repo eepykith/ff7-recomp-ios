@@ -64,9 +64,14 @@ struct GameHostView: View {
     @AppStorage(GameOptions.Key.battleMinimal) private var battleMinimal = false
     /// With it, nobody is choosing and the tray is down: the bare battle and the party's small status.
     @State private var trayQuiet = false
-    /// Settings › Status panel › Minimal battle windows, the tab the panel is on, and whether
-    /// someone is choosing (kept through the short gaps between two windows, TrayTurns).
+    /// Settings › Game screen: what lies over the picture, for each way to play (ScreenParts), and
+    /// the switches it follows where nothing was chosen.
+    @AppStorage(ScreenParts.key) private var screenParts = ""
     @AppStorage(GameOptions.Key.panelMinimal) private var panelMinimal = false
+    @AppStorage(GameOptions.Key.battleHud) private var battleHud = true
+    private var parts: ScreenParts { ScreenParts(screenParts, minimal: panelMinimal, enemyHP: battleHud) }
+    /// The tab the panel is on, and whether someone is choosing (kept through the short gaps
+    /// between two windows, TrayTurns): the game's own windows can be off only while it has the same.
     @AppStorage(PanelTab.key) private var panelTab = PanelTab.auto
     @State private var panelChoosing = false
     /// The player's pad (TouchPadView): the party's status under a small picture keeps clear of it.
@@ -75,9 +80,7 @@ struct GameHostView: View {
     /// Settings › Single Screen Mode › Side tray, and which edge it opens from.
     @AppStorage(GameOptions.Key.sideTray) private var sideTrayOn = true
     @AppStorage(GameOptions.Key.sideTrayRight) private var sideTrayRight = false
-    /// Settings › Single Screen Mode › Enemy HP.
-    @AppStorage(GameOptions.Key.battleHud) private var battleHud = true
-    /// Settings › Single Screen Mode › Enemy HP › Always show.
+    /// Settings › Game screen › Single Screen Mode › Enemy names and HP › All battle long.
     @AppStorage(GameOptions.Key.battleHudAlways) private var battleHudAlways = false
     /// The side tray is out, swiped in from its edge (BattleTray.swift).
     @State private var sideTray = false
@@ -85,7 +88,7 @@ struct GameHostView: View {
     @State private var missablesHere = false
     @AppStorage(Missables.enabledKey) private var missablesOn = true
     /// Settings › Status panel › Panel style (RefinedLook.swift).
-    @AppStorage(PanelLook.key) private var panelStyle = PanelLook.classic
+    @AppStorage(PanelLook.key) private var panelStyle = PanelLook.standard
     /// TV mode: a TV is connected; the game plays there and this screen keeps the panel and pad.
     @ObservedObject private var tv = TVScreen.shared
 
@@ -105,6 +108,8 @@ struct GameHostView: View {
                                         aspect: AspectMode.playing.ratio,
                                         pictureAtTop: reflectBelow, fold: !iPad, sideBySide: side, tv: onTV)
                 let beside = layout.panelSide != nil
+                let parts = parts
+                let way: PlayWay = onTV ? .tv : layout.panel == nil ? .single : beside ? .beside : .upright
                 // the battle tray: landscape with no status panel on screen, and no controller
                 let trayAllowed = battleTray && layout.panel == nil && !controller && geo.size.width > geo.size.height
                 let trayShown = trayAllowed && trayUp && !trayHidden
@@ -113,17 +118,19 @@ struct GameHostView: View {
                 // the bar, the tray gives back the pad and the game's windows, as without it
                 let minimal = trayAllowed && battleMinimal
                 let quietShown = minimal && trayQuiet && !trayHidden && !trayShown
-                // Minimal battle windows: the same with the status panel, for as long as it shows
-                // what they do
-                let panelHides = panelMinimal && layout.panel != nil
+                // the game's own battle windows switched off: the same with the status panel, for as
+                // long as it shows what they do
+                let panelHides = layout.panel != nil && !parts.shows(.windows, way)
                     && PanelWindows.hidden(tab: panelTab, guideOpen: guideInPanel, choosing: panelChoosing)
-                // over the picture then: the enemies' HP and the party's small status, on the TV
-                // when the picture is there; none over the slot reels and the like
-                let huds = panelMinimal && layout.panel != nil && companion.mode == "battle" && !companion.bm.needsPad
-                    ? BattleHuds(state: companion, party: panelHides) : nil
-                // Enemy HP all battle long (Always show): landscape, no status panel on screen;
-                // a controller or the battle tray off doesn't hide it
-                let hudAlways = battleHud && battleHudAlways && layout.panel == nil && geo.size.width > geo.size.height
+                // over the picture: the enemies' HP, and in the place of those windows the party's
+                // small status, on the TV when the picture is there; none over the slot reels and
+                // the like
+                let enemiesShown = parts.shows(.enemies, way), partyShown = panelHides && parts.shows(.party, way)
+                let huds = layout.panel != nil && (enemiesShown || partyShown) && companion.mode == "battle" && !companion.bm.needsPad
+                    ? BattleHuds(state: companion, enemies: enemiesShown, party: partyShown) : nil
+                // Enemy HP all battle long: landscape, no status panel on screen; a controller or
+                // the battle tray off doesn't hide it
+                let hudAlways = enemiesShown && battleHudAlways && layout.panel == nil && geo.size.width > geo.size.height
                 // the side tray: landscape with no status panel or deck on screen
                 let sideTrayAllowed = sideTrayOn && layout.panel == nil && layout.deck == nil && geo.size.width > geo.size.height
                 ZStack(alignment: .topLeading) {
@@ -197,7 +204,7 @@ struct GameHostView: View {
                             .zIndex(10)   // over the panel, where they sit with the picture on the TV
                     }
 
-                    if let eskillNote, unlocked == nil, !bannersOnTV {
+                    if let eskillNote, !bannersOnTV, parts.shows(.skills, way), unlocked == nil || !parts.shows(.awards, way) {
                         ESkillBanner(text: eskillNote)
                             .frame(width: banners.width)
                             .offset(x: banners.minX, y: banners.minY + 10)
@@ -206,7 +213,7 @@ struct GameHostView: View {
                             .zIndex(10)
                     }
 
-                    if let unlocked, !bannersOnTV {
+                    if let unlocked, !bannersOnTV, parts.shows(.awards, way) {
                         AchievementBanner(name: unlocked.name, points: unlocked.points)
                             .frame(width: banners.width)
                             .offset(x: banners.minX, y: banners.minY + 10)
@@ -277,9 +284,9 @@ struct GameHostView: View {
                     // the pad's buttons, whether or not they show right now
                     let pad = layout.padItems(shown: PadSettings.shown(padHiddenList),
                                               adjust: PadSettings.layouts(padLayoutJSON)[layout.padKey] ?? [:])
-                    // Enemy HP: with the battle tray up, between turns with Minimal, or the whole battle with Always show.
-                    // Under Always show the pad can come back at any time: the list keeps clear of it all battle
-                    if (trayShown || quietShown || hudAlways) && battleHud && companion.mode == "battle" {
+                    // Enemy HP: with the battle tray up, between turns with Minimal, or all battle long.
+                    // Then the pad can come back at any time: the list keeps clear of it all battle
+                    if (trayShown || quietShown || hudAlways) && enemiesShown && companion.mode == "battle" {
                         BattleHud(state: companion, picture: fill ? CGRect(origin: .zero, size: geo.size) : layout.picture,
                                   pad: hudAlways ? pad.map(\.frame) : [])
                             .transition(.opacity)
@@ -290,8 +297,10 @@ struct GameHostView: View {
                         let left = max(x0, safe.leading), top = max(layout.picture.minY, safe.top)
                         let clear = CGRect(x: left, y: top, width: min(x1, geo.size.width - safe.trailing) - left,
                                            height: min(layout.picture.maxY, geo.size.height - safe.bottom * 0.5) - top)
-                        BattleHud(state: huds.state, picture: clear, whole: layout.picture, pad: pad.map(\.frame))
-                            .transition(.opacity)
+                        if huds.enemies {
+                            BattleHud(state: huds.state, picture: clear, whole: layout.picture, pad: pad.map(\.frame))
+                                .transition(.opacity)
+                        }
                         if huds.party {
                             // on a small picture under it, if the pad leaves room there
                             if let row = layout.partyRow(safe: safe, pad: pad) {
@@ -306,9 +315,11 @@ struct GameHostView: View {
                         // clear of the camera, the round corners and the home indicator
                         let right = min(drawn.maxX, geo.size.width - safe.trailing)
                         let bottom = min(drawn.maxY, geo.size.height - safe.bottom * 0.5)
-                        PartyHud(state: companion, picture: CGRect(x: drawn.minX, y: drawn.minY, width: right - drawn.minX,
-                                                                   height: bottom - drawn.minY))
-                            .transition(.opacity)
+                        if parts.shows(.party, way) {
+                            PartyHud(state: companion, picture: CGRect(x: drawn.minX, y: drawn.minY, width: right - drawn.minX,
+                                                                       height: bottom - drawn.minY))
+                                .transition(.opacity)
+                        }
                         // the tray's bar, where it went down: a tap brings the pad until the next turn
                         Capsule().fill(.white.opacity(0.3)).frame(width: 44, height: 4)
                             .frame(width: 160, height: 32)
@@ -342,7 +353,7 @@ struct GameHostView: View {
                             .zIndex(1)      // without one it drops behind the game as it leaves, and just vanishes
                     }
 
-                    if sideTrayAllowed && !sideTray {
+                    if sideTrayAllowed && !sideTray && parts.shows(.handle, way) {
                         // the side tray's grab handle, halfway down its edge: a tap or a pull opens
                         // it. At the very edge on an iPhone Duo, whose camera is in a corner (its
                         // screens are under 1.5:1; known by shape, as the hinge may not have
@@ -384,7 +395,7 @@ struct GameHostView: View {
                             .zIndex(3)
                     }
                 }
-                .environment(\.refined, panelStyle == .refined)
+                .panelLook(panelStyle, windowColors: companion.wc)
                 .onChange(of: (minimal && !trayHidden) || panelHides, initial: true) { _, hide in
                     ff7_ios_hide_battle_windows(hide ? 1 : 0)
                 }
@@ -428,7 +439,7 @@ struct GameHostView: View {
                             } else {
                                 lastWho = -1
                             }
-                            if s != companion { companion = s }
+                            if AtbLive.news(s, to: companion) { companion = s }
                             if up != trayUp {
                                 withAnimation(up ? .spring(duration: 0.3) : .easeIn(duration: 0.25)) { trayUp = up }
                             }
@@ -447,7 +458,7 @@ struct GameHostView: View {
                     while hudAlways && !Task.isCancelled {
                         let next = CompanionSnapshot.read()
                         if next.mode == "battle" || companion.mode == "battle" {
-                            if next != companion { companion = next }
+                            if AtbLive.news(next, to: companion) { companion = next }
                         }
                         try? await Task.sleep(nanoseconds: next.mode == "battle" ? 50_000_000 : 250_000_000)
                     }
@@ -466,7 +477,7 @@ struct GameHostView: View {
                     // the side tray's state while it is out (live HP, statuses, switches)
                     while sideTray && sideTrayAllowed && !Task.isCancelled {
                         let next = CompanionSnapshot.read()
-                        if next != companion { companion = next }
+                        if AtbLive.news(next, to: companion) { companion = next }
                         try? await Task.sleep(nanoseconds: next.mode == "battle" ? 50_000_000 : 100_000_000)
                     }
                 }
@@ -476,7 +487,7 @@ struct GameHostView: View {
                     var turns = TrayTurns()
                     while layout.panel != nil && !Task.isCancelled {
                         let next = CompanionSnapshot.read()
-                        if next != companion { companion = next }
+                        if AtbLive.news(next, to: companion) { companion = next }
                         let choosing = turns.up(choosing: next.mode == "battle" && next.bm.choosing, auto: next.auto == 1,
                                                 now: Date().timeIntervalSinceReferenceDate)
                         if choosing != panelChoosing { panelChoosing = choosing }
@@ -666,8 +677,8 @@ struct GameHostView: View {
         .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.silenceSecondaryAudioHintNotification)) { _ in
             EventLog.write("silence hint \(EventLog.audioState())")
         }
-        .onChange(of: unlocked?.name) { tv.unlocked = unlocked }
-        .onChange(of: eskillNote) { tv.eskillNote = eskillNote }
+        .onChange(of: unlocked?.name) { tv.unlocked = parts.shows(.awards, .tv) ? unlocked : nil }
+        .onChange(of: eskillNote) { tv.eskillNote = parts.shows(.skills, .tv) ? eskillNote : nil }
         .onChange(of: tv.connected) { _, on in EventLog.write(on ? "TV mode: the game on the TV" : "TV mode off: the game back here") }
         .onDisappear {
             tv.gameOpen = false
@@ -738,11 +749,13 @@ struct GameHostView: View {
     /// while the game is already stopped (a call, the guide, a report: it could not reach its
     /// next frame), nor twice within 15 s (Control Center pulled down and up again).
     private func saveResumeState() {
+        let now = CompanionSnapshot.read()
         guard ResumeState.enabled, booted, !quitting, !resumeHold, resumeCover == nil, ff7_platform_paused() == 0,
-              ["field", "world", "battle", "menu"].contains(CompanionSnapshot.read().mode),   // a game going, not the title
+              ["field", "world", "battle", "menu"].contains(now.mode),   // a game going, not the title
               Date().timeIntervalSince(lastResumeSave) > 15 else { return }
         lastResumeSave = Date()
         ff7_ios_resume_save()
+        ResumeParty.keep(now)   // who is there, for the home screen
         guard ff7_ios_savestate_status() == 2 else { return }
         resumeHold = true
         Task {
@@ -873,8 +886,7 @@ struct AchievementBanner: View {
             }
         }
         .padding(.horizontal, onTV ? 28 : 14).padding(.vertical, onTV ? 18 : 9)
-        .background(.black.opacity(0.75), in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.white.opacity(0.15)))
+        .bannerGround()
         .accessibilityElement(children: .combine)
     }
 }

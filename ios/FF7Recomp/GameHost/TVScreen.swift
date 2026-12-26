@@ -30,7 +30,7 @@ final class TVScreen: ObservableObject {
     /// The play view's achievement and Enemy Skill banners, shown here with the picture.
     @Published var unlocked: (name: String, points: Int)?
     @Published var eskillNote: String?
-    /// Minimal battle windows: the enemies' HP and the party's small status go over the picture here.
+    /// The enemies' HP and the party's small status, over the picture here (Settings › Game screen).
     @Published var hud: BattleHuds?
 
     /// Whether the game's picture is on the TV now.
@@ -71,6 +71,7 @@ final class TVSceneDelegate: NSObject, UIWindowSceneDelegate {
 /// ratio; before a game is open, FF7Recomp's name.
 struct TVRootView: View {
     @ObservedObject private var tv = TVScreen.shared
+    @AppStorage(PanelLook.key) private var panelStyle = PanelLook.standard
 
     var body: some View {
         GeometryReader { geo in
@@ -84,8 +85,10 @@ struct TVRootView: View {
                     if let hud = tv.hud {
                         // inside what a TV's overscan may cut
                         let clear = CGRect(x: 0, y: 0, width: width * 0.94, height: width / aspect * 0.94)
-                        BattleHud(state: hud.state, picture: clear, whole: CGRect(x: 0, y: 0, width: width, height: width / aspect))
-                            .transition(.opacity)
+                        if hud.enemies {
+                            BattleHud(state: hud.state, picture: clear, whole: CGRect(x: 0, y: 0, width: width, height: width / aspect))
+                                .transition(.opacity)
+                        }
                         if hud.party { PartyHud(state: hud.state, picture: clear).transition(.opacity) }
                     }
                     // over the game's view, not instead of it: the engine draws on underneath
@@ -121,6 +124,7 @@ struct TVRootView: View {
                 }
             }
             .frame(width: geo.size.width, height: geo.size.height)
+            .panelLook(panelStyle, windowColors: tv.hud?.state.wc ?? [])
             .animation(.easeOut(duration: 0.35), value: tv.resumeCover == nil)
             .animation(.spring(duration: 0.4), value: tv.unlocked?.name)
             .animation(.spring(duration: 0.4), value: tv.eskillNote)
