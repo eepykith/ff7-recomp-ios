@@ -503,9 +503,10 @@ The box with a move's name, at the top of the picture, is the game's own and alw
 | **B / Back** | Cancel and close. Hold it while moving to run. | Cancel, back one step |
 | **Y / Menu** | Opens the main menu | Passes the turn to the next party member who's ready |
 | **X / Switch** | The game's Switch button | The game's Switch button |
-| **L1** and **R1** | The game's shoulder buttons: they page through lists and change party member in menus, and turn the view on the world map | Hold both to run away |
+| **L1** and **R1** | The game's shoulder buttons: they page through lists and change party member in menus, and turn the view on the world map | Hold both to run away. In Single Screen Mode the [Run button](#battle-tray) does it for you. |
 | **Select** | The game's Select (Assist) button: shows where you are and marks the exits | Shows or hides the help line |
 | **Start** | The game's Start button | Pauses the battle |
+| **Running figure** | Not shown | In Single Screen Mode, beside 📖: [runs from the battle](#battle-tray) |
 | **📖** | Opens the [guide reader](#guide-reader) | The same |
 | **✕** | [Quits the game](#quit-the-game) | The same |
 
@@ -1096,7 +1097,12 @@ How it behaves:
 - It comes up when the battle starts and stays up until it ends, so it doesn't rise and drop between
   turns. While nobody is choosing, the right side shows what you know about the enemies.
 - It covers the game's own battle windows, never the fighters.
-- The touch pad steps aside while it's up. 📖 and ✕ stay.
+- The touch pad steps aside while it's up. **Start**, which pauses the battle, stays, and so do 📖 and ✕. If you
+  hid Start in [Buttons shown](#choose-which-buttons-show), it stays hidden.
+- **To run from the battle,** tap the round button with the running figure, beside 📖 at the top. It turns
+  yellow and the party keeps trying to get away, as if you held L1 and R1, until the battle ends. Tap it
+  again to stop. Some battles, such as bosses, can't be run from. The button shows in every battle in Single
+  Screen Mode, with the tray off too.
 - It makes way by itself for [slot reels](#what-still-needs-the-buttons) and any other window it can't
   show, and the touch pad comes back. It returns once that window closes.
 - **To put it away for this turn,** tap or swipe down the small bar at its top. It's back on the next
@@ -1113,7 +1119,7 @@ How it behaves:
   HP, MP and ATB are drawn small in the bottom right corner, with Barrier and MBarrier while they last.
   [Enemy HP](#enemy-hp) stays in the top left if it's on. Party information in
   [Settings › Game screen](#what-shows-over-the-game) switches the party's part off.
-- **For the touch pad between turns,** to run away for example, tap the small bar at the bottom of the
+- **For the touch pad between turns,** tap the small bar at the bottom of the
   screen. The game's windows come back with it, until the next turn.
 - With [auto battle](#auto-battle) on, the tray stays up the whole battle all the same, so you can see
   what's being chosen.

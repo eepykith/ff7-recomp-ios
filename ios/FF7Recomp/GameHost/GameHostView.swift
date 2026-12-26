@@ -60,6 +60,8 @@ struct GameHostView: View {
     @AppStorage(GameOptions.Key.battleTray) private var battleTray = true
     /// In battle: the battle tray is up.
     @State private var trayUp = false
+    /// A battle is on, for the Run button in Single Screen Mode.
+    @State private var inBattle = false
     /// Its handle put it away for this turn; back on the next one.
     @State private var trayHidden = false
     /// Settings › Single Screen Mode › Battle tray › Minimal between turns.
@@ -112,6 +114,7 @@ struct GameHostView: View {
                 let beside = layout.panelSide != nil
                 let parts = parts
                 let way: PlayWay = onTV ? .tv : layout.panel == nil ? .single : beside ? .beside : .upright
+                let single = way == .single && geo.size.width > geo.size.height
                 // the battle tray: landscape with no status panel on screen, and no controller
                 let trayAllowed = battleTray && layout.panel == nil && !controller && geo.size.width > geo.size.height
                 let trayShown = trayAllowed && trayUp && !trayHidden
@@ -281,7 +284,9 @@ struct GameHostView: View {
                     // is open, which is opened for a look and comes first
                     TouchPadView(layout: layout, guideOpen: guideInPanel && layout.panel != nil, onGuide: {
                         if layout.panel != nil { guideInPanel.toggle() } else { guideFull = true }
-                    }, padHidden: trayShown || quietShown || (sideTrayAllowed && sideTray)) { confirmQuit = true }
+                    }, padHidden: trayShown || quietShown || (sideTrayAllowed && sideTray),
+                       startAbove: sideTrayAllowed && sideTray ? nil : trayShown ? trayTop : geo.size.height,
+                       canRun: single && inBattle && !(sideTrayAllowed && sideTray)) { confirmQuit = true }
 
                     // the pad's buttons, whether or not they show right now
                     let pad = layout.padItems(shown: PadSettings.shown(padHiddenList),
@@ -450,6 +455,15 @@ struct GameHostView: View {
                         }
                         try? await Task.sleep(nanoseconds: battle ? 50_000_000 : 250_000_000)
                     }
+                }
+                .task(id: single) {
+                    // whether a battle is on, four times a second, for the Run button
+                    while single && !Task.isCancelled {
+                        let battle = CompanionSnapshot.read().mode == "battle"
+                        if battle != inBattle { inBattle = battle }
+                        try? await Task.sleep(nanoseconds: 250_000_000)
+                    }
+                    inBattle = false
                 }
                 .task(id: hudAlways) {
                     // Enemy HP with Always show: the battle's state when the battle tray isn't
