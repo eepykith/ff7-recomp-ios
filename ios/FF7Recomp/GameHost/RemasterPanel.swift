@@ -792,8 +792,17 @@ struct RemasterEnemyDetails: View {
     let kinds: [PanelEnemyDetails.Kind]
     let esk: ESkills
     let eskillOn: Bool
+    var pending: CompanionSnapshot?
 
     var body: some View {
+        VStack(spacing: 0) {
+            if let pending { PendingStrip(state: pending).padding([.horizontal, .top], 6) }
+            details
+        }
+        .modifier(RemasterWindow(colors: Remaster.foeColors))
+    }
+
+    private var details: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 ForEach(kinds) { kind($0) }
@@ -814,7 +823,6 @@ struct RemasterEnemyDetails: View {
             }
         }
         .scrollFade()
-        .modifier(RemasterWindow(colors: Remaster.foeColors))
     }
 
     private func kind(_ k: PanelEnemyDetails.Kind) -> some View {

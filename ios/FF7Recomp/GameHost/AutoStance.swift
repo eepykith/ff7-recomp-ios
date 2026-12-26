@@ -99,7 +99,7 @@ struct StanceKeys: View {
 }
 
 /// What each member is going to do, chosen by the player or by auto battle, until the action starts ("Cloud: Cure2 →
-/// Tifa"), in a line over the battle tray's menus or on the status panel, under the party's boxes or the turn card (PendingStrip). While auto battle has
+/// Tifa"), in a line over the battle tray's menus or at the top of the status panel's window with the commands or the enemies (PendingStrip). While auto battle has
 /// nothing waiting, the tray's tells the stance it fights in.
 struct AutoPicks: View {
     let state: CompanionSnapshot
@@ -178,7 +178,7 @@ struct AutoPicks: View {
     }
 }
 
-/// The same as one long strip on the status panel. It keeps its place with nothing waiting, so that what is below
+/// The same as one long strip in the status panel's window. It keeps its place with nothing waiting, so that what is below
 /// never moves.
 struct PendingStrip: View {
     let state: CompanionSnapshot

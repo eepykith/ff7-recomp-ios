@@ -799,8 +799,8 @@ An action you choose often has to wait for others to finish. Until it starts, th
 for, such as "Aerith: Fire2 → Grunt A". All the party's waiting actions are side by side in one strip.
 
 - **Whose choices:** yours and [auto battle's](#auto-battle).
-- **Where:** on the Auto and Enemy Info tabs, under the party's boxes. During somebody's turn it's above the
-  commands, where the panel is tall enough. In Single Screen Mode, on the
+- **Where:** on the Auto and Enemy Info tabs, at the top of the window with the enemies' details. During
+  somebody's turn it's at the top of the commands, where the panel is tall enough. In Single Screen Mode, on the
   [battle tray](#battle-tray).
 - An action that starts at once still shows for 2 seconds.
 - Tifa's and Cait Sith's Limits show only as Limit: their reels decide the rest.

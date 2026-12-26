@@ -387,16 +387,16 @@ struct CompanionPanel: View {
                         if state.bm.who < state.party.count {
                             // two rows only where the four commands still fit under them (not an iPhone SE)
                             turnStrip(slim: g.size.width < 280 && g.size.height >= 292)
-                            if tall { PendingStrip(state: state) }     // the others' (lower panels need the room for the commands)
                         } else {
                             partyStrips
                         }
-                        BattleMenuView(menu: state.bm, party: state.party, enemies: state.enemies)
+                        BattleMenuView(menu: state.bm, party: state.party, enemies: state.enemies,
+                                       pending: tall ? state : nil)     // lower panels need the room for the commands
                     }
                 }
             } else {
                 partyStrips
-                PanelEnemyDetails(enemies: state.enemies, esk: state.esk)
+                PanelEnemyDetails(enemies: state.enemies, esk: state.esk, pending: state)
             }
         } else {
             if let ms = stretch {
@@ -421,7 +421,7 @@ struct CompanionPanel: View {
     private var enemyInfo: some View {
         if battle {
             partyStrips
-            PanelEnemyDetails(enemies: state.enemies, esk: state.esk)
+            PanelEnemyDetails(enemies: state.enemies, esk: state.esk, pending: state)
         } else {
             PanelNote(text: "In battle, each enemy's HP, weaknesses and what it can drop or be stolen show here. The Auto tab shows them too between turns, and the battle commands on each turn.")
         }
@@ -601,10 +601,6 @@ struct CompanionPanel: View {
     }
 
     private var partyStrips: some View {
-        VStack(spacing: 5) { partyBoxes; PendingStrip(state: state) }
-    }
-
-    private var partyBoxes: some View {
         HStack(spacing: 6) {
             ForEach(0..<3, id: \.self) { i in
                 let m = i < state.party.count ? state.party[i] : nil

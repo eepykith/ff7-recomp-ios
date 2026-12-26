@@ -123,6 +123,8 @@ struct BattleMenuView: View {
     /// every target in one row (spells keep the game's places, and the commands
     /// their usual layout, at the tray's row height).
     var wide = false
+    /// On the status panel: whose waiting actions to show at the top (PendingStrip).
+    var pending: CompanionSnapshot?
 
     /// Settings › Status panel: the hand beside the game's cursor (the gold outline stays).
     static let handKey = "ff7.battleHand"
@@ -147,6 +149,7 @@ struct BattleMenuView: View {
 
     var body: some View {
         VStack(spacing: 6) {
+            if let pending { PendingStrip(state: pending) }
             // the tray has no room for a title, and the commands need none (whose turn it is
             // shows above them); a list or the targets get theirs, with Back beside it
             if !wide && menu.st != 1 && menu.st != 2 && menu.st != 3 { HStack {
