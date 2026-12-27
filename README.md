@@ -218,6 +218,10 @@ Settings › Status panel › **Panel style**. [More →](docs/GUIDE.md#panel-st
 
 <p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/remastered-battle.gif" alt="On an iPhone Duo: Aerith's turn on the Remastered panel. Magic and Fire2 are tapped, then the first Custom Sweeper, and the whole spell plays above with the party's HP, MP and ATB small in the corner" width="420"> <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/remastered-tray.png" alt="The Remastered battle tray: the party with lit portraits in gold and green frames, and Attack, Magic, Item and Defend each in its own colour, with the glove on Attack" width="420"></p>
 
+The panel follows the game's window colours. On the left, a player's own; on the right, the original blue:
+
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/window-colours.jpg" alt="The Materia tab twice, under the game's battle windows: on the left in a player's own blue, green and magenta, on the right in the game's original blue" width="840"></p>
+
 ### A new main page
 
 The first screen shows where you are in your game: the party, the place, your play time and your gil.
