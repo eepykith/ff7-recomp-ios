@@ -63,11 +63,11 @@ struct PanelExtras: View {
             ("No battles", state.noenc == 1 ? "ON" : "OFF", state.noenc == 1, .battles),
             ("Battle+", state.bplus == 1 ? "ON" : "OFF", state.bplus == 1, .battlePlus),
         ]
-        let grid = { (stacked: Bool) in
+        let grid = { (stacked: Bool, tight: Bool) in
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 6), GridItem(.flexible(), spacing: 6)], spacing: 6) {
                 ForEach(items.indices, id: \.self) { i in
                     let (name, value, on, cmd) = items[i]
-                    booster(name, value, on, cmd, stacked: stacked)
+                    booster(name, value, on, cmd, stacked: stacked, tight: tight)
                 }
             }
         }
@@ -75,11 +75,12 @@ struct PanelExtras: View {
             if remastered {
                 // all four alike, and the same on and off
                 ViewThatFits(in: .horizontal) {
-                    grid(false).frame(idealWidth: RemasterBooster.leastWidth * 2 + 6)
-                    grid(true)
+                    grid(false, false).frame(idealWidth: RemasterBooster.leastWidth * 2 + 6)
+                    grid(true, false).frame(idealWidth: RemasterBooster.leastStacked * 2 + 6)
+                    grid(true, true)
                 }
             } else {
-                grid(false)
+                grid(false, false)
             }
             autoBattle
         }
@@ -103,9 +104,9 @@ struct PanelExtras: View {
         }
     }
 
-    private func booster(_ name: String, _ value: String, _ on: Bool, _ cmd: Command, stacked: Bool = false) -> some View {
+    private func booster(_ name: String, _ value: String, _ on: Bool, _ cmd: Command, stacked: Bool = false, tight: Bool = false) -> some View {
         Button { ff7_ios_companion_command(cmd.rawValue) } label: {
-            if remastered { RemasterBooster(symbol: Self.symbol(cmd), name: name, value: value, on: on, stacked: stacked) } else { HStack(spacing: 6) {
+            if remastered { RemasterBooster(symbol: Self.symbol(cmd), name: name, value: value, on: on, stacked: stacked, tight: tight) } else { HStack(spacing: 6) {
                 Text(name).font(.system(size: 13, weight: .semibold))
                 Text(value).font(.system(size: 12, weight: .semibold)).foregroundStyle(on ? Self.gold : Self.label)
             }

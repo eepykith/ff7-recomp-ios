@@ -172,7 +172,7 @@ struct RemasterStrip: View {
     private func name(_ m: CompanionSnapshot.Member, _ size: CGFloat) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
             if active { TurnMark(size: 9) }
-            Text(m.name).font(.system(size: size, weight: .bold)).lineLimit(1).minimumScaleFactor(0.65)
+            Text(m.name).font(.system(size: size, weight: .bold)).lineLimit(1).minimumScaleFactor(0.6)
                 .foregroundStyle(active ? Remaster.turn : .white)
             TurnSign(member: m, ready: ready, size: 8.5)
         }
@@ -878,7 +878,7 @@ struct RemasterLine: View {
     var body: some View {
         HStack(spacing: 7) {
             Image(systemName: symbol).font(.system(size: 11, weight: .semibold)).foregroundStyle(tint).frame(width: 15).accessibilityHidden(true)
-            Text(name).font(.system(size: 13, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.65)
+            Text(name).font(.system(size: 13, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.6)
             Spacer(minLength: 3)
             if let count { Text("\(count)").font(.figure(15)).foregroundStyle(count == 0 ? Remaster.soft : .white) }
         }
@@ -1057,11 +1057,11 @@ struct RemasterPick: View {
 // ---- Extras ----------------------------------------------------------------------------------------------
 
 /// A booster: its symbol, name and state; gold and lit when it is on. `stacked`, where the name would be
-/// cut off beside its state: the state under it.
+/// cut off beside its state: the state under it. `tight`, narrower still: that, with everything a little smaller.
 struct RemasterBooster: View {
     let symbol: String, name: String, value: String
     let on: Bool
-    var stacked = false
+    var stacked = false, tight = false
     private static let size: CGFloat = 13.5, least: CGFloat = 0.65
 
     /// The narrowest a booster can be with name and state side by side, whichever it is and whatever it says.
@@ -1070,10 +1070,12 @@ struct RemasterBooster: View {
             .map { WordWidth.of($0, size * least, .bold) + WordWidth.of($1, 12, .heavy) }.max() ?? 0
         return 6 + 30 + 8 + words + 8 + 2 + 8 + 10 + 1       // as laid out below, and a hair more
     }()
+    /// The same stacked, with the names near their full size.
+    @MainActor static let leastStacked: CGFloat = 6 + 30 + 8 + WordWidth.of("No battles", size * 0.85, .bold) + 4 + 1
 
     var body: some View {
-        HStack(spacing: 8) {
-            Image(systemName: symbol).font(.system(size: 15, weight: .bold)).foregroundStyle(on ? Remaster.ink : Remaster.label).frame(width: 30, height: 28)
+        HStack(spacing: tight ? 6 : 8) {
+            Image(systemName: symbol).font(.system(size: tight ? 12 : 15, weight: .bold)).foregroundStyle(on ? Remaster.ink : Remaster.label).frame(width: tight ? 24 : 30, height: tight ? 26 : 28)
                 .background {
                     if on { RoundedRectangle(cornerRadius: 6, style: .continuous).fill(LinearGradient(colors: [Remaster.rgb(0xFFF0BE), Remaster.gold, Remaster.goldDeep], startPoint: .top, endPoint: .bottom)) }
                     else { RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Color.black.opacity(0.35)) }
@@ -1087,14 +1089,14 @@ struct RemasterBooster: View {
                 state(12)
             }
         }
-        .padding(.leading, 6).padding(.trailing, stacked ? 4 : 10)
+        .padding(.leading, tight ? 5 : 6).padding(.trailing, stacked ? 4 : 10)
         .frame(maxWidth: .infinity, minHeight: 42)
         .background { RemasterGround(kind: .cell, highlight: on ? Remaster.gold.opacity(0.14) : nil, frame: on ? WindowFrame.gold : nil) }
         .contentShape(Rectangle())
     }
 
     private var title: some View {
-        Text(name).font(.system(size: Self.size, weight: .bold)).lineLimit(1).minimumScaleFactor(Self.least)
+        Text(name).font(.system(size: tight ? 10.5 : Self.size, weight: .bold)).lineLimit(1).minimumScaleFactor(Self.least)
     }
     private func state(_ size: CGFloat) -> some View {
         Text(value).font(.system(size: size, weight: .heavy)).foregroundStyle(on ? Remaster.gold : Remaster.soft).lineLimit(1).fixedSize()
@@ -1112,8 +1114,8 @@ struct RemasterCounters: View {
             ForEach(all.indices, id: \.self) { i in
                 HStack(spacing: 9) {
                     Image(systemName: all[i].0).font(.system(size: 12, weight: .bold)).foregroundStyle(Remaster.label).frame(width: 20).accessibilityHidden(true)
-                    Text(all[i].1).font(.system(size: 13, weight: .semibold)).foregroundStyle(Remaster.soft)
-                    Spacer()
+                    Text(all[i].1).font(.system(size: 13, weight: .semibold)).foregroundStyle(Remaster.soft).lineLimit(1).minimumScaleFactor(0.6)
+                    Spacer(minLength: 0)
                     Text(all[i].2.formatted()).font(.figure(17))
                 }
                 .padding(.horizontal, 10).frame(minHeight: 31)
@@ -1156,16 +1158,21 @@ struct RemasterFold: View {
     let fraction: Double
     let open: Bool
     var body: some View {
-        HStack(spacing: 9) {
-            Image(systemName: symbol).font(.system(size: 13, weight: .bold)).foregroundStyle(EnemySkills.tint).frame(width: 20).accessibilityHidden(true)
-            Text(title).font(.system(size: 13.5, weight: .bold)).lineLimit(1)
-            RemasterGauge(fraction: fraction, colors: [Remaster.rgb(0x2B9E62), EnemySkills.tint], height: 5)
-            Text(value).font(.figure(15)).fixedSize()
-            Image(systemName: "chevron.down").font(.system(size: 11, weight: .heavy)).foregroundStyle(Remaster.soft).rotationEffect(.degrees(open ? 180 : 0)).accessibilityHidden(true)
-        }
+        // the gauge only where there is room for it beside the whole name
+        ViewThatFits(in: .horizontal) { row(gauge: true); row(gauge: false) }
         .padding(.horizontal, 10).frame(minHeight: 38)
         .background { RemasterGround(kind: .cell) }
         .contentShape(Rectangle())
+    }
+
+    private func row(gauge: Bool) -> some View {
+        HStack(spacing: 9) {
+            Image(systemName: symbol).font(.system(size: 13, weight: .bold)).foregroundStyle(EnemySkills.tint).frame(width: 20).accessibilityHidden(true)
+            Text(title).font(.system(size: 13.5, weight: .bold)).lineLimit(1).minimumScaleFactor(0.75).layoutPriority(1)
+            if gauge { RemasterGauge(fraction: fraction, colors: [Remaster.rgb(0x2B9E62), EnemySkills.tint], height: 5).frame(minWidth: 24, idealWidth: 24, maxWidth: .infinity) } else { Spacer(minLength: 0) }
+            Text(value).font(.figure(15)).fixedSize()
+            Image(systemName: "chevron.down").font(.system(size: 11, weight: .heavy)).foregroundStyle(Remaster.soft).rotationEffect(.degrees(open ? 180 : 0)).accessibilityHidden(true)
+        }
     }
 }
 

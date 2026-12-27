@@ -1,4 +1,5 @@
 import CoreGraphics
+import SwiftUI
 import XCTest
 @testable import FF7Recomp
 
@@ -81,5 +82,18 @@ import XCTest
         XCTAssertFalse(RemasterFoe.stacks([e], width: 170))
         var hurt = e; hurt.hp = 7
         XCTAssertEqual(RemasterFoe.stacks([hurt], width: 120), RemasterFoe.stacks([e], width: 120))     // no change with a hit
+    }
+
+    /// The Extras tab keeps inside its panel, with auto battle's settings on it; 218: the closed iPhone Duo, side by side.
+    func testExtrasIsNoWiderThanItsPanel() {
+        var s = CompanionSnapshot(); s.ready = 1; s.stance = .auto; s.items = .bosses
+        s.stats.battles = 1234; s.stats.kills = 12345; s.stats.races = 100; s.stats.countdown = 600
+        for names in [["Cloud", "Aerith", "Tifa"], ["Cait Sith", "Sephiroth", "Red XIII"], ["Cloud"]] {
+            s.party = names.enumerated().map { var m = CompanionSnapshot.Member(); m.id = $0; m.name = $1; m.hp = 1; m.own = .balanced; return m }
+            for look in PanelLook.allCases { for w in [210, 218, 236, 262, 285, 330] as [CGFloat] {
+                let host = UIHostingController(rootView: PanelExtras(state: s).panelLook(look))
+                XCTAssertLessThanOrEqual(host.sizeThatFits(in: CGSize(width: w, height: 600)).width, w + 0.5, "\(names[0]) in \(look) at \(w)")
+            } }
+        }
     }
 }
