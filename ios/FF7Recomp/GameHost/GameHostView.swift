@@ -455,7 +455,9 @@ struct GameHostView: View {
                         } else if battle {
                             // put away with its handle: for this turn only, back on the next one
                             if s.bm.choosing && up {      // not on auto battle's own turns
-                                if s.bm.who != lastWho { lastWho = s.bm.who; trayHidden = false }
+                                // by who it is: the place changes when somebody before them is blown away
+                                let who = s.party.indices.contains(s.bm.who) ? s.party[s.bm.who].id : 100 + s.bm.who
+                                if who != lastWho { lastWho = who; trayHidden = false }
                             } else {
                                 lastWho = -1
                             }
