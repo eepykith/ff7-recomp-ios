@@ -252,7 +252,7 @@ struct ItemKeys: View {
                     name("Always keep")
                     step(-1, "minus")
                     Text(keep == 0 ? "None" : "Last \(keep) of each").font(.system(size: 12, weight: .semibold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
-                        .foregroundStyle(gold).frame(maxWidth: .infinity)
+                        .foregroundStyle(gold).frame(maxWidth: .infinity).layoutPriority(1)
                     step(1, "plus")
                 }
                 .accessibilityElement(children: .ignore)
@@ -295,7 +295,7 @@ struct ItemKeys: View {
             .buttonStyle(PanelKeyStyle())
             .buttonRepeatBehavior(.enabled)
             .disabled(!can)
-            .frame(maxWidth: 64)
+            .frame(minWidth: 44, maxWidth: 64)
     }
 }
 

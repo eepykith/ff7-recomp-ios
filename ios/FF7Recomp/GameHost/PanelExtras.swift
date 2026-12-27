@@ -70,9 +70,25 @@ struct PanelExtras: View {
                     booster(name, value, on, cmd)
                 }
             }
+            autoBattle
+        }
+    }
+
+    /// Auto battle's switch with its settings, in a shaded box so it's clear what they belong to.
+    private var autoBattle: some View {
+        let settings = state.stance != nil || state.items != nil
+        let box = RoundedRectangle(cornerRadius: 14, style: .continuous)
+        return VStack(spacing: 6) {
             booster("Auto battle", state.auto == 1 ? "ON" : "OFF", state.auto == 1, .autoBattle)
             if let stance = state.stance { StanceKeys(party: stance, members: state.party, on: state.auto == 1) }
             if let items = state.items { ItemKeys(chosen: items) }
+        }
+        .padding(settings ? 7 : 0)
+        .background {
+            if settings {
+                box.fill(.black.opacity(0.32))
+                box.strokeBorder(.white.opacity(0.18), lineWidth: 1)
+            }
         }
     }
 
