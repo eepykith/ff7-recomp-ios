@@ -1505,12 +1505,14 @@ Good to know:
   A healing one, such as Healing Wind, is for when the party is hurt. One that kills at once isn't used on enemies
   immune to it. A ready Limit takes Attack's place in the menu, so it's kept only when there is a spell to cast
   instead: a healing Limit while nobody is hurt, or a strong one when the enemies are nearly down. Against a boss
-  you can't run from, one that does damage never waits. In Attack only, a ready Limit is always
+  you can't run from, and in Balanced and Defensive, one that does damage never waits. In Attack only, a ready Limit is always
   used, unless there is no enemy it can reach or hurt.
 - **Casters:** a character who is clearly better at magic than with a weapon casts their best attack spell where another
   would attack. It goes by their Magic against their Strength, materia and accessories included, so it's Aerith, and
   anyone you equip as a mage. They attack when they can't cast: no MP, silenced, no attack spells, or enemies that take
-  nothing from the ones they have. In Attack only they attack like everyone else.
+  nothing from the ones they have. In Balanced and Defensive, and when they are the healer on Auto, they keep enough MP
+  for one heal. They attack instead of spending it, or use a ready Limit, unless the spell ends the fight or their
+  attack is no use. In Attack only they attack like everyone else.
 - **Enemies out of reach:** some enemies, such as flying ones and Bottomswell, are too far away for swords,
   fists and other close-range weapons, and the turn would be lost. Auto battle attacks an enemy in reach
   instead. If there's none, the character casts an attack spell, in every stance, even when low on MP.
@@ -1540,8 +1542,8 @@ Good to know:
   turned to stone.
 - With **All** linked, a spell goes to everyone when that does more.
 - **MP:** under a quarter of their MP, a character stops casting attack spells, Barrier and Regen, and keeps
-  what is left for healing. Two exceptions keep casting attack spells while they can pay for one: a caster, and a
-  character on Auto in a boss fight, down to about 15% of theirs.
+  what is left for healing. Two exceptions keep casting attack spells: a caster, down to the MP for one heal if they
+  are the ones who heal (see **Casters** above), and a character on Auto in a boss fight, down to about 15% of theirs.
   If the **Item Use** setting allows it, they drink an Ether when the stance needs their MP.
 - **Why it chose that:** where there is something to tell, the reason is beside the choice, such as "Tifa: Defend (can't
   reach)" or "Cure2 → Tifa (38% HP)". Your own choices have none, and it's left out when there is no room.
