@@ -9,6 +9,10 @@ struct CompanionSnapshot: Decodable, Equatable {
         var queued = false
         /// In battle: what is left of Barrier and MBarrier, 0...1 (0 without one).
         var barrier = 0.0, mbarrier = 0.0
+        /// Auto battle: their own stance; nil: the party's.
+        var own: AutoStance?
+        /// In battle: the stance Auto has them in now.
+        var now: AutoStance?
         /// Equipped weapon, armor and accessory names, and the materia in them.
         var wpn = "", arm = "", acc = ""
         var mat: [Materia] = []
@@ -43,8 +47,11 @@ struct CompanionSnapshot: Decodable, Equatable {
     var speed = 1
     var noenc = 0
     var bplus = 0
-    /// Auto battle: the party attacks by itself.
+    /// Auto battle: the party fights by itself, by its stance (nil from an engine without stances).
     var auto = 0
+    var stance: AutoStance?
+    /// When it may use items (nil from an engine without the setting).
+    var items: AutoItems?
     var cine = 0
     /// The Game Moment, the story's progress (savemap +0xBA4), for the missable warnings;
     /// -1 before a game is loaded.
@@ -158,7 +165,7 @@ struct CompanionSnapshot: Decodable, Equatable {
 }
 
 extension CompanionSnapshot.Member {
-    private enum CodingKeys: String, CodingKey { case name, id, lv, hp, mhp, mp, mmp, limit, limlv, atb, queued, bar, mbar, wpn, arm, acc, mat, ws, `as` }
+    private enum CodingKeys: String, CodingKey { case name, id, lv, hp, mhp, mp, mmp, limit, limlv, atb, own, now, queued, bar, mbar, wpn, arm, acc, mat, ws, `as` }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
@@ -171,6 +178,8 @@ extension CompanionSnapshot.Member {
         limit = try c.decodeIfPresent(Int.self, forKey: .limit) ?? 0
         limlv = try c.decodeIfPresent(Int.self, forKey: .limlv) ?? 1
         atb = try c.decodeIfPresent(Int.self, forKey: .atb) ?? -1
+        own = (try? c.decodeIfPresent(Int.self, forKey: .own)).flatMap { AutoStance(rawValue: $0) }
+        now = (try? c.decodeIfPresent(Int.self, forKey: .now)).flatMap { AutoStance(rawValue: $0) }
         queued = (try c.decodeIfPresent(Int.self, forKey: .queued) ?? 0) != 0
         barrier = min(1, Double(try c.decodeIfPresent(Int.self, forKey: .bar) ?? 0) / 254)
         mbarrier = min(1, Double(try c.decodeIfPresent(Int.self, forKey: .mbar) ?? 0) / 254)
@@ -205,7 +214,7 @@ extension CompanionSnapshot.Enemy {
 
 extension CompanionSnapshot {
     private enum CodingKeys: String, CodingKey {
-        case ready, mode, loc, gil, time, speed, noenc, bplus, auto, cine, gm, party, enemies, inv, keys, achseq, ach, achpts, bm
+        case ready, mode, loc, gil, time, speed, noenc, bplus, auto, stance, items, cine, gm, party, enemies, inv, keys, achseq, ach, achpts, bm
         case wx, wz, wt, been, akey, wlead, veh, slow, speedx, stats, love, map, esk, wc
     }
     init(from decoder: Decoder) throws {
@@ -219,6 +228,8 @@ extension CompanionSnapshot {
         noenc = try c.decodeIfPresent(Int.self, forKey: .noenc) ?? 0
         bplus = try c.decodeIfPresent(Int.self, forKey: .bplus) ?? 0
         auto = (try? c.decodeIfPresent(Int.self, forKey: .auto)) ?? 0
+        stance = (try? c.decodeIfPresent(Int.self, forKey: .stance)).flatMap { AutoStance(rawValue: $0) }
+        items = (try? c.decodeIfPresent(Int.self, forKey: .items)).flatMap { AutoItems(rawValue: $0) }
         cine = try c.decodeIfPresent(Int.self, forKey: .cine) ?? 0
         gm = try c.decodeIfPresent(Int.self, forKey: .gm) ?? -1
         party = try c.decodeIfPresent([Member].self, forKey: .party) ?? []
@@ -388,12 +399,13 @@ struct CompanionPanel: View {
                         } else {
                             partyStrips
                         }
-                        BattleMenuView(menu: state.bm, party: state.party, enemies: state.enemies)
+                        BattleMenuView(menu: state.bm, party: state.party, enemies: state.enemies,
+                                       pending: tall ? state : nil)     // lower panels need the room for the commands
                     }
                 }
             } else {
                 partyStrips
-                PanelEnemyDetails(enemies: state.enemies, esk: state.esk)
+                PanelEnemyDetails(enemies: state.enemies, esk: state.esk, pending: state)
             }
         } else {
             if let ms = stretch {
@@ -418,7 +430,7 @@ struct CompanionPanel: View {
     private var enemyInfo: some View {
         if battle {
             partyStrips
-            PanelEnemyDetails(enemies: state.enemies, esk: state.esk)
+            PanelEnemyDetails(enemies: state.enemies, esk: state.esk, pending: state)
         } else {
             PanelNote(text: "In battle, each enemy's HP, weaknesses and what it can drop or be stolen show here. The Auto tab shows them too between turns, and the battle commands on each turn.")
         }
@@ -443,7 +455,7 @@ struct CompanionPanel: View {
             }
             .frame(height: 60)
         } } new: { RefinedTurnCard(state: state, others: others, next: next, slim: slim) } top: {
-            RemasterTurnCard(state: state, others: others, next: next, slim: slim, height: tall ? 74 : 60)
+            RemasterTurnCard(state: state, others: others, next: next, slim: slim, height: 60)
         }
     }
 

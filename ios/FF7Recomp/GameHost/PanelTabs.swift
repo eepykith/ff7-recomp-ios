@@ -181,6 +181,8 @@ struct ChipFlow: Layout {
 struct PanelEnemyDetails: View {
     let enemies: [CompanionSnapshot.Enemy]
     var esk = ESkills()
+    /// On the status panel: whose waiting actions to show at the top (PendingStrip).
+    var pending: CompanionSnapshot?
     @AppStorage(EnemySkills.alertsKey) private var eskillOn = true
 
     struct Kind: Identifiable {
@@ -200,10 +202,18 @@ struct PanelEnemyDetails: View {
     }
 
     var body: some View {
-        Looks { plain } new: { plain } top: { RemasterEnemyDetails(kinds: kinds, esk: esk, eskillOn: eskillOn) }
+        Looks { plain } new: { plain } top: { RemasterEnemyDetails(kinds: kinds, esk: esk, eskillOn: eskillOn, pending: pending) }
     }
 
     private var plain: some View {
+        VStack(spacing: 0) {
+            if let pending { PendingStrip(state: pending).padding([.horizontal, .top], 6) }
+            details
+        }
+        .ff7Window(enemy: true)
+    }
+
+    private var details: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 if enemies.isEmpty {
@@ -221,7 +231,6 @@ struct PanelEnemyDetails: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .ff7Window(enemy: true)
     }
 
     @ViewBuilder

@@ -24,6 +24,37 @@ final class TrayTurnsTests: XCTestCase {
         XCTAssertFalse(t.up(choosing: false, auto: false, now: 1.8))
     }
 
+    /// Put away with its handle: back on the next turn, or with auto battle once that is off again.
+    func testPutAway() {
+        var t = TrayPutAway()
+        XCTAssertTrue(t.comesBack(who: 0, auto: false))
+        XCTAssertFalse(t.comesBack(who: 0, auto: false))      // the same turn
+        XCTAssertFalse(t.comesBack(who: nil, auto: false))
+        XCTAssertTrue(t.comesBack(who: 0, auto: false))       // the next one
+        XCTAssertTrue(t.comesBack(who: 0, auto: true))        // switched on
+        for who in [0, nil, 1, nil, 2, 0] as [Int?] { XCTAssertFalse(t.comesBack(who: who, auto: true)) }
+        XCTAssertFalse(t.comesBack(who: 0, auto: false))      // off in the middle of a turn
+        XCTAssertTrue(t.comesBack(who: 1, auto: false))
+    }
+
+    /// What auto battle chose, from the core's snapshot, and whom it is for in words.
+    func testAutoPicks() throws {
+        func state(_ picks: String, enemies: String) throws -> CompanionSnapshot {
+            try JSONDecoder().decode(CompanionSnapshot.self, from: Data("""
+            {"party":[{"name":"Cloud"},{"name":"Aerith"},{"name":"Tifa"}],"enemies":[\(enemies)],"bm":{"st":-1,"who":0\(picks)}}
+            """.utf8))
+        }
+        let two = "{\"slot\":1,\"name\":\"Grunt\",\"hp\":10,\"mhp\":10},{\"slot\":2,\"name\":\"Grunt\",\"hp\":10,\"mhp\":10}"
+        XCTAssertEqual(try state("", enemies: two).bm.picks, [])
+        let s = try state(",\"pick\":[{\"who\":0,\"to\":2,\"n\":\"Cure2\"},{\"who\":2,\"to\":5,\"n\":\"Attack\"}]", enemies: two)
+        XCTAssertEqual(s.bm.picks.map(\.n), ["Cure2", "Attack"])
+        XCTAssertEqual(s.bm.picks.map { AutoPicks.target($0, s) }, ["Tifa", "Grunt B"])
+        let to = { (who: Int, to: Int, s: CompanionSnapshot) in AutoPicks.target(.init(who: who, to: to, n: "x"), s) }
+        XCTAssertEqual(to(1, 1, s), "Self"); XCTAssertEqual(to(1, -1, s), "Party"); XCTAssertEqual(to(1, -2, s), "All enemies")
+        let none = try state("", enemies: "{\"slot\":1,\"name\":\"Grunt\",\"hp\":10,\"mhp\":10}")
+        XCTAssertEqual(to(1, -2, none), "Grunt"); XCTAssertNil(to(1, 5, none)); XCTAssertNil(to(1, -4, s))
+    }
+
     /// Auto battle's own turns are over before it would rise; one left to the player raises it.
     func testAutoBattle() {
         var t = TrayTurns()
@@ -223,5 +254,55 @@ final class StartAloneTests: XCTestCase {
         XCTAssertTrue(l.startAlone(shown: all.subtracting([.start]), adjust: [:], above: 300).isEmpty)
         let c = PlayLayout(size: size, safe: EdgeInsets(), padHidden: true, aspect: 16.0 / 9.0)
         XCTAssertTrue(c.startAlone(shown: all, adjust: [:], above: 300).isEmpty)
+    }
+
+    /// The enemies an attack can't get to; older cores don't send them.
+    func testOutOfReach() throws {
+        func target(_ json: String) throws -> BattleMenuState.Target { try JSONDecoder().decode(BattleMenuState.Target.self, from: Data(json.utf8)) }
+        let t = try target(#"{"cur":4,"mode":0,"mask":55,"flags":3,"far":32}"#)
+        XCTAssertFalse(t.outOfReach(4))
+        XCTAssertTrue(t.outOfReach(5))
+        XCTAssertFalse(try target(#"{"cur":4,"mode":0,"mask":55,"flags":3}"#).outOfReach(5))
+        let e = try JSONDecoder().decode(CompanionSnapshot.Enemy.self, from: Data(#"{"slot":2}"#.utf8))
+        XCTAssertEqual(BattleMenuView.badge(e, 0, t)?.0, "Can't reach")
+    }
+
+    /// Auto battle's reason comes with its choices only, and older cores send none.
+    func testReasons() throws {
+        let bm = try JSONDecoder().decode(BattleMenuState.self, from: Data(#"{"st":-1,"who":-1,"pick":[{"who":0,"to":-4,"n":"Defend","why":"can't reach"},{"who":1,"to":4,"n":"Attack"}]}"#.utf8))
+        XCTAssertEqual(bm.picks.map(\.why), ["can't reach", nil])
+    }
+
+    /// Items: bosses and mini-bosses, and the last three kept, until something else is chosen.
+    func testItems() throws {
+        XCTAssertEqual(AutoItems.allCases.map(\.command), [20, 21, 22])
+        let d = try XCTUnwrap(UserDefaults(suiteName: "auto-items")); d.removePersistentDomain(forName: "auto-items")
+        XCTAssertEqual(AutoItems.saved(in: d), .bosses)
+        XCTAssertEqual(AutoItems.keep(in: d), 3)
+        d.set(0, forKey: AutoItems.key); XCTAssertEqual(AutoItems.saved(in: d), .never)
+        d.set(0, forKey: AutoItems.keepKey); XCTAssertEqual(AutoItems.keep(in: d), 0)
+        d.set(500, forKey: AutoItems.keepKey); XCTAssertEqual(AutoItems.keep(in: d), 99)
+        XCTAssertEqual([-1, 0, 3, 99, 100].map(AutoItems.keepCommand), [200, 200, 203, 299, 299])
+        XCTAssertTrue(AutoItems.any.detail(keep: 0).contains("use up all"))
+        XCTAssertTrue(AutoItems.bosses.detail(keep: 12).contains("last 12 of each"))
+        XCTAssertTrue([AutoItems.bosses, .any].allSatisfy { $0.detail(keep: 3).contains("Attack only uses none") })
+        XCTAssertEqual(try JSONDecoder().decode(CompanionSnapshot.self, from: Data(#"{"stance":2,"items":2}"#.utf8)).items, .any)
+        XCTAssertNil(try JSONDecoder().decode(CompanionSnapshot.self, from: Data(#"{"stance":2}"#.utf8)).items)
+    }
+
+    /// A character's own stance goes before the party's.
+    func testOwnStances() throws {
+        let s = try JSONDecoder().decode(CompanionSnapshot.self, from: Data(#"{"stance":2,"party":[{"name":"Cloud","id":0,"own":1},{"name":"Aerith","id":3,"own":-1},{"name":"Tifa","id":2}]}"#.utf8))
+        XCTAssertEqual(s.party.map { s.stance(of: $0) }, [.aggressive, .balanced, .balanced])
+        XCTAssertNil(s.sharedStance)
+        XCTAssertEqual(s.stanceTitle, "Mixed")
+        XCTAssertEqual(AutoStance.command(.defensive, for: 3), 127)
+        XCTAssertEqual(AutoStance.command(nil, for: 8), 171)
+        let auto = try JSONDecoder().decode(CompanionSnapshot.self, from: Data(#"{"stance":4,"party":[{"name":"Cloud","id":0,"own":1},{"name":"Aerith","id":3,"now":2}]}"#.utf8))
+        XCTAssertEqual(auto.autoNow, ["Aerith: Balanced"])
+        let d = try XCTUnwrap(UserDefaults(suiteName: "own-stances")); d.removePersistentDomain(forName: "own-stances")
+        XCTAssertNil(AutoStance.own(0, in: d))
+        AutoStance.save(.attackOnly, for: 0, in: d); XCTAssertEqual(AutoStance.own(0, in: d), .attackOnly)
+        AutoStance.save(nil, for: 0, in: d); XCTAssertNil(AutoStance.own(0, in: d))
     }
 }
