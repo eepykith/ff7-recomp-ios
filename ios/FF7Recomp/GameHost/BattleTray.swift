@@ -309,6 +309,11 @@ struct BattleHud: View {
     /// A picture that shares the screen with the panel (Side by side on a phone): smaller letters.
     static func small(_ picture: CGRect) -> Bool { picture.height < 300 }
 
+    /// The letters' size, the party's too (PartyHud).
+    static func textSize(_ picture: CGRect) -> CGFloat { max(small(picture) ? 9.5 : 10.5, 26 * picture.height / 1080) }
+    /// How wide an enemy's bar is, but for a small picture's.
+    static func barWidth(_ picture: CGRect) -> CGFloat { max(106, 280 * picture.height / 1080) }
+
     /// A bar on a faint dark track, so the missing part shows over any scene (`track`: on black).
     /// `live`: an ATB (RemasterGauge).
     static func bar(_ fraction: Double, _ color: Color, width: CGFloat, height: CGFloat,
@@ -358,8 +363,8 @@ struct BattleHud: View {
         let small = Self.small(picture)
         let cols = foes.count > 3 ? 2 : 1
         // on a small picture two columns end before the party's status (PartyHud)
-        let size = max(small ? 10 : 12, 32 * s)
-        let colW = small ? min(96, (picture.width - PartyHud.smallWidth - 40) / CGFloat(cols)) : max(120, 330 * s)
+        let size = Self.textSize(picture)
+        let colW = small ? min(96, (picture.width - PartyHud.smallWidth - 40) / CGFloat(cols)) : Self.barWidth(picture)
         // Remastered: room for all of the game's hand at its left, with its run
         let left = remastered ? size * 1.7 + max(3, 6 * s) + 5 : max(10, 28 * s), line = max(2, 5 * s), bar = max(3, 7 * s), gap = max(4, 14 * s)
         // the room three rows take, however many are left, so the list stays put as they fall
@@ -509,7 +514,7 @@ struct PartyHud: View {
     var body: some View {
         let s = picture.height / 1080
         let small = BattleHud.small(picture)
-        let size = max(small ? 10 : 12, 32 * s), width = max(small ? Self.smallWidth : 170, 430 * s)
+        let size = BattleHud.textSize(picture), width = Self.width(picture)
         let gap = max(6, 16 * s), mpW = width * 0.28, hpW = width - mpW - gap
         let bar = max(3, 7 * s), line = max(2, 5 * s)
         VStack(spacing: max(small ? 4 : 6, 18 * s)) {
@@ -553,7 +558,8 @@ struct PartyHud: View {
         .accessibilityHidden(true)
     }
 
-    static let smallWidth: CGFloat = 136
+    static let smallWidth: CGFloat = 130
+    static func width(_ picture: CGRect) -> CGFloat { max(BattleHud.small(picture) ? smallWidth : 148, 360 * picture.height / 1080) }
     static let mpText = Color(red: 0.72, green: 0.86, blue: 1), mpBar = Color(red: 0.36, green: 0.64, blue: 0.98)
     static let atb = Color(red: 0.94, green: 0.88, blue: 0.44)
 }

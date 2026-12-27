@@ -294,13 +294,13 @@ private struct PreviewStage {
         let s = clear.height / 1080, small = BattleHud.small(clear)
         switch part {
         case .enemies:
-            let line = max(small ? 10 : 12, 32 * s)
-            let width = small ? min(96, clear.width - PartyHud.smallWidth - 40) : max(120, 330 * s)
+            let line = BattleHud.textSize(clear)
+            let width = small ? min(96, clear.width - PartyHud.smallWidth - 40) : BattleHud.barWidth(clear)
             let top = max(clear.minY + max(14, 58 * s), picture.minY + picture.height * BattleHud.boxEnd + 2)
             return CGRect(x: clear.minX + 6, y: top - 6, width: width + 2 * line, height: 4.6 * line + 12)
         case .party:
             if let row = layout?.partyRow(safe: safe, pad: []) { return row }
-            let line = max(small ? 10 : 12, 32 * s), width = max(small ? PartyHud.smallWidth : 170, 430 * s) + 20
+            let line = BattleHud.textSize(clear), width = PartyHud.width(clear) + 20
             let height = 3 * (line * 1.9) + 2 * max(small ? 4 : 6, 18 * s) + 12
             return CGRect(x: clear.maxX - width, y: clear.maxY - height - 4, width: width - 6, height: height)
         case .windows:
