@@ -1104,6 +1104,8 @@ How it behaves:
   again to stop; opening the [side tray](#side-tray) stops it too. [Auto battle](#auto-battle) waits meanwhile.
   Some battles, such as bosses, can't be run from. The button shows in every battle in Single Screen Mode, with
   the tray off too.
+- **The game's box with a move's name stays clear.** While the touch pad is away, a button at the top that would
+  cover it moves aside: Start to the right or below it, 📖 and the running figure under ✕.
 - It makes way by itself for [slot reels](#what-still-needs-the-buttons) and any other window it can't
   show, and the touch pad comes back. It returns once that window closes.
 - **To put it away for this turn,** tap or swipe down the small bar at its top. It's back on the next
