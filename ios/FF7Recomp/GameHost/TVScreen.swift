@@ -91,7 +91,10 @@ struct TVRootView: View {
                             BattleHud(state: hud.state, picture: clear, whole: CGRect(x: 0, y: 0, width: width, height: width / aspect))
                                 .transition(.opacity)
                         }
-                        if hud.party { PartyHud(state: hud.state, picture: clear).transition(.opacity) }
+                        if hud.party {
+                            // a little higher: the battle's picture ends 95% of the way down, black below it
+                            PartyHud(state: hud.state, picture: clear).offset(y: -width / aspect * 0.025).transition(.opacity)
+                        }
                     }
                     // over the game's view, not instead of it: the engine draws on underneath
                     if let cover = tv.resumeCover {
