@@ -321,6 +321,9 @@ struct TouchPadView: View {
     var startAbove: CGFloat?
     /// In battle in Single Screen Mode: the Run button beside the guide.
     var canRun = false
+    /// In battle in Single Screen Mode: the game's box with a move's name, which the buttons keep clear
+    /// of while the pad is away (with the pad there, there is no other place for them).
+    var nameBox: CGRect?
     let onQuit: () -> Void
 
     @State private var held: UInt16 = 0
@@ -332,9 +335,10 @@ struct TouchPadView: View {
     var body: some View {
         let shown = PadSettings.shown(hiddenList)
         let adjust = PadSettings.layouts(layoutJSON)[layout.padKey] ?? [:]
-        let items = padHidden ? startAbove.map { layout.startAlone(shown: shown, adjust: adjust, above: $0) } ?? []
+        let items = padHidden ? startAbove.map { layout.startAlone(shown: shown, adjust: adjust, above: $0, box: nameBox) } ?? []
                               : layout.padItems(shown: shown, adjust: adjust)
-        let quitSide = 36 * layout.scale
+        let quitSide = layout.topSide
+        let top = layout.topButtons(box: padHidden || !layout.showsPad ? nameBox : nil)
         ZStack(alignment: .topLeading) {
             if !items.isEmpty {
                 ZStack(alignment: .topLeading) {
@@ -365,8 +369,7 @@ struct TouchPadView: View {
                     .foregroundStyle(.white.opacity(0.9))
             }
             .accessibilityLabel(guideOpen ? "Close the guide" : "Guide")
-            .position(x: layout.guideBelowQuit ? layout.quitX : layout.quitX - quitSide - 10 * layout.scale,
-                      y: layout.quitY + quitSide / 2 + (layout.guideBelowQuit ? quitSide + 10 * layout.scale : 0))
+            .position(top.guide)
 
             if canRun {
                 // one tap runs until the battle ends or a second tap: the game wants L1 and R1 held
@@ -379,7 +382,7 @@ struct TouchPadView: View {
                         .foregroundStyle(running ? .black : .white.opacity(0.9))
                 }
                 .accessibilityLabel(running ? "Stop running away" : "Run from battle")
-                .position(x: layout.quitX - 2 * (quitSide + 10 * layout.scale), y: layout.quitY + quitSide / 2)
+                .position(top.run)
                 .transition(.opacity)
             }
         }

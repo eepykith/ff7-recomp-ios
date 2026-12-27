@@ -279,6 +279,10 @@ struct GameHostView: View {
                             .offset(x: sideTrayRight ? geo.size.width - sideInset - 16 : 0)
                     }
 
+                    // the game's box with a move's name, which the buttons at the top keep clear of
+                    let nameBox = single && (inBattle || trayShown || quietShown)
+                        ? layout.nameBox(in: fill ? CGRect(origin: .zero, size: geo.size) : layout.picture) : nil
+
                     // the tray does what the pad would in the battle menu: the pad steps aside
                     // while it's up, and quit and the guide stay. So it does while the side tray
                     // is open, which is opened for a look and comes first
@@ -286,7 +290,8 @@ struct GameHostView: View {
                         if layout.panel != nil { guideInPanel.toggle() } else { guideFull = true }
                     }, padHidden: trayShown || quietShown || (sideTrayAllowed && sideTray),
                        startAbove: sideTrayAllowed && sideTray ? nil : trayShown ? trayTop : geo.size.height,
-                       canRun: single && inBattle && !(sideTrayAllowed && sideTray)) { confirmQuit = true }
+                       canRun: single && inBattle && !(sideTrayAllowed && sideTray),
+                       nameBox: nameBox) { confirmQuit = true }
 
                     // the pad's buttons, whether or not they show right now
                     let pad = layout.padItems(shown: PadSettings.shown(padHiddenList),
@@ -367,6 +372,14 @@ struct GameHostView: View {
                         // reported yet); on other iPhones (1.78:1 and up) the camera can be halfway
                         // down that edge, so it keeps clear
                         let clear = geo.size.width < geo.size.height * 1.6 ? 0 : sideInset
+                        // and of the buttons that stay beside the battle tray
+                        let top = layout.topButtons(box: nameBox)
+                        let start = layout.startAlone(shown: PadSettings.shown(padHiddenList),
+                                                      adjust: PadSettings.layouts(padLayoutJSON)[layout.padKey] ?? [:],
+                                                      above: trayShown ? trayTop : geo.size.height, box: nameBox)
+                        let handle = PlayLayout.handleFrame(x: sideTrayRight ? geo.size.width - 28 - clear : clear, height: sideTrayHeight,
+                                                            buttons: trayShown || quietShown ? [layout.topFrame(top.guide), layout.topFrame(top.run)]
+                                                                + start.map(\.frame) : [])
                         SideTrayHandle(glow: missablesHere, right: sideTrayRight)
                             .frame(width: 28, height: 96)
                             .contentShape(Rectangle())
@@ -374,7 +387,7 @@ struct GameHostView: View {
                             .gesture(DragGesture(minimumDistance: 8).onEnded {
                                 if $0.translation.width * inward > 20 { openSideTray() }
                             })
-                            .offset(x: sideTrayRight ? geo.size.width - 28 - clear : clear, y: (sideTrayHeight - 96) / 2)
+                            .offset(x: handle.minX, y: handle.minY)
                             .transition(.opacity)
                             .zIndex(2)
                     }

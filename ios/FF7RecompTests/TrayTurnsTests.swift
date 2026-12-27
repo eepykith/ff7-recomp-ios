@@ -162,6 +162,60 @@ final class StartAloneTests: XCTestCase {
         }
     }
 
+    /// In battle nothing covers the game's box with a move's name, on any screen and picture shape:
+    /// not Start, Run or the guide, nor each other, nor the tray; and what is clear of it stays put.
+    func testClearOfTheNameBox() {
+        let screens: [(CGFloat, CGFloat, EdgeInsets)] = [
+            (678, 466, EdgeInsets(top: 0, leading: 84, bottom: 0, trailing: 0)), (678, 466, EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 84)),
+            (951, 669, EdgeInsets()), (844, 390, EdgeInsets(top: 0, leading: 47, bottom: 21, trailing: 47)),
+            (874, 402, EdgeInsets(top: 0, leading: 62, bottom: 20, trailing: 62)), (956, 440, EdgeInsets(top: 0, leading: 62, bottom: 20, trailing: 62)),
+            (667, 375, EdgeInsets()), (1133, 744, EdgeInsets(top: 24, leading: 0, bottom: 20, trailing: 0)),
+            (1180, 820, EdgeInsets(top: 24, leading: 0, bottom: 20, trailing: 0)), (1376, 1032, EdgeInsets(top: 24, leading: 0, bottom: 20, trailing: 0))]
+        for (w, h, safe) in screens {
+            for (aspect, fill) in [(16.0 / 9.0, false), (16.0 / 9.0, true), (4.0 / 3.0, false)] as [(CGFloat, Bool)] {
+                let what = "\(w)x\(h) \(aspect) \(fill)"
+                let l = PlayLayout(size: CGSize(width: w, height: h), safe: safe, aspect: aspect)
+                let drawn = fill ? CGRect(x: 0, y: 0, width: w, height: h) : l.picture
+                let box = l.nameBox(in: drawn), tray = drawn.minY + drawn.height * 342 / 480
+                let screen = CGRect(x: 0, y: 0, width: w, height: h)
+                let quit = l.topFrame(CGPoint(x: l.quitX, y: l.quitY + l.topSide / 2))
+                let was = l.topButtons(), top = l.topButtons(box: box)
+                for a in [[:], [.start: PadAdjust(dx: -40)], [.start: PadAdjust(scale: 1.4)], [.start: PadAdjust(dy: h)]] as [[PadElement: PadAdjust]] {
+                    let start = l.startAlone(shown: all, adjust: a, above: tray, box: box)
+                    XCTAssertEqual(start.count, 1, what)
+                    let frames = [box, quit, l.topFrame(top.guide), l.topFrame(top.run), start[0].frame]
+                    for i in frames.indices {
+                        for j in frames.indices where j > i { XCTAssertFalse(frames[i].intersects(frames[j]), "\(what) \(a): \(i) on \(j)") }
+                        XCTAssertTrue(screen.contains(frames[i]), "\(what) \(a): \(i) off the screen")
+                    }
+                    XCTAssertLessThanOrEqual(start[0].frame.maxY, tray, what)
+                    let own = l.startAlone(shown: all, adjust: a, above: tray)
+                    if !frames.dropLast().contains(where: { $0.intersects(own[0].frame) }) { XCTAssertEqual(start, own, what) }
+                }
+                // nor the side tray's grab handle, on either side (GameHostView)
+                let clear = w < h * 1.6 ? 0 : safe.trailing
+                let buttons = [l.topFrame(top.guide), l.topFrame(top.run), l.startAlone(shown: all, adjust: [:], above: tray, box: box)[0].frame]
+                let handle = PlayLayout.handleFrame(x: w - 28 - clear, height: tray - 4, buttons: buttons)
+                for f in buttons { XCTAssertFalse(handle.intersects(f), "\(what): \(f) under the handle \(handle)") }
+                XCTAssertLessThan(handle.maxY, tray, what)
+                // on the left there is nothing to keep clear of
+                let left = w < h * 1.6 ? 0 : safe.leading
+                XCTAssertEqual(PlayLayout.handleFrame(x: left, height: tray - 4, buttons: buttons).minY, (tray - 100) / 2, what)
+                if !l.topFrame(was.guide).intersects(box) { XCTAssertEqual(top.guide, was.guide, what) }
+                if !l.topFrame(was.run).intersects(box) { XCTAssertEqual(top.run, was.run, what) }
+            }
+        }
+        // the iPhone Duo's outer screen: as measured in the game (16:9, stretched, 4:3)
+        let duo = CGSize(width: 678, height: 466)
+        let wide = PlayLayout(size: duo, safe: EdgeInsets(), aspect: 16.0 / 9.0)
+        let r1 = wide.padItems(shown: [.r1], adjust: [:])[0]
+        XCTAssertEqual(wide.startAlone(shown: all, adjust: [:], above: 313, box: wide.nameBox(in: wide.picture))[0].center, r1.center)
+        XCTAssertTrue(wide.nameBox(in: wide.picture).contains(CGRect(x: 111.5, y: 56, width: 454.5, height: 35.5)))
+        XCTAssertTrue(wide.nameBox(in: CGRect(origin: .zero, size: duo)).contains(CGRect(x: 111.5, y: 16, width: 454.5, height: 44)))
+        let old = PlayLayout(size: duo, safe: EdgeInsets(), aspect: 4.0 / 3.0)
+        XCTAssertTrue(old.nameBox(in: old.picture).contains(CGRect(x: 60, y: 16, width: 557, height: 44)))
+    }
+
     /// Switched off in Buttons shown, or with the pad hidden for a controller: no Start.
     func testNotWhenHidden() {
         let size = CGSize(width: 874, height: 402)
