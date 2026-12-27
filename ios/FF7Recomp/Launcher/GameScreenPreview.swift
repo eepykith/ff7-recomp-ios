@@ -123,7 +123,8 @@ struct GameScreenPreview: View {
                     .offset(x: deck.minX, y: deck.minY)
             }
             if enemiesOn {
-                BattleHud(state: state, picture: stage.clear, whole: stage.picture, pad: way == .single ? [] : pad.map(\.frame))
+                BattleHud(state: state, picture: stage.clear, whole: stage.picture, pad: way == .single ? [] : pad.map(\.frame),
+                          onTV: way == .tv, wide: AspectMode.current == .widescreen)
                     .transition(.opacity)
             }
             if partyOn {
@@ -294,9 +295,9 @@ private struct PreviewStage {
         let s = clear.height / 1080, small = BattleHud.small(clear)
         switch part {
         case .enemies:
-            let line = BattleHud.textSize(clear)
-            let width = small ? min(96, clear.width - PartyHud.smallWidth - 40) : BattleHud.barWidth(clear)
-            let top = max(clear.minY + max(14, 58 * s), picture.minY + picture.height * BattleHud.boxEnd + 2)
+            let onTV = way == .tv, line = BattleHud.nameSize(clear, onTV: onTV)
+            let width = small ? min(96, clear.width - PartyHud.smallWidth - 40) : BattleHud.barWidth(clear, onTV: onTV)
+            let top = max(clear.minY + max(14, 58 * s), picture.minY + picture.height * BattleHud.start(wide: AspectMode.current == .widescreen, onTV: onTV) + 2)
             return CGRect(x: clear.minX + 6, y: top - 6, width: width + 2 * line, height: 4.6 * line + 12)
         case .party:
             if let row = layout?.partyRow(safe: safe, pad: []) { return row }

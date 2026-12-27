@@ -145,6 +145,17 @@ final class BattleHudTests: XCTestCase {
         XCTAssertGreaterThan(BattleHud.top(list: list.offsetBy(dx: 0, dy: 99), whole: low), 99 + 376 * 0.132)
     }
 
+    /// A 4:3 picture's box ends 11.3 % down: the list starts closer to it there. As before on a TV.
+    func testCloserIn4to3() {
+        let whole = CGRect(x: 29, y: 0, width: 892, height: 669)        // the Duo open, on its side
+        let y = BattleHud.top(list: list, whole: whole, start: BattleHud.start(wide: false))
+        XCTAssertGreaterThan(y, 669 * 0.113 + 4)
+        XCTAssertLessThan(y, 669 * 0.13)
+        XCTAssertEqual(BattleHud.start(wide: false, onTV: true), BattleHud.start(wide: true))
+        XCTAssertLessThan(BattleHud.nameSize(whole), BattleHud.textSize(whole))
+        XCTAssertEqual(BattleHud.nameSize(whole, onTV: true), BattleHud.textSize(whole))
+    }
+
     /// A list that starts lower anyway (under a camera) stays there.
     func testNeverHigher() {
         XCTAssertEqual(BattleHud.top(list: list.offsetBy(dx: 0, dy: 100), whole: picture), 121)

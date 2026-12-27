@@ -309,10 +309,14 @@ struct BattleHud: View {
     /// A picture that shares the screen with the panel (Side by side on a phone): smaller letters.
     static func small(_ picture: CGRect) -> Bool { picture.height < 300 }
 
-    /// The letters' size, the party's too (PartyHud).
+    /// The party's letters (PartyHud), and the enemies' on a TV.
     static func textSize(_ picture: CGRect) -> CGFloat { max(small(picture) ? 9.5 : 10.5, 26 * picture.height / 1080) }
+    /// The enemies' letters: smaller than the party's, but on a TV.
+    static func nameSize(_ picture: CGRect, onTV: Bool = false) -> CGFloat { onTV ? textSize(picture) : max(9.5, 22 * picture.height / 1080) }
     /// How wide an enemy's bar is, but for a small picture's.
-    static func barWidth(_ picture: CGRect) -> CGFloat { max(106, 280 * picture.height / 1080) }
+    static func barWidth(_ picture: CGRect, onTV: Bool = false) -> CGFloat {
+        onTV ? max(106, 280 * picture.height / 1080) : max(92, 240 * picture.height / 1080)
+    }
 
     /// A bar on a faint dark track, so the missing part shows over any scene (`track`: on black).
     /// `live`: an ATB (RemasterGauge).
@@ -332,14 +336,15 @@ struct BattleHud: View {
     }
 
     /// The game's box with a move's name ends 11.3 % down a 4:3 picture, 13.2 % down a 16:9 one.
-    static let boxEnd: CGFloat = 0.14
+    /// The list starts a little below that.
+    static func start(wide: Bool, onTV: Bool = false) -> CGFloat { wide || onTV ? 0.14 : 0.122 }
 
     /// How far down the screen the list starts: under the box of the whole picture, and under any
     /// of the pad's buttons that would be over it there (L1 and Select on a phone). `list` is where
     /// it would go otherwise. Buttons moved so that it would end up low in the picture are left be.
-    static func top(list: CGRect, whole: CGRect, pad: [CGRect] = []) -> CGFloat {
+    static func top(list: CGRect, whole: CGRect, start: CGFloat = start(wide: true), pad: [CGRect] = []) -> CGFloat {
         var r = list
-        r.origin.y = max(list.minY, whole.minY + whole.height * boxEnd + 2)
+        r.origin.y = max(list.minY, whole.minY + whole.height * start + 2)
         let y = r.minY
         for f in pad.sorted(by: { $0.minY < $1.minY }) where f.intersects(r) { r.origin.y = f.maxY + 6 }
         return r.maxY <= whole.minY + whole.height * 0.75 ? r.minY : y
@@ -352,6 +357,8 @@ struct BattleHud: View {
     var whole: CGRect?
     /// The pad's buttons that can be on screen with the list.
     var pad: [CGRect] = []
+    var onTV = false
+    var wide = AspectMode.playing == .widescreen
     @Environment(\.remastered) private var remastered
 
     var body: some View {
@@ -363,14 +370,17 @@ struct BattleHud: View {
         let small = Self.small(picture)
         let cols = foes.count > 3 ? 2 : 1
         // on a small picture two columns end before the party's status (PartyHud)
-        let size = Self.textSize(picture)
-        let colW = small ? min(96, (picture.width - PartyHud.smallWidth - 40) / CGFloat(cols)) : Self.barWidth(picture)
+        let size = Self.nameSize(picture, onTV: onTV)
+        let colW = small ? min(96, (picture.width - PartyHud.smallWidth - 40) / CGFloat(cols)) : Self.barWidth(picture, onTV: onTV)
         // Remastered: room for all of the game's hand at its left, with its run
-        let left = remastered ? size * 1.7 + max(3, 6 * s) + 5 : max(10, 28 * s), line = max(2, 5 * s), bar = max(3, 7 * s), gap = max(4, 14 * s)
+        let left = remastered ? size * 1.7 + max(3, 6 * s) + 5 : max(10, 28 * s), line = max(2, 5 * s), bar = max(onTV ? 3 : 2.5, (onTV ? 7 : 5.5) * s), gap = max(4, 14 * s)
+        let all = whole ?? picture
         // the room three rows take, however many are left, so the list stays put as they fall
         let top = Self.top(list: CGRect(x: picture.minX + left, y: picture.minY + max(14, 58 * s), width: colW,
                                         height: 3 * (size * 1.2 + line + bar + 2) + 2 * gap),
-                           whole: whole ?? picture, pad: pad)
+                           whole: all, start: Self.start(wide: wide, onTV: onTV), pad: pad)
+        // the shade keeps off the box above
+        let shade = max(10, 22 * s), above = onTV ? shade : max(0, min(shade, top - all.minY - all.height * (wide ? 0.132 : 0.113) - 1))
         LazyVGrid(columns: Array(repeating: GridItem(.fixed(colW), spacing: max(12, 34 * s), alignment: .leading), count: cols),
                   alignment: .leading, spacing: gap) {
             ForEach(foes.indices, id: \.self) { i in
@@ -397,7 +407,7 @@ struct BattleHud: View {
             if remastered && !foes.isEmpty {
                 RemasterPlate(from: .leading)
                     .frame(width: left + (colW + max(12, 34 * s)) * CGFloat(cols) + colW * 0.3)
-                    .padding(.vertical, -max(10, 22 * s)).offset(x: -left)
+                    .padding(.top, -above).padding(.bottom, -shade).offset(x: -left)
             }
         }
         .padding(.leading, left).padding(.top, top - picture.minY)

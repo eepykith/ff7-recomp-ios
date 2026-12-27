@@ -88,7 +88,7 @@ struct TVRootView: View {
                         // inside what a TV's overscan may cut
                         let clear = CGRect(x: 0, y: 0, width: width * 0.94, height: width / aspect * 0.94)
                         if hud.enemies {
-                            BattleHud(state: hud.state, picture: clear, whole: CGRect(x: 0, y: 0, width: width, height: width / aspect))
+                            BattleHud(state: hud.state, picture: clear, whole: CGRect(x: 0, y: 0, width: width, height: width / aspect), onTV: true)
                                 .transition(.opacity)
                         }
                         if hud.party {

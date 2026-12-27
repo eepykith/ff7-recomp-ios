@@ -297,10 +297,11 @@ struct GameHostView: View {
                     let pad = layout.padItems(shown: PadSettings.shown(padHiddenList),
                                               adjust: PadSettings.layouts(padLayoutJSON)[layout.padKey] ?? [:])
                     // Enemy HP: with the battle tray up, between turns with Minimal, or all battle long.
-                    // Then the pad can come back at any time: the list keeps clear of it all battle
+                    // Then the pad can come back at any time: the list keeps clear of it all battle,
+                    // but with Minimal, where it only does when the tray is put away or for slot reels
                     if (trayShown || quietShown || hudAlways) && enemiesShown && companion.mode == "battle" {
                         BattleHud(state: companion, picture: fill ? CGRect(origin: .zero, size: geo.size) : layout.picture,
-                                  pad: hudAlways ? pad.map(\.frame) : [])
+                                  pad: hudAlways && !(minimal && (trayShown || quietShown)) ? pad.map(\.frame) : [])
                             .transition(.opacity)
                     }
                     if let huds, !onTV {
