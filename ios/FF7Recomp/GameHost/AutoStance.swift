@@ -25,7 +25,7 @@ enum AutoStance: Int, CaseIterable, Identifiable {
     var detail: String {
         switch self {
         case .attackOnly: "Attacks, or uses a ready Limit. No items, and magic only when an attack can't reach or hurt anyone."
-        case .aggressive: "Limits and the strongest attack spells, then Attack. No healing."
+        case .aggressive: "Whatever does the most damage: a ready Limit, an attack spell or a plain Attack. No healing."
         case .balanced: "Revives, heals anyone under half HP and cures bad statuses. Otherwise attacks."
         case .defensive: "Revives, heals under 70% HP, cures bad statuses, keeps up Barrier, MBarrier and Regen, and attacks in between."
         case .auto: "Picks one of the other four for each character, turn by turn: someone to heal when it's needed, attack magic in hard fights, plain attacks in easy ones."

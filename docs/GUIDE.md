@@ -1450,9 +1450,9 @@ The party fights by itself. How it fights is its **stance**:
 | Stance | On each turn, the first of these that applies |
 |---|---|
 | **Attack only** | A ready Limit, or Attack. No items, and no magic unless an attack can't reach or hurt anyone. |
-| **Aggressive** | A ready Limit, then the strongest attack spell that at least one enemy doesn't resist (best of all their weakness), then Attack. No healing. |
+| **Aggressive** | A ready Limit, then whichever does more damage: the best attack spell or Attack. Weaknesses and spells that hit everyone count, and when the two are about even it attacks and saves the MP. No healing. |
 | **Balanced** | Revive someone, heal anyone under half their HP, cure bad statuses, then a ready Limit or Attack. |
-| **Defensive** | Revive someone, heal anyone under 70% of their HP, cure bad statuses, keep up Barrier, MBarrier and Regen, then a ready Limit or Attack. It never spends two turns in a row on Barrier or Regen, so it still attacks. |
+| **Defensive** | Revive someone, heal anyone under 70% of their HP, cure bad statuses, keep up Barrier, MBarrier and Regen, then a ready Limit or Attack. It never spends two turns in a row on Barrier or Regen, so it still attacks, and it casts none when the enemies are about to fall. |
 | **Auto** | One of the four above, picked for each character at each of their turns. |
 
 - **Where:** the **Auto battle** switch on the [Extras tab](#extras-tab) while you play. In Single Screen
@@ -1523,10 +1523,10 @@ Good to know:
 
   | Item | When |
   |---|---|
-  | **Potion**, **Hi-Potion** | Someone is under half their HP. The smaller one, if it heals about as much. Not when one sure Attack ends the fight. |
+  | **Potion**, **Hi-Potion** | Someone is under half their HP. The smaller one, if it heals about as much. Not when the character's turn is sure to end the fight. |
   | **Phoenix Down** | Someone has fallen |
   | **Antidote**, **Soft**, **Echo Screen** and the like | The status they cure. A **Remedy** only for the serious ones. |
-  | **Ether** | The character's own MP is low and the stance needs it. Not when one sure Attack ends the fight. |
+  | **Ether** | The character's own MP is low and the stance needs it. Not when their turn is sure to end the fight. |
 
   Balanced and Defensive use all of these, and so does Auto when it picks one of them. Aggressive only drinks Ethers, and
   Attack only uses nothing. **X-Potions, Turbo Ethers, Elixirs and Megalixirs are never used**, whatever you set. A
@@ -1535,7 +1535,9 @@ Good to know:
   the next character picks another. A strong spell isn't spent on an enemy that is nearly down: a cheaper one or
   an Attack is used.
 - **Statuses:** Balanced and Defensive cure them with Poisona, Esuna, White Wind or an item, the most dangerous first,
-  such as Petrify and Slow-numb. Silence is only cured on characters with magic. Fury and Sadness are left alone.
+  such as Petrify and Slow-numb. Silence is only cured on characters with magic. Fury and Sadness are left alone. When
+  a character's own Attack, Limit or attack spell is sure to end the fight, they do that instead, unless someone is
+  turned to stone.
 - With **All** linked, a spell goes to everyone when that does more.
 - **MP:** under a quarter of their MP, a character stops casting attack spells, Barrier and Regen, and keeps
   what is left for healing. Two exceptions keep casting attack spells while they can pay for one: a caster, and a
