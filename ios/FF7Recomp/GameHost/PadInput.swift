@@ -10,6 +10,7 @@ final class PadInput {
     private let lock = NSLock()
     private var touchButtons: UInt16 = 0
     private var tapButtons: UInt16 = 0
+    private var runButtons: UInt16 = 0
     private var pad = ControllerState()
     /// The cover over "pick up where you left off" is up: hotkeys wait (GameHostView; main thread).
     var hotkeysOff = false
@@ -41,6 +42,13 @@ final class PadInput {
         }
     }
 
+    /// The Run button at the top of the screen (TouchPadView): L1 and R1 held, as the game wants it,
+    /// until it's switched off.
+    func setRunning(_ on: Bool) {
+        lock.lock(); runButtons = on ? UInt16(FF7_PAD_LEFT_SHOULDER) | UInt16(FF7_PAD_RIGHT_SHOULDER) : 0; lock.unlock()
+        push()
+    }
+
     // MARK: game controllers
 
     /// Starts listening for controllers (idempotent). Call while the play view is up.
@@ -68,7 +76,7 @@ final class PadInput {
             $0.extendedGamepad?.valueChangedHandler = nil
             $0.extendedGamepad?.valueDidChangeHandler = nil
         }
-        lock.lock(); pad = ControllerState(); touchButtons = 0; lock.unlock()
+        lock.lock(); pad = ControllerState(); touchButtons = 0; runButtons = 0; lock.unlock()
         push()
     }
 
@@ -168,7 +176,7 @@ final class PadInput {
 
     private func push() {
         lock.lock()
-        let touch = touchButtons | tapButtons, c = pad
+        let touch = touchButtons | tapButtons | runButtons, c = pad
         lock.unlock()
         let buttons = touch | c.buttons
         // D-pad presses stay button bits only: FFNx turns them into the game's directions

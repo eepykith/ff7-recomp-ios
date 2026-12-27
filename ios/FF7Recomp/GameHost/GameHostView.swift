@@ -60,6 +60,8 @@ struct GameHostView: View {
     @AppStorage(GameOptions.Key.battleTray) private var battleTray = true
     /// In battle: the battle tray is up.
     @State private var trayUp = false
+    /// A battle is on, for the Run button in Single Screen Mode.
+    @State private var inBattle = false
     /// Its handle put it away for this turn; back on the next one.
     @State private var trayHidden = false
     /// Settings › Single Screen Mode › Battle tray › Minimal between turns.
@@ -112,6 +114,7 @@ struct GameHostView: View {
                 let beside = layout.panelSide != nil
                 let parts = parts
                 let way: PlayWay = onTV ? .tv : layout.panel == nil ? .single : beside ? .beside : .upright
+                let single = way == .single && geo.size.width > geo.size.height
                 // the battle tray: landscape with no status panel on screen, and no controller
                 let trayAllowed = battleTray && layout.panel == nil && !controller && geo.size.width > geo.size.height
                 let trayShown = trayAllowed && trayUp && !trayHidden
@@ -276,12 +279,19 @@ struct GameHostView: View {
                             .offset(x: sideTrayRight ? geo.size.width - sideInset - 16 : 0)
                     }
 
+                    // the game's box with a move's name, which the buttons at the top keep clear of
+                    let nameBox = single && (inBattle || trayShown || quietShown)
+                        ? layout.nameBox(in: fill ? CGRect(origin: .zero, size: geo.size) : layout.picture) : nil
+
                     // the tray does what the pad would in the battle menu: the pad steps aside
                     // while it's up, and quit and the guide stay. So it does while the side tray
                     // is open, which is opened for a look and comes first
                     TouchPadView(layout: layout, guideOpen: guideInPanel && layout.panel != nil, onGuide: {
                         if layout.panel != nil { guideInPanel.toggle() } else { guideFull = true }
-                    }, padHidden: trayShown || quietShown || (sideTrayAllowed && sideTray)) { confirmQuit = true }
+                    }, padHidden: trayShown || quietShown || (sideTrayAllowed && sideTray),
+                       startAbove: sideTrayAllowed && sideTray ? nil : trayShown ? trayTop : geo.size.height,
+                       canRun: single && inBattle && !(sideTrayAllowed && sideTray),
+                       nameBox: nameBox) { confirmQuit = true }
 
                     // the pad's buttons, whether or not they show right now
                     let pad = layout.padItems(shown: PadSettings.shown(padHiddenList),
@@ -362,6 +372,14 @@ struct GameHostView: View {
                         // reported yet); on other iPhones (1.78:1 and up) the camera can be halfway
                         // down that edge, so it keeps clear
                         let clear = geo.size.width < geo.size.height * 1.6 ? 0 : sideInset
+                        // and of the buttons that stay beside the battle tray
+                        let top = layout.topButtons(box: nameBox)
+                        let start = layout.startAlone(shown: PadSettings.shown(padHiddenList),
+                                                      adjust: PadSettings.layouts(padLayoutJSON)[layout.padKey] ?? [:],
+                                                      above: trayShown ? trayTop : geo.size.height, box: nameBox)
+                        let handle = PlayLayout.handleFrame(x: sideTrayRight ? geo.size.width - 28 - clear : clear, height: sideTrayHeight,
+                                                            buttons: trayShown || quietShown ? [layout.topFrame(top.guide), layout.topFrame(top.run)]
+                                                                + start.map(\.frame) : [])
                         SideTrayHandle(glow: missablesHere, right: sideTrayRight)
                             .frame(width: 28, height: 96)
                             .contentShape(Rectangle())
@@ -369,7 +387,7 @@ struct GameHostView: View {
                             .gesture(DragGesture(minimumDistance: 8).onEnded {
                                 if $0.translation.width * inward > 20 { openSideTray() }
                             })
-                            .offset(x: sideTrayRight ? geo.size.width - 28 - clear : clear, y: (sideTrayHeight - 96) / 2)
+                            .offset(x: handle.minX, y: handle.minY)
                             .transition(.opacity)
                             .zIndex(2)
                     }
@@ -437,7 +455,9 @@ struct GameHostView: View {
                         } else if battle {
                             // put away with its handle: for this turn only, back on the next one
                             if s.bm.choosing && up {      // not on auto battle's own turns
-                                if s.bm.who != lastWho { lastWho = s.bm.who; trayHidden = false }
+                                // by who it is: the place changes when somebody before them is blown away
+                                let who = s.party.indices.contains(s.bm.who) ? s.party[s.bm.who].id : 100 + s.bm.who
+                                if who != lastWho { lastWho = who; trayHidden = false }
                             } else {
                                 lastWho = -1
                             }
@@ -452,6 +472,15 @@ struct GameHostView: View {
                         }
                         try? await Task.sleep(nanoseconds: battle ? 50_000_000 : 250_000_000)
                     }
+                }
+                .task(id: single) {
+                    // whether a battle is on, four times a second, for the Run button
+                    while single && !Task.isCancelled {
+                        let battle = CompanionSnapshot.read().mode == "battle"
+                        if battle != inBattle { inBattle = battle }
+                        try? await Task.sleep(nanoseconds: 250_000_000)
+                    }
+                    inBattle = false
                 }
                 .task(id: hudAlways) {
                     // Enemy HP with Always show: the battle's state when the battle tray isn't

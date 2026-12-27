@@ -317,20 +317,30 @@ struct TouchPadView: View {
     var onGuide: () -> Void = {}
     /// The pad's buttons and d-pad step aside (the battle tray is up, or the side tray open); quit and the guide stay.
     var padHidden = false
+    /// While they do, Start stays (it pauses the battle), down to this y: the battle tray starts there.
+    var startAbove: CGFloat?
+    /// In battle in Single Screen Mode: the Run button beside the guide.
+    var canRun = false
+    /// In battle in Single Screen Mode: the game's box with a move's name, which the buttons keep clear
+    /// of while the pad is away (with the pad there, there is no other place for them).
+    var nameBox: CGRect?
     let onQuit: () -> Void
 
     @State private var held: UInt16 = 0
+    @State private var running = false
     @AppStorage(PadSettings.shownKey) private var hiddenList = ""
     @AppStorage(PadSettings.layoutKey) private var layoutJSON = ""
     @AppStorage(DpadStyle.key) private var dpadStyle = DpadStyle.ring
 
     var body: some View {
-        let items = layout.padItems(
-            shown: PadSettings.shown(hiddenList),
-            adjust: PadSettings.layouts(layoutJSON)[layout.padKey] ?? [:])
-        let quitSide = 36 * layout.scale
+        let shown = PadSettings.shown(hiddenList)
+        let adjust = PadSettings.layouts(layoutJSON)[layout.padKey] ?? [:]
+        let items = padHidden ? startAbove.map { layout.startAlone(shown: shown, adjust: adjust, above: $0, box: nameBox) } ?? []
+                              : layout.padItems(shown: shown, adjust: adjust)
+        let quitSide = layout.topSide
+        let top = layout.topButtons(box: padHidden || !layout.showsPad ? nameBox : nil)
         ZStack(alignment: .topLeading) {
-            if !items.isEmpty && !padHidden {
+            if !items.isEmpty {
                 ZStack(alignment: .topLeading) {
                     ForEach(items) { PadItemView(item: $0, held: held, dpadStyle: dpadStyle) }
                 }
@@ -339,6 +349,7 @@ struct TouchPadView: View {
                     held = bits
                     PadInput.shared.setTouchButtons(bits)
                 }
+                .id(padHidden)                    // a new one, so no finger keeps a button that went away
             }
             Button(action: onQuit) {
                 Image(systemName: "xmark")
@@ -358,17 +369,36 @@ struct TouchPadView: View {
                     .foregroundStyle(.white.opacity(0.9))
             }
             .accessibilityLabel(guideOpen ? "Close the guide" : "Guide")
-            .position(x: layout.guideBelowQuit ? layout.quitX : layout.quitX - quitSide - 10 * layout.scale,
-                      y: layout.quitY + quitSide / 2 + (layout.guideBelowQuit ? quitSide + 10 * layout.scale : 0))
+            .position(top.guide)
+
+            if canRun {
+                // one tap runs until the battle ends or a second tap: the game wants L1 and R1 held
+                // a while, and the battle tray has neither
+                Button { running.toggle() } label: {
+                    Image(systemName: "figure.run")
+                        .font(.callout.weight(.semibold))
+                        .frame(width: quitSide, height: quitSide)
+                        .background(running ? Color.yellow.opacity(0.85) : Color.white.opacity(0.14), in: Circle())
+                        .foregroundStyle(running ? .black : .white.opacity(0.9))
+                }
+                .accessibilityLabel(running ? "Stop running away" : "Run from battle")
+                .position(top.run)
+                .transition(.opacity)
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .animation(.easeInOut(duration: 0.2), value: padHidden)
+        .animation(.easeInOut(duration: 0.2), value: canRun)
+        .onChange(of: canRun) { _, can in if !can { running = false } }
+        .onChange(of: running) { _, on in PadInput.shared.setRunning(on) }
         .onChange(of: padHidden) { _, hidden in
             // nothing stays held while the pad is away
             if hidden { held = 0; PadInput.shared.setTouchButtons(0) }
         }
         .onDisappear {
             held = 0
+            running = false
+            PadInput.shared.setRunning(false)
             PadInput.shared.setTouchButtons(0)
         }
     }

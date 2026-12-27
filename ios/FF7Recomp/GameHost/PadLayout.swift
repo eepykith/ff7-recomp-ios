@@ -164,6 +164,71 @@ extension PlayLayout {
         }
     }
 
+    /// Where the game draws its box with a move's name ("Can't escape!") in battle, on a picture drawn
+    /// in this rect. Measured: 3.4 to 13 % down; 16.4 to 83.6 % across a 16:9 picture (stretched or
+    /// not), 5.1 to 94.9 % across a 4:3 one. With a little room around it.
+    func nameBox(in drawn: CGRect) -> CGRect {
+        let from: CGFloat = picture.width > picture.height * 1.5 ? 0.164 : 0.051
+        return CGRect(x: drawn.minX + drawn.width * from, y: drawn.minY + drawn.height * 0.034,
+                      width: drawn.width * (1 - 2 * from), height: drawn.height * 0.096).insetBy(dx: -3, dy: -3)
+    }
+
+    /// Side of the round buttons at the top (quit, the guide, Run), and from one to the next.
+    var topSide: CGFloat { 36 * scale }
+    var topStep: CGFloat { topSide + 10 * scale }
+
+    /// The centres of the guide button and the Run button: left of quit, in a row. One that would
+    /// cover `box` (the game's box with a move's name) goes under quit instead, below one another.
+    func topButtons(box: CGRect? = nil) -> (guide: CGPoint, run: CGPoint) {
+        let quit = CGPoint(x: quitX, y: quitY + topSide / 2)
+        var below = quit
+        func place(_ n: CGFloat) -> CGPoint {
+            let own = CGPoint(x: quit.x - n * topStep, y: quit.y)
+            guard let box, topFrame(own).intersects(box) else { return own }
+            below.y += topStep
+            return below
+        }
+        if guideBelowQuit { return (CGPoint(x: quit.x, y: quit.y + topStep), place(2)) }
+        return (place(1), place(2))
+    }
+
+    /// Where the side tray's grab handle (28 x 96, its left at `x`) goes on an edge that is `height`
+    /// long: halfway down it, or lower, where it isn't over one of these buttons.
+    static func handleFrame(x: CGFloat, height: CGFloat, buttons: [CGRect]) -> CGRect {
+        let middle = CGRect(x: x, y: (height - 96) / 2, width: 28, height: 96)
+        var r = middle
+        for b in buttons.sorted(by: { $0.minY < $1.minY }) where b.intersects(r) { r.origin.y = b.maxY + 4 }
+        return r.maxY <= height ? r : middle
+    }
+
+    func topFrame(_ center: CGPoint) -> CGRect {
+        CGRect(x: center.x - topSide / 2, y: center.y - topSide / 2, width: topSide, height: topSide)
+    }
+
+    /// Start by itself, while the battle tray has the pad's place. Where the player has it, unless
+    /// the tray is there (it starts at `above`): then where it comes. In battle it keeps clear of
+    /// the game's `box` with a move's name too, and of the buttons that made way for that: then it
+    /// takes R1's place, which is free, or goes under the box.
+    func startAlone(shown: Set<PadElement>, adjust: [PadElement: PadAdjust], above: CGFloat, box: CGRect? = nil) -> [PadItem] {
+        func start(_ a: [PadElement: PadAdjust]) -> PadItem? {
+            padItems(shown: shown.intersection([.start]), adjust: a).first
+        }
+        guard let own = start(adjust), let first = start([:]) else { return [] }
+        var places = [own, first]
+        var taken: [CGRect] = []
+        if let box {
+            let top = topButtons(box: box)
+            taken = [box, topFrame(top.guide), topFrame(top.run)]
+            if let r1 = defaultPadItems().first(where: { $0.element == .r1 }) {
+                places += [own, first].map { clamped(PadItem(element: .start, center: r1.center, size: $0.size)) }
+            }
+            places.append(PadItem(element: .start, center: CGPoint(x: first.center.x, y: box.maxY + 5 + first.size.height / 2),
+                                  size: first.size))
+        }
+        let free = places.first { p in p.frame.maxY <= above && !taken.contains { $0.intersects(p.frame) } }
+        return [free ?? (own.frame.maxY <= above ? own : first)]
+    }
+
     static let partyRowHeight: CGFloat = 40
 
     /// Side by side on a small screen (an iPhone, the Duo's outer one): the black strip right under
