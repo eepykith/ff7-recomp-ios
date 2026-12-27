@@ -4,7 +4,8 @@ import SwiftUI
 /// rises by itself over the game's own bottom windows, up to just below the fighters, when a
 /// battle starts and stays up until it ends (it makes way for windows it doesn't draw, such as
 /// slot reels). Between turns the right side shows the enemies' details; with Minimal between
-/// turns it is down then instead (TrayTurns, PartyHud).
+/// turns it is down then instead (TrayTurns, PartyHud), but not while auto battle is on: then it
+/// stays up. A line over the menus tells what each member is going to do (AutoPicks).
 /// On the left the party (name, HP, ATB; a gold one is ready, a tap gives them the menu), then
 /// Back and Switch, then the battle commands (BattleMenuView: commands, lists, targets, through
 /// the core's battle steering). While a target is chosen Switch is Party / Enemies, changing
@@ -45,7 +46,12 @@ struct BattleTray: View {
             let keysW: CGFloat = 60
             // two command rows in what is left of the height: less the tray's padding (12 plus
             // the bottom inset), the menu's margins (12) and the gap between them
-            let rowH = max(24, min(52, (geo.size.height - 12 - inset.bottom - 12 - gap) / 2))
+            // what each member is going to do: a line over the menus, or above the tray where that would make the
+            // command rows too low to tap (auto battle needs no taps: only where the tray is too low for a line)
+            let auto = state.auto == 1, lineH = AutoPicks.height + 3
+            let picksOver = geo.size.height < 150 || (!auto && (geo.size.height - 12 - inset.bottom - 12 - gap - lineH) / 2 < 44)
+            let picksH = picksOver ? 0 : lineH
+            let rowH = max(24, min(52, (geo.size.height - 12 - inset.bottom - 12 - gap - picksH) / 2))
             // the windows keep a margin off the glass in Remastered, where the width allows it
             let edge: CGFloat = remastered && geo.size.width >= 700 ? 8 : 2
             let inner = geo.size.width - 2 * edge - inset.leading - inset.trailing
@@ -82,15 +88,18 @@ struct BattleTray: View {
                 }
                 .frame(width: keysW)
 
-                Group {
+                VStack(spacing: 3) { if picksH > 0 { AutoPicks(state: state, stance: auto) }; Group {
                     if state.bm.choosing {
                         BattleMenuView(menu: state.bm, party: state.party, enemies: state.enemies, rowHeight: rowH, wide: true,
                                        showsParty: BattleMenuView.showsParty(state.bm, otherSide: otherSide), okOutside: cameraStrip > 0)
                     } else {
                         PanelEnemyDetails(enemies: state.enemies, esk: state.esk).clipped()   // not on into the bottom safe area
                     }
-                }
+                }.frame(maxWidth: .infinity, maxHeight: .infinity) }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .overlay(alignment: .top) {
+                if picksOver { AutoPicks(state: state, floating: true).offset(y: -10 - AutoPicks.height - 4).allowsHitTesting(false) }
             }
             .padding(.leading, edge + inset.leading).padding(.trailing, edge + inset.trailing)
             .padding(.bottom, 2 + inset.bottom).padding(.top, 10)
@@ -175,8 +184,10 @@ struct SideTray: View {
             HStack {
                 if right { close }     // on the inner side, the way it goes
                 if battle {
-                    Text("Enemies").font(.system(size: 17, weight: .bold))
-                    autoBattle
+                    ViewThatFits(in: .horizontal) {     // the title goes first where the tray is narrow
+                        HStack { Text("Enemies").font(.system(size: 17, weight: .bold)).lineLimit(1).fixedSize(); battleKeys }
+                        battleKeys
+                    }
                 } else {
                     PanelTabBar(tab: $tab, tabs: [.auto, .extras])
                         .frame(maxWidth: 180)
@@ -222,11 +233,20 @@ struct SideTray: View {
                                bottomTrailingRadius: right ? 0 : 16, topTrailingRadius: right ? 0 : 16).fill(color)
     }
 
+    /// Auto battle, and while it is on its stance.
+    private var battleKeys: some View {
+        HStack {
+            autoBattle
+            if let stance = state.stance, state.auto == 1 { StanceMenu(stance: stance, title: state.stanceTitle, members: state.party.map { .init(id: $0.id, name: $0.name, own: $0.own) }).equatable() }
+        }
+    }
+
     /// Auto battle on or off, here because the Extras tab is not in the tray during a battle.
     private var autoBattle: some View {
         let on = state.auto == 1
+        let title = !on ? "Auto battle OFF" : state.stance == nil ? "Auto battle ON" : "Auto ON"   // beside the stance: short
         return Button { ff7_ios_companion_command(7) } label: {
-            if remastered { RemasterSwitch(text: on ? "Auto battle ON" : "Auto battle OFF", on: on) } else { Text(on ? "Auto battle ON" : "Auto battle OFF")
+            if remastered { RemasterSwitch(text: title, on: on) } else { Text(title)
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(on ? CompanionDeck.gold : .white)
                 .lineLimit(1)
@@ -236,6 +256,7 @@ struct SideTray: View {
                 .switchedOn(on)
                 .contentShape(Rectangle()) }
         }
+        .accessibilityLabel(on ? "Auto battle ON" : "Auto battle OFF")
         .buttonStyle(PanelKeyStyle())
         .disabled(state.ready != 1)
         .opacity(refined && state.ready != 1 ? 0.4 : 1)     // Classic's `.plain` dims by itself
@@ -384,8 +405,8 @@ struct BattleHud: View {
 
 /// Minimal between turns: when the battle tray is up. It rises as soon as someone is choosing, and
 /// drops a moment after nobody is, as the game's windows close for a few frames between two of them
-/// and the next member's turn often follows at once. Auto battle's own choices take well under a
-/// second and don't raise it; one it leaves to the player does.
+/// and the next member's turn often follows at once. The status panel's tab follows it too: there
+/// auto battle's own choices, well under a second, don't count (`auto`); one it leaves to the player does.
 struct TrayTurns {
     static let dropAfter = 0.35, autoWait = 1.2
     private var isUp = false
@@ -401,6 +422,23 @@ struct TrayTurns {
             since = nil
         }
         return isUp
+    }
+}
+
+/// The battle tray put away with its handle: when it comes back. On the next turn; with auto battle on,
+/// whose turns follow each other all the time, only when that is switched off again (and the next turn
+/// comes) or the battle is over. Switching auto battle on brings it back too.
+struct TrayPutAway {
+    private var lastWho = -1
+    private var wasAuto = false
+
+    /// `who`: the character choosing with the tray asked for (their id: a place in the party can change in the
+    /// middle of a turn, when somebody before them is blown away), nil for nobody.
+    mutating func comesBack(who: Int?, auto: Bool) -> Bool {
+        let switchedOn = auto && !wasAuto, newTurn = who != nil && who != lastWho
+        wasAuto = auto
+        lastWho = who ?? -1
+        return auto ? switchedOn : newTurn
     }
 }
 

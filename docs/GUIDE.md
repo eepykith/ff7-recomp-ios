@@ -60,6 +60,7 @@ everyday words for things, such as "fast forward" and "cheats".
     - [The header](#the-header)
     - [Panel style](#panel-style)
     - [Auto tab](#auto-tab)
+    - [What each member is about to do](#what-each-member-is-about-to-do)
     - [Enemy Info tab](#enemy-info-tab)
     - [Materia tab](#materia-tab)
     - [Items tab](#items-tab)
@@ -788,10 +789,22 @@ Shows what's useful at the moment. Leave it here if you don't want to change tab
 | **On the world map** | The [world map](#map-tab) |
 | **In the game's menu** | A card for each party member: portrait, level, HP, MP and Limit |
 | **In battle, on your turn** | The commands, lists and targets to tap. See [Battles by touch](#battles-by-touch). |
-| **In battle, between turns** | The [enemies' details](#enemy-info-tab), with the party above them |
+| **In battle, between turns** | The [enemies' details](#enemy-info-tab), with the party above them and [what each member is about to do](#what-each-member-is-about-to-do) |
 | **Where something can be missed** | The gold [missable strip](#missable-warnings) at the top |
 
 If another tab is open when your turn comes, the Auto tab pulses gold.
+
+### What each member is about to do
+
+An action you choose often has to wait for others to finish. Until it starts, the panel shows it with whom it's
+for, such as "Aerith: Fire2 → Grunt A". All the party's waiting actions are side by side in one strip.
+
+- **Whose choices:** yours and [auto battle's](#auto-battle).
+- **Where:** on the Auto and Enemy Info tabs, at the top of the window with the enemies' details. During
+  somebody's turn it's at the top of the commands, where the panel is tall enough. In Single Screen Mode, on the
+  [battle tray](#battle-tray).
+- An action that starts at once still shows for 2 seconds.
+- Tifa's and Cait Sith's Limits show only as Limit: their reels decide the rest.
 
 ### Enemy Info tab
 
@@ -924,6 +937,8 @@ same as before.
 - **Five switches:** Speed, Slow, No battles and Battle+, the same as
   [the buttons](#the-seven-buttons) but larger and with their state written out, and
   [Auto battle](#auto-battle), which has no button in the row.
+- **Stances:** Attack only, Aggressive, Balanced, Defensive and Auto, for how
+  [auto battle](#auto-battle) fights: the whole party, or one character.
 - **Counters:** battles fought, escapes, enemies defeated, chocobo races won and key items.
 - **[Date points](#date-points).**
 - **[Enemy Skills](#enemy-skills):** how many you've learned; tap for all 24 and where to learn them.
@@ -1086,14 +1101,18 @@ How it behaves:
   hid Start in [Buttons shown](#choose-which-buttons-show), it stays hidden.
 - **To run from the battle,** tap the round button with the running figure, beside 📖 at the top. It turns
   yellow and the party keeps trying to get away, as if you held L1 and R1, until the battle ends. Tap it
-  again to stop. Some battles, such as bosses, can't be run from. The button shows in every battle in Single
-  Screen Mode, with the tray off too.
+  again to stop; opening the [side tray](#side-tray) stops it too. [Auto battle](#auto-battle) waits meanwhile.
+  Some battles, such as bosses, can't be run from. The button shows in every battle in Single Screen Mode, with
+  the tray off too.
 - **The game's box with a move's name stays clear.** While the touch pad is away, a button at the top that would
   cover it moves aside: Start to the right or below it, 📖 and the running figure under ✕.
 - It makes way by itself for [slot reels](#what-still-needs-the-buttons) and any other window it can't
   show, and the touch pad comes back. It returns once that window closes.
 - **To put it away for this turn,** tap or swipe down the small bar at its top. It's back on the next
-  turn.
+  turn. With [auto battle](#auto-battle) on it stays away until the battle ends, or until the next turn
+  after you switch auto battle off.
+- It shows what each member [is about to do](#what-each-member-is-about-to-do) and for whom, "Cloud: Cure2 →
+  Tifa", until the action starts: over the commands, or just above the tray on a low screen.
 - It doesn't come up while a controller is connected.
 
 **Minimal between turns**, set in under it, shows the tray only on a turn. It starts as Off. With it on:
@@ -1105,7 +1124,8 @@ How it behaves:
   [Settings › Game screen](#what-shows-over-the-game) switches the party's part off.
 - **For the touch pad between turns,** tap the small bar at the bottom of the
   screen. The game's windows come back with it, until the next turn.
-- With [auto battle](#auto-battle) on, the tray stays down and only rises when a choice is left to you.
+- With [auto battle](#auto-battle) on, the tray stays up the whole battle all the same, so you can see
+  what's being chosen.
 - The enemies' details aren't shown between turns. The [side tray](#side-tray) has them.
 
 <p align="center"><img src="media/guide/battle-tray.gif" alt="Animation on an iPhone Duo held sideways: in the battle tray Tifa picks Magic, then Bolt, both Custom Sweepers show Weak ×2, and OK casts it" width="520"></p>
@@ -1148,7 +1168,7 @@ What's in it:
 
 | When | What you see |
 | --- | --- |
-| **In battle** | The [enemies' details](#enemy-info-tab): weaknesses, what to steal, drops, morph and immunities. The [Auto battle](#auto-battle) switch is at the top. |
+| **In battle** | The [enemies' details](#enemy-info-tab): weaknesses, what to steal, drops, morph and immunities. The [Auto battle](#auto-battle) switch is at the top, with its stance beside it while it is on. |
 | **Outside battle, Auto** | [What can be missed here](#missable-warnings), and the map: the [area map](#area-map) in the field, the world map on the world map |
 | **Outside battle, Extras** | The same as the panel's [Extras tab](#extras-tab) |
 | **Always, at the bottom** | [The seven buttons](#the-seven-buttons). This is where Save, Load and Speed are in Single Screen Mode. |
@@ -1238,6 +1258,9 @@ When you aim something that has an element, such as Fire, each enemy's button sa
 | **Half** | Half damage |
 | **Immune** | No damage |
 | **Absorbs** | Heals the enemy |
+| **Can't reach** | The enemy is too far away for this attack: the turn would be lost |
+
+**Can't reach** also shows for Attack, Steal and Limits. You can still choose that enemy.
 
 No badge means normal damage. They show without having used Sense.
 
@@ -1384,7 +1407,7 @@ All are off until you choose them.
 | | Where | What you can do |
 | --- | --- | --- |
 | **While you play** | [The seven buttons](#the-seven-buttons), or the Extras tab | Speed, Slow, No battles, Battle+, and Auto battle on the Extras tab |
-| **Every time the game starts** | Settings › **Game boosters** | The same except Slow and Auto battle, plus EXP, AP, Gil and Save anywhere |
+| **Every time the game starts** | Settings › **Game boosters** | The same except Slow and Auto battle, plus auto battle's stance, EXP, AP, Gil and Save anywhere |
 
 What you set in Settings is how each game **starts**. You can still switch it while you play. With a
 controller, [a button of your choice](#controller-hotkeys) can do it too.
@@ -1422,22 +1445,111 @@ In battle, keeps the whole party's HP and MP full, revives anyone who falls and 
 
 ### Auto battle
 
-The party fights by itself. On each turn the character attacks an enemy, and when their Limit gauge is
-full they use their Limit instead.
+The party fights by itself. How it fights is its **stance**:
+
+| Stance | On each turn, the first of these that applies |
+|---|---|
+| **Attack only** | A ready Limit, or Attack. No items, and no magic unless an attack can't reach or hurt anyone. |
+| **Aggressive** | A ready Limit, then whichever does more damage: the best attack spell or Attack. Weaknesses and spells that hit everyone count, and when the two are about even it attacks and saves the MP. No healing. |
+| **Balanced** | Revive someone, heal anyone under half their HP, cure bad statuses, then a ready Limit or Attack. |
+| **Defensive** | Revive someone, heal anyone under 70% of their HP, cure bad statuses, keep up Barrier, MBarrier and Regen, then a ready Limit or Attack. It never spends two turns in a row on Barrier or Regen, so it still attacks, and it casts none when the enemies are about to fall. |
+| **Auto** | One of the four above, picked for each character at each of their turns. |
 
 - **Where:** the **Auto battle** switch on the [Extras tab](#extras-tab) while you play. In Single Screen
   Mode, open the [side tray](#side-tray): it's on Extras outside battle, and at the top during one. You can
   also give it [a controller button](#controller-hotkeys).
-- **Starts as:** Off, every time the game starts
+- **Its stance:** the keys under that switch. During a battle in Single Screen Mode, the key beside the
+  switch at the top of the side tray. Before you play: Settings › Game boosters › **Auto battle**. The app
+  remembers the stance you chose last.
+- **A stance for one character:** tap their name above the keys, then a stance. **Same as party** takes it
+  back. It's also in the side tray's stance key, and in Settings › Game boosters.
+- **Item Use:** when auto battle may use them, **Never**, **Bosses and mini-bosses** or **Any fight**. Under the
+  stances on the Extras tab, or in Settings › Game boosters.
+- **Always keep:** how many of each item it never touches, from none to 99. With 3, it stops when 3 Potions are left,
+  3 Phoenix Downs and so on. On the Extras tab, hold **−** or **+** to change it faster.
+- **Starts as:** Off, every time the game starts. The stance starts as Attack only, for everyone, Item Use as
+  Bosses and mini-bosses and Always keep as 3.
+
+How **Auto** picks:
+
+| What is happening | Who | Stance |
+|---|---|---|
+| Someone has fallen, is badly hurt or has a dangerous status | The best healer who can act | Balanced |
+| It's a boss or a mini-boss, the party is losing a lot of HP, or the fight will be long | The best healer, or whoever can cast Barrier | Defensive |
+| Nobody needs help | Anyone with good attack magic and enough MP | Aggressive |
+| The fight is easy, or MP is low | Everyone else | Attack only (casters stay on Aggressive) |
+
+- It goes by the materia each character has, not by who they are, and only one of them heals at a time. A
+  second one helps when that isn't enough, or when the first can't.
+- A long or an easy fight is judged by the HP the party is losing and how long the enemies will last.
+- **Bosses** are recognized by the game's own battle data, so it works for a mod's bosses too, as long as the mod
+  sets them up the way the game does. Against one, barriers go up from the first turn and attack magic is used more
+  freely. In ordinary fights Auto saves MP.
+- **Mini-bosses** count as bosses, too: enemies immune to Death that have at least 100 HP for each of their
+  levels. Midgar Zolom, Dragon, Blue Dragon, Dark Dragon, Behemoth, Serpent, Iron Man, Sea Worm and Tonberry are
+  some of them. In the Battle Square no enemy counts as a mini-boss.
+- Characters with a stance of their own keep it, and Auto works around them.
+- To see what it picked for someone, tap their name above the stance keys. In Single Screen Mode the line over the
+  battle tray's menus tells it too, such as "Aerith: Balanced", while no action is waiting.
 
 Good to know:
 
 - **You always come first.** Press a game button, move the left stick or tap a battle command, and auto
   battle waits until you've done nothing for 3 seconds. The panel's tabs and switches don't make it wait.
-  It leaves a list you opened alone, and a manipulated enemy's turn is yours.
-- It uses **Attack** (or the command a materia put in its place, such as Slash-All) or a ready **Limit**,
-  the last one learned at that Limit level. It doesn't heal, cast magic or use items, so keep an eye on HP,
-  or turn on [Battle+](#battle) too.
+  It leaves a list you opened alone, and a manipulated enemy's turn is yours. Switch it on with a list already open,
+  and it takes over after those 3 seconds.
+  Step in while it's choosing a spell or an item and that turn is yours too: it only goes on by itself if
+  you leave the list open for 10 seconds.
+- **Attack** is the first command, or what a materia put in its place, such as Slash-All.
+- **Limits:** of the ones learned at that Limit level, auto battle uses the one that does the most right now.
+  A healing one, such as Healing Wind, is for when the party is hurt. One that kills at once isn't used on enemies
+  immune to it. A ready Limit takes Attack's place in the menu, so it's kept only when there is a spell to cast
+  instead: a healing Limit while nobody is hurt, or a strong one when the enemies are nearly down. Against a boss
+  you can't run from, and in Balanced and Defensive, one that does damage never waits. In Attack only, a ready Limit is always
+  used, unless there is no enemy it can reach or hurt.
+- **Casters:** a character who is clearly better at magic than with a weapon casts their best attack spell where another
+  would attack. It goes by their Magic against their Strength, materia and accessories included, so it's Aerith, and
+  anyone you equip as a mage. They attack when they can't cast: no MP, silenced, no attack spells, or enemies that take
+  nothing from the ones they have. In Balanced and Defensive, and when they are the healer on Auto, they keep enough MP
+  for one heal. They attack instead of spending it, or use a ready Limit, unless the spell ends the fight or their
+  attack is no use. In Attack only they attack like everyone else.
+- **Enemies out of reach:** some enemies, such as flying ones and Bottomswell, are too far away for swords,
+  fists and other close-range weapons, and the turn would be lost. Auto battle attacks an enemy in reach
+  instead. If there's none, the character casts an attack spell, in every stance, even when low on MP.
+  With no spell they can pay for, they Defend. A Limit that can't reach is kept for later. Guns and the Long
+  Range materia reach everyone.
+- A stance uses only the spells and Enemy Skills **the character's own materia gives them**: Restore and Revive
+  to heal, Barrier for Barrier, MBarrier and Wall, and White Wind or Big Guard with Enemy Skill. Without any
+  that fit, the character uses an item, if the **Item Use** setting allows it, or attacks.
+- **Items:** magic comes first. An item is used when the character has no spell for it, or can't cast it.
+
+  | Item | When |
+  |---|---|
+  | **Potion**, **Hi-Potion** | Someone is under half their HP. The smaller one, if it heals about as much. Not when the character's turn is sure to end the fight. |
+  | **Phoenix Down** | Someone has fallen |
+  | **Antidote**, **Soft**, **Echo Screen** and the like | The status they cure. A **Remedy** only for the serious ones. |
+  | **Ether** | The character's own MP is low and the stance needs it. Not when their turn is sure to end the fight. |
+
+  Balanced and Defensive use all of these, and so does Auto when it picks one of them. Aggressive only drinks Ethers, and
+  Attack only uses nothing. **X-Potions, Turbo Ethers, Elixirs and Megalixirs are never used**, whatever you set. A
+  character with W-Item instead of Item uses none.
+- **Whom they attack:** the enemy closest to falling. If someone's waiting action will already defeat an enemy,
+  the next character picks another. A strong spell isn't spent on an enemy that is nearly down: a cheaper one or
+  an Attack is used.
+- **Statuses:** Balanced and Defensive cure them with Poisona, Esuna, White Wind or an item, the most dangerous first,
+  such as Petrify and Slow-numb. Silence is only cured on characters with magic. Fury and Sadness are left alone. When
+  a character's own Attack, Limit or attack spell is sure to end the fight, they do that instead, unless someone is
+  turned to stone.
+- With **All** linked, a spell goes to everyone when that does more.
+- **MP:** under a quarter of their MP, a character stops casting attack spells, Barrier and Regen, and keeps
+  what is left for healing. Two exceptions keep casting attack spells: a caster, down to the MP for one heal if they
+  are the ones who heal (see **Casters** above), and a character on Auto in a boss fight, down to about 15% of theirs.
+  If the **Item Use** setting allows it, they drink an Ether when the stance needs their MP.
+- **Why it chose that:** where there is something to tell, the reason is beside the choice, such as "Tifa: Defend (can't
+  reach)" or "Cure2 → Tifa (38% HP)". Your own choices have none, and it's left out when there is no room.
+- **Not used by any stance:** summons and W-Magic. They are yours to choose.
+- The party doesn't heal the same character twice at once, and doesn't cast a cure that Reflect would send to
+  the enemy.
 - With **Cait Sith** at Limit level 2, it plays his Slots too, and one rare result (Death Joker) knocks out
   the whole party. Set his Limit level to 1 before you leave auto battle running.
 

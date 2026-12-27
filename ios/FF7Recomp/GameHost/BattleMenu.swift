@@ -12,12 +12,24 @@ struct BattleMenuState: Decodable, Equatable {
         /// The entry the game's cursor is on.
         var cursor: Int { (top + row) * max(1, cols) + col }
     }
+    /// A member's action, the player's choice or auto battle's, from when it is chosen until it starts.
+    struct Pick: Decodable, Equatable {
+        /// The party slot, the action's name, and whom it is for: an actor (0-2 party, 4-9 enemies),
+        /// -1 the party, -2 the enemies, -3 everyone, -4 not known (Tifa's reels, Cait Sith's slots).
+        var who = 0, to = 0, n = ""
+        /// Why auto battle chose it, in a word or two; nil for the player's own choices.
+        var why: String?
+    }
     struct Target: Decodable, Equatable {
         var cur = 0, mode = 0, mask = 0
         /// The game's targeting flags: 0x02 means the hand starts on the enemies (Attack, attack
         /// magic); without it, on the party (Cure, Potion...). Older cores do not send it.
         var flags = 0
         var forEnemies: Bool { flags & 2 != 0 }
+        /// The enemies that what is being aimed (Attack, Steal, a Limit) can't get to: it would be a
+        /// lost turn. Older cores do not send it.
+        var far = 0
+        func outOfReach(_ actor: Int) -> Bool { far & (1 << actor) != 0 }
         /// Aimed at several: 4 everyone, 5 the party, 6 the enemies. Without the 4 it is one
         /// target: 0 anyone, 1 one of the party, 2 one enemy (most Limits).
         var allEnemies: Bool { mode == 4 || mode == 6 }
@@ -28,13 +40,14 @@ struct BattleMenuState: Decodable, Equatable {
         }
 
         init() {}
-        private enum CodingKeys: String, CodingKey { case cur, mode, mask, flags }
+        private enum CodingKeys: String, CodingKey { case cur, mode, mask, flags, far }
         init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             cur = try c.decode(Int.self, forKey: .cur)
             mode = try c.decode(Int.self, forKey: .mode)
             mask = try c.decode(Int.self, forKey: .mask)
             flags = try c.decodeIfPresent(Int.self, forKey: .flags) ?? 0
+            far = try c.decodeIfPresent(Int.self, forKey: .far) ?? 0
         }
     }
 
@@ -54,6 +67,7 @@ struct BattleMenuState: Decodable, Equatable {
     /// (the party's own `limit` is the last battle's).
     var lim: [Int] = []
     var limReady = 0
+    var picks: [Pick] = []
 
     var choosing: Bool { st >= 0 && who >= 0 }
 
@@ -67,7 +81,7 @@ struct BattleMenuState: Decodable, Equatable {
         return slot < lim.count ? min(254, Double(lim[slot])) / 255 : 0
     }
 
-    private enum CodingKeys: String, CodingKey { case st, who, cc, cmds, list, tgt, busy, xmax, lim, limReady = "ready" }
+    private enum CodingKeys: String, CodingKey { case st, who, cc, cmds, list, tgt, busy, xmax, lim, limReady = "ready", picks = "pick" }
     init() {}
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -81,6 +95,7 @@ struct BattleMenuState: Decodable, Equatable {
         xmax = try c.decodeIfPresent(Int.self, forKey: .xmax) ?? 0
         lim = try c.decodeIfPresent([Int].self, forKey: .lim) ?? []
         limReady = try c.decodeIfPresent(Int.self, forKey: .limReady) ?? 0
+        picks = try c.decodeIfPresent([Pick].self, forKey: .picks) ?? []
     }
 }
 
@@ -115,6 +130,8 @@ struct BattleMenuView: View {
     /// every target in one row (spells keep the game's places, and the commands
     /// their usual layout, at the tray's row height).
     var wide = false
+    /// On the status panel: whose waiting actions to show at the top (PendingStrip).
+    var pending: CompanionSnapshot?
 
     /// Settings › Status panel: the hand beside the game's cursor (the gold outline stays).
     static let handKey = "ff7.battleHand"
@@ -139,6 +156,7 @@ struct BattleMenuView: View {
 
     var body: some View {
         VStack(spacing: 6) {
+            if let pending { PendingStrip(state: pending) }
             // the tray has no room for a title, and the commands need none (whose turn it is
             // shows above them); a list or the targets get theirs, with Back beside it
             if !wide && menu.st != 1 && menu.st != 2 && menu.st != 3 { HStack {
@@ -379,13 +397,13 @@ struct BattleMenuView: View {
         let on = t.cur == actor
         return Button { BattleTap.target(actor: actor) } label: {
             if remastered {
-                RemasterTarget(name: name, foe: e, badge: Self.effect(e, pickedElem), on: on, can: can, big: true, height: height)
+                RemasterTarget(name: name, foe: e, badge: Self.badge(e, pickedElem, t), on: on, can: can, big: true, height: height)
                     .battleCursor(on, radius: 7, hand: hand)
             } else {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 6) {
                     Text(name).font(.system(size: height < 26 ? 13 : 15, weight: .semibold)).lineLimit(1).fixedSize()
-                    effectBadge(e)
+                    effectBadge(e, t)
                     Spacer(minLength: 4)
                     hpLeft(e, size: 12)
                 }
@@ -395,7 +413,7 @@ struct BattleMenuView: View {
                     HStack(spacing: 4) {
                         hpLeft(e, size: height < 26 ? 8 : height < 34 ? 9 : 10)
                         Spacer(minLength: 2)
-                        effectBadge(e, small: true, size: height < 26 ? 8 : 9)
+                        effectBadge(e, t, small: true, size: height < 26 ? 8 : 9)
                     }
                 }
             }
@@ -419,8 +437,8 @@ struct BattleMenuView: View {
     }
 
     @ViewBuilder
-    private func effectBadge(_ e: CompanionSnapshot.Enemy, small: Bool = false, size: CGFloat = 10) -> some View {
-        if let (text, color) = Self.effect(e, pickedElem) {
+    private func effectBadge(_ e: CompanionSnapshot.Enemy, _ t: BattleMenuState.Target, small: Bool = false, size: CGFloat = 10) -> some View {
+        if let (text, color) = Self.badge(e, pickedElem, t) {
             Text(text)
                 .font(.system(size: size, weight: .bold))
                 .lineLimit(1).fixedSize()
@@ -621,7 +639,7 @@ struct BattleMenuView: View {
         let can = t.reach & (1 << actor) != 0
         let foe = actor >= 4 ? enemies.first { $0.slot + 3 == actor } : nil
         // enemies (actors 4-9) red, the party blue, so the two sides read apart at a glance
-        let badge = foe.flatMap { Self.effect($0, pickedElem) }
+        let badge = foe.flatMap { Self.badge($0, pickedElem, t) }
         return Looks {
             cell(name, on: t.cur == actor, small: !big, tall: big, height: height, enabled: can, enemy: actor >= 4, badge: badge) { BattleTap.target(actor: actor) }
         } new: {
@@ -659,6 +677,11 @@ struct BattleMenuView: View {
 
     private static let elements = ["Fire", "Ice", "Lightning", "Earth", "Poison", "Gravity", "Water", "Wind",
                                    "Holy", "Restorative", "Cut", "Hit", "Punch", "Shoot", "Shout", "Hidden"]
+
+    /// The word beside an enemy to aim at: that the action can't get to it, or what its element does.
+    static func badge(_ e: CompanionSnapshot.Enemy, _ elements: Int, _ t: BattleMenuState.Target) -> (String, Color)? {
+        t.outOfReach(e.slot + 3) ? ("Can't reach", Color(red: 1, green: 0.62, blue: 0.4)) : effect(e, elements)
+    }
 
     /// What the aimed elements do to an enemy, as Sense tells it (Android's elementEffect): the
     /// strongest of Absorbs, Immune, Weak ×2 and Half; nil when nothing.
