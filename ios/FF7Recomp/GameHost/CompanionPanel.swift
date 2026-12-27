@@ -985,18 +985,18 @@ struct CompanionDeck: View {
             // as on Android: icon and name the same size, 30 units on a 160-unit-wide button
             let spacing = refined ? 0 : Self.spacing
             let width = (g.size.width - spacing * CGFloat(items.count - 1)) / CGFloat(items.count)
-            let size = min(13, max(8, width * 30 / 160))
-            let fit = remastered ? RemasterDeckFit(g.size.width) : nil
-            HStack(spacing: spacing) {
+            let size = Self.classicSize(width)
+            let fit = DeckFit(g.size.width, look: remastered ? .remastered : refined ? .refined : .classic)
+            HStack(spacing: fit?.spacing ?? spacing) {
                 ForEach(items.indices, id: \.self) { i in
                     let item = items[i]
+                    // shared out by the words: "3×" alone, its symbol says the rest
+                    let name = fit == nil || !item.name.hasSuffix("×") ? item.name : String(item.name.split(separator: " ").last ?? "")
                     Button(action: item.action) {
-                        Looks { label(item.icon, item.name, on: item.on, size: size) } new: {
-                            symbolLabel(item.symbol, item.name, on: item.on, width: width)
+                        Looks { label(item.icon, name, on: item.on, size: size, fit: fit?.size) } new: {
+                            symbolLabel(item.symbol, name, on: item.on, width: width, fit: fit?.size)
                         } top: {
-                            // shared out by the words: "3×" alone, its symbol says the rest
-                            RemasterDeckKey(symbol: item.symbol, name: fit == nil || !item.name.hasSuffix("×") ? item.name : String(item.name.split(separator: " ").last ?? ""),
-                                            on: item.on, width: width, last: i == items.count - 1, size: fit?.size)
+                            RemasterDeckKey(symbol: item.symbol, name: name, on: item.on, width: width, last: i == items.count - 1, size: fit?.size)
                         }
                     }
                     .buttonStyle(DeckButtonStyle())
@@ -1012,18 +1012,23 @@ struct CompanionDeck: View {
         .opacity(state.ready == 1 ? 1 : 0.4)
     }
 
-    private func label(_ icon: String, _ text: String, on: Bool, size: CGFloat) -> some View {
+    /// The words' size on equal keys this wide, before they are scaled to fit.
+    static func classicSize(_ width: CGFloat) -> CGFloat { min(13, max(8, width * 30 / 160)) }
+    static func refinedSize(_ width: CGFloat) -> CGFloat { min(12, max(9.5, width * 0.19)) }
+
+    /// `fit`: the word's size where the row is shared out by the words (DeckFit).
+    private func label(_ icon: String, _ text: String, on: Bool, size: CGFloat, fit: CGFloat?) -> some View {
         // Android puts the icon's baseline at 40% of the button and the name's at 80%
         VStack(spacing: max(2, Self.rowHeight * 0.4 - size)) {
             Text(icon)
                 .font(.system(size: size))
             Text(text)
-                .font(.system(size: size, weight: .semibold))
+                .font(.system(size: fit ?? size, weight: .semibold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)               // Android's fitLabel: down to 70%
         }
         .foregroundStyle(on ? Self.gold : .white)
-        .padding(.horizontal, 3)                       // room inside the border before the text shrinks
+        .padding(.horizontal, fit == nil ? 3 : 2)      // room inside the border before the text shrinks
         .frame(maxWidth: .infinity, minHeight: Self.rowHeight)
         .ff7Window()
         .overlay {
@@ -1032,15 +1037,15 @@ struct CompanionDeck: View {
     }
 
     /// Refined: the symbol over the name, on the row's one bar; what is on is gold on a gold tint.
-    private func symbolLabel(_ symbol: String, _ text: String, on: Bool, width: CGFloat) -> some View {
+    private func symbolLabel(_ symbol: String, _ text: String, on: Bool, width: CGFloat, fit: CGFloat?) -> some View {
         VStack(spacing: 3) {
             Image(systemName: symbol).font(.system(size: min(18, max(14, width * 0.3)), weight: .medium)).accessibilityHidden(true)
                 .frame(height: 18)
-            Text(text).font(.system(size: min(12, max(9.5, width * 0.19)), weight: .medium))
+            Text(text).font(.system(size: fit ?? Self.refinedSize(width), weight: .medium))
                 .lineLimit(1).minimumScaleFactor(0.75)
         }
         .foregroundStyle(on ? Refined.gold : Refined.rgb(0xD3DAF5))
-        .padding(.horizontal, 2)
+        .padding(.horizontal, fit == nil ? 2 : 1)
         .frame(maxWidth: .infinity, minHeight: Self.rowHeight)
         .background { if on { RoundedRectangle(cornerRadius: Refined.cellCorner).fill(Refined.gold.opacity(0.14)).padding(2) } }
         .contentShape(Rectangle())
@@ -1048,6 +1053,40 @@ struct CompanionDeck: View {
 
     private func send(_ command: Command) {
         ff7_ios_companion_command(Int32(command.rawValue))
+    }
+}
+
+/// How the bottom row is shared out where seven equal keys are too narrow for their words: by the words,
+/// all in one size, and none narrower than a finger needs. Worked out from the names the keys have
+/// when nothing is on, so that they stay where they are.
+@MainActor struct DeckFit {
+    static let names = ["Switch", "Save", "Load", "Speed", "Slow", "No battles", "Battle+"]
+    let size: CGFloat
+    let widths: [CGFloat]
+    /// Between the keys: Classic's have borders of their own.
+    let spacing: CGFloat
+
+    /// nil: equal keys are wide enough.
+    init?(_ width: CGFloat, look: PanelLook) {
+        let n = CGFloat(Self.names.count), classic = look == .classic
+        let equal = (width - (classic ? CompanionDeck.spacing : 0) * (n - 1)) / n
+        guard equal > 0 else { return nil }
+        // the longest there are, as small as equal keys make them (label, symbolLabel), and a hair more
+        let longest = { (size: CGFloat, weight: UIFont.Weight) in max(WordWidth.of("No battles", size, weight), WordWidth.of("Speed 1.5\u{D7}", size, weight)) + 0.6 }
+        let cut = switch look {
+        case .classic: longest(CompanionDeck.classicSize(equal) * 0.7, .semibold) > equal - 6
+        case .refined: longest(CompanionDeck.refinedSize(equal) * 0.75, .medium) > equal - 4
+        case .remastered: WordWidth.of("No battles", 9.5, .semibold) * 0.85 > equal - 4
+        }
+        guard cut else { return nil }
+        let words = Self.names.map { WordWidth.of($0, 8.5, .semibold) / 8.5 }, least = min(28, equal)
+        let between: CGFloat = classic ? 2 : 0, room = width - between * (n - 1)
+        // room around each word, more at the row's two ends, for the window's frame
+        func shared(_ s: CGFloat) -> [CGFloat] { words.indices.map { max(least, words[$0] * s + (classic ? 6 : $0 == 0 || $0 == words.count - 1 ? 9 : 5)) } }
+        var s: CGFloat = classic ? 8 : 9.5
+        while s > 6, shared(s).reduce(0, +) > room { s -= 0.1 }
+        let w = shared(s), rest = (room - w.reduce(0, +)) / n
+        size = s; widths = w.map { $0 + rest }; spacing = between
     }
 }
 

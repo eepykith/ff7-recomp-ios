@@ -712,35 +712,13 @@ extension PanelTab {
     }
 }
 
-/// How the bottom row is shared out where seven equal keys are too narrow for their words: by the words,
-/// all in one size, and none narrower than a finger needs. Worked out from the names the keys have
-/// when nothing is on, so that they stay where they are.
-@MainActor struct RemasterDeckFit {
-    static let names = ["Switch", "Save", "Load", "Speed", "Slow", "No battles", "Battle+"]
-    let size: CGFloat
-    let widths: [CGFloat]
-
-    /// nil: equal keys are wide enough.
-    init?(_ width: CGFloat) {
-        let n = CGFloat(Self.names.count), equal = width / n
-        guard equal > 0, WordWidth.of("No battles", 9.5, .semibold) * 0.85 > equal - 4 else { return nil }
-        let words = Self.names.map { WordWidth.of($0, 8.5, .semibold) / 8.5 }, least = min(28, equal)
-        // room around each word, more at the row's two ends, for the window's frame
-        func shared(_ s: CGFloat) -> [CGFloat] { words.indices.map { max(least, words[$0] * s + ($0 == 0 || $0 == words.count - 1 ? 9 : 5)) } }
-        var s: CGFloat = 9.5
-        while s > 6, shared(s).reduce(0, +) > width { s -= 0.1 }
-        let w = shared(s), rest = (width - w.reduce(0, +)) / n
-        size = s; widths = w.map { $0 + rest }
-    }
-}
-
 /// A key of the panel's bottom row (CompanionDeck): on, it is lit from below in gold.
 struct RemasterDeckKey: View {
     let symbol: String, name: String
     let on: Bool
     let width: CGFloat
     let last: Bool
-    /// The words' size where the row is shared out by them (RemasterDeckFit).
+    /// The words' size where the row is shared out by them (DeckFit).
     var size: CGFloat?
     var body: some View {
         VStack(spacing: 3) {
@@ -1078,10 +1056,21 @@ struct RemasterPick: View {
 
 // ---- Extras ----------------------------------------------------------------------------------------------
 
-/// A booster: its symbol, name and state; gold and lit when it is on.
+/// A booster: its symbol, name and state; gold and lit when it is on. `stacked`, where the name would be
+/// cut off beside its state: the state under it.
 struct RemasterBooster: View {
     let symbol: String, name: String, value: String
     let on: Bool
+    var stacked = false
+    private static let size: CGFloat = 13.5, least: CGFloat = 0.65
+
+    /// The narrowest a booster can be with name and state side by side, whichever it is and whatever it says.
+    @MainActor static let leastWidth: CGFloat = {
+        let words = [("Speed", "1.5\u{D7}"), ("Slow", "OFF"), ("No battles", "OFF"), ("Battle+", "OFF")]
+            .map { WordWidth.of($0, size * least, .bold) + WordWidth.of($1, 12, .heavy) }.max() ?? 0
+        return 6 + 30 + 8 + words + 8 + 2 + 8 + 10 + 1       // as laid out below, and a hair more
+    }()
+
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: symbol).font(.system(size: 15, weight: .bold)).foregroundStyle(on ? Remaster.ink : Remaster.label).frame(width: 30, height: 28)
@@ -1090,14 +1079,25 @@ struct RemasterBooster: View {
                     else { RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Color.black.opacity(0.35)) }
                 }
                 .accessibilityHidden(true)
-            Text(name).font(.system(size: 13.5, weight: .bold)).lineLimit(1).minimumScaleFactor(0.65)
-            Spacer(minLength: 2)
-            Text(value).font(.system(size: 12, weight: .heavy)).foregroundStyle(on ? Remaster.gold : Remaster.soft).lineLimit(1).fixedSize()
+            if stacked {
+                VStack(alignment: .leading, spacing: 0) { title; state(11) }.frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                title
+                Spacer(minLength: 2)
+                state(12)
+            }
         }
-        .padding(.leading, 6).padding(.trailing, 10)
+        .padding(.leading, 6).padding(.trailing, stacked ? 4 : 10)
         .frame(maxWidth: .infinity, minHeight: 42)
         .background { RemasterGround(kind: .cell, highlight: on ? Remaster.gold.opacity(0.14) : nil, frame: on ? WindowFrame.gold : nil) }
         .contentShape(Rectangle())
+    }
+
+    private var title: some View {
+        Text(name).font(.system(size: Self.size, weight: .bold)).lineLimit(1).minimumScaleFactor(Self.least)
+    }
+    private func state(_ size: CGFloat) -> some View {
+        Text(value).font(.system(size: size, weight: .heavy)).foregroundStyle(on ? Remaster.gold : Remaster.soft).lineLimit(1).fixedSize()
     }
 }
 
