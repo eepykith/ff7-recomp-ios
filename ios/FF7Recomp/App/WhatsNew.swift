@@ -15,6 +15,16 @@ enum WhatsNew {
     }
 
     static let notes: [String: [Point]] = [
+        "1.4": [
+            Point(symbol: "figure.run", tint: .green, title: "A Run button",
+                  detail: "In Single Screen Mode, tap the running figure beside 📖 and the party tries to get away until the battle ends. Tap it again to stop."),
+            Point(symbol: "pause.circle.fill", tint: .blue, title: "Start stays in battle",
+                  detail: "Start, which pauses the battle, stays on screen while the battle tray is up. The buttons move aside when the game shows a move's name."),
+            Point(symbol: "music.note", tint: .pink, title: "Music after a paused save",
+                  detail: "A save state taken while a battle was paused plays its music again when you resume."),
+            Point(symbol: "wrench.and.screwdriver.fill", tint: .gray, title: "Party fix",
+                  detail: "After somebody is blown out of the battle, the panel shows the right character's turn and picks the right one."),
+        ],
         "1.3.1": [
             Point(symbol: "wrench.and.screwdriver.fill", tint: .green, title: "Auto battle fix",
                   detail: "Auto battle no longer stops and waits when a Limit gauge fills just as Attack is being chosen. It uses the Limit."),
