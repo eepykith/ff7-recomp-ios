@@ -16,6 +16,12 @@ enum WhatsNew {
 
     static let notes: [String: [Point]] = [
         "1.4": [
+            Point(symbol: "shield.lefthalf.filled", tint: .indigo, title: "Battle Tactics",
+                  detail: "Auto battle has five stances now: Attack only, Aggressive, Balanced, Defensive, and Auto, which picks for you. Set one for the party or for each character, on the Extras tab under Auto battle."),
+            Point(symbol: "cross.vial.fill", tint: .orange, title: "Item Use",
+                  detail: "Choose when auto battle may use items, and how many of each it always keeps."),
+            Point(symbol: "list.bullet.rectangle.fill", tint: .teal, title: "See what's coming",
+                  detail: "The actions waiting to start show in one line on the status panel and in the battle tray, with auto battle's reason beside its choice."),
             Point(symbol: "figure.run", tint: .green, title: "A Run button",
                   detail: "In Single Screen Mode, tap the running figure beside 📖 and the party tries to get away until the battle ends. Tap it again to stop."),
             Point(symbol: "pause.circle.fill", tint: .blue, title: "Start stays in battle",
