@@ -129,6 +129,8 @@ struct GameHostView: View {
                 // the bar, the tray gives back the pad and the game's windows, as without it
                 let minimal = trayAllowed && battleMinimal
                 let quietShown = minimal && trayQuiet && !trayHidden && !trayShown
+                // put away in a battle: a small tab stays at the bottom to bring it back
+                let trayAway = trayAllowed && trayHidden && (trayUp || trayQuiet)
                 // the game's own battle windows switched off: the same with the status panel, for as
                 // long as it shows what they do
                 let panelHides = layout.panel != nil && !parts.shows(.windows, way)
@@ -351,6 +353,25 @@ struct GameHostView: View {
                             .transition(.opacity)
                             .zIndex(1)
                     }
+                    if trayAway {
+                        let back = { withAnimation(.spring(duration: 0.3)) { trayHidden = false } }
+                        Image(systemName: "chevron.compact.up").font(.system(size: 22, weight: .semibold))
+                            .foregroundStyle(.white.opacity(0.85))
+                            .frame(width: 60, height: 18)
+                            .background(.black.opacity(0.55), in: Capsule())
+                            .overlay(Capsule().strokeBorder(.white.opacity(0.25)))
+                            .frame(width: 160, height: 32)
+                            .contentShape(Rectangle())
+                            .onTapGesture(perform: back)
+                            .gesture(DragGesture(minimumDistance: 8).onEnded { if $0.translation.height < -20 { back() } })
+                            .accessibilityElement()
+                            .accessibilityAddTraits(.isButton)
+                            .accessibilityLabel("Bring back the battle tray")
+                            .accessibilityAction(.default, back)
+                            .offset(x: (geo.size.width - 160) / 2, y: geo.size.height - safe.bottom * 0.5 - 32)
+                            .transition(.opacity)
+                            .zIndex(1)
+                    }
                     if trayShown {
                         // the whole width, from the top of the game's own battle windows (y 342
                         // of 480) down, so it never covers the fighters, who the game keeps above
@@ -367,6 +388,7 @@ struct GameHostView: View {
                                                      bottom: safe.bottom * 0.5, trailing: safe.trailing),
                                    cameraStrip: outer ? safe.trailing : 0)
                             .frame(width: geo.size.width, height: height)
+                            .geometryGroup()    // its rows and buttons rise with it, not after it
                             .offset(x: 0, y: geo.size.height - height)
                             .transition(.move(edge: .bottom))
                             .zIndex(1)      // without one it drops behind the game as it leaves, and just vanishes
@@ -445,7 +467,8 @@ struct GameHostView: View {
                     }
                 }
                 .panelLook(panelStyle, windowColors: layout.panel != nil && companion.wc.count == 4 ? companion.wc : windowColors)
-                .onChange(of: (minimal && !trayHidden) || panelHides, initial: true) { _, hide in
+                // under the tray too, whose edge they would stick out over
+                .onChange(of: trayShown || (minimal && !trayHidden) || panelHides, initial: true) { _, hide in
                     ff7_ios_hide_battle_windows(hide ? 1 : 0)
                 }
                 .animation(.easeInOut(duration: 0.25), value: huds?.party)
@@ -519,6 +542,8 @@ struct GameHostView: View {
                         try? await Task.sleep(nanoseconds: next.mode == "battle" ? 50_000_000 : 250_000_000)
                     }
                 }
+                // ready before the side tray first slides in with it
+                .onChange(of: sideTrayAllowed, initial: true) { if sideTrayAllowed { WorldMap.shared.load() } }
                 .task(id: sideTrayAllowed && missablesOn) {
                     // whether the story is in a missable stretch, once a second, for the handle
                     while sideTrayAllowed && missablesOn && !Task.isCancelled {

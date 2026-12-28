@@ -202,13 +202,17 @@ struct SideTray: View {
                 }
                 if !right { close }
             }
-            if battle {   // the HP is over the battle, top left (BattleHud)
-                PanelEnemyDetails(enemies: state.enemies, esk: state.esk)
-            } else if tab == .auto {
-                auto
-            } else {
-                PanelExtras(state: state)
+            let page = battle ? PanelTab.enemies : tab
+            ZStack(alignment: .topLeading) {   // one page fades into the other, in the same place
+                if battle {   // the HP is over the battle, top left (BattleHud)
+                    PanelEnemyDetails(enemies: state.enemies, esk: state.esk).transition(.opacity)
+                } else if tab == .auto {
+                    VStack(alignment: .leading, spacing: 8) { auto }.transition(.opacity)
+                } else {
+                    PanelExtras(state: state).transition(.opacity)
+                }
             }
+            .animation(.easeInOut(duration: 0.18), value: page)
             CompanionDeck(state: state, columns: 7) { text in
                 withAnimation { note = text }
                 Task {
@@ -640,12 +644,7 @@ struct SideTrayHandle: View {
             .overlay(
                 Capsule().fill(remastered ? Remaster.rgb(0xDDE5F8) : .white.opacity(0.55)).frame(width: 4, height: 40).opacity(glow ? 0 : 1)
             )
-            .overlay {
-                if remastered && !glow {
-                    shape.strokeBorder(LinearGradient(colors: WindowFrame.metal, startPoint: .topLeading, endPoint: .bottomTrailing).opacity(0.8), lineWidth: 1)
-                }
-                if glow { SideTrayGlow(shape: shape, grip: true) }
-            }
+            .overlay { if glow { SideTrayGlow(shape: shape, grip: true) } }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: right ? .trailing : .leading)
             .accessibilityLabel(glow ? "Side tray: something can be missed here" : "Side tray")
     }
@@ -690,7 +689,7 @@ struct SideTrayButton: View {
 /// all the time.
 private struct SideTrayGlow<S: InsettableShape>: View {
     let shape: S
-    /// The handle's bar too.
+    /// The handle: only its bar glows, with no outline.
     var grip = false
     @State private var pulse = false
     static var yellow: Color { Color(red: 1, green: 0.92, blue: 0.55) }
@@ -700,7 +699,6 @@ private struct SideTrayGlow<S: InsettableShape>: View {
             if grip {
                 Capsule().fill(Self.yellow).frame(width: 4, height: 40)
                     .shadow(color: Self.yellow.opacity(pulse ? 0.9 : 0.4), radius: pulse ? 6 : 3)
-                shape.strokeBorder(Self.yellow.opacity(pulse ? 0.7 : 0.3), lineWidth: 1)
             } else {
                 shape.strokeBorder(Self.yellow.opacity(pulse ? 0.95 : 0.45), lineWidth: 2)
                     .shadow(color: Self.yellow.opacity(pulse ? 0.9 : 0.3), radius: pulse ? 6 : 3)
