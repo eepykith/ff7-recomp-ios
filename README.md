@@ -34,7 +34,7 @@
 
 <p align="center">
   <a href="#key-features">Key features</a> ·
-  <a href="#whats-new-in-13">What's new</a> ·
+  <a href="#whats-new-in-14">What's new</a> ·
   <a href="#get-started">Get started</a> ·
   <a href="#install-on-iphone-or-ipad">Install</a> ·
   <a href="docs/GUIDE.md">User guide</a> ·
@@ -51,7 +51,7 @@
 > FF7Recomp Builder on a Mac or Windows PC, as before.
 
 > [!NOTE]
-> **[v1.3.1](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v1.3.1).** Played on an iPhone Duo
+> **[v1.4](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v1.4).** Played on an iPhone Duo
 > through Midgar and out onto the world map; the full game is expected to be playable. Expect rough
 > edges. Sideload only — not on the App Store.
 
@@ -201,103 +201,55 @@ GameFAQs, beside the game · Save anywhere · a Builder for Mac and Windows that
 
 ---
 
-## What's new in 1.3
+## What's new in 1.4
 
-**1.3.1** fixes auto battle, which could stop and wait when a Limit gauge filled just as Attack was being chosen ([notes](docs/releases/v1.3.1.md)).
+**1.4 requires a game rebuild:** about 6 minutes in Game setup, no new download.
 
-**1.3 and 1.3.1 each require a game rebuild:** about 6 minutes in Game setup, no new download.
+### Battle Tactics
 
-### Remastered, a new look for the panel and trays
+Tell auto battle how to fight, for the whole party or one character at a time: **Attack only**,
+**Aggressive**, **Balanced**, **Defensive**, or **Auto**, which picks for each turn. It uses the materia
+you equipped, goes for weaknesses and is more careful with bosses. You choose whether it may use items,
+and how many of each it keeps. [More →](docs/GUIDE.md#auto-battle)
 
-The status panel, the battle tray and the side tray now look like part of the game: its own windows, in
-the colours you set in its Config menu, with lit portraits, slanted gauges, and a colour and symbol for
-each command.
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.4/stances.jpg" alt="The Extras tab with the auto battle switch, the five stances, a key for each character, Item Use and Always keep" width="300"></p>
 
-It's the default now, and everything is in the same place. To go back, choose **Classic** in
-Settings › Status panel › **Panel style**. [More →](docs/GUIDE.md#panel-style)
+### See what the party is about to do
 
-<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/remastered-battle.gif" alt="On an iPhone Duo: Aerith's turn on the Remastered panel. Magic and Fire2 are tapped, then the first Custom Sweeper, and the whole spell plays above with the party's HP, MP and ATB small in the corner" width="420"> <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/remastered-tray.png" alt="The Remastered battle tray: the party with lit portraits in gold and green frames, and Attack, Magic, Item and Defend each in its own colour, with the glove on Attack" width="420"></p>
+The actions waiting to start show in one line, on the status panel and in the battle tray, with auto
+battle's reason beside its choice. [More →](docs/GUIDE.md#what-each-member-is-about-to-do)
 
-The panel follows the game's window colours. On the left, a player's own; on the right, the original blue:
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.4/waiting.gif" alt="Animation on an iPhone Duo: auto battle fights, and the line in the battle tray shows each choice until it starts" width="420"></p>
 
-<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/window-colours.jpg" alt="The Materia tab twice, under the game's battle windows: on the left in a player's own blue, green and magenta, on the right in the game's original blue" width="840"></p>
+### Run from battle
 
-### A new main page
+In Single Screen Mode, tap the running figure beside 📖 and the party tries to get away until the battle
+ends. Tap it again to stop.
 
-The first screen shows where you are in your game: the party, the place, your play time and your gil.
-**Continue** takes you straight back there, and Mods, Achievements, Saves, the User guide, Settings and
-Game files are one tap away. [More →](docs/GUIDE.md#the-main-page)
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.4/run.gif" alt="Animation on an iPhone Duo: a tap on the running figure, and the party gets away to the world map" width="420"></p>
 
-<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/main-page.jpg" alt="The main page on an iPhone Duo: the FINAL FANTASY VII logo over Midgar, a window with Cloud, Aerith and Tifa where the game was left on the world map, a green Continue button, and tiles for Mods, Achievements, Saves, User guide, Settings and Game files" width="360"></p>
+### Start stays with the battle tray
 
-### A Refined look
+**Start** stays on screen while the battle tray is up, and the buttons at the top move out of the way
+of the box with a move's name.
 
-A quieter style for the status panel, the battle tray and the side tray: flat dark surfaces, larger
-numbers, and symbols on the buttons. Settings › Status panel › **Panel style**.
-[More →](docs/GUIDE.md#panel-style)
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.4/buttons.jpg" alt="A battle on an iPhone Duo with the move-name box at the top, and Start, the guide and the Run button clear of it" width="420"></p>
 
-<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/refined-magic.png" alt="The Refined status panel on Aerith's turn: flat dark surfaces, larger numbers, and a coloured dot for each spell's element" width="420"> <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/refined-tray.png" alt="The Refined battle tray: Attack, Magic and Item with symbols, and the party's HP in larger numbers" width="420"></p>
+### A round button for the side tray
 
-### Auto battle
+A round button can open the side tray instead of the small handle, anywhere on the screen and at the
+size you like. Settings › Single Screen Mode › **Open with**. [More →](docs/GUIDE.md#side-tray)
 
-The party fights by itself: each turn is an attack, or a Limit when the gauge is full. Press a button
-or tap a battle command and you're in charge again. Switch it on in the **Extras** tab, the side tray,
-or with a controller button. [More →](docs/GUIDE.md#auto-battle)
-
-<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/auto-battle.gif" alt="Side by side on an iPhone: on the Extras tab the Auto battle switch turns to ON, and Aerith, Cloud and Tifa attack the two Custom Sweepers by themselves" width="640"></p>
-
-### Where to go next, on the maps
-
-Every place on the world map has a mark, and gets its name once you've been there. A yellow marker shows
-where the story goes next, there and on the area map; you can turn it off. In the submarine, the map
-shows the sea floor. [More →](docs/GUIDE.md#map-tab)
-
-<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/world-map.png" alt="The whole world on the Map tab: a mark on every place, Midgar with its name, you as a red dot and a yellow marker where the story goes next" width="420"> <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/world-map-close-up.png" alt="The close-up on the Map tab: Midgar with its name, you in red, and the yellow story marker over a town just ahead" width="420"></p>
-
-### Minimal between turns
-
-In Single Screen Mode the battle tray can drop while nobody is choosing, and take the game's own
-battle windows with it. You see the whole battle, with the party's HP, MP and ATB small in the corner.
-Turn it on in Settings › Single Screen Mode. [More →](docs/GUIDE.md#battle-tray)
-
-<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/minimal-between-turns.gif" alt="Tifa's Attack is picked in the battle tray; then the tray drops and the whole battle shows, with the enemy's HP at the top left and the party's HP, MP and ATB small at the bottom right, until the Custom Sweeper falls" width="640"></p>
-
-### Choose what shows over the game
-
-Settings › **Game screen** has a page for each way to play: upright, Side by side, Single Screen Mode and
-on a TV. Switch the game's battle windows, the enemies' names and HP, the party's information and more on
-or off, or tap them in the picture. Nothing changes until you flip a switch.
-[More →](docs/GUIDE.md#what-shows-over-the-game)
-
-<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/game-screen.gif" alt="The Game screen page for playing upright, on an iPhone Duo: taps on the picture of a battle switch off the game's windows, the enemies' HP and the party's information, then bring the windows back" width="420"> <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/game-screen.jpg" alt="Settings, Game screen: Upright with the status panel, Side by side, Single Screen Mode and On a TV, each with a small picture of a battle" width="420"></p>
-
-With the game's battle windows off, the panel has the commands and you see the whole battle:
-
-<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/minimal-battle-windows.png" alt="On an iPhone Duo: the battle without the game's own windows, the enemies' HP at the top left, the party's HP, MP and ATB at the bottom right, and the commands on the status panel below" width="480"></p>
-
-### Your materia, slot by slot
-
-The Materia tab shows each member's weapon and armor slots as the game's menu does, with linked slots
-joined. Tap a materia for its level, the AP to the next one, its spells and what it's linked with.
-[More →](docs/GUIDE.md#materia-tab)
-
-<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/materia-slots.png" alt="The Materia tab: Cloud's Hardedge with All linked to Restore, his Mythril Armlet, and All's level and AP to the next" width="640"></p>
-
-### Settings, tidied up
-
-Settings is now a short menu with a page for each group, instead of one long list.
-[More →](docs/GUIDE.md#every-setting)
-
-<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/settings-pages.png" alt="The new Settings: a short menu with Display, Game screen, Status panel, Single Screen Mode, Controls, Sound and more, and the Status panel page" width="480"></p>
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.4/side-tray-button.jpg" alt="The side tray's round button on an iPhone Duo, at the right of the game: on the world map above the touch pad's buttons, and in battle above the battle tray" width="840"></p>
 
 ### Also new
 
-Enemy names and HP bars start below the box with a move's name · the status panel's text fits narrow
-panels, such as the closed iPhone Duo's · Barrier and MBarrier in the battle tray · fixes for the
-D-pad staying pressed after a battle tap, the camera after loading a battle save state, a crash at a
-movie, the Great Glacier's ice floes with the stick, and five battle effects and faces.
+Smaller enemy and party text over the game · Young Cloud and Sephiroth in the panel during the Kalm
+flashback · **Can't reach** on enemies a weapon can't hit · MP changes in step with the game · fixes for
+the music after a paused save, the wrong character after somebody is blown out of battle, and a game
+that stayed paused after unfolding an iPhone Duo.
 
-[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v1.3)
+[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v1.4)
 
 Earlier versions are under [Previous releases](#previous-releases).
 
@@ -441,7 +393,7 @@ distribution. FF7Recomp also says at the top of Game setup when it's signed with
 | | On your iPhone or iPad | With a computer |
 | --- | --- | --- |
 | **Certificate** | Development only | Development or distribution |
-| **You install** | `FF7Recomp-1.3.1.ipa` from Releases | FF7Recomp Builder, then the IPA it builds |
+| **You install** | `FF7Recomp-1.4.ipa` from Releases | FF7Recomp Builder, then the IPA it builds |
 | **It builds** | On the device, in about 6 minutes | On the Mac or PC, in a few minutes |
 | **Updates** | From your app store's repo; sometimes it builds again | Builder › Update and Restart, build, install |
 | **You need** | Your signing certificate (`.p12`) and its password | A Mac or a Windows PC |
@@ -450,7 +402,7 @@ distribution. FF7Recomp also says at the top of Game setup when it's signed with
 
 ### Development certificate: build on your iPhone or iPad
 
-1. **Install FF7Recomp.** Download `FF7Recomp-1.3.1.ipa` from
+1. **Install FF7Recomp.** Download `FF7Recomp-1.4.ipa` from
    [Releases](https://github.com/eepykith/ff7-recomp-ios/releases/latest) and install it with your
    signing tool ([see Install](#install-on-iphone-or-ipad)). Or add FF7Recomp's repo to your app
    store and install it from there: `https://github.com/eepykith/ff7-recomp-ios/releases/latest/download/FF7Recomp-source.json`
@@ -468,7 +420,7 @@ build stops.
 
 > [!NOTE]
 > **Have FF7Recomp from the Builder already?** Keep updating it with the Builder, or install
-> `FF7Recomp-1.3.1.ipa` over it: your saves, mods and settings stay, and it downloads your game files
+> `FF7Recomp-1.4.ipa` over it: your saves, mods and settings stay, and it downloads your game files
 > and builds the game again.
 
 <a id="with-a-computer"></a>
@@ -545,7 +497,7 @@ Building the project itself from source (contributors): see [`docs/BUILDING.md`]
 
 ## Install on iPhone or iPad
 
-FF7Recomp is **sideload only** — it isn't on the App Store. You install `FF7Recomp-1.3.1.ipa` from
+FF7Recomp is **sideload only** — it isn't on the App Store. You install `FF7Recomp-1.4.ipa` from
 Releases (it builds the game on the device), or the **IPA you built** with the Builder, with any
 signing tool you already trust; these are the usual ones.
 
@@ -576,7 +528,7 @@ FF7Recomp's developer.
 1. In FlareStore, add FF7Recomp's repo (in FF7Recomp: Settings › Get Updates in Your App Store ›
    **Copy Repo Link for FlareStore**):
    `https://github.com/eepykith/ff7-recomp-ios/releases/latest/download/FF7Recomp-source.json`
-   Or import `FF7Recomp-1.3.1.ipa` (or the IPA you built) from Files.
+   Or import `FF7Recomp-1.4.ipa` (or the IPA you built) from Files.
 2. Install FF7Recomp from the repo. Later versions show there too; install them over the one you
    have.
 3. To build on the device, it has to be a **development** certificate: iOS won't start a game built
@@ -740,6 +692,8 @@ Tried another mod? [Tell us how it went](https://github.com/eepykith/ff7-recomp-
 
 | Area | Status |
 | --- | --- |
+| Battle Tactics (1.4) | Played on an iPhone Duo only |
+| Round side tray button (1.4) | Tried on an iPhone Duo only |
 | Remastered (1.3) | Battery use not measured |
 | Settings pages (1.3) | Seen on an iPad in the simulator only |
 | Game screen (1.3) | The switches for a TV not tried on a real one yet, nor the page confirmed with mods that move the game's battle windows. Enemy Skill note and achievement banner switches not tried in play |
@@ -767,6 +721,107 @@ Tried another mod? [Tell us how it went](https://github.com/eepykith/ff7-recomp-
 ## Previous releases
 
 Tap a version to see what it brought.
+
+<details>
+<summary><b>1.3</b>: A Remastered look, a new main page, a Refined style, auto battle, the next story stop on the maps, Game screen settings; 1.3.1 fixes auto battle waiting on a Limit</summary>
+
+**1.3.1** fixes auto battle, which could stop and wait when a Limit gauge filled just as Attack was being chosen ([notes](docs/releases/v1.3.1.md)).
+
+**1.3 and 1.3.1 each require a game rebuild:** about 6 minutes in Game setup, no new download.
+
+**Remastered, a new look for the panel and trays.**
+
+The status panel, the battle tray and the side tray now look like part of the game: its own windows, in
+the colours you set in its Config menu, with lit portraits, slanted gauges, and a colour and symbol for
+each command.
+
+It's the default now, and everything is in the same place. To go back, choose **Classic** in
+Settings › Status panel › **Panel style**. [More →](docs/GUIDE.md#panel-style)
+
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/remastered-battle.gif" alt="On an iPhone Duo: Aerith's turn on the Remastered panel. Magic and Fire2 are tapped, then the first Custom Sweeper, and the whole spell plays above with the party's HP, MP and ATB small in the corner" width="420"> <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/remastered-tray.png" alt="The Remastered battle tray: the party with lit portraits in gold and green frames, and Attack, Magic, Item and Defend each in its own colour, with the glove on Attack" width="420"></p>
+
+The panel follows the game's window colours. On the left, a player's own; on the right, the original blue:
+
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/window-colours.jpg" alt="The Materia tab twice, under the game's battle windows: on the left in a player's own blue, green and magenta, on the right in the game's original blue" width="840"></p>
+
+**A new main page.**
+
+The first screen shows where you are in your game: the party, the place, your play time and your gil.
+**Continue** takes you straight back there, and Mods, Achievements, Saves, the User guide, Settings and
+Game files are one tap away. [More →](docs/GUIDE.md#the-main-page)
+
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/main-page.jpg" alt="The main page on an iPhone Duo: the FINAL FANTASY VII logo over Midgar, a window with Cloud, Aerith and Tifa where the game was left on the world map, a green Continue button, and tiles for Mods, Achievements, Saves, User guide, Settings and Game files" width="360"></p>
+
+**A Refined look.**
+
+A quieter style for the status panel, the battle tray and the side tray: flat dark surfaces, larger
+numbers, and symbols on the buttons. Settings › Status panel › **Panel style**.
+[More →](docs/GUIDE.md#panel-style)
+
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/refined-magic.png" alt="The Refined status panel on Aerith's turn: flat dark surfaces, larger numbers, and a coloured dot for each spell's element" width="420"> <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/refined-tray.png" alt="The Refined battle tray: Attack, Magic and Item with symbols, and the party's HP in larger numbers" width="420"></p>
+
+**Auto battle.**
+
+The party fights by itself: each turn is an attack, or a Limit when the gauge is full. Press a button
+or tap a battle command and you're in charge again. Switch it on in the **Extras** tab, the side tray,
+or with a controller button. [More →](docs/GUIDE.md#auto-battle)
+
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/auto-battle.gif" alt="Side by side on an iPhone: on the Extras tab the Auto battle switch turns to ON, and Aerith, Cloud and Tifa attack the two Custom Sweepers by themselves" width="640"></p>
+
+**Where to go next, on the maps.**
+
+Every place on the world map has a mark, and gets its name once you've been there. A yellow marker shows
+where the story goes next, there and on the area map; you can turn it off. In the submarine, the map
+shows the sea floor. [More →](docs/GUIDE.md#map-tab)
+
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/world-map.png" alt="The whole world on the Map tab: a mark on every place, Midgar with its name, you as a red dot and a yellow marker where the story goes next" width="420"> <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/world-map-close-up.png" alt="The close-up on the Map tab: Midgar with its name, you in red, and the yellow story marker over a town just ahead" width="420"></p>
+
+**Minimal between turns.**
+
+In Single Screen Mode the battle tray can drop while nobody is choosing, and take the game's own
+battle windows with it. You see the whole battle, with the party's HP, MP and ATB small in the corner.
+Turn it on in Settings › Single Screen Mode. [More →](docs/GUIDE.md#battle-tray)
+
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/minimal-between-turns.gif" alt="Tifa's Attack is picked in the battle tray; then the tray drops and the whole battle shows, with the enemy's HP at the top left and the party's HP, MP and ATB small at the bottom right, until the Custom Sweeper falls" width="640"></p>
+
+**Choose what shows over the game.**
+
+Settings › **Game screen** has a page for each way to play: upright, Side by side, Single Screen Mode and
+on a TV. Switch the game's battle windows, the enemies' names and HP, the party's information and more on
+or off, or tap them in the picture. Nothing changes until you flip a switch.
+[More →](docs/GUIDE.md#what-shows-over-the-game)
+
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/game-screen.gif" alt="The Game screen page for playing upright, on an iPhone Duo: taps on the picture of a battle switch off the game's windows, the enemies' HP and the party's information, then bring the windows back" width="420"> <img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/game-screen.jpg" alt="Settings, Game screen: Upright with the status panel, Side by side, Single Screen Mode and On a TV, each with a small picture of a battle" width="420"></p>
+
+With the game's battle windows off, the panel has the commands and you see the whole battle:
+
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/minimal-battle-windows.png" alt="On an iPhone Duo: the battle without the game's own windows, the enemies' HP at the top left, the party's HP, MP and ATB at the bottom right, and the commands on the status panel below" width="480"></p>
+
+**Your materia, slot by slot.**
+
+The Materia tab shows each member's weapon and armor slots as the game's menu does, with linked slots
+joined. Tap a materia for its level, the AP to the next one, its spells and what it's linked with.
+[More →](docs/GUIDE.md#materia-tab)
+
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/materia-slots.png" alt="The Materia tab: Cloud's Hardedge with All linked to Restore, his Mythril Armlet, and All's level and AP to the next" width="640"></p>
+
+**Settings, tidied up.**
+
+Settings is now a short menu with a page for each group, instead of one long list.
+[More →](docs/GUIDE.md#every-setting)
+
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.3/settings-pages.png" alt="The new Settings: a short menu with Display, Game screen, Status panel, Single Screen Mode, Controls, Sound and more, and the Status panel page" width="480"></p>
+
+**Also new.**
+
+Enemy names and HP bars start below the box with a move's name · the status panel's text fits narrow
+panels, such as the closed iPhone Duo's · Barrier and MBarrier in the battle tray · fixes for the
+D-pad staying pressed after a battle tap, the camera after loading a battle save state, a crash at a
+movie, the Great Glacier's ice floes with the stick, and five battle effects and faces.
+
+[Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v1.3)
+
+</details>
 
 <details>
 <summary><b>1.2</b>: Enemy Skill alerts and tracker, a cleaner way back in, levels and hidden finds on the area map, controller hotkeys, D-pad styles</summary>
