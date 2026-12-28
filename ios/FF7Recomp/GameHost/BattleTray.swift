@@ -170,7 +170,8 @@ struct SideTray: View {
     /// Outside battle: Auto (what can be missed here, the map on the world map) or Extras.
     @AppStorage("ff7.drawerTab") private var tab = PanelTab.auto
     @AppStorage(Missables.enabledKey) private var missablesOn = true
-    @State private var missOpen = false
+    /// The missable list is open, from the first frame: added later, it wouldn't slide in with the tray.
+    @State private var missOpen = true
     @Environment(\.refined) private var refined
     @Environment(\.remastered) private var remastered
 
@@ -224,8 +225,7 @@ struct SideTray: View {
         .simultaneousGesture(DragGesture(minimumDistance: 12).onEnded {
             if $0.translation.width * (right ? -1 : 1) < -40 && abs($0.translation.width) > abs($0.translation.height) { onClose() }
         })
-        .onAppear { missOpen = stretch != nil }
-        .onChange(of: stretch) { _, ms in missOpen = ms != nil }
+        .onChange(of: stretch) { missOpen = true }
     }
 
     private func ground(_ color: Color) -> some View {

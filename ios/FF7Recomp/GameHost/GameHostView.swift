@@ -438,6 +438,7 @@ struct GameHostView: View {
                                     .onTapGesture { closeSideTray() }
                                     .offset(x: 14 * inward)
                             }
+                            .geometryGroup()    // what comes in while it slides (a map) slides with it
                             .offset(x: sideTrayRight ? geo.size.width - width : 0)
                             .transition(.move(edge: sideTrayRight ? .trailing : .leading))
                             .zIndex(3)
@@ -826,7 +827,12 @@ struct GameHostView: View {
         return GCController.controllers().contains { $0.extendedGamepad != nil }
     }
 
-    private func openSideTray() { withAnimation(.spring(duration: 0.3)) { sideTray = true } }
+    private func openSideTray() {
+        // what it shows is read before it slides in: nothing reads it while no tray or panel is up
+        let now = CompanionSnapshot.read()
+        if AtbLive.news(now, to: companion) { companion = now }
+        withAnimation(.spring(duration: 0.3)) { sideTray = true }
+    }
     private func closeSideTray() { withAnimation(.spring(duration: 0.3)) { sideTray = false } }
 
     private func allowsPortrait(_ size: CGSize) -> Bool { PlayOrientation.allowsPortrait(size, hingeOpen: hingeOpen) }
