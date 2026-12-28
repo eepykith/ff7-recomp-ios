@@ -28,6 +28,8 @@ enum WhatsNew {
                   detail: "Start, which pauses the battle, stays on screen while the battle tray is up. The buttons move aside when the game shows a move's name."),
             Point(symbol: "sidebar.left", tint: .cyan, title: "A button for the side tray",
                   detail: "In Single Screen Mode, a round button can open the side tray instead of the handle, anywhere on the screen. Settings › Single Screen Mode › Open with."),
+            Point(symbol: "hand.tap.fill", tint: .yellow, title: "Tap anywhere to stop the reels",
+                  detail: "In Single Screen Mode, the whole screen is OK while the slot reels of Tifa's or Cait Sith's Limits run."),
             Point(symbol: "textformat.size", tint: .purple, title: "Less over the picture",
                   detail: "The names, HP and bars drawn over the game are smaller, so you see more of the battle."),
             Point(symbol: "music.note", tint: .pink, title: "Music after a paused save",

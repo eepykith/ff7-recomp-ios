@@ -75,6 +75,10 @@ struct BattleMenuState: Decodable, Equatable {
     /// reels, ...): the game's own is the one to look at, with the pad.
     var needsPad: Bool { choosing && st > 3 && list == nil }
 
+    /// Those reels themselves (0x1A Cait Sith's slots, 0x1B Tifa's): OK is all they want, once a reel
+    /// and once to go on.
+    var reels: Bool { choosing && (st == 0x1A || st == 0x1B) }
+
     /// A party slot's Limit gauge in this battle, 0...1 (1 when ready).
     func limit(_ slot: Int) -> Double {
         if limReady & (1 << slot) != 0 { return 1 }

@@ -1110,8 +1110,9 @@ How it behaves:
   the tray off too.
 - **The game's box with a move's name stays clear.** While the touch pad is away, a button at the top that would
   cover it moves aside: Start to the right or below it, 📖 and the running figure under ✕.
-- It makes way by itself for [slot reels](#what-still-needs-the-buttons) and any other window it can't
-  show, and the touch pad comes back. It returns once that window closes.
+- It makes way by itself for [slot reels](#what-still-needs-the-buttons), which you stop with a tap anywhere on
+  the screen, and for any other window it can't show, where the touch pad comes back. It returns once that
+  window closes.
 - **To put it away for this turn,** tap or swipe down the small bar at its top. A small tab with an arrow
   stays at the bottom of the screen: tap it or swipe it up to bring the tray back. Otherwise it's back on
   the next turn. With [auto battle](#auto-battle) on it stays away until you bring it back, the battle
@@ -1298,9 +1299,15 @@ A few windows aren't drawn as touch buttons, such as the slot reels of Tifa's an
 | How you play | What happens |
 | --- | --- |
 | **With the status panel** | The panel says **Choose this one with the pad**. The reels are in the game's picture. |
-| **With the battle tray** | The tray goes down, so you can see the reels, and the touch pad comes back. The tray returns once the reels are done. |
+| **In Single Screen Mode** | The battle tray goes down, so you can see the reels, and the whole screen is one big OK button: **tap anywhere**. The tray returns once the reels are done. |
 
-Press **OK** to stop each reel, then **OK** once more to go on.
+Press **OK**, or tap in Single Screen Mode, to stop each reel, then once more to go on.
+
+In Single Screen Mode, a tap counts from the moment your finger touches the screen. Only the Dynamic Island
+doesn't count: iOS keeps those taps for itself. The touch pad and the
+[side tray](#side-tray)'s handle or button are away until the reels are done; ✕, 📖, the Run button and Start keep
+their own jobs. While [auto battle](#auto-battle) is on, it stops the reels itself. With a controller connected,
+use its OK button.
 
 ---
 
