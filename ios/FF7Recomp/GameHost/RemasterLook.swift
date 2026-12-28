@@ -43,7 +43,7 @@ enum Remaster {
     /// Each character's light, by the game's character number (Cloud, Barret, Tifa, Aerith, Red XIII,
     /// Yuffie, Cait Sith, Vincent, Cid).
     static func lightHex(_ id: Int) -> UInt32 {
-        let all: [UInt32] = [0x5FB4FF, 0xF09A55, 0xFF5F7C, 0xFF9CCB, 0xFF8447, 0x9BE86F, 0xF6E3A4, 0xF0405A, 0x74D2F2]
+        let all: [UInt32] = [0x5FB4FF, 0xF09A55, 0xFF5F7C, 0xFF9CCB, 0xFF8447, 0x9BE86F, 0xF6E3A4, 0xF0405A, 0x74D2F2, 0x5FB4FF, 0xC9D2E8]
         return all.indices.contains(id) ? all[id] : 0xA9BBEE
     }
     static func light(_ id: Int) -> Color { rgb(lightHex(id)) }
@@ -700,6 +700,7 @@ enum FacePlace {
         CGPoint(x: 0.53, y: 0.64), CGPoint(x: 0.42, y: 0.50), CGPoint(x: 0.46, y: 0.55),
         CGPoint(x: 0.49, y: 0.62), CGPoint(x: 0.45, y: 0.56), CGPoint(x: 0.55, y: 0.61),
         CGPoint(x: 0.46, y: 0.48), CGPoint(x: 0.64, y: 0.60), CGPoint(x: 0.38, y: 0.60),
+        CGPoint(x: 0.52, y: 0.61), CGPoint(x: 0.40, y: 0.56),
     ]
 
     /// The picture's rectangle in the frame. `lean`: what a slanted right edge takes away at the

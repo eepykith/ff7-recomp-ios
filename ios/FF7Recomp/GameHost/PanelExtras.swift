@@ -92,7 +92,7 @@ struct PanelExtras: View {
         let box = RoundedRectangle(cornerRadius: 14, style: .continuous)
         return VStack(spacing: 6) {
             booster("Auto battle", state.auto == 1 ? "ON" : "OFF", state.auto == 1, .autoBattle)
-            if let stance = state.stance { StanceKeys(party: stance, members: state.party, on: state.auto == 1) }
+            if let stance = state.stance { StanceKeys(party: stance, members: state.party.filter(\.hasOwnStance), on: state.auto == 1) }
             if let items = state.items { ItemKeys(chosen: items) }
         }
         .padding(settings ? 7 : 0)

@@ -6,8 +6,9 @@ import SwiftUI
 @MainActor
 final class Portraits: ObservableObject {
     static let shared = Portraits()
-    /// By savemap character id: Cloud, Barret, Tifa, Aerith, Red XIII, Yuffie, Cait Sith, Vincent, Cid.
-    nonisolated static let files = ["cloud", "barre", "tifa", "earith", "red", "yufi", "ketc", "bins", "cido"]
+    /// By party id: Cloud, Barret, Tifa, Aerith, Red XIII, Yuffie, Cait Sith, Vincent, Cid, then the guests of the
+    /// Kalm flashback, Young Cloud (9) and Sephiroth (10).
+    nonisolated static let files = ["cloud", "barre", "tifa", "earith", "red", "yufi", "ketc", "bins", "cido", "pcloud", "pcefi"]
     @Published private(set) var faces: [UIImage?] = []
     private var asked = false
 
@@ -39,7 +40,7 @@ struct PortraitView: View {
     var limitReady = false
     @ObservedObject private var portraits = Portraits.shared
     @Environment(\.refined) private var refined
-    private static let tiles: [Color] = [0x7A6430, 0x5A4636, 0x7A3446, 0x8A3A6A, 0x8A4020, 0x6A5A30, 0x4A5A7A, 0x5A2A3A, 0x6A6A40].map {
+    private static let tiles: [Color] = [0x7A6430, 0x5A4636, 0x7A3446, 0x8A3A6A, 0x8A4020, 0x6A5A30, 0x4A5A7A, 0x5A2A3A, 0x6A6A40, 0x7A6430, 0x5A6070].map {
         Color(red: Double(($0 >> 16) & 0xFF) / 255, green: Double(($0 >> 8) & 0xFF) / 255, blue: Double($0 & 0xFF) / 255)
     }
 
@@ -50,7 +51,7 @@ struct PortraitView: View {
                 Color(red: 0.06, green: 0.09, blue: 0.19)
                 Image(uiImage: img).resizable().interpolation(.medium).scaledToFill()
             } else {
-                Self.tiles[max(0, min(8, member.id))]
+                Self.tiles[max(0, min(Self.tiles.count - 1, member.id))]
                 Text(member.name.prefix(1)).font(.system(size: 16, weight: .bold)).foregroundStyle(.white)
                     .minimumScaleFactor(0.5)
             }

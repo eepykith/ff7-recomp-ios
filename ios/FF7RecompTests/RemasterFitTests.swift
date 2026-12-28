@@ -35,7 +35,7 @@ import XCTest
 
     /// The turn card at 218 pt: across it is covered, below the face it may end.
     func testATallNarrowFrameShowsAWholeFace() {
-        for id in 0...8 {
+        for id in FacePlace.middles.indices {
             let r = FacePlace.rect(id, picture: picture, frame: CGSize(width: 27, height: 72), lean: 14, zoom: 1.14)
             XCTAssertLessThanOrEqual(r.minX, 0.001); XCTAssertGreaterThanOrEqual(r.maxX, 26.999)
             XCTAssertEqual(r.minY, 0); XCTAssertEqual(r.width, 27 * 1.5, accuracy: 0.01); XCTAssertGreaterThan(r.maxY, 72 * 0.6)

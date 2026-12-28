@@ -138,6 +138,11 @@ extension CompanionSnapshot {
     var stanceTitle: String { sharedStance?.title ?? "Mixed" }
 }
 
+extension CompanionSnapshot.Member {
+    /// The Kalm flashback's guests (9, 10) fight in the party's stance: the core keeps none for them.
+    var hasOwnStance: Bool { id < 9 }
+}
+
 /// The stances under the Extras tab's auto battle switch: whose it is (the party's, or one member's own),
 /// then the stances as keys, in one row where they fit, with what the chosen one does. Lit only while auto battle is on.
 struct StanceKeys: View {
