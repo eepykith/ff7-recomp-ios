@@ -644,7 +644,7 @@ struct SideTrayHandle: View {
                 if remastered && !glow {
                     shape.strokeBorder(LinearGradient(colors: WindowFrame.metal, startPoint: .topLeading, endPoint: .bottomTrailing).opacity(0.8), lineWidth: 1)
                 }
-                if glow { Glow(shape: shape) }
+                if glow { SideTrayGlow(shape: shape, grip: true) }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: right ? .trailing : .leading)
             .accessibilityLabel(glow ? "Side tray: something can be missed here" : "Side tray")
@@ -655,20 +655,57 @@ struct SideTrayHandle: View {
               : UnevenRoundedRectangle(bottomTrailingRadius: 10, topTrailingRadius: 10)
     }
 
-    /// A view of its own, so that nothing pulses while nothing glows: a pulse has the whole screen
-    /// gone through for each frame, and the handle is there all the time.
-    private struct Glow: View {
-        let shape: UnevenRoundedRectangle
-        @State private var pulse = false
-        private static let yellow = Color(red: 1, green: 0.92, blue: 0.55)
+}
 
-        var body: some View {
-            ZStack {
+/// The side tray's round button, in place of the handle (SideTrayOpener): the player puts it anywhere.
+struct SideTrayButton: View {
+    /// As the handle's.
+    var glow = false
+    /// The tray comes from the right edge.
+    var right = false
+    let side: CGFloat
+    @Environment(\.remastered) private var remastered
+
+    var body: some View {
+        Image(systemName: right ? "sidebar.right" : "sidebar.left")
+            .font(.system(size: side * 0.4, weight: .semibold))
+            .foregroundStyle(glow ? SideTrayGlow<Circle>.yellow : .white.opacity(0.9))
+            .frame(width: side, height: side)
+            .background(Color.black.opacity(0.45), in: Circle())
+            .overlay {
+                if glow {
+                    SideTrayGlow(shape: Circle())
+                } else if remastered {
+                    Circle().strokeBorder(LinearGradient(colors: WindowFrame.metal, startPoint: .topLeading, endPoint: .bottomTrailing).opacity(0.8), lineWidth: 1.5)
+                } else {
+                    Circle().strokeBorder(.white.opacity(0.55), lineWidth: 1.5)
+                }
+            }
+            .accessibilityLabel(glow ? "Side tray: something can be missed here" : "Side tray")
+    }
+}
+
+/// The light yellow glow of the side tray's handle or button. A view of its own, so that nothing pulses
+/// while nothing glows: a pulse has the whole screen gone through for each frame, and they are there
+/// all the time.
+private struct SideTrayGlow<S: InsettableShape>: View {
+    let shape: S
+    /// The handle's bar too.
+    var grip = false
+    @State private var pulse = false
+    static var yellow: Color { Color(red: 1, green: 0.92, blue: 0.55) }
+
+    var body: some View {
+        ZStack {
+            if grip {
                 Capsule().fill(Self.yellow).frame(width: 4, height: 40)
                     .shadow(color: Self.yellow.opacity(pulse ? 0.9 : 0.4), radius: pulse ? 6 : 3)
                 shape.strokeBorder(Self.yellow.opacity(pulse ? 0.7 : 0.3), lineWidth: 1)
+            } else {
+                shape.strokeBorder(Self.yellow.opacity(pulse ? 0.95 : 0.45), lineWidth: 2)
+                    .shadow(color: Self.yellow.opacity(pulse ? 0.9 : 0.3), radius: pulse ? 6 : 3)
             }
-            .onAppear { withAnimation(.easeInOut(duration: 1.2).repeatForever()) { pulse = true } }
         }
+        .onAppear { withAnimation(.easeInOut(duration: 1.2).repeatForever()) { pulse = true } }
     }
 }

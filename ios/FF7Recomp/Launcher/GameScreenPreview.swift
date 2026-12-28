@@ -25,6 +25,7 @@ struct GameScreenPreview: View {
     @AppStorage(GameOptions.Key.battleHudAlways) private var battleHudAlways = false
     @AppStorage(GameOptions.Key.sideTray) private var sideTray = true
     @AppStorage(GameOptions.Key.sideTrayRight) private var sideTrayRight = false
+    @AppStorage(GameOptions.Key.sideTrayOpener) private var sideTrayOpener = SideTrayOpener.handle
     @AppStorage(PadSettings.shownKey) private var padHidden = ""
     @AppStorage(PadSettings.layoutKey) private var padLayout = ""
     @AppStorage(DpadStyle.key) private var dpadStyle = DpadStyle.ring
@@ -162,18 +163,29 @@ struct GameScreenPreview: View {
                 .offset(x: (size.width - 44) / 2, y: size.height - stage.safe.bottom - 18)
         }
         if handleOn {
-            SideTrayHandle(right: sideTrayRight)
-                .frame(width: 28, height: 96)
-                .offset(x: stage.handle(right: sideTrayRight).minX, y: stage.handle(right: sideTrayRight).minY)
-                .transition(.opacity)
+            let r = opener(stage)
+            Group {
+                if sideTrayOpener == .button { SideTrayButton(right: sideTrayRight, side: r.width) } else { SideTrayHandle(right: sideTrayRight) }
+            }
+            .frame(width: r.width, height: r.height)
+            .offset(x: r.minX, y: r.minY)
+            .transition(.opacity)
         }
+    }
+
+    /// The side tray's handle, or its round button where the player has it.
+    private func opener(_ stage: PreviewStage) -> CGRect {
+        guard sideTrayOpener == .button, let layout = stage.layout else { return stage.handle(right: sideTrayRight) }
+        let trayUp = battleTray && !battleMinimal
+        return layout.trayButton(safe: stage.safe, right: sideTrayRight, adjust: PadSettings.layouts(padLayout)[layout.padKey]?[.tray],
+                                 above: trayUp ? stage.picture.minY + stage.picture.height * 342 / 480 - 4 : nil).frame
     }
 
     // ---- taps ----------------------------------------------------------------------------------
 
     private func spots(_ stage: PreviewStage, _ k: CGFloat, _ onTap: @escaping (ScreenPart) -> Void) -> some View {
         ForEach(spotParts, id: \.self) { part in
-            let r = stage.spot(part, right: sideTrayRight, windowsOn: windowsOn)
+            let r = part == .handle ? opener(stage) : stage.spot(part, right: sideTrayRight, windowsOn: windowsOn)
             // no smaller to the finger than this
             let w = r.width * k, h = r.height * k, tapW = max(w, 40), tapH = max(h, 40)
             Button { onTap(part) } label: {

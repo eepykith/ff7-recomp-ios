@@ -482,7 +482,7 @@ off.
 | **Enemy names and HP** | Each enemy's name and HP bar, at the top left. See [Enemy HP](#enemy-hp). | On in Single Screen Mode. In the other ways it comes on when you switch the game's windows off. |
 | **All battle long**, in Single Screen Mode, under Enemy names and HP | Keeps them up for the whole battle, not only while the battle tray is up | Off |
 | **Party information** | Each member's name, HP, MP, ATB and barriers, small at the bottom right. It takes the place of the game's battle windows, so it shows when they're off. In Single Screen Mode it shows between turns, with [Minimal between turns](#battle-tray) on. | On |
-| **Side tray handle**, in Single Screen Mode | The small handle at the screen's edge. With it off, a swipe in from that edge still opens the [side tray](#side-tray). | On |
+| **Side tray handle**, or **Side tray button**, in Single Screen Mode | The small handle at the screen's edge, or the [round button](#side-tray) if you chose that. With it off, a swipe in from that edge still opens the [side tray](#side-tray). | On |
 | **Enemy Skill notes** | The note at the start of a battle when an enemy has a skill to learn. See [Enemy Skills](#enemy-skills). | On |
 | **Achievement banners** | The banner when you unlock an [achievement](#achievements). With it off you still get the achievement. | On |
 
@@ -549,6 +549,9 @@ every button.
 **Each way of holding the device has its own layout:** upright, sideways, a Duo's outer screen, and
 each side of Side by side. Turn the device, or open or close the Duo, while the editor is up to set up
 the other one.
+
+**The side tray's round button** is here too, held sideways, if you chose it for
+[Single Screen Mode](#side-tray).
 
 **TV mode has its own layout too:** pick **With a TV** at the top of the editor to set up the pad for
 [playing on a TV](#play-on-a-tv), when the device shows the status panel instead of the game.
@@ -1157,9 +1160,21 @@ called the side drawer.
 **On the right side**, set in under it, moves the tray and its handle from the left edge to the right
 one. It starts as Off.
 
+**Open with**, under it, chooses what opens the tray besides the swipe:
+
+| Choice | What it is |
+| --- | --- |
+| **Handle** | The small handle at the edge. This is how it starts. |
+| **Round button** | A round button that you can put anywhere on the screen |
+
+With the round button, **Place the button…** opens [Size and layout](#move-and-resize-the-buttons): drag the
+button where you want it, and tap it to change its size. Each screen keeps its own place for it. In play it
+moves aside by itself when it would cover ✕, 📖, Run, Start or the battle tray. If you move the tray to the
+other side, the button is mirrored to that side too. Place the button… needs Side by side off.
+
 | To | Do this |
 | --- | --- |
-| **Open it** | Swipe in from the screen's edge, or tap or pull the small handle halfway down it |
+| **Open it** | Swipe in from the screen's edge, or tap or pull the small handle halfway down it, or tap the round button |
 | **Close it** | Swipe it back, tap or push its handle, tap its arrow (**‹** or **›**), or tap the game beside it |
 
 A controller button can do both: see [Controller hotkeys](#controller-hotkeys).
@@ -1181,8 +1196,8 @@ beside it closes it rather than pressing anything. The game itself goes on.
   <img src="media/guide/side-tray-missables.jpg" alt="The side tray outside battle: Can be missed here: 3, and the list" width="330">
 </p>
 
-The handle glows light yellow while something can be missed where you are. You can
-[switch the handle off](#what-shows-over-the-game): the swipe still opens the tray, but you won't see the glow.
+The handle or the round button glows light yellow while something can be missed where you are. You can
+[switch it off](#what-shows-over-the-game): the swipe still opens the tray, but you won't see the glow.
 
 <p align="center"><img src="media/guide/side-tray-handle.jpg" alt="The side tray's handle on the left edge glowing light yellow" width="300"></p>
 
@@ -2234,7 +2249,7 @@ middle column links to the details.
 | | [Enemy names and HP](#what-shows-over-the-game), for each way to play | On in Single Screen Mode; in the others, once the game's windows are off |
 | | [All battle long](#enemy-hp), under Enemy names and HP in Single Screen Mode | Off |
 | | [Party information](#what-shows-over-the-game), for each way to play | On |
-| | [Side tray handle](#side-tray), in Single Screen Mode | On |
+| | [Side tray handle or button](#side-tray), in Single Screen Mode | On |
 | | [Enemy Skill notes](#enemy-skills), for each way to play | On |
 | | [Achievement banners](#achievements), for each way to play | On |
 | **Status panel** | [Side by side](#side-by-side) | Off |
@@ -2251,6 +2266,7 @@ middle column links to the details.
 | | [Minimal between turns](#battle-tray), under Battle tray | Off |
 | | [Side tray](#side-tray) | On |
 | | [On the right side](#side-tray), under Side tray | Off |
+| | [Open with](#side-tray), under Side tray | Handle |
 | **Controls** | [On-screen pad](#show-or-hide-the-whole-touch-pad) | Hide with a controller |
 | | [Buttons shown…](#choose-which-buttons-show) | All |
 | | [Size and layout…](#move-and-resize-the-buttons) | |

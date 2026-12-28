@@ -88,6 +88,8 @@ struct GameHostView: View {
     /// Settings › Single Screen Mode › Side tray, and which edge it opens from.
     @AppStorage(GameOptions.Key.sideTray) private var sideTrayOn = true
     @AppStorage(GameOptions.Key.sideTrayRight) private var sideTrayRight = false
+    /// Its handle, or a round button the player puts anywhere.
+    @AppStorage(GameOptions.Key.sideTrayOpener) private var sideTrayOpener = SideTrayOpener.handle
     /// Settings › Game screen › Single Screen Mode › Enemy names and HP › All battle long.
     @AppStorage(GameOptions.Key.battleHudAlways) private var battleHudAlways = false
     /// The side tray is out, swiped in from its edge (BattleTray.swift).
@@ -370,7 +372,28 @@ struct GameHostView: View {
                             .zIndex(1)      // without one it drops behind the game as it leaves, and just vanishes
                     }
 
-                    if sideTrayAllowed && !sideTray && parts.shows(.handle, way) {
+                    if sideTrayAllowed && !sideTray && parts.shows(.handle, way) && sideTrayOpener == .button {
+                        // the round button: where the player has it, above the battle tray and clear of
+                        // quit and the like, which it could otherwise cover for good
+                        let padAway = trayShown || quietShown
+                        let adjust = PadSettings.layouts(padLayoutJSON)[layout.padKey] ?? [:]
+                        let start = padAway ? layout.startAlone(shown: PadSettings.shown(padHiddenList), adjust: adjust,
+                                                                above: trayShown ? trayTop : geo.size.height, box: nameBox) : []
+                        let item = layout.trayButton(safe: safe, right: sideTrayRight, adjust: adjust[.tray], above: sideTrayHeight,
+                                                     box: padAway || !layout.showsPad ? nameBox : nil,
+                                                     buttons: start.map(\.frame) + (nameBox.map { [$0] } ?? []))
+                        Button { openSideTray() } label: {
+                            SideTrayButton(glow: missablesHere, right: sideTrayRight, side: item.size.width)
+                                // no smaller to the finger than this
+                                .padding(max(0, (44 - item.size.width) / 2))
+                                .contentShape(Circle())
+                        }
+                        .buttonStyle(.plain)
+                        .position(item.center)
+                        .animation(.easeInOut(duration: 0.2), value: item.center)
+                        .transition(.opacity)
+                        .zIndex(2)
+                    } else if sideTrayAllowed && !sideTray && parts.shows(.handle, way) {
                         // the side tray's grab handle, halfway down its edge: a tap or a pull opens
                         // it. At the very edge on an iPhone Duo, whose camera is in a corner (its
                         // screens are under 1.5:1; known by shape, as the hinge may not have

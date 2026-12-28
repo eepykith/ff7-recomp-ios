@@ -25,6 +25,11 @@ struct PadLayoutEditor: View {
     @AppStorage(GameOptions.Key.stretch) private var stretch = false
     @AppStorage(GameOptions.Key.sideBySide) private var sideBySide = false
     @AppStorage(GameOptions.Key.swapSides) private var swapSides = false
+    /// Single Screen Mode's side tray opens with its round button: here to place, like the pad's.
+    @AppStorage(GameOptions.Key.sideTray) private var sideTray = true
+    @AppStorage(GameOptions.Key.sideTrayRight) private var sideTrayRight = false
+    @AppStorage(GameOptions.Key.sideTrayOpener) private var sideTrayOpener = SideTrayOpener.handle
+    @AppStorage(ScreenParts.key) private var screenParts = ""
     /// Editing the TV mode layout.
     @State private var onTV = false
 
@@ -42,7 +47,10 @@ struct PadLayoutEditor: View {
                                         sideBySide: side, tv: onTV)
                 let key = layout.padKey
                 let adjust = working[key] ?? [:]
+                let tray = sideTray && sideTrayOpener == .button && ScreenParts(screenParts).shows(.handle, .single)
+                    && layout.panel == nil && geo.size.width > geo.size.height
                 let items = layout.padItems(shown: PadSettings.shown(hiddenList), adjust: adjust)
+                    + (tray ? [layout.trayButton(safe: safe, right: sideTrayRight, adjust: adjust[.tray])] : [])
                 ZStack(alignment: .topLeading) {
                     Color.black
                         .onTapGesture { selected = nil }
@@ -60,7 +68,13 @@ struct PadLayoutEditor: View {
 
                     // the buttons above the card, so one dragged under it can be picked up again
                     ForEach(items) { item in
-                        PadItemView(item: item, held: 0, placed: false, dpadStyle: dpadStyle)
+                        Group {
+                            if item.element == .tray {
+                                SideTrayButton(right: sideTrayRight, side: item.size.width)
+                            } else {
+                                PadItemView(item: item, held: 0, placed: false, dpadStyle: dpadStyle)
+                            }
+                        }
                             .overlay {
                                 if selected == item.element {
                                     RoundedRectangle(cornerRadius: item.element.isRound ? item.size.height / 2 : item.size.height * 0.3)
@@ -69,7 +83,7 @@ struct PadLayoutEditor: View {
                                 }
                             }
                             .contentShape(Rectangle())
-                            .gesture(drag(item, layout: layout, key: key))
+                            .gesture(drag(item, layout: layout, key: key, safe: safe))
                             .position(item.center)
                     }
                 }
@@ -110,8 +124,10 @@ struct PadLayoutEditor: View {
             .allowsHitTesting(false)
     }
 
-    private func drag(_ item: PadItem, layout: PlayLayout, key: String) -> some Gesture {
-        DragGesture(minimumDistance: 0, coordinateSpace: .global)
+    private func drag(_ item: PadItem, layout: PlayLayout, key: String, safe: EdgeInsets) -> some Gesture {
+        // the side tray's button is kept as on the left side (PlayLayout.trayButton)
+        let way: CGFloat = item.element == .tray && sideTrayRight ? -1 : 1
+        return DragGesture(minimumDistance: 0, coordinateSpace: .global)
             .onChanged { g in
                 let el = item.element
                 let start = dragStart ?? (working[key]?[el] ?? .none)
@@ -120,7 +136,7 @@ struct PadLayoutEditor: View {
                     selected = el
                 }
                 var a = start
-                a.dx = start.dx + g.translation.width
+                a.dx = start.dx + g.translation.width * way
                 a.dy = start.dy + g.translation.height
                 working[key, default: [:]][el] = a
             }
@@ -128,8 +144,16 @@ struct PadLayoutEditor: View {
                 dragStart = nil
                 // keep what was stored where it is drawn (a part dragged off the edge stays at it)
                 let el = item.element
-                guard var a = working[key]?[el],
-                      let base = layout.defaultPadItems().first(where: { $0.element == el }) else { return }
+                guard var a = working[key]?[el] else { return }
+                if el == .tray {
+                    let kept = layout.trayButton(safe: safe, right: sideTrayRight, adjust: a).center
+                    let base = layout.trayButtonBase(safe: safe, right: sideTrayRight).center
+                    a.dx = (kept.x - base.x) * way
+                    a.dy = kept.y - base.y
+                    working[key, default: [:]][el] = a
+                    return
+                }
+                guard let base = layout.defaultPadItems().first(where: { $0.element == el }) else { return }
                 var moved = base
                 moved.size = CGSize(width: base.size.width * a.scale, height: base.size.height * a.scale)
                 moved.center = CGPoint(x: base.center.x + a.dx, y: base.center.y + a.dy)
@@ -147,7 +171,7 @@ struct PadLayoutEditor: View {
             if let selected { return Double((adjust[selected] ?? .none).scale) }
             return Double(items.first.map { (adjust[$0.element] ?? .none).scale } ?? 1)
         } set: { v in
-            let targets = selected.map { [$0] } ?? PadElement.allCases
+            let targets = selected.map { [$0] } ?? PadElement.allCases + items.map(\.element).filter { $0 == .tray }
             for el in targets {
                 var a = working[key]?[el] ?? .none
                 a.scale = CGFloat(v)

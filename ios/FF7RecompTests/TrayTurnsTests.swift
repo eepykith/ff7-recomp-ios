@@ -317,3 +317,65 @@ final class StartAloneTests: XCTestCase {
         AutoStance.save(nil, for: 0, in: d); XCTAssertNil(AutoStance.own(0, in: d))
     }
 }
+
+/// The side tray's round button.
+final class TrayButtonTests: XCTestCase {
+    private let screens: [(CGFloat, CGFloat, EdgeInsets)] = [
+        (678, 466, EdgeInsets(top: 0, leading: 84, bottom: 0, trailing: 0)), (678, 466, EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 84)),
+        (951, 669, EdgeInsets()), (874, 402, EdgeInsets(top: 0, leading: 62, bottom: 20, trailing: 62)), (667, 375, EdgeInsets()),
+        (1180, 820, EdgeInsets(top: 24, leading: 0, bottom: 20, trailing: 0))]
+
+    /// As it comes it is clear of the pad, and of the battle tray.
+    func testAsItComes() {
+        for (w, h, safe) in screens {
+            for aspect in [16.0 / 9.0, 4.0 / 3.0] as [CGFloat] {
+                let l = PlayLayout(size: CGSize(width: w, height: h), safe: safe, aspect: aspect)
+                let pad = l.padItems(shown: Set(PadElement.allCases), adjust: [:]).map(\.frame)
+                for right in [false, true] {
+                    let b = l.trayButton(safe: safe, right: right, adjust: nil)
+                    XCTAssertEqual(b, l.trayButtonBase(safe: safe, right: right), "\(w)x\(h)")
+                    XCTAssertFalse(pad.contains { $0.intersects(b.frame) }, "\(w)x\(h) \(right)")
+                    XCTAssertLessThan(b.frame.maxY, l.picture.minY + l.picture.height * 342 / 480, "\(w)x\(h)")
+                }
+            }
+        }
+    }
+
+    /// Wherever the player puts it, it stays on the screen and above the battle tray, and never covers
+    /// quit, the guide, Run, or in battle Start and the box with a move's name.
+    func testAnywhere() {
+        for (w, h, safe) in screens {
+            let l = PlayLayout(size: CGSize(width: w, height: h), safe: safe, aspect: 16.0 / 9.0)
+            let box = l.nameBox(in: l.picture), limit = l.picture.minY + l.picture.height * 342 / 480 - 4
+            for battle in [false, true] {
+                let top = l.topButtons(box: battle ? box : nil)
+                let start = battle ? l.startAlone(shown: [.start], adjust: [:], above: limit, box: box).map(\.frame) + [box] : []
+                let taken = [l.topFrame(CGPoint(x: l.quitX, y: l.quitY + l.topSide / 2)), l.topFrame(top.guide), l.topFrame(top.run)] + start
+                for right in [false, true] {
+                    for scale in [0.6, 1, 1.6] as [CGFloat] {
+                        for x in stride(from: -w, through: w, by: 23) {
+                            for y in stride(from: -h, through: h, by: 23) {
+                                let b = l.trayButton(safe: safe, right: right, adjust: PadAdjust(dx: x, dy: y, scale: scale),
+                                                     above: battle ? limit : nil, box: battle ? box : nil, buttons: start).frame
+                                let what = "\(w)x\(h) \(battle) \(right) \(scale) \(x),\(y): \(b)"
+                                if !CGRect(x: 0, y: 0, width: w, height: battle ? limit : h).insetBy(dx: -0.01, dy: -0.01).contains(b) { return XCTFail(what) }
+                                if taken.contains(where: { $0.intersects(b) }) { return XCTFail(what) }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// The other side of the screen mirrors it; the pad's own parts and lists don't know it.
+    func testMirroredAndApart() {
+        let l = PlayLayout(size: CGSize(width: 951, height: 669), safe: EdgeInsets(), aspect: 4.0 / 3.0)
+        let a = PadAdjust(dx: 120, dy: 30)
+        let left = l.trayButton(safe: EdgeInsets(), right: false, adjust: a), right = l.trayButton(safe: EdgeInsets(), right: true, adjust: a)
+        XCTAssertEqual(left.center.x, 951 - right.center.x, accuracy: 0.01)
+        XCTAssertEqual(left.center.y, right.center.y)
+        XCTAssertFalse(PadElement.allCases.contains(.tray))
+        XCTAssertEqual(PadSettings.layouts(PadSettings.json(["951x669": [.tray: a]])), ["951x669": [.tray: a]])
+    }
+}

@@ -46,6 +46,8 @@ enum GameOptions {
         /// Landscape without Side by side: the side tray, swiped in from the left edge, or the right one.
         static let sideTray = "ff7.sideDrawer"      // its name up to 0.12
         static let sideTrayRight = "ff7.sideTrayRight"
+        /// What opens it besides the swipe: SideTrayOpener.
+        static let sideTrayOpener = "ff7.sideTrayOpener"
         /// Landscape without Side by side: the enemies' names and HP over the battle, top left, with
         /// the battle tray up. ScreenParts follows it where the player chose nothing since.
         static let battleHud = "ff7.battleHud"

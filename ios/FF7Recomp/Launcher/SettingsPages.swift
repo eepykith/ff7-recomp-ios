@@ -232,6 +232,10 @@ struct SingleScreenSettingsView: View {
     @AppStorage(GameOptions.Key.battleMinimal) private var battleMinimal = false
     @AppStorage(GameOptions.Key.sideTray) private var sideTray = true
     @AppStorage(GameOptions.Key.sideTrayRight) private var sideTrayRight = false
+    @AppStorage(GameOptions.Key.sideTrayOpener) private var sideTrayOpener = SideTrayOpener.handle
+    @AppStorage(GameOptions.Key.sideBySide) private var sideBySide = false
+    @AppStorage(ScreenParts.key) private var screenParts = ""
+    @State private var editLayout = false
 
     var body: some View {
         Form {
@@ -256,19 +260,31 @@ struct SingleScreenSettingsView: View {
 
             Section {
                 Toggle(isOn: $sideTray) {
-                    info("Side tray", "Swipe in from the edge, or tap the small handle there, for a tray over the side of the game. In battle it shows each enemy's weaknesses and what can be stolen or dropped; outside battle, the Extras tab. The status panel's buttons (Save, Load, Speed and the rest) sit at its bottom. Swipe it back or tap the game to close it.")
+                    info("Side tray", "Swipe in from the edge, or tap the small handle or the round button, for a tray over the side of the game. In battle it shows each enemy's weaknesses and what can be stolen or dropped; outside battle, the Extras tab. The status panel's buttons (Save, Load, Speed and the rest) sit at its bottom. Swipe it back or tap the game to close it.")
                 }
                 if sideTray {
                     Toggle(isOn: $sideTrayRight) {
-                        info("On the right side", "The side tray and its handle are at the right edge of the screen instead of the left.")
+                        info("On the right side", "The side tray opens from the right edge of the screen instead of the left. Its handle or round button changes sides with it.")
                     }
                     .padding(.leading, 20)
+                    Picker(selection: $sideTrayOpener) {
+                        ForEach(SideTrayOpener.allCases) { Text($0.label).tag($0) }
+                    } label: {
+                        info("Open with", "Handle: a small handle at the edge of the screen. Round button: a button you can put anywhere on the screen and resize. A swipe in from the edge opens the side tray either way.")
+                    }
+                    .padding(.leading, 20)
+                    if sideTrayOpener == .button {
+                        Button("Place the button…") { editLayout = true }
+                            .disabled(sideBySide || !ScreenParts(screenParts).shows(.handle, .single))
+                            .padding(.leading, 20)
+                    }
                 }
             } footer: {
                 Text("Held sideways with Side by side off, with the game on the whole screen.")
             }
         }
         .navigationTitle("Single Screen Mode")
+        .fullScreenCover(isPresented: $editLayout) { PadLayoutEditor() }
     }
 }
 
