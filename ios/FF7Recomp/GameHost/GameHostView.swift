@@ -50,6 +50,10 @@ struct GameHostView: View {
     @State private var windowColors: [UInt32] = []
     @AppStorage(EnemySkills.alertsKey) private var eskillAlerts = true
     @Environment(\.scenePhase) private var scenePhase
+    /// In front or not, for the pause: the scene phase, put right when it misses the way back.
+    @State private var front = FrontWatch()
+    /// Not active for a second or more: a touch on the game says it is in front after all.
+    @State private var touchResumes = false
     /// A call (or another app's alarm, Siri) has taken the audio.
     @State private var audioInterrupted = false
     /// The guide in the status panel's place (upright on the iPhone Duo).
@@ -592,6 +596,13 @@ struct GameHostView: View {
                 .background(.black.opacity(0.75), in: RoundedRectangle(cornerRadius: 16))
             }
         }
+        .overlay {
+            if touchResumes {
+                Color.clear.contentShape(Rectangle())
+                    .gesture(DragGesture(minimumDistance: 0).onChanged { _ in foundInFront("a touch") })
+                    .accessibilityHidden(true)
+            }
+        }
         .toolbar(.hidden, for: .navigationBar)
         .navigationBarBackButtonHidden(true)
         .statusBarHidden(true)
@@ -624,7 +635,7 @@ struct GameHostView: View {
         .task(id: audioInterrupted) {
             while audioInterrupted, !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(1))
-                guard scenePhase == .active else { continue }
+                guard front.inFront else { continue }
                 let s = AVAudioSession.sharedInstance()
                 if !s.isOtherAudioPlaying, !s.secondaryAudioShouldBeSilencedHint {
                     reclaimAudio(quiet: true)
@@ -669,7 +680,10 @@ struct GameHostView: View {
         // Leaving the app, the app switcher, Control Center, a call: the game stops at its next
         // frame with its sound, and goes on where it was when FF7Recomp is back in front.
         .onChange(of: scenePhase) { oldPhase, _ in
+            if scenePhase == .active, !FrontWatch.stuckTest.isEmpty { return }
             EventLog.write("scene \(scenePhase)")
+            front.moved(to: scenePhase)
+            touchResumes = false
             if scenePhase == .active { reclaimAudio() }
             // leaving the screen: the resume state first, while the game may still draw
             if oldPhase == .active && scenePhase == .inactive { saveResumeState() }
@@ -691,6 +705,25 @@ struct GameHostView: View {
                                                 userInfo: [AVAudioSessionInterruptionTypeKey: AVAudioSession.InterruptionType.began.rawValue])
             }
             #endif
+            updatePause()
+        }
+        // The phase can miss the way back (FrontWatch): while it isn't active, look once a second.
+        .task(id: front.phase) {
+            while front.phase != .active, !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(1))
+                guard !Task.isCancelled, !front.inFront else { continue }
+                if FrontWatch.windowActive, FrontWatch.stuckTest != "touch" { foundInFront("UIKit") } else { touchResumes = true }
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIScene.willDeactivateNotification)) { note in
+            guard FrontWatch.isDevice(note), front.leave() else { return }
+            EventLog.write("leaving (UIKit), scene \(front.phase)")
+            saveResumeState()
+            updatePause()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIScene.didEnterBackgroundNotification)) { note in
+            guard FrontWatch.isDevice(note), front.leave() else { return }
+            EventLog.write("in the background (UIKit), scene \(front.phase)")
             updatePause()
         }
         .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)) { note in
@@ -742,14 +775,23 @@ struct GameHostView: View {
         }
     }
 
+    /// The scene phase says the app isn't in front, and `by` says it is: the game goes on.
+    private func foundInFront(_ by: String) {
+        touchResumes = false
+        guard front.find() else { return }
+        EventLog.write("in front (\(by)), though the scene is \(front.phase)")
+        reclaimAudio()
+        updatePause()
+    }
+
     private func updatePause() {
         // the full-screen guide pauses the game; the guide in the panel does not (the game is in view)
-        let away = scenePhase == .background || (scenePhase == .inactive && !resumeHold)
+        let away = front.away(hold: resumeHold)
         let pause = away || audioInterrupted || guideFull || reporting
         let was = ff7_platform_paused() != 0
         ff7_platform_set_paused(pause ? 1 : 0)
         if pause != was {
-            EventLog.write("\(pause ? "paused" : "resumed") (scene \(scenePhase), call \(audioInterrupted), guide \(guideFull)) \(EventLog.audioState())")
+            EventLog.write("\(pause ? "paused" : "resumed") (scene \(front.phase)\(front.found ? " but in front" : ""), call \(audioInterrupted), guide \(guideFull)) \(EventLog.audioState())")
         }
     }
 
@@ -793,7 +835,7 @@ struct GameHostView: View {
         resumeHold = true
         Task {
             var waited = 0
-            while waited < 50 && ff7_ios_savestate_status() == 2 && scenePhase == .inactive {
+            while waited < 50 && ff7_ios_savestate_status() == 2 && front.phase == .inactive {
                 try? await Task.sleep(for: .milliseconds(10))
                 waited += 1
             }
