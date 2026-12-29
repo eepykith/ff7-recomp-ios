@@ -155,8 +155,8 @@ struct BattleTray: View {
 }
 
 /// The side tray: in landscape with no status panel on screen, a swipe in from the left edge (or
-/// the right, as set) slides this out over that side of the game. In battle each enemy's full name (A/B for twins)
-/// and HP, then what Sense would tell for each kind (PanelEnemyDetails); outside battle
+/// the right, as set) slides this out over that side of the game. In battle what Sense would
+/// tell for each kind of enemy, with each one's HP and MP (PanelEnemyDetails); outside battle
 /// what can be missed here and the map, or the Extras tab, whose auto battle switch is beside the title in battle. Below either, the status panel's buttons (CompanionDeck). A swipe back, or a
 /// tap on the game beside it, puts it away.
 struct SideTray: View {
@@ -204,8 +204,8 @@ struct SideTray: View {
             }
             let page = battle ? PanelTab.enemies : tab
             ZStack(alignment: .topLeading) {   // one page fades into the other, in the same place
-                if battle {   // the HP is over the battle, top left (BattleHud)
-                    PanelEnemyDetails(enemies: state.enemies, esk: state.esk).transition(.opacity)
+                if battle {   // with HP and MP: the bars over the battle have no numbers, can be off, and may be under the tray
+                    PanelEnemyDetails(enemies: state.enemies, esk: state.esk, numbers: true).transition(.opacity)
                 } else if tab == .auto {
                     VStack(alignment: .leading, spacing: 8) { auto }.transition(.opacity)
                 } else {

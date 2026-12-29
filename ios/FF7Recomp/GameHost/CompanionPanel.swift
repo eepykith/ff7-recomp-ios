@@ -22,6 +22,8 @@ struct CompanionSnapshot: Decodable, Equatable {
     /// An enemy on the battle screen, with what Sense would tell (the core's enemy_details).
     struct Enemy: Decodable, Equatable {
         var slot = 0, name = "", hp = 0, mhp = 1, lv = 0
+        /// nil from a game built by an engine that doesn't send them.
+        var mp: Int?, mmp: Int?
         var weak: [String] = [], absorb: [String] = [], void: [String] = [], half: [String] = []
         var steal: [String] = [], drop: [String] = [], morph = ""
         var immune: [String] = [], status: [String] = []
@@ -216,7 +218,7 @@ extension CompanionSnapshot.Member {
 
 extension CompanionSnapshot.Enemy {
     private enum CodingKeys: String, CodingKey {
-        case slot, name, hp, mhp, lv, weak, absorb, void, half, steal, drop, morph, immune, status, esk, eskm
+        case slot, name, hp, mhp, mp, mmp, lv, weak, absorb, void, half, steal, drop, morph, immune, status, esk, eskm
     }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -224,6 +226,8 @@ extension CompanionSnapshot.Enemy {
         name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
         hp = try c.decodeIfPresent(Int.self, forKey: .hp) ?? 0
         mhp = max(1, try c.decodeIfPresent(Int.self, forKey: .mhp) ?? 1)
+        mp = try c.decodeIfPresent(Int.self, forKey: .mp)
+        mmp = try c.decodeIfPresent(Int.self, forKey: .mmp)
         lv = try c.decodeIfPresent(Int.self, forKey: .lv) ?? 0
         func list(_ k: CodingKeys) -> [String] { (try? c.decodeIfPresent([String].self, forKey: k)) ?? [] }
         weak = list(.weak); absorb = list(.absorb); void = list(.void); half = list(.half)
@@ -427,7 +431,7 @@ struct CompanionPanel: View {
                 }
             } else {
                 partyStrips
-                PanelEnemyDetails(enemies: state.enemies, esk: state.esk, pending: state)
+                PanelEnemyDetails(enemies: state.enemies, esk: state.esk, pending: state, numbers: true)
             }
         } else {
             if let ms = stretch {
@@ -452,7 +456,7 @@ struct CompanionPanel: View {
     private var enemyInfo: some View {
         if battle {
             partyStrips
-            PanelEnemyDetails(enemies: state.enemies, esk: state.esk, pending: state)
+            PanelEnemyDetails(enemies: state.enemies, esk: state.esk, pending: state, numbers: true)
         } else {
             PanelNote(text: "In battle, each enemy's HP, weaknesses and what it can drop or be stolen show here. The Auto tab shows them too between turns, and the battle commands on each turn.")
         }

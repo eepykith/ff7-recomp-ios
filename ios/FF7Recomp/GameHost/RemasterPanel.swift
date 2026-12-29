@@ -771,6 +771,7 @@ struct RemasterEnemyDetails: View {
     let esk: ESkills
     let eskillOn: Bool
     var pending: CompanionSnapshot?
+    var numbers = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -814,6 +815,7 @@ struct RemasterEnemyDetails: View {
                 if e.lv > 0 { Text("\(Text("LV ").font(.tag(10)).foregroundStyle(Remaster.label))\(Text("\(e.lv)").font(.figure(16)))") }
             }
             LinearGradient(colors: [Remaster.rgb(0xFF9A86).opacity(0.8), .clear], startPoint: .leading, endPoint: .trailing).frame(height: 1)
+            if numbers { EnemyNumbers(enemies: k.all) }
             row("Weak", e.weak.isEmpty ? ["None"] : e.weak, bright: true)
             row("Absorbs", e.absorb)
             row("Void", e.void)

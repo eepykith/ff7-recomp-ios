@@ -817,6 +817,7 @@ once, with how many there are.
 | Line | What it tells you |
 | --- | --- |
 | **LV**, beside the name | Its level |
+| **HP** and **MP** | What each enemy has left, a line each. Enemies of the same kind get letters, such as A and B, the same as in [Enemy HP](#enemy-hp). |
 | **Weak** | Elements that do extra damage, or None |
 | **Absorbs** | Elements that heal it |
 | **Void** | Elements that do nothing |
@@ -1187,10 +1188,13 @@ What's in it:
 
 | When | What you see |
 | --- | --- |
-| **In battle** | The [enemies' details](#enemy-info-tab): weaknesses, what to steal, drops, morph and immunities. The [Auto battle](#auto-battle) switch is at the top, with its stance beside it while it is on. |
+| **In battle** | Each enemy's HP and MP in numbers, and the [enemies' details](#enemy-info-tab): weaknesses, what to steal, drops, morph and immunities. The [Auto battle](#auto-battle) switch is at the top, with its stance beside it while it is on. |
 | **Outside battle, Auto** | [What can be missed here](#missable-warnings), and the map: the [area map](#area-map) in the field, the world map on the world map |
 | **Outside battle, Extras** | The same as the panel's [Extras tab](#extras-tab) |
 | **Always, at the bottom** | [The seven buttons](#the-seven-buttons). This is where Save, Load and Speed are in Single Screen Mode. |
+
+With more than one enemy of a kind, each has its own line of HP and MP, with the same letter (A, B and so on) as in
+[Enemy HP](#enemy-hp). You don't need Sense.
 
 While the tray is open it comes first: the on-screen pad hides until you close it, and a tap on the game
 beside it closes it rather than pressing anything. The game itself goes on.

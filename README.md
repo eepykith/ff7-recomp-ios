@@ -244,7 +244,7 @@ size you like. Settings › Single Screen Mode › **Open with**. [More →](doc
 
 ### Also new
 
-Smaller enemy and party text over the game · Young Cloud and Sephiroth in the panel during the Kalm
+Each enemy's HP and MP in numbers, on the status panel and in the side tray · Smaller enemy and party text over the game · Young Cloud and Sephiroth in the panel during the Kalm
 flashback · **Can't reach** on enemies a weapon can't hit · MP changes in step with the game · fixes for
 the music after a paused save, the wrong character after somebody is blown out of battle, and a game
 that stayed paused after unfolding an iPhone Duo.
