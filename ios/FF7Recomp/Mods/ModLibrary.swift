@@ -183,7 +183,8 @@ final class ModLibrary {
     }
 
     /// Copies a `.iro` file or a mod folder into the mods folder, replacing one of the same
-    /// name (an update keeps its place in the profile). Returns the stored name.
+    /// name (an update keeps its place in the profile). One picked in that folder itself, which is
+    /// FF7Recomp › Mods in Files, is in place already. Returns the stored name.
     @discardableResult
     func importMod(from url: URL) throws -> String {
         let scoped = url.startAccessingSecurityScopedResource()
@@ -197,13 +198,86 @@ final class ModLibrary {
             throw ModLibraryError.notAMod(name)
         }
         try fm.createDirectory(at: paths.mods, withIntermediateDirectories: true)
+        // the mods folder itself, or one it is in
+        if isDir.boolValue, isInside(paths.mods, url) { throw ModLibraryError.notAMod(name) }
         // Same mod under different case: replace it.
-        let existing = (try? fm.contentsOfDirectory(atPath: paths.mods.path)) ?? []
-        for e in existing where e.lowercased() == name.lowercased() {
-            try fm.removeItem(at: paths.mods.appendingPathComponent(e))
+        let existing = ((try? fm.contentsOfDirectory(atPath: paths.mods.path)) ?? [])
+            .filter { $0.lowercased() == name.lowercased() }
+            .map { paths.mods.appendingPathComponent($0) }
+        if let same = existing.first(where: { isSame($0, url) }) { return same.lastPathComponent }
+        // The whole copy first, and only then the old one goes: it may hold what was picked (a mod's
+        // folder inside a folder of the same name), or the copy may fail.
+        let scratch = fm.temporaryDirectory.appendingPathComponent(Self.scratchPrefix + UUID().uuidString, isDirectory: true)
+        try fm.createDirectory(at: scratch, withIntermediateDirectories: true)
+        defer { Self.discard(scratch) }
+        let copy = scratch.appendingPathComponent(name)
+        try fm.copyItem(at: url, to: copy)
+        Self.makeMovable(copy)
+        // the old one steps aside, and comes back should the new one not get in
+        var aside: [(from: URL, to: URL)] = []
+        do {
+            for old in existing {
+                let to = scratch.appendingPathComponent("old-\(aside.count)")
+                Self.makeMovable(old)
+                try fm.moveItem(at: old, to: to)
+                aside.append((old, to))
+            }
+            try fm.moveItem(at: copy, to: paths.mods.appendingPathComponent(name))
+        } catch {
+            for a in aside { try? fm.moveItem(at: a.to, to: a.from) }
+            throw error
         }
-        try fm.copyItem(at: url, to: paths.mods.appendingPathComponent(name))
         return name
+    }
+
+    private static let scratchPrefix = "import-"
+
+    /// At start-up: copies left by an import that was cut short, which nothing else shows.
+    static func sweepImports(in tmp: URL = FileManager.default.temporaryDirectory) {
+        let fm = FileManager.default
+        for name in (try? fm.contentsOfDirectory(atPath: tmp.path)) ?? [] where name.hasPrefix(scratchPrefix) {
+            discard(tmp.appendingPathComponent(name))
+        }
+    }
+
+    /// Removes it, with any locked file or folder in it.
+    private static func discard(_ url: URL) {
+        let fm = FileManager.default
+        guard (try? fm.removeItem(at: url)) == nil else { return }
+        for case let u as URL in fm.enumerator(at: url, includingPropertiesForKeys: nil) ?? .init() { makeMovable(u) }
+        try? fm.removeItem(at: url)
+    }
+
+    /// A copy keeps the lock of a file (a USB drive's read-only mark) and a folder's permissions, and
+    /// with those it can't be moved, or removed later.
+    private static func makeMovable(_ url: URL) {
+        let fm = FileManager.default
+        try? fm.setAttributes([.immutable: false], ofItemAtPath: url.path)
+        var isDir: ObjCBool = false
+        if fm.fileExists(atPath: url.path, isDirectory: &isDir), isDir.boolValue,
+           let mode = (try? fm.attributesOfItem(atPath: url.path))?[.posixPermissions] as? Int, mode & 0o200 == 0 {
+            try? fm.setAttributes([.posixPermissions: mode | 0o700], ofItemAtPath: url.path)
+        }
+    }
+
+    /// The same file or folder, whatever way its path is written (the mods folder is a link).
+    private func isSame(_ a: URL, _ b: URL) -> Bool {
+        func id(_ u: URL) -> NSObjectProtocol? {
+            (try? u.resolvingSymlinksInPath().resourceValues(forKeys: [.fileResourceIdentifierKey]))?.fileResourceIdentifier
+        }
+        guard let a = id(a), let b = id(b) else { return false }
+        return a.isEqual(b)
+    }
+
+    /// `url` is `folder` or somewhere in it.
+    private func isInside(_ url: URL, _ folder: URL) -> Bool {
+        var up = url.resolvingSymlinksInPath()
+        while true {
+            if isSame(up, folder) { return true }
+            let next = up.deletingLastPathComponent()
+            if next.path == up.path || up.path == "/" { return false }
+            up = next
+        }
     }
 
     func remove(_ fileName: String) throws {

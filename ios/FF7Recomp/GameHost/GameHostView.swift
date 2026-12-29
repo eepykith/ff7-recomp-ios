@@ -68,12 +68,14 @@ struct GameHostView: View {
     @State private var inBattle = false
     /// Its handle put it away for this turn; back on the next one.
     @State private var trayHidden = false
+    /// ... which turn that is. Kept here, as folding the iPhone Duo starts the tray's task anew.
+    @State private var trayAwayFor = TrayPutAway()
     /// Settings › Single Screen Mode › Battle tray › Minimal between turns.
     @AppStorage(GameOptions.Key.battleMinimal) private var battleMinimal = false
     /// With it, nobody is choosing and the tray is down: the bare battle and the party's small status.
     @State private var trayQuiet = false
-    /// A Limit's slot reels are running and auto battle isn't the one stopping them.
-    @State private var reelsUp = false
+    /// A Limit's slot reels are running.
+    @State private var reels = ReelsWatch()
     /// Settings › Game screen: what lies over the picture, for each way to play (ScreenParts), and
     /// the switches it follows where nothing was chosen.
     @AppStorage(ScreenParts.key) private var screenParts = ""
@@ -149,7 +151,7 @@ struct GameHostView: View {
                 // the side tray: landscape with no status panel or deck on screen
                 let sideTrayAllowed = sideTrayOn && layout.panel == nil && layout.deck == nil && geo.size.width > geo.size.height
                 // slot reels in Single Screen Mode: the whole screen is OK, in place of the pad
-                let reelsTap = single && !controller && reelsUp && !(sideTrayAllowed && sideTray)
+                let reelsTap = single && !controller && reels.up && !(sideTrayAllowed && sideTray)
                 ZStack(alignment: .topLeading) {
                     Color.black
 
@@ -298,11 +300,13 @@ struct GameHostView: View {
                     if reelsTap {
                         // under quit, the guide, Run and Start, which keep their own taps
                         ReelsTapView().frame(width: geo.size.width, height: geo.size.height)
-                        ReelsHint()
-                            .frame(width: geo.size.width)
-                            .offset(y: ReelsHint.top(picture: fill ? CGRect(origin: .zero, size: geo.size) : layout.picture,
-                                                     bottom: geo.size.height - safe.bottom * 0.5))
-                            .transition(.opacity)
+                        if reels.hint {
+                            ReelsHint()
+                                .frame(width: geo.size.width)
+                                .offset(y: ReelsHint.top(picture: fill ? CGRect(origin: .zero, size: geo.size) : layout.picture,
+                                                         bottom: geo.size.height - safe.bottom * 0.5))
+                                .transition(.opacity)
+                        }
                     }
 
                     // the tray does what the pad would in the battle menu: the pad steps aside
@@ -499,11 +503,19 @@ struct GameHostView: View {
                     guard trayAllowed else {
                         trayUp = false
                         trayQuiet = false
-                        reelsUp = false
+                        // put away, and then the iPhone Duo is opened or the device turned: still away
+                        // when the tray can show again, unless it would have come back by then
+                        while trayHidden && !Task.isCancelled {
+                            let s = CompanionSnapshot.read()
+                            if s.mode != "battle" {
+                                trayHidden = false
+                                trayAwayFor = TrayPutAway()
+                            } else if trayComesBack(s, asked: true) { trayHidden = false }
+                            try? await Task.sleep(nanoseconds: 250_000_000)
+                        }
                         return
                     }
                     var padSince: Date?
-                    var away = TrayPutAway()
                     var turns = TrayTurns()
                     while !Task.isCancelled {
                         let s = CompanionSnapshot.read()
@@ -524,7 +536,7 @@ struct GameHostView: View {
                             }
                         } else if battle {
                             // put away with its handle: for this turn, or as long as auto battle is on
-                            if away.comesBack(who: s.bm.choosing && up ? s.party.indices.contains(s.bm.who) ? s.party[s.bm.who].id : 100 + s.bm.who : nil, auto: s.auto == 1), trayHidden { trayHidden = false }
+                            if trayComesBack(s, asked: up), trayHidden { trayHidden = false }
                             if AtbLive.news(s, to: companion) { companion = s }
                             if up != trayUp {
                                 withAnimation(up ? .spring(duration: 0.3) : .easeIn(duration: 0.25)) { trayUp = up }
@@ -532,7 +544,7 @@ struct GameHostView: View {
                         } else if trayUp || trayHidden {
                             withAnimation(.easeIn(duration: 0.25)) { trayUp = false }
                             trayHidden = false
-                            away = TrayPutAway()
+                            trayAwayFor = TrayPutAway()
                         }
                         try? await Task.sleep(nanoseconds: battle ? 50_000_000 : 250_000_000)
                     }
@@ -592,6 +604,7 @@ struct GameHostView: View {
                     var turns = TrayTurns()
                     while layout.panel != nil && !Task.isCancelled {
                         let next = CompanionSnapshot.read()
+                        noteReels(next)     // for Single Screen Mode, should the iPhone Duo be closed meanwhile
                         if AtbLive.news(next, to: companion) { companion = next }
                         let choosing = turns.up(choosing: next.mode == "battle" && next.bm.choosing, auto: next.auto == 1,
                                                 now: Date().timeIntervalSinceReferenceDate)
@@ -876,9 +889,21 @@ struct GameHostView: View {
         return GCController.controllers().contains { $0.extendedGamepad != nil }
     }
 
+    /// The tray put away with its handle comes back; `asked`: it would be up for whoever is choosing.
+    private func trayComesBack(_ s: CompanionSnapshot, asked: Bool) -> Bool {
+        let who = s.bm.who
+        let id = s.bm.choosing && asked ? s.party.indices.contains(who) ? s.party[who].id : 100 + who : nil
+        return trayAwayFor.comesBack(who: id, auto: s.auto == 1)
+    }
+
     private func noteReels(_ s: CompanionSnapshot) {
-        let now = s.mode == "battle" && s.bm.reels && s.auto != 1
-        if now != reelsUp { withAnimation(.easeInOut(duration: 0.15)) { reelsUp = now } }
+        // a tap the engine is still carrying out (the game takes none while an attack plays) counts as
+        // a press for as long, there and here
+        if s.bm.busy == 1 { PadInput.shared.notePress() }
+        var now = reels
+        now.note(s.mode == "battle" && s.bm.reels, auto: s.auto == 1,
+                 lastPress: PadInput.shared.lastPress, now: ProcessInfo.processInfo.systemUptime)
+        if now != reels { withAnimation(.easeInOut(duration: 0.15)) { reels = now } }
     }
 
     private func openSideTray() {

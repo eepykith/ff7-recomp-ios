@@ -241,12 +241,12 @@ struct SingleScreenSettingsView: View {
         Form {
             Section {
                 Toggle(isOn: $battleTray) {
-                    info("Battle tray", "The battle menu rises from the bottom on each turn: the party, Back and Switch, and the commands, spells and targets to tap, with enemies listed by name. It drops once the action is chosen, and the on-screen pad steps aside while it's up. Not shown with a controller.")
+                    info("Battle tray", "The battle menu along the bottom, up for the whole battle: the party, Back and Switch, and the commands, spells and targets to tap, with enemies listed by name. The on-screen pad steps aside while it's up. Swipe down the small bar at its top to put it away; the tab with the arrow brings it back. Not shown with a controller.")
                 }
                 if battleTray {
                     // under Battle tray, set in to show it belongs to it
                     Toggle(isOn: $battleMinimal) {
-                        info("Minimal between turns", "The battle tray drops once an action is chosen and rises on the next turn. In between, the game's own windows are hidden too, so you see the whole battle, with only the party's names, HP, MP, ATB and barriers small in the bottom-right corner. For the on-screen pad, to run away for example, tap the small bar at the bottom.")
+                        info("Minimal between turns", "The battle tray drops once an action is chosen and rises on the next turn. In between, the game's own windows are hidden too, so you see the whole battle, with only the party's names, HP, MP, ATB and barriers small in the bottom-right corner. For the on-screen pad, tap the small bar at the bottom. With auto battle on, the tray stays up all battle.")
                     }
                     .padding(.leading, 20)
                 }
@@ -260,7 +260,7 @@ struct SingleScreenSettingsView: View {
 
             Section {
                 Toggle(isOn: $sideTray) {
-                    info("Side tray", "Swipe in from the edge, or tap the small handle or the round button, for a tray over the side of the game. In battle it shows each enemy's weaknesses and what can be stolen or dropped; outside battle, the Extras tab. The status panel's buttons (Save, Load, Speed and the rest) sit at its bottom. Swipe it back or tap the game to close it.")
+                    info("Side tray", "Swipe in from the edge, or tap the small handle or the round button, for a tray over the side of the game. In battle it shows each enemy's weaknesses and what can be stolen or dropped; outside battle, what can be missed here and the map, with Extras on a second tab. The status panel's buttons (Save, Load, Speed and the rest) sit at its bottom. Swipe it back or tap the game to close it.")
                 }
                 if sideTray {
                     Toggle(isOn: $sideTrayRight) {

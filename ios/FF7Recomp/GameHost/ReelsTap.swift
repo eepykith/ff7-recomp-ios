@@ -49,6 +49,23 @@ final class ReelsTouchView: UIView {
     }
 }
 
+/// Whether the reels are up, and whether to tell that a tap is OK. With auto battle on too: it stops the
+/// reels of a Limit it chose, but leaves those of one the player chose. The game doesn't tell the two
+/// apart, but auto battle makes no move within 3 s of a press of the player's: reels that open sooner
+/// are the player's. So the taps work in both, and the hint is there when they are needed.
+struct ReelsWatch: Equatable {
+    static let autoWaits: TimeInterval = 3
+    private(set) var up = false
+    private(set) var hint = false
+
+    /// `lastPress`: the player's (PadInput), in the same clock as `now`.
+    mutating func note(_ reels: Bool, auto: Bool, lastPress: TimeInterval, now: TimeInterval) {
+        let opened = reels && !up
+        up = reels
+        hint = reels && (hint || !auto || (opened && now - lastPress < Self.autoWaits))
+    }
+}
+
 struct ReelsHint: View {
     static let height: CGFloat = 26
 

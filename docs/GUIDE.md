@@ -1306,8 +1306,8 @@ Press **OK**, or tap in Single Screen Mode, to stop each reel, then once more to
 In Single Screen Mode, a tap counts from the moment your finger touches the screen. Only the Dynamic Island
 doesn't count: iOS keeps those taps for itself. The touch pad and the
 [side tray](#side-tray)'s handle or button are away until the reels are done; ✕, 📖, the Run button and Start keep
-their own jobs. While [auto battle](#auto-battle) is on, it stops the reels itself. With a controller connected,
-use its OK button.
+their own jobs. [Auto battle](#auto-battle) stops the reels of a Limit it chose; those of one you chose yourself are yours to
+stop. With a controller connected, use its OK button.
 
 ---
 

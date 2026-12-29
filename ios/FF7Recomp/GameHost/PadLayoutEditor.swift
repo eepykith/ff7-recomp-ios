@@ -32,6 +32,9 @@ struct PadLayoutEditor: View {
     @AppStorage(ScreenParts.key) private var screenParts = ""
     /// Editing the TV mode layout.
     @State private var onTV = false
+    /// The layouts as the editor opened with them (or as reset), and the card's height: where the card goes.
+    @State private var opened: PadSettings.Layouts = [:]
+    @State private var cardHeight: CGFloat = 0
 
     var body: some View {
         GeometryReader { safeGeo in
@@ -49,8 +52,11 @@ struct PadLayoutEditor: View {
                 let adjust = working[key] ?? [:]
                 let tray = sideTray && sideTrayOpener == .button && ScreenParts(screenParts).shows(.handle, .single)
                     && layout.panel == nil && geo.size.width > geo.size.height
-                let items = layout.padItems(shown: PadSettings.shown(hiddenList), adjust: adjust)
-                    + (tray ? [layout.trayButton(safe: safe, right: sideTrayRight, adjust: adjust[.tray])] : [])
+                let parts = { (adjust: [PadElement: PadAdjust]) in
+                    layout.padItems(shown: PadSettings.shown(hiddenList), adjust: adjust)
+                        + (tray ? [layout.trayButton(safe: safe, right: sideTrayRight, adjust: adjust[.tray])] : [])
+                }
+                let items = parts(adjust)
                 ZStack(alignment: .topLeading) {
                     Color.black
                         .onTapGesture { selected = nil }
@@ -60,7 +66,7 @@ struct PadLayoutEditor: View {
 
                     // not in the first pass, before the screen has a size
                     if geo.size.width > 0 && geo.size.height > 0 {
-                        controls(layout: layout, key: key, items: items,
+                        controls(layout: layout, key: key, items: items, keepOff: parts(opened[key] ?? [:]).map(\.frame), top: safe.top,
                                  canTurn: PlayOrientation.allowsPortrait(geo.size, hingeOpen: hingeOpen))
                             .opacity(dragStart == nil ? 1 : 0.2)
                             .allowsHitTesting(dragStart == nil)
@@ -103,6 +109,7 @@ struct PadLayoutEditor: View {
         .onAppear {
             guard !loaded else { return }
             working = PadSettings.layouts(layoutJSON)
+            opened = working
             dpadStyle = savedDpadStyle
             onTV = TVScreen.shared.connected
             loaded = true
@@ -180,7 +187,7 @@ struct PadLayoutEditor: View {
         }
     }
 
-    private func controls(layout: PlayLayout, key: String, items: [PadItem], canTurn: Bool) -> some View {
+    private func controls(layout: PlayLayout, key: String, items: [PadItem], keepOff: [CGRect], top: CGFloat, canTurn: Bool) -> some View {
         // over the picture; in TV mode there's none here, so over the status panel
         let over = onTV ? (layout.panel ?? layout.picture) : layout.picture
         // too narrow there for the card (TV mode in a narrow window): across the screen instead,
@@ -188,6 +195,10 @@ struct PadLayoutEditor: View {
         let narrow = over.width < 284
         let pic = narrow ? CGRect(x: 0, y: 0, width: layout.screen.width, height: layout.bottomY) : over
         let width = min(360, max(0, pic.width - 24))
+        // up a little where a button would cover Done (`keepOff`). By the layout it opened with, so that
+        // the card stays put while buttons are moved and resized
+        let lift = narrow ? 0 : Self.lift(card: CGRect(x: pic.midX - width / 2, y: pic.midY - cardHeight / 2, width: width, height: cardHeight),
+                                          buttons: keepOff, top: top)
         return VStack(alignment: .leading, spacing: 10) {
             Picker("Layout", selection: $onTV) {
                 Text("Without a TV").tag(false)
@@ -227,7 +238,13 @@ struct PadLayoutEditor: View {
                 .fixedSize(horizontal: false, vertical: true)
             HStack {
                 Button(selected == nil ? "Reset all" : "Reset", role: .destructive) {
-                    if let selected { working[key]?[selected] = nil } else { working[key] = nil }
+                    if let selected {
+                        working[key]?[selected] = nil
+                        opened[key]?[selected] = nil
+                    } else {
+                        working[key] = nil
+                        opened[key] = nil
+                    }
                 }
                 .disabled((working[key] ?? [:]).isEmpty)
                 Spacer()
@@ -244,7 +261,25 @@ struct PadLayoutEditor: View {
         .padding(14)
         .frame(width: width)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { cardHeight = $0 }
         .frame(width: pic.width, height: pic.height, alignment: narrow ? .bottom : .center)
-        .position(x: pic.midX, y: pic.midY)
+        .position(x: pic.midX, y: pic.midY - lift)
+    }
+
+    /// Where the card's Reset, Cancel and Done are: the whole row, and Cancel and Done alone.
+    static func lastRow(_ card: CGRect) -> (all: CGRect, done: CGRect) {
+        let all = CGRect(x: card.minX + 10, y: card.maxY - 40, width: card.width - 20, height: 32)
+        return (all, CGRect(x: max(all.minX, all.maxX - 124), y: all.minY, width: min(124, all.width), height: all.height))
+    }
+
+    /// How far up the card goes to have no button over its last row, or at least none over Cancel and
+    /// Done: as little as that takes, and not past `top`. 0 where nothing would free them.
+    static func lift(card: CGRect, buttons: [CGRect], top: CGFloat) -> CGFloat {
+        let row = lastRow(card)
+        let steps = [0] + buttons.map { row.all.maxY - $0.minY + 4 }.filter { $0 > 0 && $0 <= card.minY - top }.sorted()
+        func free(_ r: CGRect) -> CGFloat? {
+            steps.first { up in !buttons.contains { $0.intersects(r.offsetBy(dx: 0, dy: -up)) } }
+        }
+        return free(row.all) ?? free(row.done) ?? 0
     }
 }

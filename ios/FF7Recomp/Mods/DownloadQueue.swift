@@ -270,6 +270,7 @@ final class DownloadQueue: ObservableObject {
             items.append(Item(mod: m, update: s.update))
         }
         downloader.sweep(keeping: Set(items.map { $0.mod.id }))
+        ModLibrary.sweepImports()
         catalog.prune(modsDir: library.paths.mods)
         start()
     }
