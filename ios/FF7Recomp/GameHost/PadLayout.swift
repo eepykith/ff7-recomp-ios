@@ -4,6 +4,11 @@ import SwiftUI
 /// A (bottom) is Back, Y is the menu, X switches (targets, the battle window).
 enum PadElement: String, CaseIterable, Identifiable, Codable {
     case dpad, ok, back, menu, swap, l1, r1, select, start
+    /// The side tray's round button (SideTrayOpener). It presses nothing in the game and stays when
+    /// the pad goes, so it isn't one of `allCases`; it only shares the pad's sizes and layouts.
+    case tray
+
+    static let allCases: [PadElement] = [.dpad, .ok, .back, .menu, .swap, .l1, .r1, .select, .start]
 
     var id: String { rawValue }
 
@@ -19,6 +24,7 @@ enum PadElement: String, CaseIterable, Identifiable, Codable {
         case .r1: return "R1"
         case .select: return "Select"
         case .start: return "Start"
+        case .tray: return "Side tray"
         }
     }
 
@@ -33,14 +39,14 @@ enum PadElement: String, CaseIterable, Identifiable, Codable {
         case .r1: return ("R1", nil)
         case .select: return ("Select", nil)
         case .start: return ("Start", nil)
-        case .dpad: return ("", nil)
+        case .dpad, .tray: return ("", nil)
         }
     }
 
     /// The pad bit (none for the d-pad: its direction depends on where the thumb is).
     var bit: UInt16 {
         switch self {
-        case .dpad: return 0
+        case .dpad, .tray: return 0
         case .ok: return UInt16(FF7_PAD_B)
         case .back: return UInt16(FF7_PAD_A)
         case .menu: return UInt16(FF7_PAD_Y)
@@ -54,7 +60,7 @@ enum PadElement: String, CaseIterable, Identifiable, Codable {
 
     /// Round face buttons: a finger can slide from one to another.
     var isFace: Bool { [.ok, .back, .menu, .swap].contains(self) }
-    var isRound: Bool { self == .dpad || isFace }
+    var isRound: Bool { self == .dpad || self == .tray || isFace }
 }
 
 /// A pad part where it is drawn and touched.
@@ -76,6 +82,16 @@ struct PadAdjust: Codable, Equatable {
     var dy: CGFloat = 0
     var scale: CGFloat = 1
     static let none = PadAdjust()
+}
+
+/// Settings › Single Screen Mode › Side tray › Open with. A swipe in from the edge works with both.
+enum SideTrayOpener: String, CaseIterable, Identifiable {
+    /// The small grab handle at the edge.
+    case handle
+    /// A round button, which the player puts anywhere (PadLayoutEditor).
+    case button
+    var id: String { rawValue }
+    var label: String { self == .handle ? "Handle" : "Round button" }
 }
 
 /// Settings > Controls > D-pad style: what the d-pad looks like. It is pressed the same way in
@@ -199,6 +215,42 @@ extension PlayLayout {
         var r = middle
         for b in buttons.sorted(by: { $0.minY < $1.minY }) where b.intersects(r) { r.origin.y = b.maxY + 4 }
         return r.maxY <= height ? r : middle
+    }
+
+    /// The side tray's round button as it comes: at the tray's edge, clear of a camera there, halfway
+    /// between the pad's top row and its d-pad or face buttons.
+    func trayButtonBase(safe: EdgeInsets, right: Bool) -> PadItem {
+        let side = 44 * scale, x = Self.edge + side / 2
+        return PadItem(element: .tray,
+                       center: CGPoint(x: right ? screen.width - safe.trailing - x : safe.leading + x,
+                                       y: (topY + 40 * scale + clusterY - column / 2) / 2),
+                       size: CGSize(width: side, height: side))
+    }
+
+    /// Where the player has it. A move is kept as measured from the left, so it is mirrored when the
+    /// tray goes to the right side. It ends above `above` (the battle tray), and goes to the nearest free
+    /// place where it would cover quit, the guide or Run, or one of `buttons`.
+    func trayButton(safe: EdgeInsets, right: Bool, adjust: PadAdjust?, above: CGFloat? = nil, box: CGRect? = nil,
+                    buttons: [CGRect] = []) -> PadItem {
+        let a = adjust ?? .none, limit = above ?? screen.height, gap: CGFloat = 4
+        var it = trayButtonBase(safe: safe, right: right)
+        it.size = CGSize(width: it.size.width * a.scale, height: it.size.height * a.scale)
+        it.center = CGPoint(x: it.center.x + (right ? -a.dx : a.dx), y: it.center.y + a.dy)
+        it = clamped(it)
+        let r = it.radius
+        it.center.y = max(r, min(it.center.y, limit - r))
+        let top = topButtons(box: box)
+        let taken = [topFrame(CGPoint(x: quitX, y: quitY + topSide / 2)), topFrame(top.guide), topFrame(top.run)] + buttons
+        func free(_ p: PadItem) -> Bool { !taken.contains { $0.intersects(p.frame) } }
+        guard !free(it) else { return it }
+        let c = it.center
+        let places = taken.flatMap { b in
+            [CGPoint(x: c.x, y: b.minY - gap - r), CGPoint(x: c.x, y: b.maxY + gap + r),
+             CGPoint(x: b.minX - gap - r, y: c.y), CGPoint(x: b.maxX + gap + r, y: c.y)]
+        }.map { PadItem(element: .tray, center: $0, size: it.size) }
+        let area = CGRect(x: 0, y: 0, width: screen.width, height: limit)
+        return places.filter { area.contains($0.frame) && free($0) }
+            .min { hypot($0.center.x - c.x, $0.center.y - c.y) < hypot($1.center.x - c.x, $1.center.y - c.y) } ?? it
     }
 
     func topFrame(_ center: CGPoint) -> CGRect {

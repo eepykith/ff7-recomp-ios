@@ -455,6 +455,8 @@ struct PanelWorldMap: View {
                         centre = nil
                     }
                     .position(x: geo.size.width / 2, y: geo.size.height / 2)
+                    .id(close)                  // one view fades into the other
+                    .transition(.opacity)
                 }
             } else {
                 PanelNote(text: map.missing ? "The world map shows here once the game files are in place."
@@ -462,6 +464,7 @@ struct PanelWorldMap: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .animation(.easeInOut(duration: 0.22), value: closeUp)      // stored settings ignore withAnimation
         .onAppear { map.load(); if state.wt == 2 { map.loadSea() }; follow() }
         .onChange(of: state.wt) {
             if state.wt == 2 { map.loadSea() }

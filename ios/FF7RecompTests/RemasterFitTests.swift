@@ -1,4 +1,5 @@
 import CoreGraphics
+import SwiftUI
 import XCTest
 @testable import FF7Recomp
 
@@ -34,7 +35,7 @@ import XCTest
 
     /// The turn card at 218 pt: across it is covered, below the face it may end.
     func testATallNarrowFrameShowsAWholeFace() {
-        for id in 0...8 {
+        for id in FacePlace.middles.indices {
             let r = FacePlace.rect(id, picture: picture, frame: CGSize(width: 27, height: 72), lean: 14, zoom: 1.14)
             XCTAssertLessThanOrEqual(r.minX, 0.001); XCTAssertGreaterThanOrEqual(r.maxX, 26.999)
             XCTAssertEqual(r.minY, 0); XCTAssertEqual(r.width, 27 * 1.5, accuracy: 0.01); XCTAssertGreaterThan(r.maxY, 72 * 0.6)
@@ -44,19 +45,33 @@ import XCTest
     func testEveryCharacterHasAMiddle() { XCTAssertEqual(FacePlace.middles.count, Portraits.files.count) }
 
     func testEqualKeysWhereTheWordsFit() {
-        for w in [330, 384, 640] as [CGFloat] { XCTAssertNil(RemasterDeckFit(w), "\(w)") }
-        XCTAssertNil(RemasterDeckFit(0))
+        for look in PanelLook.allCases {
+            for w in [330, 384, 640] as [CGFloat] { XCTAssertNil(DeckFit(w, look: look), "\(look) \(w)") }
+            XCTAssertNil(DeckFit(0, look: look))
+        }
     }
 
     func testANarrowRowIsSharedOutByTheWords() throws {
-        for w in [218, 240, 270] as [CGFloat] {     // 218: the closed iPhone Duo, side by side
-            let fit = try XCTUnwrap(RemasterDeckFit(w), "\(w)")
+        for look in PanelLook.allCases { for w in [218, 240, 270] as [CGFloat] {     // 218: the closed iPhone Duo, side by side
+            let fit = try XCTUnwrap(DeckFit(w, look: look), "\(look) \(w)")
             XCTAssertEqual(fit.widths.count, 7)
-            XCTAssertEqual(fit.widths.reduce(0, +), w, accuracy: 0.5)
-            XCTAssertGreaterThanOrEqual(fit.widths.min() ?? 0, min(28, w / 7) - 0.01)
-            XCTAssertGreaterThan(fit.size, 6.5)
-            for (name, width) in zip(RemasterDeckFit.names, fit.widths) {
-                XCTAssertLessThanOrEqual(WordWidth.of(name, fit.size, .semibold), width - 2, "\(name) at \(w)")
+            XCTAssertEqual(fit.widths.reduce(0, +) + fit.spacing * 6, w, accuracy: 0.5)
+            XCTAssertGreaterThanOrEqual(fit.widths.min() ?? 0, min(28, (w - (look == .classic ? 24 : 0)) / 7) - 0.01)
+            XCTAssertGreaterThan(fit.size, look == .classic ? 6 : 6.5)
+            for (name, width) in zip(DeckFit.names, fit.widths) {
+                XCTAssertLessThanOrEqual(WordWidth.of(name, fit.size, .semibold), width - (look == .classic ? 4 : 2), "\(name) at \(w), \(look)")
+            }
+        } }
+    }
+
+    /// Equal keys, on any width where the row has them: the longest names fit at the smallest they are scaled to.
+    func testNoNameIsCutOffOnEqualKeys() {
+        for w in stride(from: 200, through: 420, by: 1) as StrideThrough<CGFloat> {
+            for name in DeckFit.names + ["Speed 1.5\u{D7}", "Slow \u{BD}\u{D7}"] {
+                let classic = (w - 24) / 7, equal = w / 7
+                if DeckFit(w, look: .classic) == nil { XCTAssertLessThanOrEqual(WordWidth.of(name, CompanionDeck.classicSize(classic) * 0.7), classic - 6, "\(name) at \(w)") }
+                if DeckFit(w, look: .refined) == nil { XCTAssertLessThanOrEqual(WordWidth.of(name, CompanionDeck.refinedSize(equal) * 0.75, .medium), equal - 4, "\(name) at \(w)") }
+                if DeckFit(w, look: .remastered) == nil { XCTAssertLessThanOrEqual(WordWidth.of(name, min(11.5, max(9.5, equal * 0.18)) * 0.7), equal - 4, "\(name) at \(w)") }
             }
         }
     }
@@ -67,5 +82,18 @@ import XCTest
         XCTAssertFalse(RemasterFoe.stacks([e], width: 170))
         var hurt = e; hurt.hp = 7
         XCTAssertEqual(RemasterFoe.stacks([hurt], width: 120), RemasterFoe.stacks([e], width: 120))     // no change with a hit
+    }
+
+    /// The Extras tab keeps inside its panel, with auto battle's settings on it; 218: the closed iPhone Duo, side by side.
+    func testExtrasIsNoWiderThanItsPanel() {
+        var s = CompanionSnapshot(); s.ready = 1; s.stance = .auto; s.items = .bosses
+        s.stats.battles = 1234; s.stats.kills = 12345; s.stats.races = 100; s.stats.countdown = 600
+        for names in [["Cloud", "Aerith", "Tifa"], ["Cait Sith", "Sephiroth", "Red XIII"], ["Cloud"]] {
+            s.party = names.enumerated().map { var m = CompanionSnapshot.Member(); m.id = $0; m.name = $1; m.hp = 1; m.own = .balanced; return m }
+            for look in PanelLook.allCases { for w in [210, 218, 236, 262, 285, 330] as [CGFloat] {
+                let host = UIHostingController(rootView: PanelExtras(state: s).panelLook(look))
+                XCTAssertLessThanOrEqual(host.sizeThatFits(in: CGSize(width: w, height: 600)).width, w + 0.5, "\(names[0]) in \(look) at \(w)")
+            } }
+        }
     }
 }

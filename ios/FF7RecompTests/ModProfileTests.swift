@@ -170,4 +170,91 @@ final class ModProfileTests: XCTestCase {
         XCTAssertEqual(mods.map(\.fileName), ["MOD.IRO"])
         XCTAssertEqual(mods[0].kind, .iro)
     }
+
+    /// Files shows the mods folder itself (FF7Recomp › Mods), so a mod there can be picked too.
+    func testImportFromTheModsFolderItself() throws {
+        let paths = AppPaths(root: root.appendingPathComponent("app")), lib = ModLibrary(paths: paths), fm = FileManager.default
+        // as on a device: the mods folder is a link to one in Documents
+        let docs = root.appendingPathComponent("Documents/Mods")
+        try fm.createDirectory(at: docs, withIntermediateDirectories: true)
+        try fm.createDirectory(at: paths.root, withIntermediateDirectories: true)
+        try? fm.removeItem(at: paths.mods)
+        try fm.createSymbolicLink(at: paths.mods, withDestinationURL: docs)
+
+        try lib.importMod(from: makeIRO("Mod.iro"))
+        try lib.importMod(from: makeFolderMod("Chibi", modXML: "<ModInfo><Name>Chibi</Name></ModInfo>"))
+        for folder in [docs, paths.mods] {
+            XCTAssertEqual(try lib.importMod(from: folder.appendingPathComponent("Mod.iro")), "Mod.iro")
+            XCTAssertEqual(try lib.importMod(from: folder.appendingPathComponent("Chibi")), "Chibi")
+        }
+        XCTAssertEqual(try Data(contentsOf: docs.appendingPathComponent("Mod.iro")), Data("IROS".utf8))
+        XCTAssertTrue(fm.fileExists(atPath: docs.appendingPathComponent("Chibi/MOD.XML").path))
+
+        // a mod unpacked into a folder of the same name: the inner one takes its place
+        let outer = docs.appendingPathComponent("Twice"), inner = outer.appendingPathComponent("Twice")
+        try fm.createDirectory(at: inner, withIntermediateDirectories: true)
+        try Data("<ModInfo/>".utf8).write(to: inner.appendingPathComponent("mod.xml"))
+        XCTAssertEqual(try lib.importMod(from: inner), "Twice")
+        XCTAssertTrue(fm.fileExists(atPath: outer.appendingPathComponent("mod.xml").path))
+        XCTAssertFalse(fm.fileExists(atPath: inner.path))
+
+        // the mods folder, and one it is in: no copy of itself inside itself
+        for f in [docs, paths.mods, docs.deletingLastPathComponent()] { XCTAssertThrowsError(try lib.importMod(from: f)) }
+        XCTAssertEqual(Set(try fm.contentsOfDirectory(atPath: docs.path)).subtracting(["Profiles", "profile.xml"]), ["Mod.iro", "Chibi", "Twice"])
+    }
+
+    /// A copy that fails leaves the mod that is there.
+    func testFailedImportKeepsTheOldMod() throws {
+        let paths = AppPaths(root: root.appendingPathComponent("app")), lib = ModLibrary(paths: paths)
+        try lib.importMod(from: makeIRO("Mod.iro"))
+        XCTAssertThrowsError(try lib.importMod(from: root.appendingPathComponent("gone/Mod.iro")))
+        XCTAssertEqual(try Data(contentsOf: paths.mods.appendingPathComponent("Mod.iro")), Data("IROS".utf8))
+    }
+
+    /// A locked .iro (read-only on a USB drive) and a folder without write permission: the copy has both
+    /// too, and still takes the old mod's place.
+    func testImportOfLockedMods() throws {
+        let paths = AppPaths(root: root.appendingPathComponent("app")), lib = ModLibrary(paths: paths), fm = FileManager.default
+        try lib.importMod(from: makeIRO("Mod.iro"))
+        try lib.importMod(from: makeFolderMod("Chibi"))
+        let iro = try makeIRO("Mod.iro", in: "usb"), folder = root.appendingPathComponent("usb/Chibi")
+        try Data("IROS v2".utf8).write(to: iro)
+        try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+        try Data("<ModInfo/>".utf8).write(to: folder.appendingPathComponent("mod.xml"))
+        try fm.createDirectory(at: folder.appendingPathComponent("char"), withIntermediateDirectories: true)
+        let inner = folder.appendingPathComponent("char/aaaa.p")
+        try Data("x".utf8).write(to: inner)
+        try fm.setAttributes([.immutable: true], ofItemAtPath: inner.path)
+        try fm.setAttributes([.posixPermissions: 0o555], ofItemAtPath: folder.appendingPathComponent("char").path)
+        try fm.setAttributes([.immutable: true], ofItemAtPath: iro.path)
+        try fm.setAttributes([.posixPermissions: 0o555], ofItemAtPath: folder.path)
+        defer {
+            try? fm.setAttributes([.immutable: false], ofItemAtPath: iro.path)
+            for f in [folder, folder.appendingPathComponent("char")] {
+                try? fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: f.path)
+            }
+            let copied = paths.mods.appendingPathComponent("Chibi/char")      // or tearDown can't remove it
+            try? fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: copied.path)
+            for f in [inner, copied.appendingPathComponent("aaaa.p")] {
+                try? fm.setAttributes([.immutable: false], ofItemAtPath: f.path)
+            }
+        }
+        for _ in 0..<2 {      // the second time over the first copy
+            XCTAssertEqual(try lib.importMod(from: iro), "Mod.iro")
+            XCTAssertEqual(try lib.importMod(from: folder), "Chibi")
+        }
+        XCTAssertEqual(try Data(contentsOf: paths.mods.appendingPathComponent("Mod.iro")), Data("IROS v2".utf8))
+        XCTAssertTrue(fm.fileExists(atPath: paths.mods.appendingPathComponent("Chibi/mod.xml").path))
+        let left = try fm.contentsOfDirectory(atPath: fm.temporaryDirectory.path).filter { $0.hasPrefix("import-") }
+        XCTAssertEqual(left, [])
+        XCTAssertNoThrow(try lib.remove("Mod.iro"))
+    }
+
+    func testCutShortImportsAreCleared() throws {
+        let fm = FileManager.default, tmp = root.appendingPathComponent("tmp")
+        for n in ["import-1", "other"] { try fm.createDirectory(at: tmp.appendingPathComponent(n), withIntermediateDirectories: true) }
+        try Data().write(to: tmp.appendingPathComponent("import-1/Mod.iro"))
+        ModLibrary.sweepImports(in: tmp)
+        XCTAssertEqual(try fm.contentsOfDirectory(atPath: tmp.path), ["other"])
+    }
 }

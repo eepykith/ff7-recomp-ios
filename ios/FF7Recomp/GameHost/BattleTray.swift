@@ -155,9 +155,9 @@ struct BattleTray: View {
 }
 
 /// The side tray: in landscape with no status panel on screen, a swipe in from the left edge (or
-/// the right, as set) slides this out over that side of the game. In battle each enemy's full name (A/B for twins)
-/// and HP, then what Sense would tell for each kind (PanelEnemyDetails); outside battle the
-/// Extras tab, whose auto battle switch is beside the title in battle. Below either, the status panel's buttons (CompanionDeck). A swipe back, or a
+/// the right, as set) slides this out over that side of the game. In battle what Sense would
+/// tell for each kind of enemy, with each one's HP and MP (PanelEnemyDetails); outside battle
+/// what can be missed here and the map, or the Extras tab, whose auto battle switch is beside the title in battle. Below either, the status panel's buttons (CompanionDeck). A swipe back, or a
 /// tap on the game beside it, puts it away.
 struct SideTray: View {
     let state: CompanionSnapshot
@@ -170,7 +170,8 @@ struct SideTray: View {
     /// Outside battle: Auto (what can be missed here, the map on the world map) or Extras.
     @AppStorage("ff7.drawerTab") private var tab = PanelTab.auto
     @AppStorage(Missables.enabledKey) private var missablesOn = true
-    @State private var missOpen = false
+    /// The missable list is open, from the first frame: added later, it wouldn't slide in with the tray.
+    @State private var missOpen = true
     @Environment(\.refined) private var refined
     @Environment(\.remastered) private var remastered
 
@@ -201,13 +202,17 @@ struct SideTray: View {
                 }
                 if !right { close }
             }
-            if battle {   // the HP is over the battle, top left (BattleHud)
-                PanelEnemyDetails(enemies: state.enemies, esk: state.esk)
-            } else if tab == .auto {
-                auto
-            } else {
-                PanelExtras(state: state)
+            let page = battle ? PanelTab.enemies : tab
+            ZStack(alignment: .topLeading) {   // one page fades into the other, in the same place
+                if battle {   // with HP and MP: the bars over the battle have no numbers, can be off, and may be under the tray
+                    PanelEnemyDetails(enemies: state.enemies, esk: state.esk, numbers: true).transition(.opacity)
+                } else if tab == .auto {
+                    VStack(alignment: .leading, spacing: 8) { auto }.transition(.opacity)
+                } else {
+                    PanelExtras(state: state).transition(.opacity)
+                }
             }
+            .animation(.easeInOut(duration: 0.18), value: page)
             CompanionDeck(state: state, columns: 7) { text in
                 withAnimation { note = text }
                 Task {
@@ -224,8 +229,7 @@ struct SideTray: View {
         .simultaneousGesture(DragGesture(minimumDistance: 12).onEnded {
             if $0.translation.width * (right ? -1 : 1) < -40 && abs($0.translation.width) > abs($0.translation.height) { onClose() }
         })
-        .onAppear { missOpen = stretch != nil }
-        .onChange(of: stretch) { _, ms in missOpen = ms != nil }
+        .onChange(of: stretch) { missOpen = true }
     }
 
     private func ground(_ color: Color) -> some View {
@@ -237,7 +241,7 @@ struct SideTray: View {
     private var battleKeys: some View {
         HStack {
             autoBattle
-            if let stance = state.stance, state.auto == 1 { StanceMenu(stance: stance, title: state.stanceTitle, members: state.party.map { .init(id: $0.id, name: $0.name, own: $0.own) }).equatable() }
+            if let stance = state.stance, state.auto == 1 { StanceMenu(stance: stance, title: state.stanceTitle, members: state.party.filter(\.hasOwnStance).map { .init(id: $0.id, name: $0.name, own: $0.own) }).equatable() }
         }
     }
 
@@ -309,6 +313,15 @@ struct BattleHud: View {
     /// A picture that shares the screen with the panel (Side by side on a phone): smaller letters.
     static func small(_ picture: CGRect) -> Bool { picture.height < 300 }
 
+    /// The party's letters (PartyHud), and the enemies' on a TV.
+    static func textSize(_ picture: CGRect) -> CGFloat { max(small(picture) ? 9.5 : 10.5, 26 * picture.height / 1080) }
+    /// The enemies' letters: smaller than the party's, but on a TV.
+    static func nameSize(_ picture: CGRect, onTV: Bool = false) -> CGFloat { onTV ? textSize(picture) : max(9.5, 22 * picture.height / 1080) }
+    /// How wide an enemy's bar is, but for a small picture's.
+    static func barWidth(_ picture: CGRect, onTV: Bool = false) -> CGFloat {
+        onTV ? max(106, 280 * picture.height / 1080) : max(92, 240 * picture.height / 1080)
+    }
+
     /// A bar on a faint dark track, so the missing part shows over any scene (`track`: on black).
     /// `live`: an ATB (RemasterGauge).
     static func bar(_ fraction: Double, _ color: Color, width: CGFloat, height: CGFloat,
@@ -327,14 +340,15 @@ struct BattleHud: View {
     }
 
     /// The game's box with a move's name ends 11.3 % down a 4:3 picture, 13.2 % down a 16:9 one.
-    static let boxEnd: CGFloat = 0.14
+    /// The list starts a little below that.
+    static func start(wide: Bool, onTV: Bool = false) -> CGFloat { wide || onTV ? 0.14 : 0.122 }
 
     /// How far down the screen the list starts: under the box of the whole picture, and under any
     /// of the pad's buttons that would be over it there (L1 and Select on a phone). `list` is where
     /// it would go otherwise. Buttons moved so that it would end up low in the picture are left be.
-    static func top(list: CGRect, whole: CGRect, pad: [CGRect] = []) -> CGFloat {
+    static func top(list: CGRect, whole: CGRect, start: CGFloat = start(wide: true), pad: [CGRect] = []) -> CGFloat {
         var r = list
-        r.origin.y = max(list.minY, whole.minY + whole.height * boxEnd + 2)
+        r.origin.y = max(list.minY, whole.minY + whole.height * start + 2)
         let y = r.minY
         for f in pad.sorted(by: { $0.minY < $1.minY }) where f.intersects(r) { r.origin.y = f.maxY + 6 }
         return r.maxY <= whole.minY + whole.height * 0.75 ? r.minY : y
@@ -347,6 +361,8 @@ struct BattleHud: View {
     var whole: CGRect?
     /// The pad's buttons that can be on screen with the list.
     var pad: [CGRect] = []
+    var onTV = false
+    var wide = AspectMode.playing == .widescreen
     @Environment(\.remastered) private var remastered
 
     var body: some View {
@@ -358,14 +374,17 @@ struct BattleHud: View {
         let small = Self.small(picture)
         let cols = foes.count > 3 ? 2 : 1
         // on a small picture two columns end before the party's status (PartyHud)
-        let size = max(small ? 10 : 12, 32 * s)
-        let colW = small ? min(96, (picture.width - PartyHud.smallWidth - 40) / CGFloat(cols)) : max(120, 330 * s)
+        let size = Self.nameSize(picture, onTV: onTV)
+        let colW = small ? min(96, (picture.width - PartyHud.smallWidth - 40) / CGFloat(cols)) : Self.barWidth(picture, onTV: onTV)
         // Remastered: room for all of the game's hand at its left, with its run
-        let left = remastered ? size * 1.7 + max(3, 6 * s) + 5 : max(10, 28 * s), line = max(2, 5 * s), bar = max(3, 7 * s), gap = max(4, 14 * s)
+        let left = remastered ? size * 1.7 + max(3, 6 * s) + 5 : max(10, 28 * s), line = max(2, 5 * s), bar = max(onTV ? 3 : 2.5, (onTV ? 7 : 5.5) * s), gap = max(4, 14 * s)
+        let all = whole ?? picture
         // the room three rows take, however many are left, so the list stays put as they fall
         let top = Self.top(list: CGRect(x: picture.minX + left, y: picture.minY + max(14, 58 * s), width: colW,
                                         height: 3 * (size * 1.2 + line + bar + 2) + 2 * gap),
-                           whole: whole ?? picture, pad: pad)
+                           whole: all, start: Self.start(wide: wide, onTV: onTV), pad: pad)
+        // the shade keeps off the box above
+        let shade = max(10, 22 * s), above = onTV ? shade : max(0, min(shade, top - all.minY - all.height * (wide ? 0.132 : 0.113) - 1))
         LazyVGrid(columns: Array(repeating: GridItem(.fixed(colW), spacing: max(12, 34 * s), alignment: .leading), count: cols),
                   alignment: .leading, spacing: gap) {
             ForEach(foes.indices, id: \.self) { i in
@@ -392,7 +411,7 @@ struct BattleHud: View {
             if remastered && !foes.isEmpty {
                 RemasterPlate(from: .leading)
                     .frame(width: left + (colW + max(12, 34 * s)) * CGFloat(cols) + colW * 0.3)
-                    .padding(.vertical, -max(10, 22 * s)).offset(x: -left)
+                    .padding(.top, -above).padding(.bottom, -shade).offset(x: -left)
             }
         }
         .padding(.leading, left).padding(.top, top - picture.minY)
@@ -509,7 +528,7 @@ struct PartyHud: View {
     var body: some View {
         let s = picture.height / 1080
         let small = BattleHud.small(picture)
-        let size = max(small ? 10 : 12, 32 * s), width = max(small ? Self.smallWidth : 170, 430 * s)
+        let size = BattleHud.textSize(picture), width = Self.width(picture)
         let gap = max(6, 16 * s), mpW = width * 0.28, hpW = width - mpW - gap
         let bar = max(3, 7 * s), line = max(2, 5 * s)
         VStack(spacing: max(small ? 4 : 6, 18 * s)) {
@@ -553,7 +572,8 @@ struct PartyHud: View {
         .accessibilityHidden(true)
     }
 
-    static let smallWidth: CGFloat = 136
+    static let smallWidth: CGFloat = 130
+    static func width(_ picture: CGRect) -> CGFloat { max(BattleHud.small(picture) ? smallWidth : 148, 360 * picture.height / 1080) }
     static let mpText = Color(red: 0.72, green: 0.86, blue: 1), mpBar = Color(red: 0.36, green: 0.64, blue: 0.98)
     static let atb = Color(red: 0.94, green: 0.88, blue: 0.44)
 }
@@ -624,12 +644,7 @@ struct SideTrayHandle: View {
             .overlay(
                 Capsule().fill(remastered ? Remaster.rgb(0xDDE5F8) : .white.opacity(0.55)).frame(width: 4, height: 40).opacity(glow ? 0 : 1)
             )
-            .overlay {
-                if remastered && !glow {
-                    shape.strokeBorder(LinearGradient(colors: WindowFrame.metal, startPoint: .topLeading, endPoint: .bottomTrailing).opacity(0.8), lineWidth: 1)
-                }
-                if glow { Glow(shape: shape) }
-            }
+            .overlay { if glow { SideTrayGlow(shape: shape, grip: true) } }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: right ? .trailing : .leading)
             .accessibilityLabel(glow ? "Side tray: something can be missed here" : "Side tray")
     }
@@ -639,20 +654,56 @@ struct SideTrayHandle: View {
               : UnevenRoundedRectangle(bottomTrailingRadius: 10, topTrailingRadius: 10)
     }
 
-    /// A view of its own, so that nothing pulses while nothing glows: a pulse has the whole screen
-    /// gone through for each frame, and the handle is there all the time.
-    private struct Glow: View {
-        let shape: UnevenRoundedRectangle
-        @State private var pulse = false
-        private static let yellow = Color(red: 1, green: 0.92, blue: 0.55)
+}
 
-        var body: some View {
-            ZStack {
+/// The side tray's round button, in place of the handle (SideTrayOpener): the player puts it anywhere.
+struct SideTrayButton: View {
+    /// As the handle's.
+    var glow = false
+    /// The tray comes from the right edge.
+    var right = false
+    let side: CGFloat
+    @Environment(\.remastered) private var remastered
+
+    var body: some View {
+        Image(systemName: right ? "sidebar.right" : "sidebar.left")
+            .font(.system(size: side * 0.4, weight: .semibold))
+            .foregroundStyle(glow ? SideTrayGlow<Circle>.yellow : .white.opacity(0.9))
+            .frame(width: side, height: side)
+            .background(Color.black.opacity(0.45), in: Circle())
+            .overlay {
+                if glow {
+                    SideTrayGlow(shape: Circle())
+                } else if remastered {
+                    Circle().strokeBorder(LinearGradient(colors: WindowFrame.metal, startPoint: .topLeading, endPoint: .bottomTrailing).opacity(0.8), lineWidth: 1.5)
+                } else {
+                    Circle().strokeBorder(.white.opacity(0.55), lineWidth: 1.5)
+                }
+            }
+            .accessibilityLabel(glow ? "Side tray: something can be missed here" : "Side tray")
+    }
+}
+
+/// The light yellow glow of the side tray's handle or button. A view of its own, so that nothing pulses
+/// while nothing glows: a pulse has the whole screen gone through for each frame, and they are there
+/// all the time.
+private struct SideTrayGlow<S: InsettableShape>: View {
+    let shape: S
+    /// The handle: only its bar glows, with no outline.
+    var grip = false
+    @State private var pulse = false
+    static var yellow: Color { Color(red: 1, green: 0.92, blue: 0.55) }
+
+    var body: some View {
+        ZStack {
+            if grip {
                 Capsule().fill(Self.yellow).frame(width: 4, height: 40)
                     .shadow(color: Self.yellow.opacity(pulse ? 0.9 : 0.4), radius: pulse ? 6 : 3)
-                shape.strokeBorder(Self.yellow.opacity(pulse ? 0.7 : 0.3), lineWidth: 1)
+            } else {
+                shape.strokeBorder(Self.yellow.opacity(pulse ? 0.95 : 0.45), lineWidth: 2)
+                    .shadow(color: Self.yellow.opacity(pulse ? 0.9 : 0.3), radius: pulse ? 6 : 3)
             }
-            .onAppear { withAnimation(.easeInOut(duration: 1.2).repeatForever()) { pulse = true } }
         }
+        .onAppear { withAnimation(.easeInOut(duration: 1.2).repeatForever()) { pulse = true } }
     }
 }

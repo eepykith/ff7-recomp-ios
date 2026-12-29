@@ -15,6 +15,30 @@ enum WhatsNew {
     }
 
     static let notes: [String: [Point]] = [
+        "1.4": [
+            Point(symbol: "shield.lefthalf.filled", tint: .indigo, title: "Battle Tactics",
+                  detail: "Auto battle has five stances now: Attack only, Aggressive, Balanced, Defensive, and Auto, which picks for you. Set one for the party or for each character, on the Extras tab under Auto battle."),
+            Point(symbol: "cross.vial.fill", tint: .orange, title: "Item Use",
+                  detail: "Choose when auto battle may use items, and how many of each it always keeps."),
+            Point(symbol: "list.bullet.rectangle.fill", tint: .teal, title: "See what's coming",
+                  detail: "The actions waiting to start show in one line on the status panel and in the battle tray, with auto battle's reason beside its choice."),
+            Point(symbol: "figure.run", tint: .green, title: "A Run button",
+                  detail: "In Single Screen Mode, tap the running figure beside 📖 and the party tries to get away until the battle ends. Tap it again to stop."),
+            Point(symbol: "pause.circle.fill", tint: .blue, title: "Start stays in battle",
+                  detail: "Start, which pauses the battle, stays on screen while the battle tray is up. The buttons move aside when the game shows a move's name."),
+            Point(symbol: "sidebar.left", tint: .cyan, title: "A button for the side tray",
+                  detail: "In Single Screen Mode, a round button can open the side tray instead of the handle, anywhere on the screen. Settings › Single Screen Mode › Open with."),
+            Point(symbol: "number", tint: .red, title: "Enemy HP and MP in numbers",
+                  detail: "The enemies' details, on the status panel and in the side tray, show how much HP and MP each enemy has left, without Sense."),
+            Point(symbol: "hand.tap.fill", tint: .yellow, title: "Tap anywhere to stop the reels",
+                  detail: "In Single Screen Mode, the whole screen is OK while the slot reels of Tifa's or Cait Sith's Limits run."),
+            Point(symbol: "textformat.size", tint: .purple, title: "Less over the picture",
+                  detail: "The names, HP and bars drawn over the game are smaller, so you see more of the battle."),
+            Point(symbol: "music.note", tint: .pink, title: "Music after a paused save",
+                  detail: "A save state taken while a battle was paused plays its music again when you resume."),
+            Point(symbol: "wrench.and.screwdriver.fill", tint: .gray, title: "Party fix",
+                  detail: "After somebody is blown out of the battle, the panel shows the right character's turn and picks the right one."),
+        ],
         "1.3.1": [
             Point(symbol: "wrench.and.screwdriver.fill", tint: .green, title: "Auto battle fix",
                   detail: "Auto battle no longer stops and waits when a Limit gauge fills just as Attack is being chosen. It uses the Limit."),

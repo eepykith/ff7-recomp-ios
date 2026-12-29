@@ -138,6 +138,11 @@ extension CompanionSnapshot {
     var stanceTitle: String { sharedStance?.title ?? "Mixed" }
 }
 
+extension CompanionSnapshot.Member {
+    /// The Kalm flashback's guests (9, 10) fight in the party's stance: the core keeps none for them.
+    var hasOwnStance: Bool { id < 9 }
+}
+
 /// The stances under the Extras tab's auto battle switch: whose it is (the party's, or one member's own),
 /// then the stances as keys, in one row where they fit, with what the chosen one does. Lit only while auto battle is on.
 struct StanceKeys: View {
@@ -155,9 +160,13 @@ struct StanceKeys: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
-            HStack(spacing: 6) {
-                whose("Party", nil, party)
-                ForEach(members, id: \.id) { whose($0.name, $0.id, $0.own) }
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 6) { everyone(0...members.count) }.frame(idealWidth: leastRow)
+                // a narrow panel, as beside the game on a closed iPhone Duo: two and two
+                VStack(spacing: 6) {
+                    HStack(spacing: 6) { everyone(0...min(1, members.count)) }
+                    if members.count > 1 { HStack(spacing: 6) { everyone(2...members.count) } }
+                }
             }
             if let m = member { same(m) }
             ViewThatFits(in: .horizontal) {
@@ -165,6 +174,11 @@ struct StanceKeys: View {
                 VStack(spacing: 6) {
                     HStack(spacing: 6) { key(.attackOnly); key(.aggressive); key(.balanced) }
                     HStack(spacing: 6) { key(.defensive); key(.auto) }
+                }
+                VStack(spacing: 6) {
+                    HStack(spacing: 6) { key(.attackOnly, shrinks: true); key(.aggressive, shrinks: true) }
+                    HStack(spacing: 6) { key(.balanced, shrinks: true); key(.defensive, shrinks: true) }
+                    key(.auto, shrinks: true)
                 }
             }
             Text(detail)
@@ -182,6 +196,22 @@ struct StanceKeys: View {
         if let now = m.now, (m.own ?? party) == .auto { return "Auto has \(m.name) in \(now.title) now." }
         return m.own == nil ? "\(m.name) fights in the party's stance, \(party.title). Pick one to give them their own." : stance.detail
     }
+
+    /// The party (0) and the members (from 1).
+    private func everyone(_ which: ClosedRange<Int>) -> some View {
+        ForEach(Array(which), id: \.self) { i in
+            if i == 0 { whose("Party", nil, party) } else { whose(members[i - 1].name, members[i - 1].id, members[i - 1].own) }
+        }
+    }
+    /// The narrowest all of them can be beside each other with no name cut off (whose), each with a sign, so
+    /// that giving somebody their own stance moves nothing.
+    private var leastRow: CGFloat {
+        let n = CGFloat(members.count + 1), longest = (["Party"] + members.map(\.name)).map { WordWidth.of($0, 12 * 0.6) }.max() ?? 0     // small type is wider than its share
+        return n * (longest + Self.sign + 4 + 8 + 1) + (n - 1) * 6
+    }
+    private static let sign = AutoStance.allCases.compactMap {
+        UIImage(systemName: $0.symbol, withConfiguration: UIImage.SymbolConfiguration(pointSize: 10, weight: .semibold))?.size.width
+    }.max() ?? 14
 
     /// One of whose stance it can be: the party's, or a member's, with the sign of their own if they have one.
     private func whose(_ name: String, _ id: Int?, _ own: AutoStance?) -> some View {
@@ -206,16 +236,16 @@ struct StanceKeys: View {
         button("Same as party", chosen: m.own == nil) { AutoStance.choose(nil, for: m.id) }
     }
 
-    private func key(_ s: AutoStance) -> some View {
-        button(s.title, chosen: member == nil ? s == party : s == member?.own) {
+    private func key(_ s: AutoStance, shrinks: Bool = false) -> some View {
+        button(s.title, chosen: member == nil ? s == party : s == member?.own, shrinks: shrinks) {
             if let m = member { AutoStance.choose(s, for: m.id) } else { s.choose() }
         }
     }
 
-    private func button(_ title: String, chosen: Bool, action: @escaping () -> Void) -> some View {
+    private func button(_ title: String, chosen: Bool, shrinks: Bool = false, action: @escaping () -> Void) -> some View {
         let color: Color = chosen ? (remastered ? Remaster.gold : Self.gold) : .white
         return Button(action: action) {
-            let text = Text(title).font(.system(size: 12.5, weight: .semibold)).lineLimit(1).fixedSize()
+            let text = Text(title).font(.system(size: 12.5, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7).fixedSize(horizontal: !shrinks, vertical: false)
                 .foregroundStyle(color)
                 .padding(.horizontal, 6)
                 .frame(maxWidth: .infinity, minHeight: 36)
@@ -245,15 +275,17 @@ struct ItemKeys: View {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 6) { name("Item Use"); choices(lines: 1) }
                 // a narrow panel, as beside the game: the long one in two lines
-                VStack(alignment: .leading, spacing: 4) { name("Item Use"); HStack(spacing: 6) { choices(lines: 2) } }
+                VStack(alignment: .leading, spacing: 4) { name("Item Use"); HStack(spacing: 6) { choices(lines: 2) } }.frame(idealWidth: Self.leastChoices)
+                // narrower still, as there on a closed iPhone Duo
+                VStack(alignment: .leading, spacing: 4) {
+                    name("Item Use")
+                    VStack(spacing: 6) { HStack(spacing: 6) { choices([.never, .bosses], lines: 2) }; choices([.any], lines: 1, wide: true) }
+                }
             }
             if chosen != .never {
-                HStack(spacing: 6) {
-                    name("Always keep")
-                    step(-1, "minus")
-                    Text(keep == 0 ? "None" : "Last \(keep) of each").font(.system(size: 12, weight: .semibold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
-                        .foregroundStyle(gold).frame(maxWidth: .infinity).layoutPriority(1)
-                    step(1, "plus")
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 6) { name("Always keep"); steps }.frame(idealWidth: Self.leastSteps)
+                    VStack(alignment: .leading, spacing: 4) { name("Always keep"); HStack(spacing: 6) { steps } }
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Items always kept, of each")
@@ -263,10 +295,24 @@ struct ItemKeys: View {
         }
     }
 
-    private func choices(lines: Int) -> some View {
-        ForEach(AutoItems.allCases) { e in
+    /// The narrowest the three choices in a row, and the keys beside "Always keep", can be with nothing cut off
+    /// (choices, steps); not by what they say now, so that a tap moves nothing.
+    private static let leastChoices = WordWidth.of("Never", 12) + WordWidth.of("Any fight", 12) + 2 * 16
+        + max(WordWidth.of("Bosses and", 12), WordWidth.of("mini-bosses", 12)) + 8 + 2 * 6 + 1
+    private static let leastSteps = WordWidth.of("Always keep", 12.5) + 4 + 2 * 44 + WordWidth.of("Last 99 of each", 12 * 0.65) + 3 * 6 + 1
+
+    @ViewBuilder private var steps: some View {
+        step(-1, "minus")
+        Text(keep == 0 ? "None" : "Last \(keep) of each").font(.system(size: 12, weight: .semibold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.65)
+            .foregroundStyle(gold).frame(maxWidth: .infinity).layoutPriority(1)
+        step(1, "plus")
+    }
+
+    /// wide: as wide as there is room.
+    private func choices(_ which: [AutoItems] = AutoItems.allCases, lines: Int, wide: Bool = false) -> some View {
+        ForEach(which) { e in
             Button { e.choose() } label: {
-                plate(Text(e.title).foregroundStyle(e == chosen ? gold : .white.opacity(0.6)), lit: e == chosen, fits: e != .bosses, lines: lines)
+                plate(Text(e.title).foregroundStyle(e == chosen ? gold : .white.opacity(0.6)), lit: e == chosen, fits: e != .bosses && !wide, lines: lines)
             }
             .buttonStyle(PanelKeyStyle())
             .accessibilityLabel("Item Use in auto battle: \(e.title)")

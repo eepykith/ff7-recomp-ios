@@ -15,12 +15,20 @@ final class PadInput {
     /// The cover over "pick up where you left off" is up: hotkeys wait (GameHostView; main thread).
     var hotkeysOff = false
     private var observers: [NSObjectProtocol] = []
+    private var pressed = false
+    private var lastPressed: TimeInterval = 0
 
     struct ControllerState: Equatable {
         var buttons: UInt16 = 0
         var lt: UInt8 = 0, rt: UInt8 = 0
         var lx: Int16 = 0, ly: Int16 = 0, rx: Int16 = 0, ry: Int16 = 0
     }
+
+    /// When the player last pressed something (or let it go), in system uptime: a button, or a tap in
+    /// the battle menu. Auto battle waits 3 s from it, in the engine's own count (ReelsWatch).
+    var lastPress: TimeInterval { lock.withLock { lastPressed } }
+
+    func notePress() { lock.withLock { lastPressed = ProcessInfo.processInfo.systemUptime } }
 
     // MARK: touch
 
@@ -177,6 +185,9 @@ final class PadInput {
     private func push() {
         lock.lock()
         let touch = touchButtons | tapButtons | runButtons, c = pad
+        let down = touch | c.buttons != 0
+        if down || pressed { lastPressed = ProcessInfo.processInfo.systemUptime }
+        pressed = down
         lock.unlock()
         let buttons = touch | c.buttons
         // D-pad presses stay button bits only: FFNx turns them into the game's directions

@@ -203,7 +203,8 @@ struct PanelAreaMap: View {
 
     var body: some View {
         VStack(spacing: 4) {
-            TimelineView(.animation) { tl in
+            // 30 a second: the whole map is drawn again each time, and it shows all through a field
+            TimelineView(.animation(minimumInterval: 1 / 30)) { tl in
                 Canvas { ctx, size in draw(&ctx, size, tl.date) }
             }
             .modifier(RemasterMapFrame(ground: true))

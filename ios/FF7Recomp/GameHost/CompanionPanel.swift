@@ -22,6 +22,8 @@ struct CompanionSnapshot: Decodable, Equatable {
     /// An enemy on the battle screen, with what Sense would tell (the core's enemy_details).
     struct Enemy: Decodable, Equatable {
         var slot = 0, name = "", hp = 0, mhp = 1, lv = 0
+        /// nil from a game built by an engine that doesn't send them.
+        var mp: Int?, mmp: Int?
         var weak: [String] = [], absorb: [String] = [], void: [String] = [], half: [String] = []
         var steal: [String] = [], drop: [String] = [], morph = ""
         var immune: [String] = [], status: [String] = []
@@ -152,15 +154,37 @@ struct CompanionSnapshot: Decodable, Equatable {
     /// The current snapshot, or `empty` before a game is under way (title screen) or when no
     /// game is linked (the launcher-only target).
     static func read() -> CompanionSnapshot {
-        // a long battle inventory (320 items) alone can pass 10 KB
-        var buffer = [CChar](repeating: 0, count: 65536)
-        let n = ff7_ios_companion_json(&buffer, Int32(buffer.count))
-        guard n > 0 else { return .empty }
-        let data = Data(bytes: buffer, count: Int(n))
-        let s = (try? JSONDecoder().decode(CompanionSnapshot.self, from: data)) ?? .empty
+        guard let s = SnapshotCache.shared.read(ff7_ios_companion_json) else { return .empty }
         AreaMapModel.shared.note(s)
         WorldVisits.shared.visit(s)
         return s
+    }
+}
+
+/// The last snapshot, decoded. The trays, the panel and the rest each read the state for themselves,
+/// more often between them than the game thread makes a new one: the same text isn't decoded again.
+final class SnapshotCache: @unchecked Sendable {
+    static let shared = SnapshotCache()
+    private let lock = NSLock()
+    // a long battle inventory (320 items) alone can pass 10 KB
+    private var buffer = [CChar](repeating: 0, count: 65536)
+    private var last = Data()
+    private var snapshot = CompanionSnapshot.empty
+    /// How often it was decoded (tests).
+    private(set) var decoded = 0
+
+    /// `source` writes the text and gives its length (ff7_ios_companion_json); nil when there is none.
+    func read(_ source: (UnsafeMutablePointer<CChar>?, Int32) -> Int32) -> CompanionSnapshot? {
+        lock.lock(); defer { lock.unlock() }
+        let n = min(Int(source(&buffer, Int32(buffer.count))), buffer.count)
+        guard n > 0 else { return nil }
+        let same = n == last.count && last.withUnsafeBytes { memcmp($0.baseAddress!, buffer, n) == 0 }
+        if !same {
+            last = Data(bytes: buffer, count: n)
+            snapshot = (try? JSONDecoder().decode(CompanionSnapshot.self, from: last)) ?? .empty
+            decoded += 1
+        }
+        return snapshot
     }
 }
 
@@ -194,7 +218,7 @@ extension CompanionSnapshot.Member {
 
 extension CompanionSnapshot.Enemy {
     private enum CodingKeys: String, CodingKey {
-        case slot, name, hp, mhp, lv, weak, absorb, void, half, steal, drop, morph, immune, status, esk, eskm
+        case slot, name, hp, mhp, mp, mmp, lv, weak, absorb, void, half, steal, drop, morph, immune, status, esk, eskm
     }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -202,6 +226,8 @@ extension CompanionSnapshot.Enemy {
         name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
         hp = try c.decodeIfPresent(Int.self, forKey: .hp) ?? 0
         mhp = max(1, try c.decodeIfPresent(Int.self, forKey: .mhp) ?? 1)
+        mp = try c.decodeIfPresent(Int.self, forKey: .mp)
+        mmp = try c.decodeIfPresent(Int.self, forKey: .mmp)
         lv = try c.decodeIfPresent(Int.self, forKey: .lv) ?? 0
         func list(_ k: CodingKeys) -> [String] { (try? c.decodeIfPresent([String].self, forKey: k)) ?? [] }
         weak = list(.weak); absorb = list(.absorb); void = list(.void); half = list(.half)
@@ -405,7 +431,7 @@ struct CompanionPanel: View {
                 }
             } else {
                 partyStrips
-                PanelEnemyDetails(enemies: state.enemies, esk: state.esk, pending: state)
+                PanelEnemyDetails(enemies: state.enemies, esk: state.esk, pending: state, numbers: true)
             }
         } else {
             if let ms = stretch {
@@ -430,7 +456,7 @@ struct CompanionPanel: View {
     private var enemyInfo: some View {
         if battle {
             partyStrips
-            PanelEnemyDetails(enemies: state.enemies, esk: state.esk, pending: state)
+            PanelEnemyDetails(enemies: state.enemies, esk: state.esk, pending: state, numbers: true)
         } else {
             PanelNote(text: "In battle, each enemy's HP, weaknesses and what it can drop or be stolen show here. The Auto tab shows them too between turns, and the battle commands on each turn.")
         }
@@ -985,18 +1011,18 @@ struct CompanionDeck: View {
             // as on Android: icon and name the same size, 30 units on a 160-unit-wide button
             let spacing = refined ? 0 : Self.spacing
             let width = (g.size.width - spacing * CGFloat(items.count - 1)) / CGFloat(items.count)
-            let size = min(13, max(8, width * 30 / 160))
-            let fit = remastered ? RemasterDeckFit(g.size.width) : nil
-            HStack(spacing: spacing) {
+            let size = Self.classicSize(width)
+            let fit = DeckFit(g.size.width, look: remastered ? .remastered : refined ? .refined : .classic)
+            HStack(spacing: fit?.spacing ?? spacing) {
                 ForEach(items.indices, id: \.self) { i in
                     let item = items[i]
+                    // shared out by the words: "3×" alone, its symbol says the rest
+                    let name = fit == nil || !item.name.hasSuffix("×") ? item.name : String(item.name.split(separator: " ").last ?? "")
                     Button(action: item.action) {
-                        Looks { label(item.icon, item.name, on: item.on, size: size) } new: {
-                            symbolLabel(item.symbol, item.name, on: item.on, width: width)
+                        Looks { label(item.icon, name, on: item.on, size: size, fit: fit?.size) } new: {
+                            symbolLabel(item.symbol, name, on: item.on, width: width, fit: fit?.size)
                         } top: {
-                            // shared out by the words: "3×" alone, its symbol says the rest
-                            RemasterDeckKey(symbol: item.symbol, name: fit == nil || !item.name.hasSuffix("×") ? item.name : String(item.name.split(separator: " ").last ?? ""),
-                                            on: item.on, width: width, last: i == items.count - 1, size: fit?.size)
+                            RemasterDeckKey(symbol: item.symbol, name: name, on: item.on, width: width, last: i == items.count - 1, size: fit?.size)
                         }
                     }
                     .buttonStyle(DeckButtonStyle())
@@ -1012,18 +1038,23 @@ struct CompanionDeck: View {
         .opacity(state.ready == 1 ? 1 : 0.4)
     }
 
-    private func label(_ icon: String, _ text: String, on: Bool, size: CGFloat) -> some View {
+    /// The words' size on equal keys this wide, before they are scaled to fit.
+    static func classicSize(_ width: CGFloat) -> CGFloat { min(13, max(8, width * 30 / 160)) }
+    static func refinedSize(_ width: CGFloat) -> CGFloat { min(12, max(9.5, width * 0.19)) }
+
+    /// `fit`: the word's size where the row is shared out by the words (DeckFit).
+    private func label(_ icon: String, _ text: String, on: Bool, size: CGFloat, fit: CGFloat?) -> some View {
         // Android puts the icon's baseline at 40% of the button and the name's at 80%
         VStack(spacing: max(2, Self.rowHeight * 0.4 - size)) {
             Text(icon)
                 .font(.system(size: size))
             Text(text)
-                .font(.system(size: size, weight: .semibold))
+                .font(.system(size: fit ?? size, weight: .semibold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)               // Android's fitLabel: down to 70%
         }
         .foregroundStyle(on ? Self.gold : .white)
-        .padding(.horizontal, 3)                       // room inside the border before the text shrinks
+        .padding(.horizontal, fit == nil ? 3 : 2)      // room inside the border before the text shrinks
         .frame(maxWidth: .infinity, minHeight: Self.rowHeight)
         .ff7Window()
         .overlay {
@@ -1032,15 +1063,15 @@ struct CompanionDeck: View {
     }
 
     /// Refined: the symbol over the name, on the row's one bar; what is on is gold on a gold tint.
-    private func symbolLabel(_ symbol: String, _ text: String, on: Bool, width: CGFloat) -> some View {
+    private func symbolLabel(_ symbol: String, _ text: String, on: Bool, width: CGFloat, fit: CGFloat?) -> some View {
         VStack(spacing: 3) {
             Image(systemName: symbol).font(.system(size: min(18, max(14, width * 0.3)), weight: .medium)).accessibilityHidden(true)
                 .frame(height: 18)
-            Text(text).font(.system(size: min(12, max(9.5, width * 0.19)), weight: .medium))
+            Text(text).font(.system(size: fit ?? Self.refinedSize(width), weight: .medium))
                 .lineLimit(1).minimumScaleFactor(0.75)
         }
         .foregroundStyle(on ? Refined.gold : Refined.rgb(0xD3DAF5))
-        .padding(.horizontal, 2)
+        .padding(.horizontal, fit == nil ? 2 : 1)
         .frame(maxWidth: .infinity, minHeight: Self.rowHeight)
         .background { if on { RoundedRectangle(cornerRadius: Refined.cellCorner).fill(Refined.gold.opacity(0.14)).padding(2) } }
         .contentShape(Rectangle())
@@ -1048,6 +1079,40 @@ struct CompanionDeck: View {
 
     private func send(_ command: Command) {
         ff7_ios_companion_command(Int32(command.rawValue))
+    }
+}
+
+/// How the bottom row is shared out where seven equal keys are too narrow for their words: by the words,
+/// all in one size, and none narrower than a finger needs. Worked out from the names the keys have
+/// when nothing is on, so that they stay where they are.
+@MainActor struct DeckFit {
+    static let names = ["Switch", "Save", "Load", "Speed", "Slow", "No battles", "Battle+"]
+    let size: CGFloat
+    let widths: [CGFloat]
+    /// Between the keys: Classic's have borders of their own.
+    let spacing: CGFloat
+
+    /// nil: equal keys are wide enough.
+    init?(_ width: CGFloat, look: PanelLook) {
+        let n = CGFloat(Self.names.count), classic = look == .classic
+        let equal = (width - (classic ? CompanionDeck.spacing : 0) * (n - 1)) / n
+        guard equal > 0 else { return nil }
+        // the longest there are, as small as equal keys make them (label, symbolLabel), and a hair more
+        let longest = { (size: CGFloat, weight: UIFont.Weight) in max(WordWidth.of("No battles", size, weight), WordWidth.of("Speed 1.5\u{D7}", size, weight)) + 0.6 }
+        let cut = switch look {
+        case .classic: longest(CompanionDeck.classicSize(equal) * 0.7, .semibold) > equal - 6
+        case .refined: longest(CompanionDeck.refinedSize(equal) * 0.75, .medium) > equal - 4
+        case .remastered: WordWidth.of("No battles", 9.5, .semibold) * 0.85 > equal - 4
+        }
+        guard cut else { return nil }
+        let words = Self.names.map { WordWidth.of($0, 8.5, .semibold) / 8.5 }, least = min(28, equal)
+        let between: CGFloat = classic ? 2 : 0, room = width - between * (n - 1)
+        // room around each word, more at the row's two ends, for the window's frame
+        func shared(_ s: CGFloat) -> [CGFloat] { words.indices.map { max(least, words[$0] * s + (classic ? 6 : $0 == 0 || $0 == words.count - 1 ? 9 : 5)) } }
+        var s: CGFloat = classic ? 8 : 9.5
+        while s > 6, shared(s).reduce(0, +) > room { s -= 0.1 }
+        let w = shared(s), rest = (room - w.reduce(0, +)) / n
+        size = s; widths = w.map { $0 + rest }; spacing = between
     }
 }
 

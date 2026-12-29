@@ -177,18 +177,22 @@ struct ChipFlow: Layout {
 
 /// Battle, on Auto: each kind of enemy on the screen once, with what Sense would tell: level,
 /// weaknesses, what it absorbs, voids or halves, what can be stolen, dropped or morphed, its
-/// immunities and current statuses. Their HP is in the window above.
+/// immunities and current statuses. With `numbers`, the HP and MP of each.
 struct PanelEnemyDetails: View {
     let enemies: [CompanionSnapshot.Enemy]
     var esk = ESkills()
     /// On the status panel: whose waiting actions to show at the top (PendingStrip).
     var pending: CompanionSnapshot?
+    /// On the status panel and in the side tray: each enemy's HP and MP under its kind's name (EnemyNumbers).
+    /// Not in the battle tray, which has less room.
+    var numbers = false
     @AppStorage(EnemySkills.alertsKey) private var eskillOn = true
 
     struct Kind: Identifiable {
         let id: String
-        let first: CompanionSnapshot.Enemy
-        let count: Int
+        let all: [CompanionSnapshot.Enemy]
+        var first: CompanionSnapshot.Enemy { all[0] }
+        var count: Int { all.count }
     }
 
     private var kinds: [Kind] {
@@ -198,11 +202,11 @@ struct PanelEnemyDetails: View {
             if groups[k] == nil { order.append(k) }
             groups[k, default: []].append(e)
         }
-        return order.map { Kind(id: $0, first: groups[$0]![0], count: groups[$0]!.count) }
+        return order.map { Kind(id: $0, all: groups[$0]!) }
     }
 
     var body: some View {
-        Looks { plain } new: { plain } top: { RemasterEnemyDetails(kinds: kinds, esk: esk, eskillOn: eskillOn, pending: pending) }
+        Looks { plain } new: { plain } top: { RemasterEnemyDetails(kinds: kinds, esk: esk, eskillOn: eskillOn, pending: pending, numbers: numbers) }
     }
 
     private var plain: some View {
@@ -243,6 +247,7 @@ struct PanelEnemyDetails: View {
                 Spacer(minLength: 6)
                 if e.lv > 0 { Text("Lv \(e.lv)").font(.system(size: 12, weight: .semibold)).foregroundStyle(CompanionPanel.soft) }
             }
+            if numbers { EnemyNumbers(enemies: k.all) }
             row("Weak", e.weak.isEmpty ? ["None"] : e.weak, fill: Color(red: 0.42, green: 0.12, blue: 0.12), text: Color(red: 1, green: 0.6, blue: 0.54))
             row("Absorbs", e.absorb, fill: Color(red: 0.05, green: 0.29, blue: 0.31), text: Color(red: 0.54, green: 0.94, blue: 0.94))
             row("Void", e.void, fill: Color(red: 0.16, green: 0.18, blue: 0.24), text: Color(red: 0.82, green: 0.83, blue: 0.88))
@@ -279,6 +284,64 @@ struct PanelEnemyDetails: View {
                 }
             }
         }
+    }
+}
+
+/// The enemies of one kind, a line each: HP and MP in numbers, with the letter the enemy has over the
+/// battle and in the lists of targets (BattleMenuView.listNames). The fallen are left out, as there.
+struct EnemyNumbers: View {
+    struct Line: Identifiable, Equatable {
+        let id: Int
+        let letter: String?
+        let hp: Int, mhp: Int, mp: Int?, mmp: Int?
+        /// For VoiceOver.
+        var spoken: String {
+            (letter.map { "\($0), " } ?? "") + "HP \(hp) of \(mhp)" + (mp.map { ", MP \($0) of \(mmp ?? $0)" } ?? "")
+        }
+    }
+
+    static func lines(_ kind: [CompanionSnapshot.Enemy]) -> [Line] {
+        let up = kind.filter { $0.hp > 0 }
+        return zip(up, BattleMenuView.listNames(up)).map { e, name in
+            Line(id: e.slot, letter: up.count > 1 ? String(name.suffix(1)) : nil, hp: e.hp, mhp: e.mhp, mp: e.mp, mmp: e.mmp)
+        }
+    }
+
+    let enemies: [CompanionSnapshot.Enemy]
+    @Environment(\.remastered) private var remastered
+
+    var body: some View {
+        let lines = Self.lines(enemies)
+        if !lines.isEmpty {
+            // the columns line up; on a narrow tray, where they don't fit, the letters are smaller
+            ViewThatFits(in: .horizontal) {
+                grid(lines, size: 14)
+                grid(lines, size: 12)
+                grid(lines, size: 10)
+            }
+        }
+    }
+
+    private func grid(_ lines: [Line], size: CGFloat) -> some View {
+        Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: size, verticalSpacing: 3) {
+            ForEach(lines) { l in
+                GridRow {
+                    // a modifier on the row would go to each cell: the HP speaks for the line
+                    if let letter = l.letter { Text(letter).font(.system(size: size, weight: .bold)).foregroundStyle(.white).accessibilityHidden(true) }
+                    figure("HP", l.hp, l.mhp, size).accessibilityLabel(l.spoken)
+                    if let mp = l.mp { figure("MP", mp, l.mmp ?? mp, size).accessibilityHidden(true) }
+                }
+            }
+        }
+        .fixedSize()
+    }
+
+    private func figure(_ label: String, _ now: Int, _ most: Int, _ size: CGFloat) -> some View {
+        let soft = remastered ? Remaster.soft : CompanionPanel.soft
+        let number: Font = remastered ? .figure(size) : .system(size: size, weight: .semibold).monospacedDigit()
+        let rest: Font = remastered ? .figure(size - 2, .semibold) : number
+        return Text("\(Text(verbatim: label + " ").font(.system(size: size - 3, weight: .semibold)).foregroundStyle(soft))\(Text(verbatim: "\(now)").font(number).foregroundStyle(.white))\(Text(verbatim: "/\(most)").font(rest).foregroundStyle(soft))")
+            .lineLimit(1)
     }
 }
 

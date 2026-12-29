@@ -1,7 +1,7 @@
 # FF7Recomp user guide
 
 Everything FF7Recomp does on your iPhone or iPad: what each feature is, where to find it, how to use
-it and what to watch for. Written for version 1.3.1.
+it and what to watch for. Written for version 1.4.
 
 Haven't installed FF7Recomp yet? Start with [Get started](../README.md#get-started), then come back
 here. From 1.0 you can install FF7Recomp from the release and [build the game on your
@@ -184,7 +184,7 @@ A few words used throughout:
 
 ### The Welcome screen
 
-**FF7Recomp from the release** (`FF7Recomp-1.3.1.ipa`) opens on **Game setup** the first time: it has
+**FF7Recomp from the release** (`FF7Recomp-1.4.ipa`) opens on **Game setup** the first time: it has
 no game in it yet. Follow [Build the game on your device](#build-the-game-on-your-device), then tap
 **Continue**: it says **Your FINAL FANTASY VII is ready**.
 
@@ -478,11 +478,11 @@ off.
 
 | Switch | What it shows | Starts as |
 | --- | --- | --- |
-| **Game's battle windows** | The game's own windows at the bottom of the picture. See [The game's battle windows](#the-games-battle-windows). Not in Single Screen Mode, where the [battle tray](#battle-tray) covers them. | On |
+| **Game's battle windows** | The game's own windows at the bottom of the picture. See [The game's battle windows](#the-games-battle-windows). Not in Single Screen Mode, where they're hidden while the [battle tray](#battle-tray) is up. | On |
 | **Enemy names and HP** | Each enemy's name and HP bar, at the top left. See [Enemy HP](#enemy-hp). | On in Single Screen Mode. In the other ways it comes on when you switch the game's windows off. |
 | **All battle long**, in Single Screen Mode, under Enemy names and HP | Keeps them up for the whole battle, not only while the battle tray is up | Off |
 | **Party information** | Each member's name, HP, MP, ATB and barriers, small at the bottom right. It takes the place of the game's battle windows, so it shows when they're off. In Single Screen Mode it shows between turns, with [Minimal between turns](#battle-tray) on. | On |
-| **Side tray handle**, in Single Screen Mode | The small handle at the screen's edge. With it off, a swipe in from that edge still opens the [side tray](#side-tray). | On |
+| **Side tray handle**, or **Side tray button**, in Single Screen Mode | The small handle at the screen's edge, or the [round button](#side-tray) if you chose that. With it off, a swipe in from that edge still opens the [side tray](#side-tray). | On |
 | **Enemy Skill notes** | The note at the start of a battle when an enemy has a skill to learn. See [Enemy Skills](#enemy-skills). | On |
 | **Achievement banners** | The banner when you unlock an [achievement](#achievements). With it off you still get the achievement. | On |
 
@@ -549,6 +549,9 @@ every button.
 **Each way of holding the device has its own layout:** upright, sideways, a Duo's outer screen, and
 each side of Side by side. Turn the device, or open or close the Duo, while the editor is up to set up
 the other one.
+
+**The side tray's round button** is here too, held sideways, if you chose it for
+[Single Screen Mode](#side-tray).
 
 **TV mode has its own layout too:** pick **With a TV** at the top of the editor to set up the pad for
 [playing on a TV](#play-on-a-tv), when the device shows the status panel instead of the game.
@@ -814,6 +817,7 @@ once, with how many there are.
 | Line | What it tells you |
 | --- | --- |
 | **LV**, beside the name | Its level |
+| **HP** and **MP** | What each enemy has left, a line each. Enemies of the same kind get letters, such as A and B, the same as in [Enemy HP](#enemy-hp). |
 | **Weak** | Elements that do extra damage, or None |
 | **Absorbs** | Elements that heal it |
 | **Void** | Elements that do nothing |
@@ -1096,7 +1100,8 @@ How it behaves:
 
 - It comes up when the battle starts and stays up until it ends, so it doesn't rise and drop between
   turns. While nobody is choosing, the right side shows what you know about the enemies.
-- It covers the game's own battle windows, never the fighters.
+- It takes the place of the game's own battle windows, which are hidden while it's up and come back when you
+  put it away. It never covers the fighters.
 - The touch pad steps aside while it's up. **Start**, which pauses the battle, stays, and so do 📖 and ✕. If you
   hid Start in [Buttons shown](#choose-which-buttons-show), it stays hidden.
 - **To run from the battle,** tap the round button with the running figure, beside 📖 at the top. It turns
@@ -1106,11 +1111,13 @@ How it behaves:
   the tray off too.
 - **The game's box with a move's name stays clear.** While the touch pad is away, a button at the top that would
   cover it moves aside: Start to the right or below it, 📖 and the running figure under ✕.
-- It makes way by itself for [slot reels](#what-still-needs-the-buttons) and any other window it can't
-  show, and the touch pad comes back. It returns once that window closes.
-- **To put it away for this turn,** tap or swipe down the small bar at its top. It's back on the next
-  turn. With [auto battle](#auto-battle) on it stays away until the battle ends, or until the next turn
-  after you switch auto battle off.
+- It makes way by itself for [slot reels](#what-still-needs-the-buttons), which you stop with a tap anywhere on
+  the screen, and for any other window it can't show, where the touch pad comes back. It returns once that
+  window closes.
+- **To put it away for this turn,** tap or swipe down the small bar at its top. A small tab with an arrow
+  stays at the bottom of the screen: tap it or swipe it up to bring the tray back. Otherwise it's back on
+  the next turn. With [auto battle](#auto-battle) on it stays away until you bring it back, the battle
+  ends, or the next turn after you switch auto battle off.
 - It shows what each member [is about to do](#what-each-member-is-about-to-do) and for whom, "Cloud: Cure2 →
   Tifa", until the action starts: over the commands, or just above the tray on a low screen.
 - It doesn't come up while a controller is connected.
@@ -1123,7 +1130,8 @@ How it behaves:
   [Enemy HP](#enemy-hp) stays in the top left if it's on. Party information in
   [Settings › Game screen](#what-shows-over-the-game) switches the party's part off.
 - **For the touch pad between turns,** tap the small bar at the bottom of the
-  screen. The game's windows come back with it, until the next turn.
+  screen. The game's windows come back with it, until the next turn, or until you tap
+  the tab with the arrow there.
 - With [auto battle](#auto-battle) on, the tray stays up the whole battle all the same, so you can see
   what's being chosen.
 - The enemies' details aren't shown between turns. The [side tray](#side-tray) has them.
@@ -1157,9 +1165,21 @@ called the side drawer.
 **On the right side**, set in under it, moves the tray and its handle from the left edge to the right
 one. It starts as Off.
 
+**Open with**, under it, chooses what opens the tray besides the swipe:
+
+| Choice | What it is |
+| --- | --- |
+| **Handle** | The small handle at the edge. This is how it starts. |
+| **Round button** | A round button that you can put anywhere on the screen |
+
+With the round button, **Place the button…** opens [Size and layout](#move-and-resize-the-buttons): drag the
+button where you want it, and tap it to change its size. Each screen keeps its own place for it. In play it
+moves aside by itself when it would cover ✕, 📖, Run, Start or the battle tray. If you move the tray to the
+other side, the button is mirrored to that side too. Place the button… needs Side by side off.
+
 | To | Do this |
 | --- | --- |
-| **Open it** | Swipe in from the screen's edge, or tap or pull the small handle halfway down it |
+| **Open it** | Swipe in from the screen's edge, or tap or pull the small handle halfway down it, or tap the round button |
 | **Close it** | Swipe it back, tap or push its handle, tap its arrow (**‹** or **›**), or tap the game beside it |
 
 A controller button can do both: see [Controller hotkeys](#controller-hotkeys).
@@ -1168,10 +1188,13 @@ What's in it:
 
 | When | What you see |
 | --- | --- |
-| **In battle** | The [enemies' details](#enemy-info-tab): weaknesses, what to steal, drops, morph and immunities. The [Auto battle](#auto-battle) switch is at the top, with its stance beside it while it is on. |
+| **In battle** | Each enemy's HP and MP in numbers, and the [enemies' details](#enemy-info-tab): weaknesses, what to steal, drops, morph and immunities. The [Auto battle](#auto-battle) switch is at the top, with its stance beside it while it is on. |
 | **Outside battle, Auto** | [What can be missed here](#missable-warnings), and the map: the [area map](#area-map) in the field, the world map on the world map |
 | **Outside battle, Extras** | The same as the panel's [Extras tab](#extras-tab) |
 | **Always, at the bottom** | [The seven buttons](#the-seven-buttons). This is where Save, Load and Speed are in Single Screen Mode. |
+
+With more than one enemy of a kind, each has its own line of HP and MP, with the same letter (A, B and so on) as in
+[Enemy HP](#enemy-hp). You don't need Sense.
 
 While the tray is open it comes first: the on-screen pad hides until you close it, and a tap on the game
 beside it closes it rather than pressing anything. The game itself goes on.
@@ -1181,8 +1204,8 @@ beside it closes it rather than pressing anything. The game itself goes on.
   <img src="media/guide/side-tray-missables.jpg" alt="The side tray outside battle: Can be missed here: 3, and the list" width="330">
 </p>
 
-The handle glows light yellow while something can be missed where you are. You can
-[switch the handle off](#what-shows-over-the-game): the swipe still opens the tray, but you won't see the glow.
+The handle or the round button glows light yellow while something can be missed where you are. You can
+[switch it off](#what-shows-over-the-game): the swipe still opens the tray, but you won't see the glow.
 
 <p align="center"><img src="media/guide/side-tray-handle.jpg" alt="The side tray's handle on the left edge glowing light yellow" width="300"></p>
 
@@ -1280,9 +1303,15 @@ A few windows aren't drawn as touch buttons, such as the slot reels of Tifa's an
 | How you play | What happens |
 | --- | --- |
 | **With the status panel** | The panel says **Choose this one with the pad**. The reels are in the game's picture. |
-| **With the battle tray** | The tray goes down, so you can see the reels, and the touch pad comes back. The tray returns once the reels are done. |
+| **In Single Screen Mode** | The battle tray goes down, so you can see the reels, and the whole screen is one big OK button: **tap anywhere**. The tray returns once the reels are done. |
 
-Press **OK** to stop each reel, then **OK** once more to go on.
+Press **OK**, or tap in Single Screen Mode, to stop each reel, then once more to go on.
+
+In Single Screen Mode, a tap counts from the moment your finger touches the screen. Only the Dynamic Island
+doesn't count: iOS keeps those taps for itself. The touch pad and the
+[side tray](#side-tray)'s handle or button are away until the reels are done; ✕, 📖, the Run button and Start keep
+their own jobs. [Auto battle](#auto-battle) stops the reels of a Limit it chose; those of one you chose yourself are yours to
+stop. With a controller connected, use its OK button.
 
 ---
 
@@ -2031,7 +2060,7 @@ How you update depends on how you got FF7Recomp:
 
 | You installed | You update |
 | --- | --- |
-| **FF7Recomp from the release** (`FF7Recomp-1.3.1.ipa`, builds the game on your device) | Through your app store. See [From your app store](#from-your-app-store). |
+| **FF7Recomp from the release** (`FF7Recomp-1.4.ipa`, builds the game on your device) | Through your app store. See [From your app store](#from-your-app-store). |
 | **FF7Recomp you built with the Builder** | With a newer Builder. See [With the Builder](#with-the-builder). |
 
 Either way the main page shows **Update Available** or **Builder Update Available** with the version
@@ -2158,7 +2187,7 @@ but you can't play until the files are back, which means installing your IPA aga
 | **OK and Back are swapped on my controller** | They go by place: OK is on the right, Back at the bottom. See [Game controllers](#game-controllers). |
 | **A controller button does nothing in the game** | It may be a hotkey: Settings › Controls › [Controller hotkeys](#controller-hotkeys). |
 | **The status panel isn't there** | Hold an iPhone Duo or iPad upright, or turn on [Side by side](#side-by-side). |
-| **The battle tray doesn't come up** | Hold the device sideways, with Side by side off, Battle tray on and no controller connected. If you put it away, it's back next turn. |
+| **The battle tray doesn't come up** | Hold the device sideways, with Side by side off, Battle tray on and no controller connected. If you put it away, tap the small tab at the bottom of the screen. |
 | **Single Screen Mode isn't in Settings** | Side by side is on. Turn it off. |
 
 ### Saves, mods and sound
@@ -2234,7 +2263,7 @@ middle column links to the details.
 | | [Enemy names and HP](#what-shows-over-the-game), for each way to play | On in Single Screen Mode; in the others, once the game's windows are off |
 | | [All battle long](#enemy-hp), under Enemy names and HP in Single Screen Mode | Off |
 | | [Party information](#what-shows-over-the-game), for each way to play | On |
-| | [Side tray handle](#side-tray), in Single Screen Mode | On |
+| | [Side tray handle or button](#side-tray), in Single Screen Mode | On |
 | | [Enemy Skill notes](#enemy-skills), for each way to play | On |
 | | [Achievement banners](#achievements), for each way to play | On |
 | **Status panel** | [Side by side](#side-by-side) | Off |
@@ -2251,6 +2280,7 @@ middle column links to the details.
 | | [Minimal between turns](#battle-tray), under Battle tray | Off |
 | | [Side tray](#side-tray) | On |
 | | [On the right side](#side-tray), under Side tray | Off |
+| | [Open with](#side-tray), under Side tray | Handle |
 | **Controls** | [On-screen pad](#show-or-hide-the-whole-touch-pad) | Hide with a controller |
 | | [Buttons shown…](#choose-which-buttons-show) | All |
 | | [Size and layout…](#move-and-resize-the-buttons) | |

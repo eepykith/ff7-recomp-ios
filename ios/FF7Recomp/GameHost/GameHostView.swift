@@ -50,6 +50,10 @@ struct GameHostView: View {
     @State private var windowColors: [UInt32] = []
     @AppStorage(EnemySkills.alertsKey) private var eskillAlerts = true
     @Environment(\.scenePhase) private var scenePhase
+    /// In front or not, for the pause: the scene phase, put right when it misses the way back.
+    @State private var front = FrontWatch()
+    /// Not active for a second or more: a touch on the game says it is in front after all.
+    @State private var touchResumes = false
     /// A call (or another app's alarm, Siri) has taken the audio.
     @State private var audioInterrupted = false
     /// The guide in the status panel's place (upright on the iPhone Duo).
@@ -64,10 +68,14 @@ struct GameHostView: View {
     @State private var inBattle = false
     /// Its handle put it away for this turn; back on the next one.
     @State private var trayHidden = false
+    /// ... which turn that is. Kept here, as folding the iPhone Duo starts the tray's task anew.
+    @State private var trayAwayFor = TrayPutAway()
     /// Settings › Single Screen Mode › Battle tray › Minimal between turns.
     @AppStorage(GameOptions.Key.battleMinimal) private var battleMinimal = false
     /// With it, nobody is choosing and the tray is down: the bare battle and the party's small status.
     @State private var trayQuiet = false
+    /// A Limit's slot reels are running.
+    @State private var reels = ReelsWatch()
     /// Settings › Game screen: what lies over the picture, for each way to play (ScreenParts), and
     /// the switches it follows where nothing was chosen.
     @AppStorage(ScreenParts.key) private var screenParts = ""
@@ -84,6 +92,8 @@ struct GameHostView: View {
     /// Settings › Single Screen Mode › Side tray, and which edge it opens from.
     @AppStorage(GameOptions.Key.sideTray) private var sideTrayOn = true
     @AppStorage(GameOptions.Key.sideTrayRight) private var sideTrayRight = false
+    /// Its handle, or a round button the player puts anywhere.
+    @AppStorage(GameOptions.Key.sideTrayOpener) private var sideTrayOpener = SideTrayOpener.handle
     /// Settings › Game screen › Single Screen Mode › Enemy names and HP › All battle long.
     @AppStorage(GameOptions.Key.battleHudAlways) private var battleHudAlways = false
     /// The side tray is out, swiped in from its edge (BattleTray.swift).
@@ -123,6 +133,8 @@ struct GameHostView: View {
                 // the bar, the tray gives back the pad and the game's windows, as without it
                 let minimal = trayAllowed && battleMinimal
                 let quietShown = minimal && trayQuiet && !trayHidden && !trayShown
+                // put away in a battle: a small tab stays at the bottom to bring it back
+                let trayAway = trayAllowed && trayHidden && (trayUp || trayQuiet)
                 // the game's own battle windows switched off: the same with the status panel, for as
                 // long as it shows what they do
                 let panelHides = layout.panel != nil && !parts.shows(.windows, way)
@@ -138,6 +150,8 @@ struct GameHostView: View {
                 let hudAlways = enemiesShown && battleHudAlways && layout.panel == nil && geo.size.width > geo.size.height
                 // the side tray: landscape with no status panel or deck on screen
                 let sideTrayAllowed = sideTrayOn && layout.panel == nil && layout.deck == nil && geo.size.width > geo.size.height
+                // slot reels in Single Screen Mode: the whole screen is OK, in place of the pad
+                let reelsTap = single && !controller && reels.up && !(sideTrayAllowed && sideTray)
                 ZStack(alignment: .topLeading) {
                     Color.black
 
@@ -266,7 +280,7 @@ struct GameHostView: View {
                     let sideTrayHeight = trayShown ? max(0, trayTop - 4) : geo.size.height
                     let sideInset = sideTrayRight ? safe.trailing : safe.leading
                     let inward: CGFloat = sideTrayRight ? -1 : 1     // the way a pull opens it
-                    if sideTrayAllowed && !sideTray {
+                    if sideTrayAllowed && !sideTray && !reelsTap {
                         // a thin strip along its edge: a swipe in from it opens the side tray. Under
                         // the pad, quit and the guide, so their buttons there still take their touches
                         Color.clear
@@ -280,15 +294,27 @@ struct GameHostView: View {
                     }
 
                     // the game's box with a move's name, which the buttons at the top keep clear of
-                    let nameBox = single && (inBattle || trayShown || quietShown)
+                    let nameBox = single && (inBattle || trayShown || quietShown || reelsTap)
                         ? layout.nameBox(in: fill ? CGRect(origin: .zero, size: geo.size) : layout.picture) : nil
+
+                    if reelsTap {
+                        // under quit, the guide, Run and Start, which keep their own taps
+                        ReelsTapView().frame(width: geo.size.width, height: geo.size.height)
+                        if reels.hint {
+                            ReelsHint()
+                                .frame(width: geo.size.width)
+                                .offset(y: ReelsHint.top(picture: fill ? CGRect(origin: .zero, size: geo.size) : layout.picture,
+                                                         bottom: geo.size.height - safe.bottom * 0.5))
+                                .transition(.opacity)
+                        }
+                    }
 
                     // the tray does what the pad would in the battle menu: the pad steps aside
                     // while it's up, and quit and the guide stay. So it does while the side tray
                     // is open, which is opened for a look and comes first
                     TouchPadView(layout: layout, guideOpen: guideInPanel && layout.panel != nil, onGuide: {
                         if layout.panel != nil { guideInPanel.toggle() } else { guideFull = true }
-                    }, padHidden: trayShown || quietShown || (sideTrayAllowed && sideTray),
+                    }, padHidden: trayShown || quietShown || reelsTap || (sideTrayAllowed && sideTray),
                        startAbove: sideTrayAllowed && sideTray ? nil : trayShown ? trayTop : geo.size.height,
                        canRun: single && inBattle && !(sideTrayAllowed && sideTray),
                        nameBox: nameBox) { confirmQuit = true }
@@ -297,10 +323,11 @@ struct GameHostView: View {
                     let pad = layout.padItems(shown: PadSettings.shown(padHiddenList),
                                               adjust: PadSettings.layouts(padLayoutJSON)[layout.padKey] ?? [:])
                     // Enemy HP: with the battle tray up, between turns with Minimal, or all battle long.
-                    // Then the pad can come back at any time: the list keeps clear of it all battle
+                    // Then the pad can come back at any time: the list keeps clear of it all battle,
+                    // but with Minimal, where it only does when the tray is put away or for slot reels
                     if (trayShown || quietShown || hudAlways) && enemiesShown && companion.mode == "battle" {
                         BattleHud(state: companion, picture: fill ? CGRect(origin: .zero, size: geo.size) : layout.picture,
-                                  pad: hudAlways ? pad.map(\.frame) : [])
+                                  pad: hudAlways && !(minimal && (trayShown || quietShown)) ? pad.map(\.frame) : [])
                             .transition(.opacity)
                     }
                     if let huds, !onTV {
@@ -344,6 +371,25 @@ struct GameHostView: View {
                             .transition(.opacity)
                             .zIndex(1)
                     }
+                    if trayAway {
+                        let back = { withAnimation(.spring(duration: 0.3)) { trayHidden = false } }
+                        Image(systemName: "chevron.compact.up").font(.system(size: 22, weight: .semibold))
+                            .foregroundStyle(.white.opacity(0.85))
+                            .frame(width: 60, height: 18)
+                            .background(.black.opacity(0.55), in: Capsule())
+                            .overlay(Capsule().strokeBorder(.white.opacity(0.25)))
+                            .frame(width: 160, height: 32)
+                            .contentShape(Rectangle())
+                            .onTapGesture(perform: back)
+                            .gesture(DragGesture(minimumDistance: 8).onEnded { if $0.translation.height < -20 { back() } })
+                            .accessibilityElement()
+                            .accessibilityAddTraits(.isButton)
+                            .accessibilityLabel("Bring back the battle tray")
+                            .accessibilityAction(.default, back)
+                            .offset(x: (geo.size.width - 160) / 2, y: geo.size.height - safe.bottom * 0.5 - 32)
+                            .transition(.opacity)
+                            .zIndex(1)
+                    }
                     if trayShown {
                         // the whole width, from the top of the game's own battle windows (y 342
                         // of 480) down, so it never covers the fighters, who the game keeps above
@@ -360,12 +406,34 @@ struct GameHostView: View {
                                                      bottom: safe.bottom * 0.5, trailing: safe.trailing),
                                    cameraStrip: outer ? safe.trailing : 0)
                             .frame(width: geo.size.width, height: height)
+                            .geometryGroup()    // its rows and buttons rise with it, not after it
                             .offset(x: 0, y: geo.size.height - height)
                             .transition(.move(edge: .bottom))
                             .zIndex(1)      // without one it drops behind the game as it leaves, and just vanishes
                     }
 
-                    if sideTrayAllowed && !sideTray && parts.shows(.handle, way) {
+                    if sideTrayAllowed && !sideTray && !reelsTap && parts.shows(.handle, way) && sideTrayOpener == .button {
+                        // the round button: where the player has it, above the battle tray and clear of
+                        // quit and the like, which it could otherwise cover for good
+                        let padAway = trayShown || quietShown
+                        let adjust = PadSettings.layouts(padLayoutJSON)[layout.padKey] ?? [:]
+                        let start = padAway ? layout.startAlone(shown: PadSettings.shown(padHiddenList), adjust: adjust,
+                                                                above: trayShown ? trayTop : geo.size.height, box: nameBox) : []
+                        let item = layout.trayButton(safe: safe, right: sideTrayRight, adjust: adjust[.tray], above: sideTrayHeight,
+                                                     box: padAway || !layout.showsPad ? nameBox : nil,
+                                                     buttons: start.map(\.frame) + (nameBox.map { [$0] } ?? []))
+                        Button { openSideTray() } label: {
+                            SideTrayButton(glow: missablesHere, right: sideTrayRight, side: item.size.width)
+                                // no smaller to the finger than this
+                                .padding(max(0, (44 - item.size.width) / 2))
+                                .contentShape(Circle())
+                        }
+                        .buttonStyle(.plain)
+                        .position(item.center)
+                        .animation(.easeInOut(duration: 0.2), value: item.center)
+                        .transition(.opacity)
+                        .zIndex(2)
+                    } else if sideTrayAllowed && !sideTray && !reelsTap && parts.shows(.handle, way) {
                         // the side tray's grab handle, halfway down its edge: a tap or a pull opens
                         // it. At the very edge on an iPhone Duo, whose camera is in a corner (its
                         // screens are under 1.5:1; known by shape, as the hinge may not have
@@ -410,13 +478,15 @@ struct GameHostView: View {
                                     .onTapGesture { closeSideTray() }
                                     .offset(x: 14 * inward)
                             }
+                            .geometryGroup()    // what comes in while it slides (a map) slides with it
                             .offset(x: sideTrayRight ? geo.size.width - width : 0)
                             .transition(.move(edge: sideTrayRight ? .trailing : .leading))
                             .zIndex(3)
                     }
                 }
                 .panelLook(panelStyle, windowColors: layout.panel != nil && companion.wc.count == 4 ? companion.wc : windowColors)
-                .onChange(of: (minimal && !trayHidden) || panelHides, initial: true) { _, hide in
+                // under the tray too, whose edge they would stick out over
+                .onChange(of: trayShown || (minimal && !trayHidden) || panelHides, initial: true) { _, hide in
                     ff7_ios_hide_battle_windows(hide ? 1 : 0)
                 }
                 .animation(.easeInOut(duration: 0.25), value: huds?.party)
@@ -433,14 +503,24 @@ struct GameHostView: View {
                     guard trayAllowed else {
                         trayUp = false
                         trayQuiet = false
+                        // put away, and then the iPhone Duo is opened or the device turned: still away
+                        // when the tray can show again, unless it would have come back by then
+                        while trayHidden && !Task.isCancelled {
+                            let s = CompanionSnapshot.read()
+                            if s.mode != "battle" {
+                                trayHidden = false
+                                trayAwayFor = TrayPutAway()
+                            } else if trayComesBack(s, asked: true) { trayHidden = false }
+                            try? await Task.sleep(nanoseconds: 250_000_000)
+                        }
                         return
                     }
                     var padSince: Date?
-                    var away = TrayPutAway()
                     var turns = TrayTurns()
                     while !Task.isCancelled {
                         let s = CompanionSnapshot.read()
                         let battle = s.mode == "battle"
+                        noteReels(s)
                         let turn = turns.up(choosing: s.bm.choosing && !s.bm.needsPad, auto: false, now: Date().timeIntervalSinceReferenceDate)
                         let up = !battleMinimal || s.auto == 1 || turn
                         let quiet = battle && !up && !s.bm.needsPad
@@ -456,7 +536,7 @@ struct GameHostView: View {
                             }
                         } else if battle {
                             // put away with its handle: for this turn, or as long as auto battle is on
-                            if away.comesBack(who: s.bm.choosing && up ? s.party.indices.contains(s.bm.who) ? s.party[s.bm.who].id : 100 + s.bm.who : nil, auto: s.auto == 1), trayHidden { trayHidden = false }
+                            if trayComesBack(s, asked: up), trayHidden { trayHidden = false }
                             if AtbLive.news(s, to: companion) { companion = s }
                             if up != trayUp {
                                 withAnimation(up ? .spring(duration: 0.3) : .easeIn(duration: 0.25)) { trayUp = up }
@@ -464,7 +544,7 @@ struct GameHostView: View {
                         } else if trayUp || trayHidden {
                             withAnimation(.easeIn(duration: 0.25)) { trayUp = false }
                             trayHidden = false
-                            away = TrayPutAway()
+                            trayAwayFor = TrayPutAway()
                         }
                         try? await Task.sleep(nanoseconds: battle ? 50_000_000 : 250_000_000)
                     }
@@ -478,6 +558,14 @@ struct GameHostView: View {
                     }
                     inBattle = false
                 }
+                .task(id: single && !controller && !trayAllowed) {
+                    // the slot reels with the battle tray switched off (with it, its own task sees them)
+                    while single && !controller && !trayAllowed && !Task.isCancelled {
+                        let s = CompanionSnapshot.read()
+                        noteReels(s)
+                        try? await Task.sleep(nanoseconds: s.mode == "battle" ? 50_000_000 : 250_000_000)
+                    }
+                }
                 .task(id: hudAlways) {
                     // Enemy HP with Always show: the battle's state when the battle tray isn't
                     // reading it (switched off, a controller, put away for the slot reels). Twenty
@@ -490,6 +578,8 @@ struct GameHostView: View {
                         try? await Task.sleep(nanoseconds: next.mode == "battle" ? 50_000_000 : 250_000_000)
                     }
                 }
+                // ready before the side tray first slides in with it
+                .onChange(of: sideTrayAllowed, initial: true) { if sideTrayAllowed { WorldMap.shared.load() } }
                 .task(id: sideTrayAllowed && missablesOn) {
                     // whether the story is in a missable stretch, once a second, for the handle
                     while sideTrayAllowed && missablesOn && !Task.isCancelled {
@@ -514,6 +604,7 @@ struct GameHostView: View {
                     var turns = TrayTurns()
                     while layout.panel != nil && !Task.isCancelled {
                         let next = CompanionSnapshot.read()
+                        noteReels(next)     // for Single Screen Mode, should the iPhone Duo be closed meanwhile
                         if AtbLive.news(next, to: companion) { companion = next }
                         let choosing = turns.up(choosing: next.mode == "battle" && next.bm.choosing, auto: next.auto == 1,
                                                 now: Date().timeIntervalSinceReferenceDate)
@@ -591,6 +682,13 @@ struct GameHostView: View {
                 .background(.black.opacity(0.75), in: RoundedRectangle(cornerRadius: 16))
             }
         }
+        .overlay {
+            if touchResumes {
+                Color.clear.contentShape(Rectangle())
+                    .gesture(DragGesture(minimumDistance: 0).onChanged { _ in foundInFront("a touch") })
+                    .accessibilityHidden(true)
+            }
+        }
         .toolbar(.hidden, for: .navigationBar)
         .navigationBarBackButtonHidden(true)
         .statusBarHidden(true)
@@ -623,7 +721,7 @@ struct GameHostView: View {
         .task(id: audioInterrupted) {
             while audioInterrupted, !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(1))
-                guard scenePhase == .active else { continue }
+                guard front.inFront else { continue }
                 let s = AVAudioSession.sharedInstance()
                 if !s.isOtherAudioPlaying, !s.secondaryAudioShouldBeSilencedHint {
                     reclaimAudio(quiet: true)
@@ -668,7 +766,10 @@ struct GameHostView: View {
         // Leaving the app, the app switcher, Control Center, a call: the game stops at its next
         // frame with its sound, and goes on where it was when FF7Recomp is back in front.
         .onChange(of: scenePhase) { oldPhase, _ in
+            if scenePhase == .active, !FrontWatch.stuckTest.isEmpty { return }
             EventLog.write("scene \(scenePhase)")
+            front.moved(to: scenePhase)
+            touchResumes = false
             if scenePhase == .active { reclaimAudio() }
             // leaving the screen: the resume state first, while the game may still draw
             if oldPhase == .active && scenePhase == .inactive { saveResumeState() }
@@ -690,6 +791,25 @@ struct GameHostView: View {
                                                 userInfo: [AVAudioSessionInterruptionTypeKey: AVAudioSession.InterruptionType.began.rawValue])
             }
             #endif
+            updatePause()
+        }
+        // The phase can miss the way back (FrontWatch): while it isn't active, look once a second.
+        .task(id: front.phase) {
+            while front.phase != .active, !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(1))
+                guard !Task.isCancelled, !front.inFront else { continue }
+                if FrontWatch.windowActive, FrontWatch.stuckTest != "touch" { foundInFront("UIKit") } else { touchResumes = true }
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIScene.willDeactivateNotification)) { note in
+            guard FrontWatch.isDevice(note), front.leave() else { return }
+            EventLog.write("leaving (UIKit), scene \(front.phase)")
+            saveResumeState()
+            updatePause()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIScene.didEnterBackgroundNotification)) { note in
+            guard FrontWatch.isDevice(note), front.leave() else { return }
+            EventLog.write("in the background (UIKit), scene \(front.phase)")
             updatePause()
         }
         .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)) { note in
@@ -741,14 +861,23 @@ struct GameHostView: View {
         }
     }
 
+    /// The scene phase says the app isn't in front, and `by` says it is: the game goes on.
+    private func foundInFront(_ by: String) {
+        touchResumes = false
+        guard front.find() else { return }
+        EventLog.write("in front (\(by)), though the scene is \(front.phase)")
+        reclaimAudio()
+        updatePause()
+    }
+
     private func updatePause() {
         // the full-screen guide pauses the game; the guide in the panel does not (the game is in view)
-        let away = scenePhase == .background || (scenePhase == .inactive && !resumeHold)
+        let away = front.away(hold: resumeHold)
         let pause = away || audioInterrupted || guideFull || reporting
         let was = ff7_platform_paused() != 0
         ff7_platform_set_paused(pause ? 1 : 0)
         if pause != was {
-            EventLog.write("\(pause ? "paused" : "resumed") (scene \(scenePhase), call \(audioInterrupted), guide \(guideFull)) \(EventLog.audioState())")
+            EventLog.write("\(pause ? "paused" : "resumed") (scene \(front.phase)\(front.found ? " but in front" : ""), call \(audioInterrupted), guide \(guideFull)) \(EventLog.audioState())")
         }
     }
 
@@ -760,7 +889,29 @@ struct GameHostView: View {
         return GCController.controllers().contains { $0.extendedGamepad != nil }
     }
 
-    private func openSideTray() { withAnimation(.spring(duration: 0.3)) { sideTray = true } }
+    /// The tray put away with its handle comes back; `asked`: it would be up for whoever is choosing.
+    private func trayComesBack(_ s: CompanionSnapshot, asked: Bool) -> Bool {
+        let who = s.bm.who
+        let id = s.bm.choosing && asked ? s.party.indices.contains(who) ? s.party[who].id : 100 + who : nil
+        return trayAwayFor.comesBack(who: id, auto: s.auto == 1)
+    }
+
+    private func noteReels(_ s: CompanionSnapshot) {
+        // a tap the engine is still carrying out (the game takes none while an attack plays) counts as
+        // a press for as long, there and here
+        if s.bm.busy == 1 { PadInput.shared.notePress() }
+        var now = reels
+        now.note(s.mode == "battle" && s.bm.reels, auto: s.auto == 1,
+                 lastPress: PadInput.shared.lastPress, now: ProcessInfo.processInfo.systemUptime)
+        if now != reels { withAnimation(.easeInOut(duration: 0.15)) { reels = now } }
+    }
+
+    private func openSideTray() {
+        // what it shows is read before it slides in: nothing reads it while no tray or panel is up
+        let now = CompanionSnapshot.read()
+        if AtbLive.news(now, to: companion) { companion = now }
+        withAnimation(.spring(duration: 0.3)) { sideTray = true }
+    }
     private func closeSideTray() { withAnimation(.spring(duration: 0.3)) { sideTray = false } }
 
     private func allowsPortrait(_ size: CGSize) -> Bool { PlayOrientation.allowsPortrait(size, hingeOpen: hingeOpen) }
@@ -792,7 +943,7 @@ struct GameHostView: View {
         resumeHold = true
         Task {
             var waited = 0
-            while waited < 50 && ff7_ios_savestate_status() == 2 && scenePhase == .inactive {
+            while waited < 50 && ff7_ios_savestate_status() == 2 && front.phase == .inactive {
                 try? await Task.sleep(for: .milliseconds(10))
                 waited += 1
             }

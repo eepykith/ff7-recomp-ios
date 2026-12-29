@@ -103,6 +103,7 @@ struct GameScreenWayView: View {
     @AppStorage(GameOptions.Key.battleHudAlways) private var battleHudAlways = false
     @AppStorage(GameOptions.Key.sideTray) private var sideTray = true
     @AppStorage(GameOptions.Key.sideBySide) private var sideBySide = false
+    @AppStorage(GameOptions.Key.sideTrayOpener) private var sideTrayOpener = SideTrayOpener.handle
     @AppStorage(EnemySkills.alertsKey) private var eskillAlerts = true
     /// The banner just switched on, shown in the picture for a moment.
     @State private var banner: ScreenPart?
@@ -147,7 +148,10 @@ struct GameScreenWayView: View {
 
             Section {
                 if way == .single {
-                    toggle(.handle, "The small handle at the edge of the screen. With this off, a swipe in from that edge still opens the side tray. The handle also glows while something in this part of the story can be missed, so you won't see that.")
+                    toggle(.handle, title: sideTrayOpener == .button ? "Side tray button" : nil,
+                           (sideTrayOpener == .button ? "The round button that opens the side tray. With this off, a swipe in from the tray's edge still opens it. The button"
+                                                      : "The small handle at the edge of the screen. With this off, a swipe in from that edge still opens the side tray. The handle")
+                           + " also glows while something in this part of the story can be missed, so you won't see that.")
                         .disabled(!sideTray)
                 }
                 toggle(.skills, "A note at the start of a battle when an enemy has an Enemy Skill your party can still learn.")
@@ -180,9 +184,9 @@ struct GameScreenWayView: View {
                               : "Party information takes the place of the game's battle windows, so it shows when they're off."
     }
 
-    private func toggle(_ part: ScreenPart, _ about: String) -> some View {
+    private func toggle(_ part: ScreenPart, title: String? = nil, _ about: String) -> some View {
         Toggle(isOn: Binding(get: { setup.parts.shows(part, way) }, set: { _ in flip(part) })) {
-            SettingInfo(part.title, about)
+            SettingInfo(title ?? part.title, about)
         }
     }
 

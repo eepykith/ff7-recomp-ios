@@ -75,6 +75,10 @@ struct BattleMenuState: Decodable, Equatable {
     /// reels, ...): the game's own is the one to look at, with the pad.
     var needsPad: Bool { choosing && st > 3 && list == nil }
 
+    /// Those reels themselves (0x1A Cait Sith's slots, 0x1B Tifa's): OK is all they want, once a reel
+    /// and once to go on.
+    var reels: Bool { choosing && (st == 0x1A || st == 0x1B) }
+
     /// A party slot's Limit gauge in this battle, 0...1 (1 when ready).
     func limit(_ slot: Int) -> Double {
         if limReady & (1 << slot) != 0 { return 1 }
@@ -103,17 +107,22 @@ struct BattleMenuState: Decodable, Equatable {
 /// toward what was tapped, a step at a time, then OK (ff7_bm_tap), so the game's menu and its
 /// cursor stay the truth and the real pad keeps working.
 enum BattleTap {
-    static func command(column: Int, row: Int) { ff7_ios_battle_tap(1, Int32(column), Int32(row)) }
-    static func change() { ff7_ios_battle_tap(2, 0, 0) }
-    static func defend() { ff7_ios_battle_tap(3, 0, 0) }
-    static func entry(_ index: Int, window: Int) { ff7_ios_battle_tap(4, Int32(index), Int32(window)) }
-    static func target(actor: Int) { ff7_ios_battle_tap(5, Int32(actor), 0) }
-    static func back() { ff7_ios_battle_tap(6, 0, 0) }
+    static func command(column: Int, row: Int) { send(1, Int32(column), Int32(row)) }
+    static func change() { send(2, 0, 0) }
+    static func defend() { send(3, 0, 0) }
+    static func entry(_ index: Int, window: Int) { send(4, Int32(index), Int32(window)) }
+    static func target(actor: Int) { send(5, Int32(actor), 0) }
+    static func back() { send(6, 0, 0) }
     /// OK on the targets as the game aims them: one, a whole side (an All-linked spell) or everyone.
-    static func confirm() { ff7_ios_battle_tap(9, 0, 0) }
+    static func confirm() { send(9, 0, 0) }
     /// The menu to another party member with full ATB: the engine presses Triangle once per
     /// member in between, waiting for the game to take each press.
-    static func switchTo(slot: Int) { ff7_ios_battle_tap(8, Int32(slot), 0) }
+    static func switchTo(slot: Int) { send(8, Int32(slot), 0) }
+
+    private static func send(_ kind: Int32, _ a: Int32, _ b: Int32) {
+        PadInput.shared.notePress()
+        ff7_ios_battle_tap(kind, a, b)
+    }
 }
 
 /// The touch battle menu, in the status panel while a party member chooses: their commands

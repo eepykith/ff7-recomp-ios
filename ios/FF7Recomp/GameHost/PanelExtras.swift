@@ -63,12 +63,24 @@ struct PanelExtras: View {
             ("No battles", state.noenc == 1 ? "ON" : "OFF", state.noenc == 1, .battles),
             ("Battle+", state.bplus == 1 ? "ON" : "OFF", state.bplus == 1, .battlePlus),
         ]
-        return VStack(spacing: 6) {
+        let grid = { (stacked: Bool, tight: Bool) in
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 6), GridItem(.flexible(), spacing: 6)], spacing: 6) {
                 ForEach(items.indices, id: \.self) { i in
                     let (name, value, on, cmd) = items[i]
-                    booster(name, value, on, cmd)
+                    booster(name, value, on, cmd, stacked: stacked, tight: tight)
                 }
+            }
+        }
+        return VStack(spacing: 6) {
+            if remastered {
+                // all four alike, and the same on and off
+                ViewThatFits(in: .horizontal) {
+                    grid(false, false).frame(idealWidth: RemasterBooster.leastWidth * 2 + 6)
+                    grid(true, false).frame(idealWidth: RemasterBooster.leastStacked * 2 + 6)
+                    grid(true, true)
+                }
+            } else {
+                grid(false, false)
             }
             autoBattle
         }
@@ -80,7 +92,7 @@ struct PanelExtras: View {
         let box = RoundedRectangle(cornerRadius: 14, style: .continuous)
         return VStack(spacing: 6) {
             booster("Auto battle", state.auto == 1 ? "ON" : "OFF", state.auto == 1, .autoBattle)
-            if let stance = state.stance { StanceKeys(party: stance, members: state.party, on: state.auto == 1) }
+            if let stance = state.stance { StanceKeys(party: stance, members: state.party.filter(\.hasOwnStance), on: state.auto == 1) }
             if let items = state.items { ItemKeys(chosen: items) }
         }
         .padding(settings ? 7 : 0)
@@ -92,9 +104,9 @@ struct PanelExtras: View {
         }
     }
 
-    private func booster(_ name: String, _ value: String, _ on: Bool, _ cmd: Command) -> some View {
+    private func booster(_ name: String, _ value: String, _ on: Bool, _ cmd: Command, stacked: Bool = false, tight: Bool = false) -> some View {
         Button { ff7_ios_companion_command(cmd.rawValue) } label: {
-            if remastered { RemasterBooster(symbol: Self.symbol(cmd), name: name, value: value, on: on) } else { HStack(spacing: 6) {
+            if remastered { RemasterBooster(symbol: Self.symbol(cmd), name: name, value: value, on: on, stacked: stacked, tight: tight) } else { HStack(spacing: 6) {
                 Text(name).font(.system(size: 13, weight: .semibold))
                 Text(value).font(.system(size: 12, weight: .semibold)).foregroundStyle(on ? Self.gold : Self.label)
             }
