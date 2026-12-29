@@ -32,7 +32,7 @@ enum WhatsNew {
                   detail: "The enemies' details, on the status panel and in the side tray, show how much HP and MP each enemy has left, without Sense."),
             Point(symbol: "hand.tap.fill", tint: .yellow, title: "Tap anywhere to stop the reels",
                   detail: "In Single Screen Mode, the whole screen is OK while the slot reels of Tifa's or Cait Sith's Limits run."),
-            Point(symbol: "textformat.size", tint: .purple, title: "Less over the picture",
+            Point(symbol: "textformat.size", tint: .purple, title: "Resized Minimal Info",
                   detail: "The names, HP and bars drawn over the game are smaller, so you see more of the battle."),
             Point(symbol: "music.note", tint: .pink, title: "Music after a paused save",
                   detail: "A save state taken while a battle was paused plays its music again when you resume."),
