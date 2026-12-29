@@ -242,12 +242,21 @@ size you like. Settings › Single Screen Mode › **Open with**. [More →](doc
 
 <p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.4/side-tray-button.jpg" alt="The side tray's round button on an iPhone Duo, at the right of the game: on the world map above the touch pad's buttons, and in battle above the battle tray" width="840"></p>
 
+### Enemy HP and MP in numbers
+
+The enemies' details, on the status panel and in the side tray, show how much HP and MP each enemy has
+left, without Sense. [More →](docs/GUIDE.md#enemy-info-tab)
+
+<p><img src="https://raw.githubusercontent.com/eepykith/ff7-recomp-ios/main/docs/media/1.4/enemy-numbers.jpg" alt="The side tray in battle on an iPhone: two Custom Sweepers, A and B, each with a line of HP and MP under their name" width="640"></p>
+
 ### Also new
 
-Each enemy's HP and MP in numbers, on the status panel and in the side tray · Smaller enemy and party text over the game · Young Cloud and Sephiroth in the panel during the Kalm
-flashback · **Can't reach** on enemies a weapon can't hit · MP changes in step with the game · fixes for
-the music after a paused save, the wrong character after somebody is blown out of battle, and a game
-that stayed paused after unfolding an iPhone Duo.
+In Single Screen Mode, tap anywhere to stop the reels of Tifa's and Cait Sith's Limits · Smaller enemy and
+party text over the game · Young Cloud and Sephiroth in the panel during the Kalm flashback · **Can't
+reach** on enemies a weapon can't hit · MP changes in step with the game on the status panel · a little
+less battery use · fixes for the music after a paused save, the wrong character after somebody is blown
+out of battle, a game that stayed paused after unfolding an iPhone Duo, shadows with Advanced lighting,
+and importing a mod that was already in the Mods folder.
 
 [Release notes →](https://github.com/eepykith/ff7-recomp-ios/releases/tag/v1.4)
 
@@ -692,6 +701,7 @@ Tried another mod? [Tell us how it went](https://github.com/eepykith/ff7-recomp-
 
 | Area | Status |
 | --- | --- |
+| Enemy HP and MP in numbers (1.4) | Tried on an iPhone Duo; on an iPhone in the simulator only |
 | Battle Tactics (1.4) | Played on an iPhone Duo only |
 | Round side tray button (1.4) | Tried on an iPhone Duo only |
 | Remastered (1.3) | Battery use not measured |
