@@ -152,15 +152,37 @@ struct CompanionSnapshot: Decodable, Equatable {
     /// The current snapshot, or `empty` before a game is under way (title screen) or when no
     /// game is linked (the launcher-only target).
     static func read() -> CompanionSnapshot {
-        // a long battle inventory (320 items) alone can pass 10 KB
-        var buffer = [CChar](repeating: 0, count: 65536)
-        let n = ff7_ios_companion_json(&buffer, Int32(buffer.count))
-        guard n > 0 else { return .empty }
-        let data = Data(bytes: buffer, count: Int(n))
-        let s = (try? JSONDecoder().decode(CompanionSnapshot.self, from: data)) ?? .empty
+        guard let s = SnapshotCache.shared.read(ff7_ios_companion_json) else { return .empty }
         AreaMapModel.shared.note(s)
         WorldVisits.shared.visit(s)
         return s
+    }
+}
+
+/// The last snapshot, decoded. The trays, the panel and the rest each read the state for themselves,
+/// more often between them than the game thread makes a new one: the same text isn't decoded again.
+final class SnapshotCache: @unchecked Sendable {
+    static let shared = SnapshotCache()
+    private let lock = NSLock()
+    // a long battle inventory (320 items) alone can pass 10 KB
+    private var buffer = [CChar](repeating: 0, count: 65536)
+    private var last = Data()
+    private var snapshot = CompanionSnapshot.empty
+    /// How often it was decoded (tests).
+    private(set) var decoded = 0
+
+    /// `source` writes the text and gives its length (ff7_ios_companion_json); nil when there is none.
+    func read(_ source: (UnsafeMutablePointer<CChar>?, Int32) -> Int32) -> CompanionSnapshot? {
+        lock.lock(); defer { lock.unlock() }
+        let n = min(Int(source(&buffer, Int32(buffer.count))), buffer.count)
+        guard n > 0 else { return nil }
+        let same = n == last.count && last.withUnsafeBytes { memcmp($0.baseAddress!, buffer, n) == 0 }
+        if !same {
+            last = Data(bytes: buffer, count: n)
+            snapshot = (try? JSONDecoder().decode(CompanionSnapshot.self, from: last)) ?? .empty
+            decoded += 1
+        }
+        return snapshot
     }
 }
 
